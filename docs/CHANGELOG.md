@@ -19,7 +19,7 @@ All notable changes to this project will be documented in this file.
 
 - Update npm, Python, GitHub Actions, and container base-image dependencies, including jsdom 31, @hookform/resolvers 7, and Node 26.13.1 in the container images.
 
-- Keep node-gyp on a compatible tar 7.x while the rest of the toolchain uses the patched tar 8.1.5, restoring native module builds in CI and container images.
+- Remove the pinned `node-gyp` devDependency and the `tar` override: native modules now build with npm's bundled node-gyp and the dependency tree contains no vulnerable `tar` release.
 
 ### Security
 

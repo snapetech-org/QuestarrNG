@@ -6,4 +6,4 @@ action: none
 breaking: false
 ---
 
-Keep node-gyp on a compatible tar 7.x while the rest of the toolchain uses the patched tar 8.1.5, restoring native module builds in CI and container images.
+Drop a redundant pinned node-gyp and the tar override so native modules build with npm's bundled toolchain and the dependency tree is free of vulnerable tar releases.
