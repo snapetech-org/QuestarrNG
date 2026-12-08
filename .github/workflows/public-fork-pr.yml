@@ -25,4 +25,4 @@ jobs:
       github.event.pull_request.base.ref == 'main'
     permissions:
       contents: read
-    uses: snapetech-org/QuestarrNG/.github/workflows/fork-safe-validation.yml@4a50e7f51f06a992db8708d8abd9b7c0be58027e
+    uses: snapetech-org/QuestarrNG/.github/workflows/fork-safe-validation.yml@0414f1da42039a469e0f7a740caeb83a1de8e0f1
