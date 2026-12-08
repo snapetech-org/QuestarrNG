@@ -290,7 +290,13 @@ export class SABnzbdClient implements DownloaderClient {
       // Fetch the NZB in Questarr and upload via addfile so SABnzbd never needs
       // direct indexer access. Keep &file= intact — Prowlarr uses it for link validation.
       const nzbUrl = fixNzbUrlEncoding(request.url);
-      const nzbResponse = await safeFetch(nzbUrl, { maxResponseBytes: 50 * 1024 * 1024 });
+      // Same as NZBGet: the indexer is often on a private LAN address, and the
+      // isSafeUrl(request.url) check above already permits private networks for this
+      // self-hosted flow. Metadata/link-local ranges stay blocked inside safeFetch.
+      const nzbResponse = await safeFetch(nzbUrl, {
+        maxResponseBytes: 50 * 1024 * 1024,
+        allowPrivate: true,
+      });
       if (!nzbResponse.ok) {
         return {
           success: false,

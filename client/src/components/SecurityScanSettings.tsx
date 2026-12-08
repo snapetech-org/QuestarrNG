@@ -47,6 +47,23 @@ export default function SecurityScanSettings() {
       await apiRequest("POST", "/api/settings/security-scan", data);
     },
     onSuccess: () => {
+      // Re-sync the local form with what the server now holds. The GET redacts a
+      // stored key back to the placeholder, but React Query's structural sharing can
+      // keep the previous `settings` object when the refetch is deep-equal, so the
+      // useEffect above won't fire again. Without this the just-typed key stays in
+      // `local`, the form reads as permanently dirty, and the Test buttons stay
+      // disabled. Masking a non-empty key here matches the server's redacted shape.
+      setLocal((prev) =>
+        prev
+          ? {
+              ...prev,
+              virusTotal: {
+                ...prev.virusTotal,
+                apiKey: prev.virusTotal.apiKey ? REDACTED_PLACEHOLDER : "",
+              },
+            }
+          : prev
+      );
       toast({
         title: <InterfaceText source="interface.settings_saved_def3ff63" />,
         description: (

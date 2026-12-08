@@ -347,7 +347,14 @@ export class NZBGetClient implements DownloaderClient {
 
       // Keep &file= intact — Prowlarr uses it for link validation.
       const nzbUrl = fixNzbUrlEncoding(request.url);
-      const nzbResponse = await safeFetch(nzbUrl, { maxResponseBytes: 50 * 1024 * 1024 });
+      // The release link points at the configured indexer, which is commonly on a private
+      // LAN address. isSafeUrl(request.url) above already permits private networks for this
+      // self-hosted flow, so match that here; metadata/link-local ranges stay blocked inside
+      // safeFetch regardless of allowPrivate.
+      const nzbResponse = await safeFetch(nzbUrl, {
+        maxResponseBytes: 50 * 1024 * 1024,
+        allowPrivate: true,
+      });
       if (!nzbResponse.ok) {
         return {
           success: false,

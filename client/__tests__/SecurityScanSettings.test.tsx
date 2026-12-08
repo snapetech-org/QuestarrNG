@@ -236,6 +236,31 @@ describe("SecurityScanSettings", () => {
     expect(switches[0]).toHaveAttribute("aria-checked", "true");
   });
 
+  it("re-enables the Test buttons after saving a previously-configured API key", async () => {
+    mockFetch({
+      virusTotal: { enabled: true, apiKey: "********", threshold: 2, blockUnknownHashes: false },
+      clamav: { enabled: false, host: "", port: 3310 },
+    });
+    renderComponent();
+    await screen.findByText("VirusTotal (Hash-Based)");
+
+    const input = screen.getByLabelText("API Key");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "newkey123" } });
+    for (const button of screen.getAllByRole("button", { name: "Test" })) {
+      expect(button).toBeDisabled();
+    }
+
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    await waitFor(() => {
+      for (const button of screen.getAllByRole("button", { name: "Test" })) {
+        expect(button).not.toBeDisabled();
+      }
+    });
+    expect(input).toHaveValue("********");
+  });
+
   it("disables the Test buttons once the form has unsaved changes", async () => {
     renderComponent();
     await screen.findByText("VirusTotal (Hash-Based)");

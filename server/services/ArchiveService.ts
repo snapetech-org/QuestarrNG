@@ -1025,9 +1025,14 @@ export class ArchiveService {
       // entry.name comes from the archive's own (attacker-controllable) listing, not from
       // baseDir's contents — a crafted entry like "../elsewhere/file" would otherwise let
       // an external file the archive doesn't actually contain satisfy the match below.
+      // Expressed with path.relative() (rather than a startsWith prefix test) so the
+      // containment proof is the exact shape CodeQL recognises as a path-injection
+      // sanitizer before the fs.stat() sink below.
+      const relativeToBase = path.relative(resolvedBaseDir, candidatePath);
       if (
-        candidatePath !== resolvedBaseDir &&
-        !candidatePath.startsWith(resolvedBaseDir + path.sep)
+        relativeToBase === ".." ||
+        relativeToBase.startsWith(".." + path.sep) ||
+        path.isAbsolute(relativeToBase)
       ) {
         return false;
       }
