@@ -3169,6 +3169,8 @@ export const STABLE_INTERFACE_MESSAGES = {
   "interface.invalid_questarrng_library_catalog_b1e1cb72": "Invalid QuestarrNG library catalog",
   "interface.failed_to_preview_game_library_impor_a9fa82d7":
     "Failed to preview game library import",
+  "interface.indexer_category_fallback_notice_bbe52ede":
+    "The provider did not return its category list. These are suggestions; confirm the categories with your provider before selecting them.",
 } as const;
 
 export type StableInterfaceMessageId = keyof typeof STABLE_INTERFACE_MESSAGES;

@@ -299,6 +299,7 @@ export function createTorznabMock() {
     testConnection: vi.fn().mockResolvedValue({ success: true }),
     searchGames: vi.fn().mockResolvedValue({ items: [], total: 0 }),
     getCategories: vi.fn().mockResolvedValue([]),
+    getCategoriesResult: vi.fn().mockResolvedValue({ categories: [], source: "discovered" }),
   };
 }
 
@@ -307,6 +308,7 @@ export function createNewznabMock() {
     testConnection: vi.fn().mockResolvedValue({ success: true, message: "ok" }),
     search: vi.fn().mockResolvedValue([]),
     getCategories: vi.fn().mockResolvedValue([]),
+    getCategoriesResult: vi.fn().mockResolvedValue({ categories: [], source: "discovered" }),
   };
 }
 

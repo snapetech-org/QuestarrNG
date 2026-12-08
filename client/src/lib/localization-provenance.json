@@ -35050,6 +35050,17 @@
         "es-419": "es",
         "fr-CA": "fr"
       }
+    },
+    "interface.indexer_category_fallback_notice_bbe52ede": {
+      "sourceChecksum": "fnv1a32:bbe52ede",
+      "translations": {
+        "es-419": "inherited",
+        "fr-CA": "inherited"
+      },
+      "translationSources": {
+        "es-419": "es",
+        "fr-CA": "fr"
+      }
     }
   }
 }

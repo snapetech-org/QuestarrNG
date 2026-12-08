@@ -16,6 +16,8 @@ import {
   useInterfaceLanguage,
 } from "@/lib/interface-locale";
 import type { InterfaceLanguage } from "@/lib/interface-locale";
+import { UI_LABELS } from "@/lib/ui-labels";
+import { STABLE_INTERFACE_MESSAGES } from "@/lib/stable-interface-messages";
 
 describe("browser interface language detection", () => {
   it.each([
@@ -236,6 +238,23 @@ describe("browser interface language detection", () => {
     } finally {
       setItem.mockRestore();
       setInterfaceLanguage("en");
+    }
+  });
+});
+
+describe("indexer category fallback notice localization", () => {
+  const source =
+    "The provider did not return its category list. These are suggestions; confirm the categories with your provider before selecting them.";
+
+  it("provides a translation in every supported interface language", () => {
+    const labels = UI_LABELS as Record<string, Partial<Record<InterfaceLanguage, string>>>;
+    const id = Object.entries(STABLE_INTERFACE_MESSAGES).find(([, text]) => text === source)?.[0];
+    expect(id).toBeTruthy();
+
+    for (const { value: language } of INTERFACE_LANGUAGE_OPTIONS) {
+      if (language === "en") continue;
+      expect(getInterfaceTextLanguage(source, language)).toBe(language);
+      expect(labels[id!]?.[language]).toBeTruthy();
     }
   });
 });
