@@ -226,7 +226,10 @@
     "picomatch": "npm:@ryotsu/picomatch@4.0.7-a",
     "cross-spawn": "^7.1.1",
     "ws": "^8.23.1",
-    "tar": "^8.1.5"
+    "tar": "^8.1.5",
+    "node-gyp": {
+      "tar": "^7.5.24"
+    }
   },
   "allowScripts": {
     "esbuild@0.25.12": true,

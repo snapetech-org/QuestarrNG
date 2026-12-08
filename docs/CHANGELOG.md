@@ -19,6 +19,8 @@ All notable changes to this project will be documented in this file.
 
 - Update npm, Python, GitHub Actions, and container base-image dependencies, including jsdom 31, @hookform/resolvers 7, and Node 26.13.1 in the container images.
 
+- Keep node-gyp on a compatible tar 7.x while the rest of the toolchain uses the patched tar 8.1.5, restoring native module builds in CI and container images.
+
 ### Security
 
 - Update [node-forge](https://github.com/digitalbazaar/forge) to 1.4.4, fixing [GHSA-w73w-hhm4-q25p](https://github.com/advisories/GHSA-w73w-hhm4-q25p), and [fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser) to 5.12.1, fixing [GHSA-7cfw-w2rf-f3jc](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc).
