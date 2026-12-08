@@ -40,10 +40,8 @@ export const API_ERROR_DETAIL_LABELS: Record<ApiErrorDetailSourceMessage, string
   "Failed to generate certificate": "प्रमाणपत्र जनरेट नहीं हो सका",
   "Both certificate and private key files are required":
     "प्रमाणपत्र और निजी कुंजी, दोनों की फ़ाइलें आवश्यक हैं",
-  "Invalid certificate file format (PEM expected)":
-    "प्रमाणपत्र फ़ाइल का प्रारूप अमान्य है (PEM अपेक्षित)",
-  "Invalid private key file format (PEM expected)":
-    "निजी कुंजी फ़ाइल का प्रारूप अमान्य है (PEM अपेक्षित)",
+  "Invalid certificate file format (PEM expected)": "प्रमाणपत्र फ़ाइल का प्रारूप अमान्य है (PEM अपेक्षित)",
+  "Invalid private key file format (PEM expected)": "निजी कुंजी फ़ाइल का प्रारूप अमान्य है (PEM अपेक्षित)",
   "Failed to upload certificate": "प्रमाणपत्र अपलोड नहीं हो सका",
   "Invalid path parameter": "पथ पैरामीटर अमान्य है",
   "Access to this path is not allowed": "इस पथ तक पहुँच की अनुमति नहीं है",
@@ -53,8 +51,7 @@ export const API_ERROR_DETAIL_LABELS: Record<ApiErrorDetailSourceMessage, string
   "Failed to fetch configuration": "कॉन्फ़िगरेशन प्राप्त नहीं हो सका",
   "URL and API Key are required": "URL और API कुंजी आवश्यक हैं",
   "Invalid insecure LAN setting": "असुरक्षित LAN सेटिंग अमान्य है",
-  "Enter the Prowlarr API key again for this URL":
-    "इस URL के लिए Prowlarr API कुंजी फिर से दर्ज करें",
+  "Enter the Prowlarr API key again for this URL": "इस URL के लिए Prowlarr API कुंजी फिर से दर्ज करें",
   "Invalid or unsafe URL": "URL अमान्य या असुरक्षित है",
   "Failed to get dashboard status": "डैशबोर्ड की स्थिति प्राप्त नहीं हो सकी",
   "Failed to fetch games": "गेम प्राप्त नहीं किए जा सके",
@@ -68,8 +65,7 @@ export const API_ERROR_DETAIL_LABELS: Record<ApiErrorDetailSourceMessage, string
   "A root folder with this path already exists": "इस पथ वाला रूट फ़ोल्डर पहले से मौजूद है",
   "Path is not accessible": "इस पथ तक पहुँचना संभव नहीं है",
   "Failed to create root folder": "रूट फ़ोल्डर बनाया नहीं जा सका",
-  "Another root folder already uses this path":
-    "यह पथ पहले से किसी दूसरे रूट फ़ोल्डर में इस्तेमाल हो रहा है",
+  "Another root folder already uses this path": "यह पथ पहले से किसी दूसरे रूट फ़ोल्डर में इस्तेमाल हो रहा है",
   "Root folder not found": "रूट फ़ोल्डर नहीं मिला",
   "Failed to update root folder": "रूट फ़ोल्डर अपडेट नहीं हो सका",
   "Failed to delete root folder": "रूट फ़ोल्डर हटाया नहीं जा सका",
@@ -119,8 +115,7 @@ export const API_ERROR_DETAIL_LABELS: Record<ApiErrorDetailSourceMessage, string
   "Failed to test downloader connection": "डाउनलोडर कनेक्शन की जाँच नहीं हो सकी",
   "Downloader ID is required": "डाउनलोडर ID आवश्यक है",
   "Real-Debrid downloader not found": "Real-Debrid डाउनलोडर नहीं मिला",
-  "Real-Debrid account linking could not be started.":
-    "Real-Debrid खाते को लिंक करना शुरू नहीं हो सका।",
+  "Real-Debrid account linking could not be started.": "Real-Debrid खाते को लिंक करना शुरू नहीं हो सका।",
   "Invalid Real-Debrid authorization session.": "Real-Debrid प्राधिकरण सत्र अमान्य है।",
   "URL and title are required": "URL और शीर्षक आवश्यक हैं",
   "Downloader is disabled": "डाउनलोडर अक्षम है",
@@ -247,8 +242,7 @@ export const API_ERROR_DETAIL_LABELS: Record<ApiErrorDetailSourceMessage, string
     "ब्राउज़िंग केवल कॉन्फ़िगर किए गए लाइब्रेरी पथों तक सीमित है",
   "No configured library path is available to browse":
     "ब्राउज़ करने के लिए कोई कॉन्फ़िगर किया गया लाइब्रेरी पथ उपलब्ध नहीं है",
-  "Invalid path: absolute host paths are not allowed":
-    "अमान्य पथ: होस्ट के पूर्ण पथों की अनुमति नहीं है",
+  "Invalid path: absolute host paths are not allowed": "अमान्य पथ: होस्ट के पूर्ण पथों की अनुमति नहीं है",
   "Invalid path: traversal detected": "अमान्य पथ: पथ ट्रैवर्सल का पता चला",
   "Steam ID is required": "Steam ID आवश्यक है",
   "Invalid Steam ID format (must be 17 digits starting with 7656)":

@@ -15,8 +15,7 @@ export const API_ERROR_DETAIL_LABELS: Record<ApiErrorDetailSourceMessage, string
   "Failed to read log file": "تعذرت قراءة ملف السجل",
   "Failed to check setup status": "تعذر التحقق من حالة الإعداد",
   "Setup already completed": "اكتمل الإعداد بالفعل",
-  "IGDB Client ID and Client Secret must be strings":
-    "يجب أن يكون معرّف عميل IGDB وسرّ العميل نصّين",
+  "IGDB Client ID and Client Secret must be strings": "يجب أن يكون معرّف عميل IGDB وسرّ العميل نصّين",
   "Both IGDB Client ID and Client Secret are required together":
     "يجب إدخال معرّف عميل IGDB وسرّ العميل معًا",
   "Setup failed. Please try again.": "فشل الإعداد. يُرجى المحاولة مرة أخرى.",
