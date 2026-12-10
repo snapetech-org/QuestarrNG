@@ -63,7 +63,7 @@ services:
               completed downloads. Add a matching entry under Settings -> Path Mappings.
 x-casaos:
   id: com.doezer.questarr
-  version: "2.2.6"
+  version: "2.2.7"
   architectures:
     - amd64
   main: questarr
