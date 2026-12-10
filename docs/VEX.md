@@ -73,9 +73,10 @@ statements still require code-path evidence and review before they are added.
 ## How the feed is generated and kept current
 
 1. **Scanning** — [`.github/workflows/vulnerability-scan.yml`](../.github/workflows/vulnerability-scan.yml)
-   runs on every push to `main`, on a weekly schedule, and on demand. It:
-   - Runs `npm audit --omit=dev --json` against the committed
-     `package-lock.json`.
+   runs on pull requests, pushes to `main`, weekly, version tags, and on
+   demand. It runs `npm audit --json` against the full committed
+   `package-lock.json` and scans source/dependency/configuration files as well
+   as the production image.
    - Builds the production Docker image and scans it with
      [Trivy](https://github.com/aquasecurity/trivy), which covers both the
      npm dependency tree and OS packages in the pinned Node.js 26 Alpine base
@@ -85,8 +86,8 @@ statements still require code-path evidence and review before they are added.
      to Trivy via `--vex` so previously-assessed `not_affected`/`fixed`
      findings are suppressed from the report instead of re-flagging on every
      run.
-   - Uploads the raw scan results (SARIF) to GitHub code scanning and as a
-     workflow artifact for maintainer review.
+   - Retains the production-image SARIF report as a workflow artifact for
+     maintainer review.
 2. **Triage** — when the scan surfaces a new CVE/GHSA not already covered by
    a statement, a maintainer assesses it:
    - If QuestarrNG's usage of the component doesn't exercise the vulnerable

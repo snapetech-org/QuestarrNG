@@ -351,7 +351,8 @@ linked file as the source of truth.
 - **SAST:** Semgrep in `.github/workflows/sast.yml` and
   `.github/workflows/semgrep-community.yml`. The current change set removes
   CodeQL workflows under the organization policy.
-- **Container image scanning:** Trivy builds a local production image in
+- **Source and container scanning:** Trivy scans dependency manifests, source,
+  and deployment configuration, then builds and scans a local production image in
   `.github/workflows/vulnerability-scan.yml` on pull requests, main pushes,
   and weekly. The release workflow also checks the exact multi-architecture
   image digest before publishing version and `latest` tags.
