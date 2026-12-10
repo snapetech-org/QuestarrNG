@@ -1,6 +1,6 @@
 # Build a small Alpine helper whose only elevated operation is correcting ownership
 # inside Home Assistant's writable /data mount.
-ARG QUESTARR_IMAGE=ghcr.io/snapetech-org/questarrng:2.2.6@sha256:e1c0b123d04f0f558e1836f876ce0a5876c29678026fe63475885c049c2bcd0b
+ARG QUESTARR_IMAGE=ghcr.io/snapetech-org/questarrng:2.2.8@sha256:110d591b66f9fe4e0ea2170067de2778f9490bae9bd3c1aaaf3f5fe730225be6
 FROM node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS data-owner-builder
 RUN apk add --no-cache build-base
 COPY fix-data-owner.c /tmp/fix-data-owner.c
