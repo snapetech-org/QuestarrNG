@@ -25,7 +25,7 @@ docker buildx imagetools inspect ghcr.io/snapetech-org/questarrng:latest --forma
 
 Scanning this SBOM (or the image directly) with a tool like Grype or Trivy
 may surface CVEs that don't actually affect Questarr — e.g. an OS package in
-the `node:26-alpine` base image that's present but never executed. Questarr
+the digest-pinned Node.js 26 Alpine base image that's present but never executed. Questarr
 publishes exploitability assessments for exactly this scenario as an
 [OpenVEX](https://github.com/openvex/spec) feed; see
 [docs/VEX.md](./VEX.md) for the format and

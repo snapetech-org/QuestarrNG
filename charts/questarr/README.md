@@ -59,7 +59,7 @@ above `1`, and uses the `Recreate` strategy so two pods never hold the volume at
 | Key                       | Default               | Description                                                        |
 | ------------------------- | --------------------- | ------------------------------------------------------------------ |
 | `questarr.port`           | `5000`                | HTTP port the server listens on (`PORT`)                           |
-| `questarr.rootless`       | `false`               | Run directly as `PUID:PGID` with a read-only root filesystem       |
+| `questarr.rootless`       | `false`               | Run directly as `PUID:PGID` without the ownership entrypoint       |
 | `questarr.puid`           | `1000`                | App UID; used directly in rootless mode or applied by entrypoint   |
 | `questarr.pgid`           | `1000`                | App GID; used directly in rootless mode or applied by entrypoint   |
 | `questarr.umask`          | `"022"`               | umask for files the app creates                                    |
@@ -199,20 +199,19 @@ memory and 2Gi ephemeral-storage limits) so the pod is schedulable under a
 OOM-killed, or set `resources: {}` to run without any.
 
 `extraEnv` is rendered before the chart-managed variables, so entries there cannot
-override `SQLITE_DB_PATH`, `PORT`, `PUID`/`PGID`, the base path, or the rootless `HOME`
-and `QUESTARR_LOG_FILE` settings — use the dedicated values for those.
+override `SQLITE_DB_PATH`, `PORT`, `PUID`/`PGID`, the base path, `QUESTARR_LOG_FILE`,
+or the rootless `HOME` setting — use the dedicated values for those.
 
 Liveness and startup probes hit `/api/health`, which stays reachable unprefixed even
 when `questarr.basePath` is set; readiness hits `/api/ready` under the base path, which
 also checks database connectivity.
 
-By default, the image entrypoint starts as root to apply `PUID`/`PGID` ownership to
-`/app/data`, then drops privileges with `su-exec` before the app runs. When rootless
-mode starts under a non-root UID, the same entrypoint applies `UMASK`, verifies that the
-data volume and existing database are writable, and skips ownership changes. The default
-`securityContext` drops all capabilities except `CHOWN`, `SETGID`, and `SETUID`, and
-disables privilege escalation. To run the application container fully unprivileged,
-set `questarr.rootless: true`:
+The default `securityContext` uses a read-only container root filesystem, mounts
+`/app/data` for persistent writes and a 64 MiB memory-backed `/tmp`, and drops all
+capabilities except `CHOWN`, `SETGID`, and `SETUID`. The image entrypoint starts as root
+to apply `PUID`/`PGID` ownership to `/app/data`, then drops privileges with `su-exec`.
+Set `questarr.rootless: true` to also run the entrypoint directly as the app UID/GID,
+without its ownership changes:
 
 ```yaml
 questarr:
@@ -221,10 +220,9 @@ questarr:
   pgid: 1000
 ```
 
-Rootless mode runs as `PUID:PGID`,
-drops every Linux capability, sets `allowPrivilegeEscalation: false`, makes the root
-filesystem read-only, and mounts a 64 MiB memory-backed `/tmp`. The data volume must
-already be writable by that UID/GID; file logs are written to `/app/data/server.log`.
+Rootless mode runs as `PUID:PGID`, drops every Linux capability, and sets
+`allowPrivilegeEscalation: false`. The data volume must already be writable by that
+UID/GID. File logs are written to `/app/data/server.log` in both modes.
 The default `fsGroup: 1000` handles the default
 `PGID`; if you choose another group, set `podSecurityContext.fsGroup` to match.
 

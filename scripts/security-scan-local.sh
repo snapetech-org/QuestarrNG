@@ -121,7 +121,10 @@ trivy_run() {
   local scanner_list
   scanner_list=${scanners[0]}
   for scanner in "${scanners[@]:1}"; do scanner_list+=",$scanner"; done
-  args+=(fs --scanners "$scanner_list" --timeout "${TRIVY_TIMEOUT:-20m}" --severity HIGH,CRITICAL --ignore-unfixed --exit-code "${TRIVY_EXIT_CODE:-0}")
+  args+=(fs --scanners "$scanner_list" --timeout "${TRIVY_TIMEOUT:-20m}" --severity HIGH,CRITICAL --exit-code "${TRIVY_EXIT_CODE:-0}")
+  # The Python inputs use project-specific names rather than the conventional
+  # requirements.txt, so tell Trivy to treat them as pip requirement files.
+  args+=(--file-patterns 'pip:requirements/.*\.txt' --file-patterns 'pip:\.github/requirements/.*\.txt')
   for dir in .git node_modules vendor target dist build coverage .venv; do args+=(--skip-dirs "$dir"); done
   if (( ci_mode )); then args+=(--config= --ignorefile= --secret-config=); fi
   if [[ "${TRIVY_OFFLINE:-0}" == 1 ]]; then args+=(--skip-db-update --skip-java-db-update --skip-check-update); fi
@@ -130,7 +133,7 @@ trivy_run() {
   if command -v trivy >/dev/null 2>&1; then
     trivy "${args[@]}" .
   elif command -v docker >/dev/null 2>&1; then
-    local image="aquasec/trivy:latest"
+    local image="${TRIVY_IMAGE:-aquasec/trivy:latest}"
     local cache_dir="${TRIVY_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/trivy}"
     mkdir -p "$cache_dir"
     if ! docker image inspect "$image" >/dev/null 2>&1; then
