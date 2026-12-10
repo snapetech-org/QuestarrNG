@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - Update the production Node.js base image to the patched 26.15.0 release and raise the declared `undici` floor to 8.14.1, addressing recent upstream security releases.
 - Run blocking Trivy source/dependency/configuration and production-image scans, including Python requirement files, on pull requests, main pushes, and weekly.
 - Default Helm deployments to a read-only container root filesystem, with writable application data and a bounded temporary mount.
+- Keep the Semgrep MCP SDK on patched version 1.30.0 in the hash-locked security toolchain.
 
 ## [2.2.6] - 2026-12-08
 
