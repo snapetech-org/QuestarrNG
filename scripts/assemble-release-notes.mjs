@@ -8,6 +8,7 @@ import {
   changedReleaseNoteFiles,
   formatCuratedNotes,
   injectCuratedNotes,
+  isRecoverableReleaseNoteValidationError,
   readReleaseNotes,
 } from "./release-notes.mjs";
 
@@ -27,6 +28,7 @@ const input = args.get("--changelog");
 const output = args.get("--output");
 const version = args.get("--version");
 const releaseDate = args.get("--date");
+const skipRecoverableInvalidFragments = args.has("--skip-recoverable-invalid-fragments");
 
 if (!previous || !head || !input || !output) {
   console.error(
@@ -52,11 +54,17 @@ if (modified.length > 0) {
 
 const { notes, errors } = readReleaseNotes(entries);
 if (errors.length > 0) {
-  console.error("Release-note validation failed:");
-  for (const error of errors) {
-    console.error(`- ${error}`);
+  const unrecoverableErrors = errors.filter(
+    (error) => !isRecoverableReleaseNoteValidationError(error)
+  );
+  if (!skipRecoverableInvalidFragments || unrecoverableErrors.length > 0) {
+    console.error("Release-note validation failed:");
+    for (const error of unrecoverableErrors.length > 0 ? unrecoverableErrors : errors) {
+      console.error(`- ${error}`);
+    }
+    process.exit(1);
   }
-  process.exit(1);
+  console.warn(`Skipped ${errors.length} known invalid release-note fragment(s) during recovery.`);
 }
 
 const changelog = fs.readFileSync(input, "utf8");

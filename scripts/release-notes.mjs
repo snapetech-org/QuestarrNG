@@ -135,6 +135,13 @@ export function parseReleaseNote(file, content) {
   };
 }
 
+export function isRecoverableReleaseNoteValidationError(error) {
+  return (
+    /: area must be a 2-32 character lowercase slug/u.test(error) ||
+    /: body must be 30-400 characters and describe the user impact$/u.test(error)
+  );
+}
+
 export function changedReleaseNoteFiles(base, head, cwd = process.cwd()) {
   const output = execFileSync(
     "git",

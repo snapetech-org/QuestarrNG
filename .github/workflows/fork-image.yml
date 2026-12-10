@@ -939,6 +939,9 @@ jobs:
           } && ! {
             grep -Fq 'Release-note validation failed:' release-failure.log &&
             grep -Eq 'release-notes/[^:]+: area must be a 2-32 character lowercase slug' release-failure.log
+          } && ! {
+            grep -Fq 'Release-note validation failed:' release-failure.log &&
+            grep -Eq 'release-notes/[^:]+: body must be 30-400 characters and describe the user impact' release-failure.log
           }; then
             echo "The previous $TAG release-note failure does not match a supported recovery case." >&2
             exit 1
@@ -1074,6 +1077,7 @@ jobs:
             --head "$RELEASE_SHA" \
             --version "$VERSION" \
             --date "$RELEASE_DATE" \
+            --skip-recoverable-invalid-fragments true \
             --changelog docs/CHANGELOG.md \
             --output docs/CHANGELOG.md
           node scripts/extract-changelog.mjs "$VERSION" > release-body.md
