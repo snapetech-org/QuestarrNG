@@ -91,11 +91,11 @@ spec:
               value: {{ .Values.questarr.puid | quote }}
             - name: PGID
               value: {{ .Values.questarr.pgid | quote }}
+            - name: QUESTARR_LOG_FILE
+              value: /app/data/server.log
             {{- if .Values.questarr.rootless }}
             - name: HOME
               value: /tmp
-            - name: QUESTARR_LOG_FILE
-              value: /app/data/server.log
             {{- end }}
             - name: UMASK
               value: {{ .Values.questarr.umask | quote }}
@@ -166,10 +166,8 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /app/data
-            {{- if .Values.questarr.rootless }}
             - name: tmp
               mountPath: /tmp
-            {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -181,12 +179,10 @@ spec:
           {{- else }}
           emptyDir: {}
           {{- end }}
-        {{- if .Values.questarr.rootless }}
         - name: tmp
           emptyDir:
             medium: Memory
             sizeLimit: 64Mi
-        {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

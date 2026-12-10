@@ -3,25 +3,24 @@
   "@id": "https://github.com/snapetech-org/QuestarrNG/blob/main/security/vex/questarr.openvex.json",
   "author": "Doezer",
   "role": "Project maintainer",
-  "timestamp": "2026-10-04T11:15:00Z",
-  "version": 2,
+  "timestamp": "2026-12-10T13:59:27Z",
+  "version": 3,
   "tooling": "manual assessment, cross-referenced with npm audit and Anchore Grype/Trivy scans of the published container image",
   "statements": [
     {
       "vulnerability": {
-        "@id": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
-        "name": "GHSA-86w9-cpqp-85rv",
-        "aliases": ["CVE-2026-85393"]
+        "@id": "https://github.com/advisories/GHSA-2g46-22mc-6gwp",
+        "name": "GHSA-2g46-22mc-6gwp",
+        "aliases": ["CVE-2026-85393", "GHSA-86w9-cpqp-85rv"]
       },
-      "timestamp": "2026-10-04T11:15:00Z",
+      "timestamp": "2026-12-10T13:59:27Z",
       "products": [
         {
-          "@id": "pkg:npm/node-forge@1.4.0"
+          "@id": "pkg:npm/node-forge@1.4.4"
         }
       ],
-      "status": "not_affected",
-      "justification": "vulnerable_code_not_in_execute_path",
-      "impact_statement": "The flaw is in node-forge's RSA PKCS#1 v1.5 signature verification (publicKey.verify, reached through certificate.verify, verifyCertificateChain and csr.verify). Questarr only uses node-forge in server/ssl.ts to generate a self-signed certificate (signing, not verifying) and to parse an admin-supplied PEM certificate for its subject and expiry with certificateFromPem, which performs no signature verification. Key/certificate matching and all TLS handshakes use Node's built-in tls module. No fixed node-forge release exists yet; revisit when one is published."
+      "status": "fixed",
+      "impact_statement": "The canonical advisory GHSA-2g46-22mc-6gwp (CVE-2026-85393) affects node-forge versions through 1.4.0 and is fixed in 1.4.1. QuestarrNG ships node-forge 1.4.4, so the vulnerable RSA signature-verification implementation is no longer present. GHSA-86w9-cpqp-85rv is a withdrawn duplicate of the canonical advisory."
     }
   ]
 }
