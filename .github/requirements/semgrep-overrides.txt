@@ -1,9 +1,9 @@
-# Keep the Semgrep toolchain on the patched MCP SDK release; the scanner's
-# dependency resolver otherwise selects an affected session implementation.
+# GHSA-qx49-fqc8-xw99 / CVE-2026-115563: keep Semgrep's bundled MCP SDK on the
+# patched v1 release; the scanner's resolver otherwise selects an affected one.
 mcp==1.30.0
 # GHSA-xcq7-p3pf-p88h / CVE-2026-114603: keep the scanner's OpenTelemetry
-# packages on the patched, compatible 1.45.2 release set. Updating only
-# opentelemetry-api breaks Semgrep's pinned OTLP exporter.
+# packages on the patched, compatible 1.45.3 release set. Updating only the API
+# package breaks Semgrep's pinned OTLP exporter.
 opentelemetry-api==1.45.3
 opentelemetry-sdk==1.45.3
 opentelemetry-exporter-otlp-proto-common==1.45.3
