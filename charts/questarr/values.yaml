@@ -141,15 +141,15 @@ podSecurityContext:
   fsGroup: 1000
   fsGroupChangePolicy: OnRootMismatch
 
-# The container intentionally starts as root: entrypoint.sh applies PUID/PGID
-# to /app/data and then drops privileges via `su-exec questarr` before the app
-# runs. That needs CHOWN/SETUID/SETGID/FOWNER/DAC_OVERRIDE, and nothing else.
+# The container starts as root so entrypoint.sh can apply PUID/PGID to
+# /app/data, then drops privileges via `su-exec questarr`. The root filesystem
+# stays read-only; /app/data and the bounded /tmp emptyDir are writable mounts.
 # See the chart README for running fully non-root instead.
 securityContext:
   runAsUser: 0
   runAsNonRoot: false
   allowPrivilegeEscalation: false
-  readOnlyRootFilesystem: false
+  readOnlyRootFilesystem: true
   capabilities:
     drop:
       - ALL

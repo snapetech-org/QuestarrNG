@@ -16,7 +16,8 @@ This is distinct from two adjacent documents:
 - [`docs/SECURITY_ASSESSMENT.md`](SECURITY_ASSESSMENT.md) — a risk register
   of QuestarrNG's _own_ architectural/design risks (e.g. session handling,
   SSRF surface). VEX only covers vulnerabilities in third-party
-  dependencies (npm packages and the `node:26-alpine` base image), identified
+  dependencies (npm packages and the digest-pinned Node.js 26 Alpine base
+  image), identified
   by CVE/GHSA ID, not first-party design tradeoffs.
 
 ## Format
@@ -47,9 +48,9 @@ the published container image), with a `status` of one of:
 
 ## Current statements
 
-| Advisory                                                                 | Component          | Status                                                 | Why                                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [GHSA-86w9-cpqp-85rv](https://github.com/advisories/GHSA-86w9-cpqp-85rv) | `node-forge@1.4.0` | `not_affected` (`vulnerable_code_not_in_execute_path`) | The flaw is in RSA signature verification. `server/ssl.ts` only generates a self-signed certificate and parses PEM files with `certificateFromPem`, which verifies no signature; TLS itself runs on Node's `tls`. No patched release exists yet (2026-10-04). |
+| Advisory                                                                                  | Component          | Status  | Why                                                                                                                               |
+| ----------------------------------------------------------------------------------------- | ------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [CVE-2026-85393 / GHSA-2g46-22mc-6gwp](https://github.com/advisories/GHSA-2g46-22mc-6gwp) | `node-forge@1.4.4` | `fixed` | Patched in node-forge 1.4.1. The previously recorded GHSA-86w9-cpqp-85rv was withdrawn as a duplicate of this canonical advisory. |
 
 ## How the feed gates CI
 
@@ -77,7 +78,7 @@ statements still require code-path evidence and review before they are added.
      `package-lock.json`.
    - Builds the production Docker image and scans it with
      [Trivy](https://github.com/aquasecurity/trivy), which covers both the
-     npm dependency tree and OS packages in the `node:26-alpine` base image
+     npm dependency tree and OS packages in the pinned Node.js 26 Alpine base
      (a common source of "known but unreachable" findings, since QuestarrNG
      never invokes most Alpine base-image tooling at runtime).
    - Passes [`security/vex/questarr.openvex.json`](../security/vex/questarr.openvex.json)
@@ -126,5 +127,5 @@ Revisit this document, and add/update statements in the feed, whenever:
   upgraded, removed, or its usage in QuestarrNG changes such that the
   justification no longer holds (re-verify or flip the statement to
   `fixed`).
-- The base image (`node:26-alpine`) digest pinned in
+- The Node.js 26 Alpine base image digest pinned in
   [`Dockerfile`](../Dockerfile) is bumped.

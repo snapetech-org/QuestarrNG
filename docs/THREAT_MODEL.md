@@ -352,10 +352,12 @@ linked file as the source of truth.
   `.github/workflows/semgrep-community.yml`. The current change set removes
   CodeQL workflows under the organization policy.
 - **Container image scanning:** Trivy builds a local production image in
-  `.github/workflows/vulnerability-scan.yml` through an explicit private-JIT
-  dispatch from `main`. The release workflow checks the exact
-  multi-architecture image digest before publishing version and `latest` tags.
-  These scans do not start from main pushes or a schedule.
+  `.github/workflows/vulnerability-scan.yml` on pull requests, main pushes,
+  and weekly. The release workflow also checks the exact multi-architecture
+  image digest before publishing version and `latest` tags.
+- **Helm runtime hardening:** the default chart uses a read-only container
+  root filesystem and mounts only persistent application data and bounded
+  temporary storage as writable paths.
 - **Supply-chain scoring:** `.github/workflows/scorecard.yml` (OpenSSF Scorecard)
 - **SBOM:** [`docs/SBOM.md`](./SBOM.md) — Syft-generated, attached to Docker releases
 - **Disclosure process / access governance:** [`docs/SECURITY.md`](SECURITY.md),
