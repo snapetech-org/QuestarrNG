@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [2.2.7] - 2026-12-10
+
 ### Security
 
 - Update the production Node.js base image to the patched 26.15.0 release and raise the declared `undici` floor to 8.14.1, addressing recent upstream security releases.
