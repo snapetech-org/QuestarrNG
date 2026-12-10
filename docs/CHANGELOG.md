@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-## [2.2.7] - 2026-12-10
+## [2.2.8] - 2026-12-10
 
 ### Security
 
