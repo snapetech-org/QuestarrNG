@@ -7,9 +7,28 @@ import { describe, expect, it } from "vitest";
 
 import {
   injectCuratedNotes,
+  isRecoverableReleaseNoteValidationError,
   isReleaseNoteShipped,
   isShippedReleaseNoteChanged,
 } from "../release-notes.mjs";
+
+describe("isRecoverableReleaseNoteValidationError", () => {
+  it("allows only the release-fragment metadata and body-length failures handled by recovery", () => {
+    expect(
+      isRecoverableReleaseNoteValidationError(
+        "release-notes/example.md: body must be 30-400 characters and describe the user impact"
+      )
+    ).toBe(true);
+    expect(
+      isRecoverableReleaseNoteValidationError(
+        "release-notes/example.md: area must be a 2-32 character lowercase slug such as `bookshelf` or `release-pipeline`"
+      )
+    ).toBe(true);
+    expect(isRecoverableReleaseNoteValidationError("release-notes/example.md: action is required")).toBe(
+      false
+    );
+  });
+});
 
 describe("injectCuratedNotes", () => {
   it("finds a version heading with a release date without building a regex from the version", () => {

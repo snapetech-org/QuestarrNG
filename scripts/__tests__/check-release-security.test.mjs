@@ -108,6 +108,18 @@ describe("release security gate", () => {
     expect(verifyStep.run).toContain("arm64_image=${image}@${arm64_digest}");
   });
 
+  it("recovers a tag release when a legacy fragment only exceeds the current body limit", () => {
+    const workflow = load(readFileSync(resolve(cwd(), ".github/workflows/fork-image.yml"), "utf8"));
+    const steps = workflow.jobs["finalize-release"].steps;
+    const validation = steps.find((step) => step.id === "validate");
+    const assembly = steps.find((step) => step.name === "Assemble release body");
+
+    expect(validation.run).toContain(
+      "body must be 30-400 characters and describe the user impact"
+    );
+    expect(assembly.run).toContain("--skip-recoverable-invalid-fragments true");
+  });
+
   it("permits a clean source commit only after every required scan succeeds", () => {
     expect(securityBlockers([], [], successfulChecks())).toEqual([]);
   });
