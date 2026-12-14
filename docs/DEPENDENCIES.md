@@ -52,13 +52,16 @@ Every published Docker image ships with a generated Software Bill of Materials l
 
 Tracked here so a blocked Dependabot PR doesn't get silently re-proposed and re-investigated from scratch. Remove an entry once its update is unblocked and merged.
 
-_Reviewed 2026-10-06 against `main` at v1.9.2: the older React 19 and resolver blockers recorded against the v1.4.0 release branch are resolved._
+_Reviewed 2026-12-14 against `main` at v2.3.0, including the upstream minimatch security update._
 
 - **TypeScript 7** — remains blocked by the current TypeScript ESLint parser peer range (`typescript <6.1.0`). QuestarrNG currently uses TypeScript 6.0.3; revisit when `typescript-eslint` and `@typescript-eslint/parser` support TypeScript 7.
 
-The matcher override requires minimatch 11.0.1 or newer. The obsolete
-brace-expansion override is removed because all consumers now require a patched
-release; the re2js override is removed because it has no remaining consumer.
+The `minimatch` override now requires version 11.0.12 or newer, covering
+`readdir-glob` and addressing [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w)
+(versions 11.0.6 through 11.0.9 are affected; 11.0.10 is the first fix).
+The obsolete brace-expansion override is removed because all consumers now
+require a patched release; the re2js override is removed because it has no
+remaining consumer.
 
 The official node-forge 1.4.1 release replaces the obsolete local crypto fork.
 The retained RSA DigestInfo, valid-signature, PEM and TLS regression tests pass

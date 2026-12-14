@@ -32,6 +32,7 @@ All notable changes to this project will be documented in this file.
 ### Security
 
 - Pin the Semgrep scanner's transitive `wcmatch` dependency to patched version 11.2 in the hash-locked Python toolchain, addressing [GHSA-53pm-wgxf-c6qf](https://github.com/advisories/GHSA-53pm-wgxf-c6qf).
+- Raise the `minimatch` override to `^11.0.12` for the `readdir-glob` dependency path, fixing [GHSA-3924-r96c-gp9w](https://github.com/advisories/GHSA-3924-r96c-gp9w) based on upstream [PR #1552](https://github.com/Doezer/Questarr/pull/1552), contributed by [@Doezer](https://github.com/Doezer). QuestarrNG independently adapted this dependency fix for its own override layout.
 
 ## [2.2.8] - 2026-12-10
 
