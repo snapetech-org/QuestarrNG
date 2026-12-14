@@ -1817,7 +1817,7 @@ export default function SettingsPage() {
                             <InterfaceText source="Download automatically" />
                           </SelectItem>
                           <SelectItem value="off">
-                            <InterfaceText source="Off" />
+                            <InterfaceText source="interface.off_0dc6b4aa" />
                           </SelectItem>
                         </SelectContent>
                       </Select>

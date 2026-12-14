@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Use the localized catalog key for the upgrade-policy “Off” option so localization validation passes and translated settings remain available.
 - Stop marking qualified hotfix and pre-release releases as possibly newer when the installed game is already past their base version. This fix was contributed to upstream Questarr by [@MrHoroX](https://github.com/MrHoroX) in [PR #1550](https://github.com/Doezer/Questarr/pull/1550); QuestarrNG independently adapted it while preserving its existing version parsing and property-based checks.
 - Preserve fork defaults when migrating upstream SQLite settings whose new columns do not exist in older QuestarrNG databases.
 - Bound and scope Real-Debrid provider-regex processing to avoid unbounded regular-expression inputs.
