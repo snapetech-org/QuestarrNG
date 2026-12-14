@@ -274,6 +274,7 @@ export const sanitizeGameId = [
     .matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
     .withMessage("Invalid game ID format"),
 ];
+export const sanitizeGameIdParam = sanitizeGameId;
 
 // Sanitization rules for root folder ID parameters
 export const sanitizeRootFolderId = [
@@ -304,6 +305,14 @@ export const sanitizeMilestoneId = [
 
 export const sanitizeScreenshotId = [
   param("screenshotId").trim().matches(UUID_PATTERN).withMessage("Invalid screenshot ID format"),
+];
+
+export const sanitizeCollectionId = [
+  param("collectionId").trim().matches(UUID_PATTERN).withMessage("Invalid collection ID format"),
+];
+
+export const sanitizePlaySessionId = [
+  param("sessionId").trim().matches(UUID_PATTERN).withMessage("Invalid play session ID format"),
 ];
 
 // Sanitization rules for IGDB ID parameters

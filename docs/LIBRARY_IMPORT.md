@@ -11,15 +11,81 @@ Enable **Post-Processing**, choose a **Library Root**, and save your changes.
 QuestarrNG must be able to read the download source and write to the library root.
 In Docker, mount both locations and use their paths inside the container.
 
-| Setting                           | Behavior                                                                                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Transfer Mode                     | Move removes the source as files transfer; Copy leaves it intact. Hardlink preserves the source for seeding and falls back to copying when unsupported. |
-| Auto-Unpack Archives              | Extract ZIP, RAR, and 7z downloads for import. Password-protected archives require manual input.                                                        |
-| Overwrite Existing Files          | Allow replacement of existing destination files. Keep disabled to protect existing files.                                                               |
-| Auto-delete source after import   | After a successful copy or move import, remove the download from the client and delete source files.                                                    |
-| Sort add-on files into subfolders | Organize detected DLC, updates, and extras in `dlc/`, `update/`, and `extra/` for directory imports.                                                    |
-| Rename Pattern                    | Use `{Title}`, `{Region}`, `{Platform}`, and `{Year}` to name the destination.                                                                          |
-| Platform Filter                   | Use **Settings → Appearance → Platforms** to limit eligible platforms; an empty list allows all platforms.                                              |
+| Setting                           | Behavior                                                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transfer Mode                     | Move removes the source as files transfer; Copy leaves it intact. Hardlink preserves the source for seeding and falls back to copying when unsupported.                                                                                                                                                                                                                          |
+| Auto-Unpack Archives              | Extract ZIP, RAR, and 7z downloads for import. Password-protected archives require manual input.                                                                                                                                                                                                                                                                                 |
+| Overwrite Existing Files          | Allow replacement of existing destination files. Keep disabled to protect existing files.                                                                                                                                                                                                                                                                                        |
+| Previous version after an upgrade | What happens to a game's files already in the library when a new full release of it is imported: kept (default), moved to `.questarr-replaced` in the library root, or deleted. The old version is only touched after a successful import.                                                                                                                                       |
+| Folder for single-file releases   | Put a release that is a single file in its own folder named like the game, next to where the pattern places it, so every game has a folder. On by default; switch it off to keep the file directly in the folder the pattern names.                                                                                                                                              |
+| Updates and DLC in subfolders     | Put a release recognized as an update or DLC in `update/` or `dlc/` inside the game's folder, the layout RomM reads. A pack that also contains the base game stays in the game folder, and games already imported are not moved. A second update joins the existing folder without replacing a file, except with auto-unpack on, where it waits for your review. Off by default. |
+| Auto-delete source after import   | After a successful copy or move import, remove the download from the client and delete source files.                                                                                                                                                                                                                                                                             |
+| Sort add-on files into subfolders | Organize detected DLC, updates, and extras in `dlc/`, `update/`, and `extra/` for directory imports.                                                                                                                                                                                                                                                                             |
+| Naming Pattern                    | Sets the path of the game folder, or the file of a single-file release, under the library root (include `{Platform}/` for a platform folder). See [Naming pattern](#naming-pattern).                                                                                                                                                                                             |
+| Platform Filter                   | Use **Settings → General → Platforms** to limit eligible platforms; an empty list allows all platforms.                                                                                                                                                                                                                                                                          |
+
+### Naming pattern
+
+The **Naming Pattern** is the path of each imported game under the Library
+Root: `<Library Root>/<pattern>`. Folders are separated with `/`, and the last
+part names the game. Directory releases get a folder with that name.
+Single-file releases get a file with that name plus the original extension.
+Nothing is added implicitly: a platform folder only exists when the pattern
+contains `{Platform}/`, as the default does (`{Platform}/{Title} ({Region})`
+gives `<Library Root>/PC/Example Game`).
+
+See [Platform Naming and Rename Patterns](PLATFORM_NAMING.md) for the complete
+platform key and folder list, all rename-pattern tokens, and examples.
+
+| Token          | Value                                                        |
+| -------------- | ------------------------------------------------------------ |
+| `{Title}`      | Game title                                                   |
+| `{TitleThe}`   | Title with a leading "The" moved to the end (`Witcher, The`) |
+| `{Year}`       | Release year                                                 |
+| `{Platform}`   | Platform name, as used for the platform folder               |
+| `{Version}`    | Version parsed from the release name                         |
+| `{Group}`      | Release group parsed from the release name                   |
+| `{Source}`     | Store or DRM parsed from the release name (GOG, Steam, ...)  |
+| `{IgdbId}`     | IGDB ID of the game                                          |
+| `{SteamAppId}` | Steam App ID of the game                                     |
+| `{Region}`     | Reserved. Always empty for now.                              |
+
+Token names are case-insensitive. For example, `{Title} ({Year}) [{Group}]`
+renders `The Example Quest (2021) [GROUP]`.
+
+Questarr cleans up the rendered name before using it:
+
+- Empty tokens are dropped together with brackets that only held empty tokens
+  and orphan separators. `{Title} ({Year})` renders `Doom` when the year is
+  unknown.
+- Characters that file systems refuse (`< > : " / \ | ? *` and control
+  characters) become `_`.
+- Names matching Windows reserved device names, such as `CON` or `LPT1`, get a
+  `_` prefix.
+- Names are capped at 200 bytes (UTF-8) and trailing dots and spaces are removed.
+- If nothing usable remains, Questarr falls back to the sanitized game title.
+
+The default pattern is `{Platform}/{Title} ({Region})`. Because `{Region}` is
+always empty, the last part renders as the plain title. Installs that used the
+old implicit platform folder were migrated by prefixing `{Platform}/` to their
+pattern, so their imports land in the same folders as before. A pattern can
+have up to 4 parts in total, the game name included, and up to 256 characters.
+
+In **Settings → Import**, the pattern editor offers:
+
+- **Token chips** that insert a token at the cursor.
+- **Presets**: `{Platform}/{Title} ({Region})`, `{Platform}/{Title}`,
+  `{Platform}/{Title} ({Year})`, `{Platform}/{Title} ({Year}) [{Group}]`,
+  `{Platform}/{TitleThe}`, and the flat `{Title} ({Year})` without a platform
+  folder.
+- **Inline validation**. Unknown tokens, backslashes, `..`, empty, leading,
+  trailing or doubled slashes, control characters, more than 4 parts, empty
+  patterns, and unbalanced braces show an error and disable **Save**.
+- **Live preview** of a sample game, followed by the full destination paths for
+  up to five games from your library and a sample release.
+
+The pattern applies to new imports only. Questarr does not rename folders or
+files that were already imported.
 
 ### Path mappings and security
 
@@ -31,8 +97,32 @@ refer to the same mounted files.
 The **Security & Scanning** subtab optionally enables VirusTotal hash checks and/or ClamAV
 scanning before unpacking or transferring files. Configure each provider and use
 its connection test. A detection quarantines the download and produces a Security
-Alert instead of importing it. See [SECRETS.md](SECRETS.md) for archive limits and
+Alert instead of importing it. The extracted folder is scanned too, because ClamAV cannot look inside RAR volumes split across files. A detection moves the extracted folder to quarantine (if the target folder already held the detected file and the new files are clean, they are put back and the import goes to manual review). An incomplete scan completes the import with a warning notification. See [SECRETS.md](SECRETS.md) for archive limits and
 credential handling.
+
+## RomM integration
+
+[RomM](https://romm.app) scans `<library>/roms/<platform>/...` and recognizes a
+platform from the folder name. The **RomM** card in **Settings → Import** lets
+Questarr import into that layout and talk to RomM. Questarr does not ship RomM:
+you host your own instance.
+
+| Setting                           | Behavior                                                                                                                                                                                                                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RomM platform folders             | Imports go to `<library root>/<platform>/` using RomM folder names such as `snes`, `ps2` or `win`. Point the library root at RomM's `roms` folder. A platform without a known RomM name keeps its usual folder. Works without the API.                                                 |
+| Connect to the RomM API           | Needed to rescan RomM and to read its library. Enter the RomM URL and an API token created in RomM under **Profile → Client API Tokens** (read access to platforms and ROMs, plus permission to run tasks for the rescan).                                                             |
+| Rescan RomM after an import       | Queues a RomM library scan once an import finishes. A RomM outage never fails or delays an import.                                                                                                                                                                                     |
+| Mark games found in RomM as owned | Every 6 hours, wishlist games that RomM already has become owned. A ROM matches a game by IGDB ID, or by normalized title only when the ROM has no IGDB ID. A title shared by several games is never used. Nothing is created, and playing, shelved or completed games are left alone. |
+
+Use **Test connection** to check the URL and token without saving them, and
+**Sync now** to run the ownership sync on demand. The saved token is only ever
+sent to the saved URL, so changing the URL means entering the token again.
+Questarr warns when the URL uses `http://`, because the token then travels
+unencrypted. The token is encrypted at rest and never returned by the API.
+
+### Fix games in the wrong platform folder
+
+If a game sits in a RomM platform folder that none of its platforms belongs to (for example a Switch 2 game in `win/`), choose **Check library folders** in **Settings → Import → RomM**. The list shows each game with its current and expected folder. Confirm the move and Questarr moves each game and updates its path and file records. It never overwrites an existing destination folder and refuses links that lead outside your library. If the database update fails, Questarr tries to roll the move back: after a failure, check your files and the server log. A RomM rescan is requested only when the RomM API and **Rescan RomM after an import** are on. This needs **RomM platform folders** to be on.
 
 ## How completed downloads are imported
 
@@ -118,9 +208,43 @@ configuration does not delete the directory itself.
 - Progress shows queued/running/completed/failed status and matched, review, and
   error counts. Library and Discover refresh when matches are saved, including
   matches saved before a scan fails.
+- A folder already linked to a game, by an earlier scan or a manual match, is not
+  looked up on IGDB again and never returns to **Needs Review**. A rescan still
+  attaches any new files found in it.
+- Nintendo Switch dumps are recognised by the title id in the file or folder name
+  (for example `Hades [0100535012974000][v0].nsp`). Flat files match like folders do, and an
+  update or DLC joins its base game.
+- Folder names can help the match. A release year in brackets, such as
+  `Celeste (2018)` or `Portal [2007]`, is left out of the IGDB query and used to pick
+  between games of the same name. An id tag is an exact match: `{igdb-1234}` names the
+  IGDB game, `{steam-620}` a Steam app that Questarr resolves to its IGDB game
+  (round or square brackets work too). An id IGDB does not know falls back to the
+  title search.
+- The scan asks IGDB for ten candidates per folder, since a short name such as "Portal" is
+  crowded with sequels and mods. **Needs Review** lists up to ten, likeliest first, each
+  with its cover and release year.
+- A folder that stays in Needs Review is explained in the server log (search `Library scan: folder left in Needs Review`): the query sent to IGDB, how many candidates came back, and the best one with its score against the 0.85 threshold.
 - Under **Needs Review**, choose a suggested IGDB game or enter a different
-  name in **Not listed? Search IGDB by name**. Search alone does not import the
+  name in **Not listed? Search IGDB by name**. Search results are ordered by how well the
+  title matches what you typed. Search alone does not import the
   game; clicking a candidate confirms it and adds it to your library.
+- **Ignore** removes a folder from Needs Review for good, for example a Proton build
+  next to your games. Later scans skip it before listing its files, unless it is
+  already linked to a game. Ignored folders are listed under **Ignored Folders**, where
+  **Restore** brings one back and queues a rescan of its root folder. Ignore and
+  candidate matching are disabled while the other is in progress.
+
+### Import a game into the library
+
+Games found in an external root folder stay where they are. To bring one into your Library Root, choose **Import into library** on **Library Import**, pick **Copy**, **Move** or **Hardlink**, and confirm. Questarr names the folder with your [naming pattern](#naming-pattern), transfers the files, then points the game at the new location.
+
+- **Copy** is the safest and keeps the originals.
+- **Move** renames the files on the same disk. Across disks it copies, checks the copy, then removes the originals (a leftover original is logged as a warning and does not fail the import).
+- **Hardlink** copies instead when the source is on another disk or the filesystem refuses links. The preview does not warn about free space in this mode, so make sure there is room.
+
+### Automatic rescan
+
+**Auto rescan** on **Library Import** rescans all enabled root folders every hour, 6 hours, 12 hours, day or week. It is off by default, and a rescan only looks up new or unresolved folders on IGDB. The task is listed as **Library rescan** under **Activity → System Tasks**. That task checks every 15 minutes and only scans once your chosen interval has passed, so a successful check does not mean a scan ran.
 
 If a folder is inaccessible, check the mount and the service user's permissions,
 then use its health-recheck button. If IGDB search fails, the folder stays in

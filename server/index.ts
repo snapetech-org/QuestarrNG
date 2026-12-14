@@ -13,6 +13,10 @@ import { startCronJobs } from "./cron.js";
 import { setupSocketIO } from "./socket.js";
 import { createHttpsRedirect } from "./https-redirect.js";
 import { ensureDatabase } from "./migrate.js";
+import { applyPendingPostgresRestore } from "./backup/restore.js";
+import { loadClassificationSettingsWithRetry } from "./classification/settings.js";
+import { loadSteamApiKey } from "./steam-api-key.js";
+import { resumeSteamLibraryImports } from "./steam-library-jobs.js";
 import { rssService } from "./rss.js";
 import { nexusmodsClient } from "./nexusmods.js";
 import { appriseClient, readAppriseSettings } from "./apprise.js";
@@ -57,6 +61,9 @@ void (async () => {
   try {
     // Ensure database is ready before starting server
     await ensureDatabase();
+    // Apply any staged PostgreSQL restore after migrations and before services read settings.
+    await applyPendingPostgresRestore();
+
     // Migrate any legacy database-stored credential key before accepting requests.
     // This also fails startup when a shared PostgreSQL deployment lacks its common key.
     await getCredentialsEncryptionKey();
@@ -66,6 +73,10 @@ void (async () => {
         `Recovered ${recoveredSeerrOperations} interrupted SeerrNG request operation(s); requests without tracked downloads require a queue check before retry.`
       );
     }
+
+    // Do not enable automatic grabs with default classification settings if the saved
+    // settings could not be loaded; the loader retries and fails startup when necessary.
+    await loadClassificationSettingsWithRetry();
 
     // Seed default platform mappings (must run after migrations create the table)
     try {
@@ -94,6 +105,12 @@ void (async () => {
     if (dbNexusKey && dbNexusKey.length > 0) {
       nexusmodsClient.configure(dbNexusKey);
       log("NexusMods API key loaded from database");
+    }
+
+    try {
+      await loadSteamApiKey();
+    } catch (err) {
+      log("Failed to load the saved Steam API key: " + String(err));
     }
 
     // Initialize Apprise client from DB config
@@ -131,6 +148,9 @@ void (async () => {
 
     const { port, host } = config.server;
     const { ssl } = config;
+
+    // Resume persisted Steam library imports before accepting new work for the account.
+    await resumeSteamLibraryImports().catch(() => log("Could not resume Steam library imports"));
 
     // An enabled TLS listener is a startup requirement. Validate and bind HTTPS
     // before exposing HTTP so a bad certificate or occupied TLS port cannot

@@ -20,6 +20,10 @@ const { apiRequestMock, invalidateQueriesMock, toastMock, mutationState, mobileS
   })
 );
 
+vi.mock("@/hooks/use-achievement-progress", () => ({
+  useAchievementProgress: () => ({ data: undefined }),
+}));
+
 vi.mock("@tanstack/react-query", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@tanstack/react-query")>();
   return {
@@ -106,10 +110,6 @@ vi.mock("../src/components/SearchResultsBadge", () => ({
 
 vi.mock("../src/components/LazyModalFallback", () => ({
   default: ({ message }: { message: string }) => <div>{message}</div>,
-}));
-
-vi.mock("../src/components/GameDetailsModal", () => ({
-  default: ({ game }: { game: Game }) => <div>Details for {game.title}</div>,
 }));
 
 vi.mock("../src/components/GameDownloadDialog", () => ({
@@ -201,7 +201,8 @@ describe("GameCard remaining coverage", () => {
     const detailsButton = screen.getByTestId("card-game-igdb-1");
     fireEvent.click(detailsButton);
     expect(onViewDetails).toHaveBeenCalledWith("igdb-1");
-    expect(await screen.findByText("Details for Library Game")).toBeInTheDocument();
+    // Once added to the library, the card opens the library game, not the Discover entry.
+    expect(window.location.pathname).toBe("/games/library-1");
 
     const content = screen.getByTestId("text-title-igdb-1").parentElement;
     expect(content).toBeTruthy();

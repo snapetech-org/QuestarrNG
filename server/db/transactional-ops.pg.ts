@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { count, eq, sql } from "drizzle-orm";
+import { count, eq, inArray, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { db as appDb } from "../db.js";
 import * as pgSchema from "../../shared/schema.pg.js";
@@ -20,6 +20,8 @@ import type {
   User,
 } from "../../shared/schema.js";
 import type { SyncIndexersResult } from "./transactional-ops.js";
+import type { ExpectedPlaySession, PlaySessionReplacement } from "./transactional-ops.js";
+import type { GamePlaySession } from "../../shared/schema.js";
 
 /**
  * Postgres implementations.
@@ -33,8 +35,37 @@ import type { SyncIndexersResult } from "./transactional-ops.js";
  * Postgres tables and their real types directly instead of the app-wide
  * SQLite-shaped view of the schema.
  */
-const { apiKeys, games, indexers, platformMappings, systemConfig, users } = pgSchema;
+const { apiKeys, games, indexers, platformMappings, systemConfig, users, gamePlaySessions } = pgSchema;
 const db = appDb as unknown as NodePgDatabase<typeof pgSchema>;
+
+export async function replaceGamePlaySessions(
+  userId: string,
+  gameId: string,
+  expected: ExpectedPlaySession[],
+  replacements: PlaySessionReplacement[]
+): Promise<GamePlaySession[] | undefined> {
+  const unique = [...new Map(expected.map((item) => [item.id, item])).values()];
+  return db.transaction(async (tx) => {
+    const rows = unique.length
+      ? await tx.select().from(gamePlaySessions).where(inArray(gamePlaySessions.id, unique.map((item) => item.id)))
+      : [];
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const valid = unique.every((item) => {
+      const row = byId.get(item.id);
+      return row?.gameId === gameId && row.userId === userId &&
+        (row.source === "manual" || row.source === "timer") && row.endedAt !== null &&
+        row.startedAt.getTime() === item.startedAt.getTime() &&
+        row.endedAt.getTime() === item.endedAt.getTime();
+    });
+    if (!valid) return undefined;
+    if (unique.length) await tx.delete(gamePlaySessions).where(inArray(gamePlaySessions.id, unique.map((item) => item.id)));
+    if (!replacements.length) return [];
+    return tx.insert(gamePlaySessions).values(replacements.map((item) => ({
+      id: randomUUID(), gameId, userId, startedAt: item.startedAt, endedAt: item.endedAt,
+      source: item.source, createdAt: new Date(),
+    }))).returning();
+  });
+}
 
 export async function seedPlatformMappingsIfEmpty(
   mappings: InsertPlatformMapping[]

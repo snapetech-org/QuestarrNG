@@ -17,6 +17,10 @@ RUN apk update && apk upgrade --no-cache && \
 COPY package*.json ./
 RUN npm ci --ignore-scripts
 
+# Prune in its own stage so the runtime image does not carry development packages.
+FROM base AS prod-deps
+RUN npm prune --omit=dev
+
 # Build RAR extraction support from RARLAB's pinned UnRAR 7.23 source. Building it for the
 # target platform keeps both linux/amd64 and linux/arm64 images native; the x64-only
 # prebuilt archive cannot run in the ARM64 image used by Apple Silicon and Raspberry Pi.
@@ -77,15 +81,11 @@ COPY --from=unrar-builder /usr/local/bin/unrar /usr/local/bin/unrar
 COPY --from=unrar-builder /usr/share/licenses/questarr/UNRAR-LICENSE.txt /usr/share/licenses/questarr/UNRAR-LICENSE.txt
 
 # Reuse node_modules from base and prune dev dependencies (avoids a second npm ci)
-COPY --from=base /app/node_modules ./node_modules
+COPY --from=prod-deps /app/node_modules ./node_modules
 COPY package*.json ./
 
-# Once pruned, the base image's global npm CLI (with its own bundled node_modules, e.g.
-# tar, ip-address, brace-expansion) isn't needed at runtime: CMD below execs node
-# directly. Removing it drops those bundled copies from the shipped image instead of
-# carrying whatever versions happened to be vendored into this Node release's npm.
-RUN npm prune --omit=dev && \
-    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+# CMD invokes node directly, so the global npm CLI is not needed at runtime.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
       /usr/local/bin/corepack /usr/local/lib/node_modules/corepack
 
 # Copy necessary files from build stage
@@ -101,7 +101,7 @@ COPY --from=builder /app/package.json ./
 RUN groupmod -n questarr node && \
     usermod -l questarr node && \
     mkdir -p /app/data /home/questarr && \
-    chown -R questarr:questarr /app /home/questarr
+    chown questarr:questarr /app /app/data /home/questarr
 
 # Copy and set up entrypoint script
 COPY entrypoint.sh /entrypoint.sh

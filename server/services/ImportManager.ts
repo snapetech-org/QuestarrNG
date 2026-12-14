@@ -40,6 +40,8 @@ import { extractHostnameFromUrl } from "../url-utils.js";
 import { isSensitivePath, assertWithinRoots } from "../path-security.js";
 import { notifyUser } from "../socket.js";
 import { resolveRommPlatformDir } from "./RommRouting.js";
+import { ROMM_SLUG_BY_IGDB_PLATFORM_ID } from "../../shared/romm-platforms.js";
+import { isRommPlatformFoldersEnabled } from "../romm.js";
 import { recordVersionFromCompletedDownload } from "../game-version.js";
 import { resolvePrefs } from "../notification-prefs.js";
 import { appriseClient } from "../apprise.js";
@@ -149,6 +151,7 @@ export class ImportManager {
   // is the only way to tell an import that is still running from one that a
   // restart cut short.
   private readonly importsInFlight = new Set<string>();
+  private readonly gameImportQueues = new Map<string, Promise<void>>();
 
   // Optional and defaulted (rather than required) so existing call sites — and
   // the many unit tests that construct an ImportManager directly — don't all
@@ -190,6 +193,40 @@ export class ImportManager {
       if (platformId !== undefined) return platformId;
     }
     return undefined;
+  }
+
+  getGamePlatformIds(game: { platforms?: unknown }): number[] {
+    if (!Array.isArray(game.platforms)) return [];
+    return game.platforms.map((platform) => this.extractPlatformIdFromElement(platform))
+      .filter((id): id is number => id !== undefined);
+  }
+
+  async resolveLibraryPlatformFolder(
+    game: { platforms?: unknown; targetPlatformId?: number | null },
+    allowedPlatformIds: number[]
+  ): Promise<string> {
+    const ids = [game.targetPlatformId, ...this.getGamePlatformIds(game).filter((id) => allowedPlatformIds.length === 0 || allowedPlatformIds.includes(id))]
+      .filter((id): id is number => typeof id === "number");
+    if (await isRommPlatformFoldersEnabled()) {
+      for (const id of [...ids, ...this.getGamePlatformIds(game)]) {
+        const slug = ROMM_SLUG_BY_IGDB_PLATFORM_ID[id];
+        if (slug) return slug;
+      }
+    }
+    return this.resolvePlatformFolderName("", game);
+  }
+
+  async acquireGameLock(gameId: string): Promise<() => void> {
+    const previous = this.gameImportQueues.get(gameId) ?? Promise.resolve();
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    const tail = previous.then(() => held);
+    this.gameImportQueues.set(gameId, tail);
+    await previous;
+    return () => {
+      release();
+      if (this.gameImportQueues.get(gameId) === tail) this.gameImportQueues.delete(gameId);
+    };
   }
 
   private async getRommPlatformSlug(

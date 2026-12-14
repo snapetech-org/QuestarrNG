@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   insertApiKeySchema,
   insertDownloaderSchema,
+  collectionRulesSchema,
   insertGameSchema,
   insertIndexerSchema,
   updateGameTargetPlatformSchema,
@@ -50,6 +51,25 @@ describe("insertGameSchema", () => {
         }),
       ])
     );
+  });
+});
+
+describe("game modes validation", () => {
+  it("accepts a string array, null and omission for insertGameSchema.gameModes", () => {
+    for (const gameModes of [["Single player", "Co-operative"], null, undefined]) {
+      expect(insertGameSchema.safeParse({ title: "Hades", gameModes }).success).toBe(true);
+    }
+  });
+
+  it.each([[{}], ["Multiplayer"], [[1, 2]], [[""]]])(
+    "rejects malformed insertGameSchema.gameModes %j",
+    (gameModes) => {
+      expect(insertGameSchema.safeParse({ title: "Hades", gameModes }).success).toBe(false);
+    }
+  );
+
+  it("accepts gameModes in collection rules", () => {
+    expect(collectionRulesSchema.safeParse({ gameModes: ["Multiplayer"] }).success).toBe(true);
   });
 });
 
@@ -286,5 +306,15 @@ describe("insertApiKeySchema", () => {
 
     expect(result.success).toBe(true);
     expect(result.data?.name).toBe("Playnite on the living room PC");
+  });
+});
+
+describe("resolveUpgradePolicy", () => {
+  it("prefers the game override, then the account default, then notify", async () => {
+    const { resolveUpgradePolicy } = await import("../schema");
+    expect(resolveUpgradePolicy("off", "notify")).toBe("off");
+    expect(resolveUpgradePolicy(null, "off")).toBe("off");
+    expect(resolveUpgradePolicy(null, null)).toBe("notify");
+    expect(resolveUpgradePolicy("bogus", "off")).toBe("off");
   });
 });

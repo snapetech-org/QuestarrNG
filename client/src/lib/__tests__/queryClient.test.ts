@@ -67,6 +67,17 @@ describe("queryClient utilities", () => {
     expect(headers.has("Authorization")).toBe(false);
   });
 
+  it("apiRequest forwards an abort signal to fetch", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response("{}", { status: 200 }));
+    const controller = new AbortController();
+
+    await apiRequest("GET", "/api/test", undefined, controller.signal);
+
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
+  });
+
   it("apiFetch clones Headers inputs before adding authorization", async () => {
     setBearerToken("jwt-token");
 
@@ -229,6 +240,18 @@ describe("queryClient utilities", () => {
     expect(url).toBe("/api/games/1");
     expect(init?.credentials).toBe("include");
     expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer jwt-token");
+  });
+
+  it("getQueryFn forwards the query abort signal to fetch", async () => {
+    const response = new Response(JSON.stringify({ items: [] }), { status: 200 });
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(response);
+    const controller = new AbortController();
+
+    const queryFn = getQueryFn<{ items: unknown[] }>({ on401: "throw" });
+    await queryFn({ queryKey: ["/api/search?query=test"], signal: controller.signal } as never);
+
+    const [, init] = fetchMock.mock.calls[0]!;
+    expect(init?.signal).toBe(controller.signal);
   });
 
   it("queryClient default options disable retries and refetching", () => {

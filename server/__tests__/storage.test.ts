@@ -1362,6 +1362,15 @@ describe("Import And Mapping Helpers", () => {
     );
   });
 
+  it("should persist the upgrade replace mode in import config", async () => {
+    const user = await storage.createUser({ username: "replace-user", passwordHash: "hash" });
+    await storage.createUserSettings({ userId: user.id, upgradeReplaceMode: "archive" });
+
+    await expect(storage.getImportConfig(user.id)).resolves.toEqual(
+      expect.objectContaining({ upgradeReplaceMode: "archive" })
+    );
+  });
+
   it("clears game-file download references when removing a download", async () => {
     const game = await storage.addGame({
       title: "Download game",
@@ -1405,7 +1414,7 @@ describe("Import And Mapping Helpers", () => {
     expect(importConfig).toEqual({
       enablePostProcessing: false,
       autoUnpack: false,
-      renamePattern: "{Title} ({Region})",
+      renamePattern: "{Platform}/{Title} ({Region})",
       overwriteExisting: false,
       transferMode: "hardlink",
       importPlatformIds: [],
@@ -1414,6 +1423,9 @@ describe("Import And Mapping Helpers", () => {
       libraryRoot: "/data",
       autoDeleteAfterImport: false,
       sortExtras: false,
+      upgradeReplaceMode: "off",
+      folderForSingleFiles: true,
+      addonSubfolders: false,
     });
   });
 
@@ -1470,6 +1482,28 @@ describe("Import And Mapping Helpers", () => {
 
     const all = await storage.getPlatformMappings();
     expect(all).toHaveLength(2);
+  });
+
+  it("should list only recent failed usenet downloads with a real client id", async () => {
+    const add = (hash: string, status: string, downloadType: string) =>
+      storage.addGameDownload({
+        gameId: "game-1",
+        downloaderId: "dl-1",
+        downloadHash: hash,
+        downloadTitle: hash,
+        status,
+        downloadType,
+      });
+
+    const wanted = await add("100", "failed", "usenet");
+    await add("101", "downloading", "usenet");
+    await add("102", "failed", "torrent");
+    await add("questarr-add-abc", "failed", "usenet");
+
+    const rows = await storage.getRecentFailedUsenetDownloads(
+      new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
+    );
+    expect(rows.map((r) => r.id)).toEqual([wanted.id]);
   });
 
   it("should expose getGameDownload and filter active downloads", async () => {

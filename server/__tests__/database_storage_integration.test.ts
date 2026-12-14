@@ -136,6 +136,31 @@ describe("DatabaseStorage Integration", () => {
     expect(emptyFilterGames).toHaveLength(3);
   });
 
+  it("addGame persists gameModes through the real migrations and leaves them null when absent", async () => {
+    const userId = randomUUID();
+    await db.insert(users).values({ id: userId, username: "modes_user", passwordHash: "hash" });
+
+    const withModes = await storage.addGame({
+      title: "Co-op Game",
+      status: "wanted",
+      userId,
+      hidden: false,
+      gameModes: ["Single player", "Co-operative"],
+    });
+    const withoutModes = await storage.addGame({
+      title: "Legacy Game",
+      status: "wanted",
+      userId,
+      hidden: false,
+    });
+
+    expect((await storage.getGame(withModes.id))?.gameModes).toEqual([
+      "Single player",
+      "Co-operative",
+    ]);
+    expect((await storage.getGame(withoutModes.id))?.gameModes).toBeNull();
+  });
+
   it("getDownloadSummaryByGame should aggregate downloads in the database layer", async () => {
     // Insert required parent records to satisfy FK constraints
     const userId = randomUUID();
@@ -417,7 +442,17 @@ describe("DatabaseStorage Integration", () => {
       await storage.touchRootFolderScanned(folder.id);
       expect((await storage.getRootFolder(folder.id))?.lastScannedAt).toBeInstanceOf(Date);
 
+      const ignored = await storage.addIgnoredScanFolder(folder.id, "Proton 9.0");
+      expect((await storage.addIgnoredScanFolder(folder.id, "Proton 9.0")).id).toBe(ignored.id);
+      expect(await storage.getIgnoredScanFolders(folder.id)).toHaveLength(1);
+      expect(await storage.getIgnoredScanFolders(disabled.id)).toHaveLength(0);
+      expect((await storage.removeIgnoredScanFolder(ignored.id))?.folderName).toBe("Proton 9.0");
+      expect(await storage.getIgnoredScanFolders()).toHaveLength(0);
+
+      await storage.addIgnoredScanFolder(folder.id, "Steam Linux Runtime");
       expect(await storage.removeRootFolder(folder.id)).toBe(true);
+      // The ignore list goes away with its root folder.
+      expect(await storage.getIgnoredScanFolders()).toHaveLength(0);
       expect(await storage.getRootFolder(folder.id)).toBeUndefined();
       expect(await storage.removeRootFolder(folder.id)).toBe(false);
     });

@@ -25,10 +25,11 @@ export function resolveArchivePassword(
   requestPassword: string | undefined,
   settings: string | null | undefined,
   baseUrl: string,
-  downloaderTypeLabel: string
+  downloaderTypeLabel: string,
+  allowInsecureLan = false
 ): { password?: string | undefined; error?: string; errorI18n?: ServiceMessageDescriptor } {
   const password = requestPassword || getArchivePasswordSetting(settings);
-  if (password && !baseUrl.startsWith("https://")) {
+  if (password && !allowInsecureLan && !baseUrl.startsWith("https://")) {
     const { message, ...errorI18n } = serviceMessage("service.archive_password_https", {
       client: downloaderTypeLabel,
     });

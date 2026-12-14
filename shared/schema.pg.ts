@@ -12,12 +12,21 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 import type {
+  ApiKeyScope,
+  WebhookEventType,
+  IntegrationRequestProvider,
+  IntegrationRequestStatus,
+  SeerrngArchitecture,
+  SeerrngOperatingSystem,
+  CollectionRules,
+  DownloadEventType,
   GameExpansion,
   GameFileCategory,
   ImportTaskItemResult,
   ImportTaskStatus,
   ImportTaskType,
 } from "./schema.js";
+import type { FormatSpec, ReleaseProfile } from "./release-scoring.js";
 
 /**
  * Postgres mirror of shared/schema.ts.
@@ -102,6 +111,7 @@ export const userSettings = pgTable("user_settings", {
   xrelSceneReleases: boolean("xrel_scene_releases").notNull().default(true),
   xrelP2pReleases: boolean("xrel_p2p_releases").notNull().default(false),
   autoSearchUnreleased: boolean("auto_search_unreleased").notNull().default(false),
+  upgradePolicy: text("upgrade_policy").notNull().default("notify"),
   steamSyncFailures: integer("steam_sync_failures").notNull().default(0),
   steamSyncEnabled: boolean("steam_sync_enabled").notNull().default(false),
   steamSyncIntervalHours: integer("steam_sync_interval_hours").notNull().default(24),
@@ -119,7 +129,7 @@ export const userSettings = pgTable("user_settings", {
   // Import Engine Settings
   enablePostProcessing: boolean("enable_post_processing").notNull().default(false),
   autoUnpack: boolean("auto_unpack").notNull().default(false),
-  renamePattern: text("rename_pattern").notNull().default("{Title} ({Region})"),
+  renamePattern: text("rename_pattern").notNull().default("{Platform}/{Title} ({Region})"),
   overwriteExisting: boolean("overwrite_existing").notNull().default(false),
   transferMode: text("transfer_mode").notNull().default("hardlink"),
   importPlatformIds: jsonb("import_platform_ids").$type<number[]>().default([]),
@@ -128,9 +138,17 @@ export const userSettings = pgTable("user_settings", {
   libraryRoot: text("library_root").notNull().default("/data"),
   autoDeleteAfterImport: boolean("auto_delete_after_import").notNull().default(false),
   sortExtras: boolean("sort_extras").notNull().default(false),
+  // What happens to the version already in the library when a new one is imported:
+  // "off" (kept), "archive" (moved to .questarr-replaced) or "delete".
+  upgradeReplaceMode: text("upgrade_replace_mode").notNull().default("off"),
+  // A release that is a single file lands in a folder named like the game, as multi-file
+  // releases do, instead of directly in the platform folder.
+  folderForSingleFiles: boolean("folder_for_single_files").notNull().default(true),
+  addonSubfolders: boolean("addon_subfolders").notNull().default(false),
   // Telemetry: opt-in, off by default. When enabled, automatically-detected server
   // errors are sent as a diagnostic report without prompting (see server/error-telemetry.ts).
   telemetryEnabled: boolean("telemetry_enabled").notNull().default(false),
+  questsEnabled: boolean("quests_enabled").notNull().default(true),
   updatedAt: timestampMs("updated_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
 });
 
@@ -170,7 +188,10 @@ export const games = pgTable("games", {
   publishers: jsonb("publishers").$type<string[]>(),
   developers: jsonb("developers").$type<string[]>(),
   screenshots: jsonb("screenshots").$type<string[]>(),
-  source: text("source").default("manual"), // "manual" | "steam" | "api"
+  gameModes: jsonb("game_modes").$type<string[]>(),
+  videos: jsonb("videos").$type<Array<{ name: string; videoId: string }>>(),
+  source: text("source").default("manual"), // "manual" | "steam" | "api" | "gog" | "epic"
+  statusSyncSource: text("status_sync_source"),
   igdbWebsites: jsonb("igdb_websites").$type<Array<{ category: number; url: string }>>(),
   expansions: jsonb("expansions").$type<GameExpansion[]>(),
   aggregatedRating: doublePrecision("aggregated_rating"),
@@ -187,6 +208,9 @@ export const games = pgTable("games", {
   userRating: doublePrecision("user_rating"),
   libraryPath: text("library_path"),
   installedVersion: text("installed_version"),
+  installedVersionSource: text("installed_version_source"),
+  upgradePolicy: text("upgrade_policy"),
+  finishBy: text("finish_by"),
   searchResultsAvailable: boolean("search_results_available").default(false).notNull(),
   searchResultsAvailableAt: timestampMs("search_results_available_at"),
   updateSearchResultsAvailable: boolean("update_search_results_available").default(false).notNull(),
@@ -212,6 +236,7 @@ export const indexers = pgTable("indexers", {
   // does not support TLS). When this flag is false and the indexer URL uses
   // HTTP, API keys are omitted from every outbound request.
   allowInsecureLan: boolean("allow_insecure_lan").notNull().default(false),
+  timeoutSeconds: integer("timeout_seconds"),
   createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
   updatedAt: timestampMs("updated_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
 });
@@ -307,6 +332,24 @@ export const releaseBlacklist = pgTable(
   (t) => [uniqueIndex("release_blacklist_game_title_idx").on(t.gameId, t.releaseTitle)]
 );
 
+export const downloadEvents = pgTable(
+  "download_events",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
+    gameTitle: text("game_title").notNull(),
+    eventType: text("event_type").notNull().$type<DownloadEventType>(),
+    releaseTitle: text("release_title").notNull(),
+    downloaderName: text("downloader_name"),
+    message: text("message"),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [index("download_events_user_created_idx").on(t.userId, t.createdAt)]
+);
+
 export const aiAutoDownloadHolds = pgTable(
   "ai_auto_download_holds",
   {
@@ -319,6 +362,107 @@ export const aiAutoDownloadHolds = pgTable(
     createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
   },
   (t) => [uniqueIndex("ai_auto_download_holds_game_title_idx").on(t.gameId, t.releaseTitle)]
+);
+
+export const releaseProfiles = pgTable("release_profiles", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+  minScore: integer("min_score").notNull().default(0),
+  protocolPreference: text("protocol_preference").notNull().default("either"),
+  requiredTerms: jsonb("required_terms").$type<string[]>().notNull().default([]),
+  ignoredTerms: jsonb("ignored_terms").$type<string[]>().notNull().default([]),
+  minSeeders: integer("min_seeders").notNull().default(0),
+  maxSizeBytes: bigint("max_size_bytes", { mode: "number" }),
+  builtInOverrides: jsonb("built_in_overrides")
+    .$type<ReleaseProfile["builtInOverrides"]>()
+    .notNull()
+    .default({}),
+  formatScores: jsonb("format_scores").$type<Record<string, number>>().notNull().default({}),
+  createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  updatedAt: timestampMs("updated_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+});
+
+export const customFormats = pgTable(
+  "custom_formats",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    specs: jsonb("specs").$type<FormatSpec[]>().notNull().default([]),
+    score: integer("score").notNull().default(0),
+    hardReject: boolean("hard_reject").notNull().default(false),
+    enabled: boolean("enabled").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+    updatedAt: timestampMs("updated_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [index("custom_formats_user_idx").on(t.userId)]
+);
+
+export const collections = pgTable(
+  "collections",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    type: text("type").notNull().default("manual"),
+    rules: jsonb("rules").$type<CollectionRules>(),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [index("collections_user_idx").on(t.userId)]
+);
+
+export const collectionGames = pgTable(
+  "collection_games",
+  {
+    id: text("id").primaryKey(),
+    collectionId: text("collection_id")
+      .notNull()
+      .references(() => collections.id, { onDelete: "cascade" }),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    addedAt: timestampMs("added_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [uniqueIndex("collection_games_collection_game_idx").on(t.collectionId, t.gameId)]
+);
+
+export const tags = pgTable(
+  "tags",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    color: text("color"),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+    updatedAt: timestampMs("updated_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [index("tags_user_idx").on(t.userId)]
+);
+
+export const gameTags = pgTable(
+  "game_tags",
+  {
+    id: text("id").primaryKey(),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    tagId: text("tag_id")
+      .notNull()
+      .references(() => tags.id, { onDelete: "cascade" }),
+    addedAt: timestampMs("added_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [uniqueIndex("game_tags_game_tag_idx").on(t.gameId, t.tagId)]
 );
 
 export const gameJournalEntries = pgTable(
@@ -335,6 +479,178 @@ export const gameJournalEntries = pgTable(
     createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
   },
   (t) => [index("game_journal_entries_game_user_idx").on(t.gameId, t.userId)]
+);
+
+export const gamePlaySessions = pgTable(
+  "game_play_sessions",
+  {
+    id: text("id").primaryKey(),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    startedAt: timestampMs("started_at").notNull(),
+    endedAt: timestampMs("ended_at"),
+    source: text("source").notNull().default("manual"),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [
+    index("game_play_sessions_game_user_idx").on(t.gameId, t.userId),
+    index("game_play_sessions_user_started_idx").on(t.userId, t.startedAt),
+    // A user has at most one running timer; the start route races without this.
+    uniqueIndex("game_play_sessions_one_running_idx")
+      .on(t.userId)
+      .where(sql`${t.endedAt} is null`),
+  ]
+);
+
+export const gameStatusEvents = pgTable(
+  "game_status_events",
+  {
+    id: text("id").primaryKey(),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    createdAt: timestampMs("created_at")
+      .notNull()
+      .default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [
+    index("game_status_events_game_idx").on(t.gameId),
+    index("game_status_events_user_created_idx").on(t.userId, t.createdAt),
+  ]
+);
+
+export const quests = pgTable(
+  "quests",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    period: text("period").notNull(),
+    periodStart: text("period_start").notNull(),
+    kind: text("kind").notNull(),
+    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
+    target: integer("target").notNull(),
+    progress: integer("progress").notNull().default(0),
+    status: text("status").notNull().default("active"),
+    completedAt: timestampMs("completed_at"),
+    createdAt: timestampMs("created_at")
+      .notNull()
+      .default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [
+    uniqueIndex("quests_user_period_kind_idx").on(t.userId, t.period, t.periodStart, t.kind),
+    index("quests_user_start_idx").on(t.userId, t.periodStart),
+  ]
+);
+
+export const gameAchievementProgress = pgTable(
+  "game_achievement_progress",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    unlocked: integer("unlocked").notNull().default(0),
+    total: integer("total").notNull().default(0),
+    rarestName: text("rarest_name"),
+    rarestPercent: doublePrecision("rarest_percent"),
+    lastUnlockedAt: timestampMs("last_unlocked_at"),
+    syncedAt: timestampMs("synced_at")
+      .notNull()
+      .default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [
+    uniqueIndex("game_achievement_progress_unique_idx").on(t.gameId, t.userId, t.provider),
+    index("game_achievement_progress_user_idx").on(t.userId),
+  ]
+);
+
+// Direct-download (DDL) jobs: a list of file-hoster links a debrid downloader fetches into local
+// staging. Progress lives on disk and in memory; this row only keeps what a restart needs to
+// resume (the links and the archive password).
+export const ddlJobs = pgTable(
+  "ddl_jobs",
+  {
+    id: text("id").primaryKey(),
+    downloaderId: text("downloader_id")
+      .notNull()
+      .references(() => downloaders.id, { onDelete: "cascade" }),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    links: jsonb("links").$type<string[]>().notNull(),
+    password: text("password"),
+    createdAt: timestampMs("created_at")
+      .notNull()
+      .default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [index("ddl_jobs_downloader_idx").on(t.downloaderId)]
+);
+
+// Bytes a debrid downloader has fetched from one file hoster on one UTC day, so a per-hoster daily
+// traffic cap can be enforced. The id is "<downloader id>|<hoster>|<YYYY-MM-DD>".
+export const ddlHosterUsage = pgTable(
+  "ddl_hoster_usage",
+  {
+    id: text("id").primaryKey(),
+    downloaderId: text("downloader_id")
+      .notNull()
+      .references(() => downloaders.id, { onDelete: "cascade" }),
+    hoster: text("hoster").notNull(),
+    day: text("day").notNull(),
+    bytes: bigint("bytes", { mode: "number" }).notNull().default(0),
+  },
+  (t) => [index("ddl_hoster_usage_downloader_idx").on(t.downloaderId)]
+);
+
+export const webhookSubscriptions = pgTable(
+  "webhook_subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    url: text("url").notNull(),
+    secret: text("secret").notNull(),
+    events: jsonb("events").$type<WebhookEventType[]>().notNull().default([]),
+    enabled: boolean("enabled").notNull().default(true),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+    updatedAt: timestampMs("updated_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [index("webhook_subscriptions_user_id_idx").on(t.userId)]
+);
+
+export const webhookDeliveries = pgTable(
+  "webhook_deliveries",
+  {
+    id: text("id").primaryKey(),
+    subscriptionId: text("subscription_id")
+      .notNull()
+      .references(() => webhookSubscriptions.id, { onDelete: "cascade" }),
+    eventId: text("event_id").notNull(),
+    eventType: text("event_type").notNull(),
+    attempt: integer("attempt").notNull().default(1),
+    statusCode: integer("status_code"),
+    error: text("error"),
+    durationMs: integer("duration_ms"),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [index("webhook_deliveries_sub_created_idx").on(t.subscriptionId, t.createdAt)]
 );
 
 export const gameMilestones = pgTable(
@@ -421,7 +737,12 @@ export const rssFeeds = pgTable("rss_feeds", {
   url: text("url").notNull(),
   type: text("type").notNull().default("custom"), // 'preset' or 'custom'
   enabled: boolean("enabled").notNull().default(true),
-  mapping: jsonb("mapping").$type<{ titleField?: string; linkField?: string }>(),
+  mapping: jsonb("mapping").$type<{
+    titleField?: string | undefined;
+    linkField?: string | undefined;
+    linksField?: string | undefined;
+  }>(),
+  extractLinks: boolean("extract_links").notNull().default(false),
   lastCheck: timestampMs("last_check"),
   status: text("status").default("ok"), // 'ok' or 'error'
   errorMessage: text("error_message"),
@@ -443,6 +764,8 @@ export const rssFeedItems = pgTable("rss_feed_items", {
   igdbGameId: integer("igdb_game_id"),
   igdbGameName: text("igdb_game_name"),
   coverUrl: text("cover_url"),
+  links: jsonb("links").$type<string[]>(),
+  magnetLink: text("magnet_link"),
   createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
 });
 
@@ -503,39 +826,6 @@ export const gameFiles = pgTable(
   ]
 );
 
-export const integrationRequests = pgTable(
-  "integration_requests",
-  {
-    id: text("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    externalRequestId: text("external_request_id").notNull(),
-    // Exact IGDB identity supplied by SeerrNG. Kept nullable for requests
-    // created by older clients that only sent a title.
-    igdbId: integer("igdb_id"),
-    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
-    downloadId: text("download_id").references(() => gameDownloads.id, { onDelete: "set null" }),
-    title: text("title").notNull(),
-    operatingSystem: text("operating_system"),
-    architecture: text("architecture"),
-    status: text("status").notNull().default("accepted"),
-    errorMessage: text("error_message"),
-    // JSON of the edition or add-ons the requester chose beyond the base game,
-    // with the progress of acquiring each (see server/wanted-content.ts).
-    selection: text("selection"),
-    attemptedAt: timestampMs("attempted_at").default(
-      sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`
-    ),
-    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
-    updatedAt: timestampMs("updated_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
-  },
-  (t) => [
-    uniqueIndex("integration_requests_user_external_id_idx").on(t.userId, t.externalRequestId),
-    index("integration_requests_game_id_idx").on(t.gameId),
-  ]
-);
-
 export const rootFolders = pgTable("root_folders", {
   id: text("id").primaryKey(),
   path: text("path").notNull().unique(),
@@ -553,6 +843,56 @@ export const rootFolders = pgTable("root_folders", {
   createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
 });
 
+export const libraryScanIgnored = pgTable(
+  "library_scan_ignored",
+  {
+    id: text("id").primaryKey(),
+    rootFolderId: text("root_folder_id")
+      .notNull()
+      .references(() => rootFolders.id, { onDelete: "cascade" }),
+    folderName: text("folder_name").notNull(),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [uniqueIndex("library_scan_ignored_root_name_idx").on(t.rootFolderId, t.folderName)]
+);
+
+export const classificationCandidates = pgTable(
+  "classification_candidates",
+  {
+    id: text("id").primaryKey(),
+    dedupeKey: text("dedupe_key").notNull(),
+    releaseName: text("release_name").notNull(),
+    gameTitle: text("game_title"),
+    platform: text("platform"),
+    sizeBytes: bigint("size_bytes", { mode: "number" }),
+    reasons: text("reasons").notNull(),
+    signals: text("signals").notNull(),
+    priority: integer("priority").notNull().default(0),
+    seenCount: integer("seen_count").notNull().default(1),
+    status: text("status").notNull().default("pending"),
+    humanLabel: text("human_label"),
+    notes: text("notes"),
+    reviewedAt: timestampMs("reviewed_at"),
+    suggestedLabel: text("suggested_label"),
+    suggestedConfidence: doublePrecision("suggested_confidence"),
+    suggestedModel: text("suggested_model"),
+    suggestedAt: timestampMs("suggested_at"),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [uniqueIndex("classification_candidates_dedupe_idx").on(t.dedupeKey)]
+);
+
+export const classificationCache = pgTable(
+  "classification_cache",
+  {
+    id: text("id").primaryKey(),
+    namespace: text("namespace").notNull(),
+    verdict: text("verdict").notNull(),
+    storedAt: timestampMs("stored_at").notNull(),
+  },
+  (t) => [index("classification_cache_stored_at_idx").on(t.storedAt)]
+);
+
 export const apiKeys = pgTable(
   "api_keys",
   {
@@ -567,9 +907,7 @@ export const apiKeys = pgTable(
     prefix: text("prefix").notNull(),
     // Existing keys keep their previous integration-wide access. New SeerrNG
     // keys can be limited to the versioned provider contract.
-    scope: text("scope", { enum: ["integration:all", "integration:seerrng"] })
-      .notNull()
-      .default("integration:all"),
+    scope: text("scope").$type<ApiKeyScope>().notNull().default("integration:all"),
     createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
     lastUsedAt: timestampMs("last_used_at"),
     expiresAt: timestampMs("expires_at"),
@@ -577,5 +915,42 @@ export const apiKeys = pgTable(
   (t) => [
     uniqueIndex("api_keys_key_hash_idx").on(t.keyHash),
     index("api_keys_user_id_idx").on(t.userId),
+  ]
+);
+
+export const integrationRequests = pgTable(
+  "integration_requests",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    provider: text("provider").$type<IntegrationRequestProvider>().notNull().default("seerrng"),
+    externalRequestId: text("external_request_id").notNull(),
+    igdbId: integer("igdb_id"),
+    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
+    title: text("title").notNull(),
+    operatingSystem: text("operating_system").$type<SeerrngOperatingSystem>(),
+    architecture: text("architecture").$type<SeerrngArchitecture>(),
+    status: text("status").$type<IntegrationRequestStatus>().notNull().default("accepted"),
+    downloadId: text("download_id").references(() => gameDownloads.id, { onDelete: "set null" }),
+    errorMessage: text("error_message"),
+    // JSON of the edition or add-ons the request app selected (contract v2.1); null for a plain game.
+    selection: text("selection"),
+    attemptedAt: timestampMs("attempted_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+    createdAt: timestampMs("created_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+    updatedAt: timestampMs("updated_at").default(sql`(EXTRACT(EPOCH FROM now()) * 1000)::bigint`),
+  },
+  (t) => [
+    uniqueIndex("integration_requests_user_provider_external_idx").on(
+      t.userId,
+      t.provider,
+      t.externalRequestId
+    ),
+    index("integration_requests_game_id_idx").on(t.gameId),
+    // One live request per game; a cancelled request keeps its gameId until a new one takes over.
+    uniqueIndex("integration_requests_live_game_idx")
+      .on(t.userId, t.provider, t.gameId)
+      .where(sql`${t.gameId} is not null and ${t.status} <> 'cancelled'`),
   ]
 );

@@ -177,6 +177,7 @@ export default function ClaimBatchModal({ open, onOpenChange }: ClaimBatchModalP
               rating: g.rating,
               aggregatedRating: g.aggregatedRating,
               screenshots: g.screenshots,
+              videos: g.videos,
               igdbWebsites: g.igdbWebsites,
             },
           };

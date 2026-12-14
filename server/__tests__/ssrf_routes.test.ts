@@ -91,10 +91,22 @@ vi.mock("../config.js", () => ({
 
 // Mock auth middleware to bypass authentication for these tests
 vi.mock("../auth.js", () => ({
+  requireScope: () => (_req: unknown, _res: unknown, next: () => void) => next(),
   hashPassword: vi.fn(),
   comparePassword: vi.fn(),
   generateToken: vi.fn(),
   authenticateToken: (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    (req as express.Request & { user: { id: string; username: string } }).user = {
+      id: "test-user-id",
+      username: "testuser",
+    };
+    next();
+  },
+  authenticateApiKeyOrToken: (
+    req: express.Request,
+    _res: express.Response,
+    next: express.NextFunction
+  ) => {
     (req as express.Request & { user: { id: string; username: string } }).user = {
       id: "test-user-id",
       username: "testuser",
@@ -263,7 +275,7 @@ describe("SSRF Vulnerability in Routes", () => {
         .send({ url, apiKey: "abc", allowInsecureLan: false });
 
       expect(response.status).toBe(400);
-      expect(response.body.error).toBe("Invalid or unsafe URL");
+      expect(response.body.error).toMatch(/^Invalid or unsafe URL: /);
       expect(storage.setSystemConfigBatch).not.toHaveBeenCalled();
       expect(storage.updateIndexer).not.toHaveBeenCalled();
       expect(prowlarrClient.getIndexers).not.toHaveBeenCalled();

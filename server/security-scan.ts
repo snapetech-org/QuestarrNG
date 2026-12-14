@@ -16,6 +16,28 @@ import { safeFetch, resolveSafeAddress, normalizeHostname } from "./ssrf.js";
 
 const securityScanLogger = logger.child({ module: "security-scan" });
 
+export async function testClamAvConnectivity(
+  host: string,
+  port: number
+): Promise<{ success: boolean; error?: string }> {
+  return new Promise((resolve) => {
+    const socket = net.createConnection({ host, port });
+    let response = "";
+    const finish = (result: { success: boolean; error?: string }) => {
+      socket.destroy();
+      resolve(result);
+    };
+    socket.setTimeout(3000, () => finish({ success: false, error: "Connection timed out" }));
+    socket.once("error", (error) => finish({ success: false, error: error.message }));
+    socket.on("data", (chunk) => {
+      response += chunk.toString("utf8");
+      if (response.includes("PONG")) finish({ success: true });
+      else if (response.length > 128) finish({ success: false, error: "Unexpected response from clamd" });
+    });
+    socket.once("connect", () => socket.write("zPING\0"));
+  });
+}
+
 const VT_LOOKUP_TIMEOUT_MS = 10_000;
 // A single absolute deadline covering connect through the final verdict —
 // deliberately not an idle timeout (like net.Socket's own setTimeout), which

@@ -1,5 +1,30 @@
 import { igdbLogger } from "./logger.js";
 import { safeFetch } from "./ssrf.js";
+import { z } from "zod";
+
+const ownedGamesResponse = z.object({
+  response: z.object({
+    game_count: z.number().int().nonnegative(),
+    games: z
+      .array(
+        z.object({
+          appid: z.number().int().positive(),
+          name: z.string().min(1).max(500),
+          // Cumulative minutes played; absent for games Steam has no playtime for.
+          playtime_forever: z.number().int().nonnegative().optional(),
+          // Unix seconds of the last time the game was played; 0 or absent when unknown.
+          rtime_last_played: z.number().int().nonnegative().optional(),
+        })
+      )
+      .max(20_000)
+      .optional(),
+  }),
+});
+
+export interface SteamOwnedGame {
+  steamAppId: number;
+  title: string;
+}
 
 /**
  * Response shape from the official IWishlistService/GetWishlist/v1 endpoint.
@@ -142,6 +167,65 @@ async function fetchGlobalAchievementPercentages(appId: number): Promise<Map<str
 }
 
 export const steamService = {
+  /** Read the linked account's public owned library through the official Web API. */
+  async getOwnedGames(apiKey: string, steamId: string): Promise<SteamOwnedGame[]> {
+    const games = await this.fetchOwnedGames(apiKey, steamId);
+    return Array.from(
+      new Map(
+        games.map((game) => [game.appid, { steamAppId: game.appid, title: game.name }])
+      ).values()
+    );
+  },
+
+  /** Cumulative minutes played per app (`playtime_forever`); games without playtime read 0. */
+  async getOwnedPlaytimes(apiKey: string, steamId: string): Promise<Map<number, number>> {
+    const games = await this.fetchOwnedGames(apiKey, steamId);
+    return new Map(games.map((game) => [game.appid, game.playtime_forever ?? 0]));
+  },
+
+  /** Cumulative minutes and last-played time per app, for the one-time history import. */
+  async getOwnedPlaytimesDetailed(
+    apiKey: string,
+    steamId: string
+  ): Promise<Map<number, { title: string; minutes: number; lastPlayedAt: Date | null }>> {
+    const games = await this.fetchOwnedGames(apiKey, steamId);
+    return new Map(
+      games.map((game) => [
+        game.appid,
+        {
+          title: game.name,
+          minutes: game.playtime_forever ?? 0,
+          lastPlayedAt: game.rtime_last_played ? new Date(game.rtime_last_played * 1000) : null,
+        },
+      ])
+    );
+  },
+
+  async fetchOwnedGames(apiKey: string, steamId: string) {
+    if (!this.validateSteamId(steamId)) throw new Error("Invalid Steam ID format");
+    const params = new URLSearchParams({
+      key: apiKey,
+      steamid: steamId,
+      include_appinfo: "true",
+      include_played_free_games: "true",
+    });
+    // Do not log the URL or upstream errors: the query string contains the API key.
+    let response: globalThis.Response;
+    try {
+      response = await safeFetch(
+        `https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?${params}`,
+        { requireHttps: true, signal: AbortSignal.timeout(15_000) }
+      );
+    } catch {
+      throw new Error("Could not reach Steam. Try again later.");
+    }
+    if (!response.ok) throw new Error(`Steam owned-library request failed (${response.status}).`);
+    const parsed = ownedGamesResponse.safeParse(await response.json().catch(() => null));
+    if (!parsed.success || (parsed.data.response.game_count > 0 && !parsed.data.response.games)) {
+      throw new Error("Steam library unavailable. Check the API key and make Game details public.");
+    }
+    return parsed.data.response.games ?? [];
+  },
   validateSteamId(id: string): boolean {
     return /^7656\d{13}$/.test(id);
   },
@@ -155,7 +239,8 @@ export const steamService = {
   async getPlayerAchievements(
     apiKey: string,
     steamId: string,
-    appId: number
+    appId: number,
+    { throwIfPrivate = false }: { throwIfPrivate?: boolean } = {}
   ): Promise<SteamAchievement[]> {
     if (!this.validateSteamId(steamId)) {
       throw new Error("Invalid Steam ID format");
@@ -187,6 +272,10 @@ export const steamService = {
         { steamId, appId, error: achievementsData.playerstats?.error },
         "Steam player achievements unavailable"
       );
+      // Steam words a private profile / Game details differently from an app without stats.
+      if (throwIfPrivate && /not public|private/i.test(achievementsData.playerstats?.error ?? "")) {
+        throw new Error("Steam achievements are private");
+      }
       return [];
     }
 

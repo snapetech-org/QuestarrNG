@@ -56,7 +56,8 @@ export type RejectionCode =
   | "max_size"
   | "below_min_score"
   | "custom_format_reject"
-  | "risky_file";
+  | "risky_file"
+  | "xrel_nuked";
 
 export interface Rejection {
   code: RejectionCode;
@@ -175,6 +176,7 @@ const releaseProfileConfigSchema = z
           "storefront_source",
           "size_mismatch",
           "risky_file",
+          "xrel_nuked",
         ]),
         z
           .object({
@@ -268,6 +270,8 @@ export function validateSavedReleaseScoringConfig(raw: unknown): boolean {
   return parseSavedReleaseScoringConfig(raw) !== null;
 }
 
+
+
 /** What the evaluation knows about the wanted game. */
 export interface ReleaseContext {
   gameTitle: string;
@@ -277,6 +281,17 @@ export interface ReleaseContext {
   platform?: string | null;
   /** Typical size of the game, when known; releases far from it lose points. */
   expectedSizeBytes?: number;
+  /** xREL releases of the game. Leave undefined when the lookup failed or is off. */
+  xrelReleases?: readonly XrelPredbEntry[];
+  /** True when the xREL lookup was wanted but failed or timed out (xrelReleases is undefined). */
+  xrelUnavailable?: boolean;
+  /**
+   * Whether IGDB lists a remake as a game of its own for this title. False means "Remake" in
+   * a release name is only a label of this game (Ocarina of Time); true means it names another
+   * game (Final Fantasy VII Remake). Leave undefined when unknown: "Remake" then counts as a
+   * different game.
+   */
+  hasOwnRemake?: boolean;
 }
 
 /** The subset of an indexer result the evaluation reads (SearchItem satisfies it). */
@@ -294,6 +309,33 @@ export interface ReleaseInput {
   aiReleaseTypeConfidence?: number | undefined;
 }
 
+/** A release xREL lists for the game (the scene/P2P PreDB), as far as scoring needs it. */
+export interface XrelPredbEntry {
+  dirname: string;
+  /** Set when the release is nuked, with the reason xREL gives. */
+  nukeReason?: string;
+  /** Size xREL lists for the release, when it gives one. */
+  sizeBytes?: number;
+  /** Where xREL lists it. Only scene releases can be nuked; absent is read as scene. */
+  source?: "scene" | "p2p";
+}
+
+/**
+ * The PreDB entries for a game. `truncated` is set when xREL's list was full, so older entries
+ * may be missing and a release absent from it is not known to be unlisted.
+ */
+export interface XrelPredbList extends Array<XrelPredbEntry> {
+  truncated?: boolean;
+}
+
+/**
+ * How a release compares with the xREL PreDB: verified (listed), nuked (listed and nuked) or
+ * not_found. "unavailable" means the lookup was wanted but failed or timed out, so nothing is
+ * known (it is not a penalty and not a confirmation). "not_found" is informational, not a
+ * penalty, because P2P and usenet releases are often missing from xREL.
+ */
+export type XrelStatus = "verified" | "nuked" | "not_found" | "unavailable";
+
 export interface ReleaseEvaluation {
   accepted: boolean;
   score: number;
@@ -306,6 +348,14 @@ export interface ReleaseEvaluation {
   matchedFormats: string[];
   /** False when the profile prefers the other protocol. Only breaks ties. */
   preferredProtocol: boolean;
+  /** Absent when no xREL data was given. */
+  xrel?: XrelStatus;
+  /** The reason xREL gives for a nuked release. */
+  xrelNukeReason?: string;
+  /** The size xREL lists for the matched release, when it gives one. */
+  xrelSizeBytes?: number;
+  /** Where the matched xREL entry is listed. A p2p entry cannot be checked for a nuke. */
+  xrelSource?: "scene" | "p2p";
 }
 
 // ---------------------------------------------------------------------------
@@ -404,6 +454,8 @@ const RELEASE_TOKENS = new Set([
   "macos",
   "osx",
   "switch",
+  "switch2",
+  "n64",
   "nsw",
   "nsp",
   "xci",
@@ -477,7 +529,16 @@ const RELEASE_TOKENS = new Set([
   "scene",
 ]);
 
-const METADATA_TOKENS = new Set([...EDITION_TOKENS, ...CONTENT_TOKENS, ...RELEASE_TOKENS]);
+// Standalone region markers ("Game EUR PS4-GROUP"), the plain-word counterpart of the bracketed
+// "(US)" tags. Only read after the game name, so a title that starts with one still matches.
+const REGION_TOKENS = new Set(["eur", "usa", "jpn", "pal", "ntsc"]);
+
+const METADATA_TOKENS = new Set([
+  ...EDITION_TOKENS,
+  ...CONTENT_TOKENS,
+  ...RELEASE_TOKENS,
+  ...REGION_TOKENS,
+]);
 
 const METADATA_TOKEN_PATTERNS = [
   /^v\d+$/, // v1, v2 (normalization splits v1.0 into "v1" "0")
@@ -527,9 +588,10 @@ function normalizeForMatch(title: string): string {
   const words = normalizeTerm(title.replaceAll(/['’`]/g, "")).split(" ");
   const joined: string[] = [];
   let letters = "";
-  for (const word of words) {
-    // "Assassin.s.Creed": an apostrophe the indexer turned into a separator
-    if (word === "s" && !letters && joined.length > 0) {
+  for (const [index, word] of words.entries()) {
+    // "Assassin.s.Creed": an apostrophe the indexer turned into a separator. Not when more
+    // single letters follow, as in "PC.S.T.A.L.K.E.R.", where the "s" starts an initialism.
+    if (word === "s" && !letters && joined.length > 0 && !/^[a-z]$/.test(words[index + 1] ?? "")) {
       joined[joined.length - 1] += "s";
       continue;
     }
@@ -562,15 +624,23 @@ const TITLE_MATCH_RANK: Record<TitleMatch, number> = {
   mismatch: 0,
 };
 
-/** "Game of the Year" is an edition; "game" and "year" alone can be part of another title. */
+/**
+ * "Game of the Year" is an edition; "game" and "year" alone can be part of another title.
+ * "Nintendo Switch 2" and "Nintendo 64" are single platform markers, so the trailing number
+ * is not read as a title word.
+ */
 function withGotyPhrase(normalized: string): string {
-  return normalized.replaceAll(/\bgame of the year\b/g, "goty");
+  return normalized
+    .replaceAll(/\bgame of the year\b/g, "goty")
+    .replaceAll(/\b(?:nintendo ?)?switch ?2\b/g, "switch2")
+    .replaceAll(/\bnintendo ?64\b/g, "n64");
 }
 
 function classifyAgainstTitle(
   releaseName: string,
   gameTitle: string,
-  group: string | undefined
+  group: string | undefined,
+  remakeIsMetadata = false
 ): TitleMatch {
   const titleName =
     group && releaseName.endsWith(`-${group}`)
@@ -605,6 +675,8 @@ function classifyAgainstTitle(
       if (word === groupWord) continue;
       // before the game name only words that never start a title are metadata
       if (index >= start ? isMetadataToken(word) : isPrefixMetadata(word)) continue;
+      // only after the game name, and only when IGDB knows no remake of it as another game
+      if (remakeIsMetadata && index >= end && word === "remake") continue;
       if (!isMetadataNumber(releaseWords, index)) extra.push(word);
     }
     return extra;
@@ -653,14 +725,16 @@ function releaseMetadata(releaseName: string): ReleaseMetadata {
 export function classifyTitleMatch(
   releaseName: string,
   gameTitle: string,
-  alternativeTitles: readonly string[] = []
+  alternativeTitles: readonly string[] = [],
+  hasOwnRemake?: boolean
 ): TitleMatch {
+  const remakeIsMetadata = hasOwnRemake === false;
   const name = withoutTrailingTags(releaseName);
   const group = releaseGroup(name);
   let best: TitleMatch = "mismatch";
   for (const title of [gameTitle, ...alternativeTitles]) {
     if (!title) continue;
-    let match = classifyAgainstTitle(name, title, group);
+    let match = classifyAgainstTitle(name, title, group, remakeIsMetadata);
     // A lone unverified dash suffix could be a new group or a subtitle. Neither
     // uppercase spelling nor title separators resolve that ambiguity.
     if (!group && (match === "spinoff" || match === "contains")) {
@@ -669,7 +743,7 @@ export function classifyTitleMatch(
       if (
         rawGroup &&
         dash !== -1 &&
-        classifyAgainstTitle(name.slice(0, dash), title, undefined) === "exact"
+        classifyAgainstTitle(name.slice(0, dash), title, undefined, remakeIsMetadata) === "exact"
       ) {
         match = "ambiguous";
       }
@@ -718,6 +792,40 @@ interface ReleaseFacts {
   metadata: ReleaseMetadata;
   titleMatch: TitleMatch;
   indexerCategory: IndexerCategoryClass;
+  xrel:
+    | { status: XrelStatus; nukeReason?: string; sizeBytes?: number; source?: "scene" | "p2p" }
+    | undefined;
+}
+
+/** Dots for spaces and underscores, lower case: the form scene names are compared in. */
+function releaseKey(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replaceAll(/[\s._]+/g, ".");
+}
+
+function lookupXrel(
+  title: string,
+  entries: readonly XrelPredbEntry[] | undefined,
+  unavailable = false
+): ReleaseFacts["xrel"] {
+  if (!entries) return unavailable ? { status: "unavailable" } : undefined;
+  const key = releaseKey(splitTrailingTags(title).name);
+  const entry = entries.find((candidate) => releaseKey(candidate.dirname) === key);
+  if (!entry) {
+    // a full list may have cut this release off: that is "unknown", not "not listed"
+    return (entries as XrelPredbList).truncated
+      ? { status: "unavailable" }
+      : { status: "not_found" };
+  }
+  return entry.nukeReason !== undefined
+    ? { status: "nuked", nukeReason: entry.nukeReason }
+    : {
+        status: "verified",
+        ...(entry.sizeBytes !== undefined ? { sizeBytes: entry.sizeBytes } : {}),
+        ...(entry.source !== undefined ? { source: entry.source } : {}),
+      };
 }
 
 const NON_GAME_MEDIA_PATTERNS = [
@@ -845,6 +953,8 @@ export const BUILT_IN_RULE_IDS = [
   "storefront_source",
   "size_mismatch",
   "risky_file",
+  "xrel_predb_match",
+  "xrel_nuked",
 ] as const;
 
 export type BuiltInRuleId = (typeof BUILT_IN_RULE_IDS)[number];
@@ -971,6 +1081,19 @@ export const BUILT_IN_RULES: readonly BuiltInRule[] = [
     },
   },
   {
+    id: "xrel_predb_match",
+    label: "Verified on xREL",
+    points: 125,
+    applies: (f) => f.xrel?.status === "verified",
+  },
+  {
+    id: "xrel_nuked",
+    label: "Nuked on xREL",
+    points: -500,
+    rejection: "xrel_nuked",
+    applies: (f) => f.xrel?.status === "nuked",
+  },
+  {
     id: "risky_file",
     label: "Executable or disguised file",
     points: -1000,
@@ -1085,13 +1208,34 @@ export function compileCustomFormats(formats: readonly CustomFormat[]): Compiled
   return { formats: compiled, errors };
 }
 
+/**
+ * The group parser only reads word characters, so "Game-R.G. Mechanics" yields "Mechanics".
+ * The whole text after the last dash is offered too, so a group written with dots or spaces
+ * can still be named in a format.
+ */
+function groupCandidates(title: string, parsed: string | undefined): string[] {
+  const candidates = parsed ? [parsed] : [];
+  const parts = withoutTrailingTags(title).split("-");
+  const suffix = parts.length > 1 ? parts.pop()?.trim() : undefined;
+  // a plain word with no parsed group is a title fragment ("Half-Life [rarbg]"), not a group
+  if (
+    suffix &&
+    suffix !== parsed &&
+    suffix.length <= 40 &&
+    (parsed !== undefined || /[.\s]/.test(suffix))
+  ) {
+    candidates.push(suffix);
+  }
+  return candidates;
+}
+
 function fieldValues(field: FormatField, facts: ReleaseFacts): string[] {
   const { input, metadata } = facts;
   switch (field) {
     case "title":
       return [input.title];
     case "group":
-      return metadata.group ? [metadata.group] : [];
+      return groupCandidates(input.title, metadata.group);
     case "uploader":
       return input.poster ? [input.poster] : [];
     case "category":
@@ -1239,8 +1383,14 @@ export function evaluateRelease(
   const facts: ReleaseFacts = {
     input,
     metadata: releaseMetadata(input.title),
-    titleMatch: classifyTitleMatch(input.title, ctx.gameTitle, ctx.alternativeTitles),
+    titleMatch: classifyTitleMatch(
+      input.title,
+      ctx.gameTitle,
+      ctx.alternativeTitles,
+      ctx.hasOwnRemake
+    ),
     indexerCategory: classifyIndexerCategories(input.category),
+    xrel: lookupXrel(input.title, ctx.xrelReleases, ctx.xrelUnavailable),
   };
 
   const lines: ScoreLine[] = [];
@@ -1253,6 +1403,9 @@ export function evaluateRelease(
   if (score < profile.minScore) {
     rejections.push({ code: "below_min_score", detail: String(score) });
   }
+
+  const nuked = rejections.find((rejection) => rejection.code === "xrel_nuked");
+  if (nuked && facts.xrel?.nukeReason) nuked.detail = facts.xrel.nukeReason;
 
   const { category } = categorizeDownload(
     input.title,
@@ -1271,6 +1424,10 @@ export function evaluateRelease(
     matchedFormats,
     preferredProtocol:
       profile.protocolPreference === "either" || input.downloadType === profile.protocolPreference,
+    ...(facts.xrel ? { xrel: facts.xrel.status } : {}),
+    ...(facts.xrel?.nukeReason !== undefined ? { xrelNukeReason: facts.xrel.nukeReason } : {}),
+    ...(facts.xrel?.sizeBytes !== undefined ? { xrelSizeBytes: facts.xrel.sizeBytes } : {}),
+    ...(facts.xrel?.source !== undefined ? { xrelSource: facts.xrel.source } : {}),
   };
 }
 

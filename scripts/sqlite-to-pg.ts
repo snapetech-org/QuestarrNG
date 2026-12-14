@@ -34,35 +34,8 @@ import * as pgSchema from "../shared/schema.pg.js";
  * Tables in foreign-key-safe order: a table never appears before something it
  * references. Hard-coded rather than derived so the order is reviewable.
  */
-export const TABLE_ORDER = [
-  // No foreign keys.
-  "users",
-  "pathMappings",
-  "platformMappings",
-  "systemConfig",
-  "rootFolders",
-  "indexers",
-  "downloaders",
-  "rssFeeds",
-  // Reference the above.
-  "userSettings",
-  "games",
-  "notifications",
-  "apiKeys",
-  "importTasks",
-  "rssFeedItems",
-  // Reference games / downloaders / importTasks.
-  "gameDownloads",
-  "xrelNotifiedReleases",
-  "releaseBlacklist",
-  "aiAutoDownloadHolds",
-  "importTaskItems",
-  "gameJournalEntries",
-  "gameMilestones",
-  "gameScreenshots",
-  // References games and gameDownloads, so it goes last.
-  "gameFiles",
-] as const;
+import { TABLE_ORDER } from "../server/db/table-order.js";
+export { TABLE_ORDER };
 
 type TableName = (typeof TABLE_ORDER)[number];
 

@@ -4,8 +4,12 @@ import { sql } from "drizzle-orm";
 import { sqliteTable, text, integer, real, uniqueIndex, index } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import type { FormatSpec, ReleaseProfile } from "./release-scoring.js";
 import { resolveTargetPlatform } from "./title-utils.js";
 import { validateSavedReleaseScoringConfig } from "./release-scoring.js";
+import { isValidFinishByDate } from "./play-goal.js";
+import { getTorBoxFetchMode } from "./downloader-types.js";
+import { hasReversedYearRange, isEmptyCollectionRules } from "./collection-rules.js";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -48,6 +52,8 @@ export const userSettings = sqliteTable("user_settings", {
   autoSearchUnreleased: integer("auto_search_unreleased", { mode: "boolean" })
     .notNull()
     .default(false),
+  // Account-wide default for what to do when a newer version of an owned game turns up.
+  upgradePolicy: text("upgrade_policy").notNull().default("notify"), // UPGRADE_POLICIES
   steamSyncFailures: integer("steam_sync_failures").notNull().default(0),
   steamSyncEnabled: integer("steam_sync_enabled", { mode: "boolean" }).notNull().default(false),
   steamSyncIntervalHours: integer("steam_sync_interval_hours").notNull().default(24),
@@ -82,7 +88,7 @@ export const userSettings = sqliteTable("user_settings", {
     .notNull()
     .default(false),
   autoUnpack: integer("auto_unpack", { mode: "boolean" }).notNull().default(false),
-  renamePattern: text("rename_pattern").notNull().default("{Title} ({Region})"),
+  renamePattern: text("rename_pattern").notNull().default("{Platform}/{Title} ({Region})"),
   overwriteExisting: integer("overwrite_existing", { mode: "boolean" }).notNull().default(false),
   transferMode: text("transfer_mode").notNull().default("hardlink"),
   importPlatformIds: text("import_platform_ids", { mode: "json" }).$type<number[]>().default([]),
@@ -93,9 +99,22 @@ export const userSettings = sqliteTable("user_settings", {
     .notNull()
     .default(false),
   sortExtras: integer("sort_extras", { mode: "boolean" }).notNull().default(false),
+  // What happens to the version already in the library when a new one is imported:
+  // "off" (kept), "archive" (moved to .questarr-replaced) or "delete".
+  upgradeReplaceMode: text("upgrade_replace_mode").notNull().default("off"),
+  // A release that is a single file lands in a folder named like the game, as multi-file
+  // releases do, instead of directly in the platform folder.
+  folderForSingleFiles: integer("folder_for_single_files", { mode: "boolean" })
+    .notNull()
+    .default(true),
+  // A release categorized as an update or DLC goes into `update/` or `dlc/` inside the game's
+  // folder instead of next to the base game (the layout RomM reads).
+  addonSubfolders: integer("addon_subfolders", { mode: "boolean" }).notNull().default(false),
   // Telemetry: opt-in, off by default. When enabled, automatically-detected server
   // errors are sent as a diagnostic report without prompting (see server/error-telemetry.ts).
   telemetryEnabled: integer("telemetry_enabled", { mode: "boolean" }).notNull().default(false),
+  // Backlog quests and their medals; players who find them noisy can switch them off.
+  questsEnabled: integer("quests_enabled", { mode: "boolean" }).notNull().default(true),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(
     sql`(strftime('%s', 'now') * 1000)`
   ),
@@ -142,6 +161,9 @@ export interface ImportConfig {
   libraryRoot: string;
   autoDeleteAfterImport: boolean;
   sortExtras: boolean;
+  upgradeReplaceMode: UpgradeReplaceMode;
+  folderForSingleFiles: boolean;
+  addonSubfolders: boolean;
 }
 
 export const ROMM_PLATFORM_ROUTING_MODES = ["slug-subfolder", "binding-map"] as const;
@@ -199,6 +221,15 @@ export type ImportTransferMode = (typeof IMPORT_TRANSFER_MODES)[number];
 
 export const importTransferModeSchema = z.enum(IMPORT_TRANSFER_MODES);
 
+// What happens to the version a game already has in the library once a new one is imported.
+// "off" keeps it (and the import asks for review when both would share a folder), "archive"
+// moves it to .questarr-replaced under the library root, "delete" removes it.
+export const UPGRADE_REPLACE_MODES = ["off", "archive", "delete"] as const;
+
+export type UpgradeReplaceMode = (typeof UPGRADE_REPLACE_MODES)[number];
+
+export const upgradeReplaceModeSchema = z.enum(UPGRADE_REPLACE_MODES);
+
 export const importConfigSchema = z.object({
   enablePostProcessing: z.boolean(),
   autoUnpack: z.boolean(),
@@ -211,10 +242,32 @@ export const importConfigSchema = z.object({
   libraryRoot: z.string().min(1),
   autoDeleteAfterImport: z.boolean(),
   sortExtras: z.boolean(),
+  upgradeReplaceMode: upgradeReplaceModeSchema,
+  folderForSingleFiles: z.boolean(),
+  addonSubfolders: z.boolean(),
 });
 
 // A DLC/expansion IGDB reports as related to a game, carried through from
 // IGDBClient.formatGameData for display; not a separately tracked entity.
+export type CollectionType = "manual" | "smart";
+
+/** Filter rules of a smart collection. Every set field must match (AND); the list fields match
+ * when the game has at least one of the listed values (OR). */
+export type CollectionRules = {
+  statuses?: string[] | undefined;
+  platforms?: string[] | undefined;
+  genres?: string[] | undefined;
+  gameModes?: string[] | undefined;
+  /** Minimum IGDB rating (0-10, as stored on games). */
+  minRating?: number | undefined;
+  /** Minimum personal rating (0.5-10). */
+  minUserRating?: number | undefined;
+  releaseYearFrom?: number | undefined;
+  releaseYearTo?: number | undefined;
+  /** Case-insensitive substring of the title. */
+  titleContains?: string | undefined;
+};
+
 export type GameExpansion = {
   id: number;
   name: string;
@@ -266,8 +319,15 @@ export const games = sqliteTable("games", {
   themes: text("themes", { mode: "json" }).$type<string[]>(),
   publishers: text("publishers", { mode: "json" }).$type<string[]>(),
   developers: text("developers", { mode: "json" }).$type<string[]>(),
+  gameModes: text("game_modes", { mode: "json" }).$type<string[]>(),
   screenshots: text("screenshots", { mode: "json" }).$type<string[]>(),
-  source: text("source").default("manual"), // "manual" | "steam" | "api"
+  // IGDB trailers/gameplay clips: `videoId` is the YouTube video id
+  videos: text("videos", { mode: "json" }).$type<Array<{ name: string; videoId: string }>>(),
+  source: text("source").default("manual"), // "manual" | "steam" | "api" | "gog" | "epic"
+  // Set only while the current status was written by a library sync (Playnite push), and holds
+  // the platform it came from. Null means the user (or the app itself) set it: such a status is
+  // never overwritten by a sync.
+  statusSyncSource: text("status_sync_source"),
   igdbWebsites: text("igdb_websites", { mode: "json" }).$type<
     Array<{ category: number; url: string }>
   >(),
@@ -286,6 +346,12 @@ export const games = sqliteTable("games", {
   userRating: real("user_rating"),
   libraryPath: text("library_path"),
   installedVersion: text("installed_version"),
+  // Where installedVersion came from (INSTALLED_VERSION_SOURCES); null while it is unset.
+  installedVersionSource: text("installed_version_source"),
+  // Per-game override of the account default upgrade policy; null = use the default.
+  upgradePolicy: text("upgrade_policy"), // UPGRADE_POLICIES
+  // Personal target day ("finish by"), `YYYY-MM-DD` in the user's local calendar; null = no goal.
+  finishBy: text("finish_by"),
   searchResultsAvailable: integer("search_results_available", { mode: "boolean" })
     .default(false)
     .notNull(),
@@ -319,6 +385,9 @@ export const indexers = sqliteTable("indexers", {
   // does not support TLS). When this flag is false and the indexer URL uses
   // HTTP, API keys are omitted from every outbound request.
   allowInsecureLan: integer("allow_insecure_lan", { mode: "boolean" }).notNull().default(false),
+  // Per-indexer request timeout in seconds. Null = use the global default
+  // (SEARCH_INDEXER_TIMEOUT_MS, 30 s).
+  timeoutSeconds: integer("timeout_seconds"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
     sql`(strftime('%s', 'now') * 1000)`
   ),
@@ -457,6 +526,61 @@ export const aiAutoDownloadHolds = sqliteTable(
   (t) => [uniqueIndex("ai_auto_download_holds_game_title_idx").on(t.gameId, t.releaseTitle)]
 );
 
+// Release scoring (Questarr-mgmt #12). One profile per user holds the thresholds, the
+// built-in rule overrides and the per-format scores; custom formats are rows of their own so
+// they can be created, edited and deleted one at a time. The built-in rules themselves are
+// code constants (shared/release-scoring.ts), not rows.
+export const releaseProfiles = sqliteTable("release_profiles", {
+  id: text("id").primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+  minScore: integer("min_score").notNull().default(0),
+  protocolPreference: text("protocol_preference").notNull().default("either"),
+  requiredTerms: text("required_terms", { mode: "json" }).$type<string[]>().notNull().default([]),
+  ignoredTerms: text("ignored_terms", { mode: "json" }).$type<string[]>().notNull().default([]),
+  minSeeders: integer("min_seeders").notNull().default(0),
+  maxSizeBytes: integer("max_size_bytes"),
+  builtInOverrides: text("built_in_overrides", { mode: "json" })
+    .$type<ReleaseProfile["builtInOverrides"]>()
+    .notNull()
+    .default({}),
+  formatScores: text("format_scores", { mode: "json" })
+    .$type<Record<string, number>>()
+    .notNull()
+    .default({}),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+    sql`(strftime('%s', 'now') * 1000)`
+  ),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(
+    sql`(strftime('%s', 'now') * 1000)`
+  ),
+});
+
+export const customFormats = sqliteTable(
+  "custom_formats",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    specs: text("specs", { mode: "json" }).$type<FormatSpec[]>().notNull().default([]),
+    score: integer("score").notNull().default(0),
+    hardReject: integer("hard_reject", { mode: "boolean" }).notNull().default(false),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [index("custom_formats_user_idx").on(t.userId)]
+);
+
 // Local-only journaling entries for a game (e.g. while playing it). Never
 // synced externally — a personal log, replacing the old single-field notes.
 export const gameJournalEntries = sqliteTable(
@@ -475,6 +599,215 @@ export const gameJournalEntries = sqliteTable(
     ),
   },
   (t) => [index("game_journal_entries_game_user_idx").on(t.gameId, t.userId)]
+);
+
+// Play sessions: time the user spent in a game. A session with no `endedAt` is a running
+// timer (at most one per user). Sources: "manual" (entered by hand), "timer" (start/stop),
+// "steam" (reserved for playtime deltas between syncs) and "playnite" (Playnite extension).
+export const gamePlaySessions = sqliteTable(
+  "game_play_sessions",
+  {
+    id: text("id").primaryKey(),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    endedAt: integer("ended_at", { mode: "timestamp_ms" }),
+    source: text("source").notNull().default("manual"), // "manual" | "timer" | "steam" | "steam_import" | "playnite" | "playnite_import"
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [
+    index("game_play_sessions_game_user_idx").on(t.gameId, t.userId),
+    index("game_play_sessions_user_started_idx").on(t.userId, t.startedAt),
+    // A user has at most one running timer; the start route races without this.
+    uniqueIndex("game_play_sessions_one_running_idx")
+      .on(t.userId)
+      .where(sql`${t.endedAt} is null`),
+  ]
+);
+
+// Status history of a game, one row each time its status changes (and one when it is added). It
+// feeds the backlog burn-down on the Stats page. Games that existed before the table did get one
+// row each, backfilled from the date they were added, so older history is approximate.
+export const gameStatusEvents = sqliteTable(
+  "game_status_events",
+  {
+    id: text("id").primaryKey(),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(strftime('%s', 'now') * 1000)`),
+  },
+  (t) => [
+    index("game_status_events_game_idx").on(t.gameId),
+    index("game_status_events_user_created_idx").on(t.userId, t.createdAt),
+  ]
+);
+
+// Backlog quests: optional weekly and monthly challenges picked from the user's library (see
+// shared/quests.ts). A row is one quest of one period; `periodStart` is the first local day of
+// that week or month (`YYYY-MM-DD`), which with the kind makes it unique. History is these rows.
+export const quests = sqliteTable(
+  "quests",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    period: text("period").notNull(), // QUEST_PERIODS
+    periodStart: text("period_start").notNull(),
+    kind: text("kind").notNull(), // QUEST_KINDS
+    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
+    target: integer("target").notNull(),
+    progress: integer("progress").notNull().default(0),
+    status: text("status").notNull().default("active"), // QUEST_STATUSES
+    completedAt: integer("completed_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(strftime('%s', 'now') * 1000)`),
+  },
+  (t) => [
+    uniqueIndex("quests_user_period_kind_idx").on(t.userId, t.period, t.periodStart, t.kind),
+    index("quests_user_start_idx").on(t.userId, t.periodStart),
+  ]
+);
+
+// Achievement progress of a game for one user and provider (Steam today), refreshed by the
+// achievements sync. Only the totals and the rarest unlock are kept, not every achievement.
+export const gameAchievementProgress = sqliteTable(
+  "game_achievement_progress",
+  {
+    id: text("id").primaryKey(),
+    provider: text("provider").notNull(),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    unlocked: integer("unlocked").notNull().default(0),
+    total: integer("total").notNull().default(0),
+    rarestName: text("rarest_name"),
+    // Share of players (0-100) who unlocked the rarest achievement this user has.
+    rarestPercent: real("rarest_percent"),
+    lastUnlockedAt: integer("last_unlocked_at", { mode: "timestamp_ms" }),
+    syncedAt: integer("synced_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(strftime('%s', 'now') * 1000)`),
+  },
+  (t) => [
+    uniqueIndex("game_achievement_progress_unique_idx").on(t.gameId, t.userId, t.provider),
+    index("game_achievement_progress_user_idx").on(t.userId),
+  ]
+);
+
+// Direct-download (DDL) jobs: a list of file-hoster links a debrid downloader fetches into local
+// staging. Progress lives on disk and in memory; this row only keeps what a restart needs to
+// resume (the links and the archive password).
+export const ddlJobs = sqliteTable(
+  "ddl_jobs",
+  {
+    id: text("id").primaryKey(),
+    downloaderId: text("downloader_id")
+      .notNull()
+      .references(() => downloaders.id, { onDelete: "cascade" }),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    links: text("links", { mode: "json" }).$type<string[]>().notNull(),
+    password: text("password"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(strftime('%s', 'now') * 1000)`),
+  },
+  (t) => [index("ddl_jobs_downloader_idx").on(t.downloaderId)]
+);
+
+// Bytes a debrid downloader has fetched from one file hoster on one UTC day, so a per-hoster daily
+// traffic cap can be enforced. The id is "<downloader id>|<hoster>|<YYYY-MM-DD>".
+export const ddlHosterUsage = sqliteTable(
+  "ddl_hoster_usage",
+  {
+    id: text("id").primaryKey(),
+    downloaderId: text("downloader_id")
+      .notNull()
+      .references(() => downloaders.id, { onDelete: "cascade" }),
+    hoster: text("hoster").notNull(),
+    day: text("day").notNull(),
+    bytes: integer("bytes").notNull().default(0),
+  },
+  (t) => [index("ddl_hoster_usage_downloader_idx").on(t.downloaderId)]
+);
+
+// Outbound webhooks: external automation (n8n, Home Assistant, deployment scripts) subscribes to
+// Questarr events. Every request is signed with the subscription secret (HMAC-SHA256).
+export const WEBHOOK_EVENT_TYPES = [
+  "download.completed",
+  "download.failed",
+  "import.failed",
+  "game.released",
+  "game.delayed",
+] as const;
+export type WebhookEventType = (typeof WEBHOOK_EVENT_TYPES)[number];
+/** Sent only by the test operation; never selectable in a subscription. */
+export const WEBHOOK_TEST_EVENT = "webhook.test" as const;
+
+export const webhookSubscriptions = sqliteTable(
+  "webhook_subscriptions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    url: text("url").notNull(),
+    // Encrypted at rest (credential-crypto): the signature needs the raw value.
+    secret: text("secret").notNull(),
+    events: text("events", { mode: "json" }).$type<WebhookEventType[]>().notNull().default([]),
+    enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [index("webhook_subscriptions_user_id_idx").on(t.userId)]
+);
+
+// Recent delivery attempts per subscription, capped and purged by the "webhook-deliveries-purge"
+// System Task. One row per attempt; retries of the same event share `eventId`.
+export const webhookDeliveries = sqliteTable(
+  "webhook_deliveries",
+  {
+    id: text("id").primaryKey(),
+    subscriptionId: text("subscription_id")
+      .notNull()
+      .references(() => webhookSubscriptions.id, { onDelete: "cascade" }),
+    eventId: text("event_id").notNull(),
+    eventType: text("event_type").notNull(),
+    attempt: integer("attempt").notNull().default(1),
+    // HTTP status of the response, null when the request never got one.
+    statusCode: integer("status_code"),
+    error: text("error"),
+    durationMs: integer("duration_ms"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [index("webhook_deliveries_sub_created_idx").on(t.subscriptionId, t.createdAt)]
 );
 
 // User-defined "successes" checklist per game. Kept separate from any
@@ -557,6 +890,80 @@ export const gameListItems = sqliteTable(
   ]
 );
 
+// User-defined collections of games. "manual" collections hold an explicit list of games
+// (collection_games); "smart" ones store filter rules and are evaluated against the library
+// on read, so they never go stale.
+export const collections = sqliteTable(
+  "collections",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description"),
+    type: text("type").notNull().default("manual"), // "manual" | "smart" — validated by Zod
+    rules: text("rules", { mode: "json" }).$type<CollectionRules>(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [index("collections_user_idx").on(t.userId)]
+);
+
+export const collectionGames = sqliteTable(
+  "collection_games",
+  {
+    id: text("id").primaryKey(),
+    collectionId: text("collection_id")
+      .notNull()
+      .references(() => collections.id, { onDelete: "cascade" }),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    addedAt: integer("added_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [uniqueIndex("collection_games_collection_game_idx").on(t.collectionId, t.gameId)]
+);
+
+export const tags = sqliteTable(
+  "tags",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    color: text("color"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [index("tags_user_idx").on(t.userId)]
+);
+
+export const gameTags = sqliteTable(
+  "game_tags",
+  {
+    id: text("id").primaryKey(),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    tagId: text("tag_id")
+      .notNull()
+      .references(() => tags.id, { onDelete: "cascade" }),
+    addedAt: integer("added_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [uniqueIndex("game_tags_game_tag_idx").on(t.gameId, t.tagId)]
+);
+
 export const notifications = sqliteTable("notifications", {
   id: text("id").primaryKey(),
   userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
@@ -581,6 +988,12 @@ export const insertGameSchema = createInsertSchema(games, {
   rawgId: (schema) => schema.int().positive().nullable().optional(),
   targetPlatformId: (schema) => schema.int().positive().nullable().optional(),
   targetPlatformName: (schema) => schema.trim().min(1).max(100).nullable().optional(),
+  videos: () =>
+    z
+      .array(z.object({ name: z.string(), videoId: z.string().regex(/^[\w-]{11}$/) }))
+      .nullable()
+      .optional(),
+  gameModes: () => z.array(z.string().trim().min(1).max(100)).max(50).nullable().optional(),
   status: (schema) =>
     schema
       .nullable()
@@ -678,6 +1091,12 @@ export function isUserCuratedGameStatus(status: string | null | undefined): bool
 
 /** Statuses meaning the user already has the game (as opposed to wanting it). */
 export const ACQUIRED_GAME_STATUSES = ["owned", ...USER_CURATED_GAME_STATUSES] as const;
+// Every status where the user already has the game (also while it is being downloaded), i.e. the
+// games whose update/pack availability is tracked.
+export const OWNED_GAME_STATUSES: ReadonlySet<string> = new Set<string>([
+  ...ACQUIRED_GAME_STATUSES,
+  "downloading",
+]);
 
 export const updateGameStatusSchema = z.object({
   status: z.enum(GAME_STATUSES),
@@ -699,6 +1118,37 @@ export const updateGameUserRatingSchema = z.object({
     .nullable(),
 });
 
+// What to do when a newer version of an owned game turns up. Later steps of the upgrade loop add
+// "auto" (grab it); for now: "off" ignores updates, "notify" flags them and tells the user.
+/**
+ * Where a game's installed version came from. "manual" (typed by the user) always wins;
+ * "install" (read from files in the game folder) beats "release" (taken from the title of
+ * the release that was downloaded).
+ */
+export const INSTALLED_VERSION_SOURCES = ["manual", "release", "install"] as const;
+export type InstalledVersionSource = (typeof INSTALLED_VERSION_SOURCES)[number];
+/** The sources a version can be detected from, i.e. every one but the user typing it. */
+export type DetectedVersionSource = Exclude<InstalledVersionSource, "manual">;
+
+/**
+ * "notify" flags newer versions and packs. "auto" also downloads a provably newer version by
+ * itself (see shared/upgrade-decision.ts) and still flags the rest. Opt-in: never the default.
+ */
+export const UPGRADE_POLICIES = ["off", "notify", "auto"] as const;
+export type UpgradePolicy = (typeof UPGRADE_POLICIES)[number];
+export const DEFAULT_UPGRADE_POLICY: UpgradePolicy = "notify";
+
+/** Policy that applies to a game: its own override, else the account default. */
+export function resolveUpgradePolicy(
+  gamePolicy: string | null | undefined,
+  defaultPolicy: string | null | undefined
+): UpgradePolicy {
+  for (const candidate of [gamePolicy, defaultPolicy]) {
+    if (UPGRADE_POLICIES.includes(candidate as UpgradePolicy)) return candidate as UpgradePolicy;
+  }
+  return DEFAULT_UPGRADE_POLICY;
+}
+
 export const updateGameInstalledVersionSchema = z.object({
   // Free text ("v1.2.3", "Build 12345", "1.05 hotfix"...); blank clears it.
   installedVersion: z
@@ -709,11 +1159,167 @@ export const updateGameInstalledVersionSchema = z.object({
     .transform((v) => v || null),
 });
 
+export const updateGameFinishBySchema = z.object({
+  // null clears the goal.
+  finishBy: z
+    .string()
+    .refine(isValidFinishByDate, "finishBy must be a date written YYYY-MM-DD")
+    .nullable(),
+});
+
+export const updateGameUpgradePolicySchema = z.object({
+  // null clears the override so the game follows the account default.
+  upgradePolicy: z.enum(UPGRADE_POLICIES).nullable(),
+});
+
+const trimmedList = z.array(z.string().trim().min(1).max(100)).max(50);
+
+export const collectionRulesSchema = z
+  .object({
+    statuses: z.array(z.enum(GAME_STATUSES)).max(GAME_STATUSES.length).optional(),
+    platforms: trimmedList.optional(),
+    genres: trimmedList.optional(),
+    gameModes: trimmedList.optional(),
+    minRating: z.number().min(0).max(10).optional(),
+    minUserRating: z.number().min(0).max(10).optional(),
+    releaseYearFrom: z.number().int().min(1950).max(2100).optional(),
+    releaseYearTo: z.number().int().min(1950).max(2100).optional(),
+    titleContains: z.string().trim().min(1).max(100).optional(),
+  })
+  .strict();
+
+const collectionBaseSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100),
+  description: z
+    .string()
+    .max(500)
+    .nullish()
+    .transform((v) => v?.trim() || null),
+  type: z.enum(["manual", "smart"]),
+  rules: collectionRulesSchema.nullish(),
+});
+
+type CollectionRulesInput = {
+  type?: "manual" | "smart" | undefined;
+  rules?: CollectionRules | null | undefined;
+};
+
+/** A smart collection needs at least one rule; a manual one never stores rules. */
+function refineCollectionRules(value: CollectionRulesInput, ctx: z.RefinementCtx) {
+  if (value.type === "smart" && isEmptyCollectionRules(value.rules)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["rules"],
+      message: "A smart collection needs at least one rule",
+    });
+  }
+  refineReversedYears(value, ctx);
+}
+
+function refineReversedYears(value: CollectionRulesInput, ctx: z.RefinementCtx) {
+  if (hasReversedYearRange(value.rules)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["rules", "releaseYearTo"],
+      message: "releaseYearTo must not be before releaseYearFrom",
+    });
+  }
+}
+
+export const insertCollectionSchema = collectionBaseSchema
+  .superRefine(refineCollectionRules)
+  .transform((v) => ({ ...v, rules: v.type === "smart" ? (v.rules ?? null) : null }));
+
+export const updateCollectionSchema = collectionBaseSchema
+  .partial()
+  // The "smart needs a rule" check runs in the PATCH route, on the patch merged with the stored
+  // collection, so a patch may omit rules that are already stored.
+  .superRefine(refineReversedYears)
+  .transform((v) => (v.type === "manual" ? { ...v, rules: null } : v));
+
+export const addCollectionGameSchema = z.object({
+  gameId: z.string().trim().min(1),
+});
+
+export const insertTagSchema = createInsertSchema(tags, {
+  name: (schema) => schema.trim().min(1, "Tag name cannot be empty").max(100),
+  color: (schema) => schema.trim().max(20).nullable(),
+}).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const updateTagSchema = insertTagSchema.partial();
+
+export const insertGameTagSchema = createInsertSchema(gameTags, {
+  gameId: (schema) => schema.trim().min(1),
+  tagId: (schema) => schema.trim().min(1),
+}).omit({
+  id: true,
+  addedAt: true,
+});
+
 export const insertGameJournalEntrySchema = createInsertSchema(gameJournalEntries, {
   note: (schema) => schema.trim().min(1, "Note cannot be empty").max(10000),
 }).omit({
   id: true,
   createdAt: true,
+});
+
+/** A session entered by hand: when it started and how long it lasted. */
+export const insertManualPlaySessionSchema = z.object({
+  startedAt: z.coerce.date().optional(),
+  durationMinutes: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(24 * 60),
+});
+
+/** Sessions the user can edit, merge and split: imported or estimated ones stay as recorded. */
+export const EDITABLE_PLAY_SESSION_SOURCES = ["manual", "timer"] as const;
+
+/** True for a finished session whose source the user may edit, merge or split. */
+export function isEditablePlaySession(session: {
+  source: string | null;
+  endedAt: Date | null;
+}): boolean {
+  return (
+    session.endedAt !== null &&
+    (EDITABLE_PLAY_SESSION_SOURCES as readonly string[]).includes(session.source ?? "")
+  );
+}
+
+/** Change a finished session: a new start, and a new end or duration (not both). */
+export const updatePlaySessionSchema = z
+  .object({
+    startedAt: z.coerce.date().optional(),
+    endedAt: z.coerce.date().optional(),
+    // JSON only: coercion would turn `true` into 1.
+    durationMinutes: z
+      .number()
+      .int()
+      .min(1)
+      .max(24 * 60)
+      .optional(),
+  })
+  .refine((v) => v.startedAt || v.endedAt || v.durationMinutes, {
+    message: "Provide startedAt, endedAt or durationMinutes",
+  })
+  .refine((v) => !(v.endedAt && v.durationMinutes), {
+    message: "Provide endedAt or durationMinutes, not both",
+  });
+
+/** Merge several finished sessions of one game into one. */
+export const mergePlaySessionsSchema = z.object({
+  sessionIds: z.array(z.string().uuid()).min(2).max(20),
+});
+
+/** Cut a finished session in two at `splitAt`. */
+export const splitPlaySessionSchema = z.object({
+  splitAt: z.coerce.date(),
 });
 
 export const insertGameMilestoneSchema = createInsertSchema(gameMilestones, {
@@ -749,6 +1355,7 @@ const indexerInputSchema = createInsertSchema(indexers, {
   name: (schema) => schema.trim().min(1, "Name is required"),
   url: (schema) => schema.trim().min(1, "URL is required"),
   apiKey: (schema) => schema.trim(),
+  timeoutSeconds: (schema) => schema.int().min(1).max(300),
 }).omit({
   id: true,
   createdAt: true,
@@ -796,7 +1403,27 @@ export const insertDownloaderSchema = downloaderInputSchema
       message: "Real-Debrid needs an absolute local staging path on the QuestarrNG server.",
       path: ["downloadPath"],
     }
-  );
+  )
+  .refine(
+    (data) =>
+      !(data.type === "torbox" && getTorBoxFetchMode(data.settings) === "local" && !data.downloadPath),
+    {
+      message: "A staging path is required for TorBox",
+      path: ["downloadPath"],
+    }
+  )
+  .refine((data) => !(data.type === "torbox" && !data.password), {
+    message: "An API key is required for TorBox",
+    path: ["password"],
+  })
+  .refine((data) => !(data.type === "alldebrid" && !data.downloadPath), {
+    message: "A staging path is required for AllDebrid",
+    path: ["downloadPath"],
+  })
+  .refine((data) => !(data.type === "alldebrid" && !data.password), {
+    message: "An API key is required for AllDebrid",
+    path: ["password"],
+  });
 
 export const updateDownloaderSchema = downloaderInputSchema.partial();
 
@@ -830,6 +1457,7 @@ export const claimDownloadRequestSchema = z.object({
       rating: z.number().optional(),
       aggregatedRating: z.number().optional(),
       screenshots: z.array(z.string()).optional(),
+      videos: z.array(z.object({ name: z.string(), videoId: z.string() })).optional(),
       igdbWebsites: z.array(z.object({ category: z.number(), url: z.string() })).optional(),
     })
     .optional(),
@@ -845,10 +1473,33 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 // Download rules schema for auto-download filtering
 export const downloadRulesSchema = z.object({
   minSeeders: z.number().int().min(0).default(0),
-  sortBy: z.enum(["seeders", "date", "size", "priority"]).default("seeders"),
+  sortBy: z.enum(["score", "seeders", "date", "size", "priority"]).default("seeders"),
   visibleCategories: z
     .array(z.enum(["main", "update", "dlc", "extra", "packs"]))
     .default(["main", "update", "dlc", "extra", "packs"]),
+  // releases the scoring profile rejects (wrong title, nuked, below the minimum score) stay out
+  // of the manual download dialog unless the user turns this off
+  hideRejected: z.boolean().default(true),
+  // when auto-download is on and several releases remain for a wanted game, take the
+  // best-scored one instead of asking the user to choose. Off: only a single remaining
+  // release is downloaded.
+  autoPickBest: z.boolean().default(false),
+  // "auto" upgrade policy, same version: while the installed release scores below this cutoff,
+  // a better-scored release of the installed version replaces it. null (default) turns these
+  // swaps off; newer versions are taken either way.
+  upgradeCutoffScore: z.number().int().min(-10000).max(10000).nullable().default(null),
+  // how many points better a same-version release must score to be worth the swap
+  upgradeMinScoreGain: z.number().int().min(1).max(10000).default(10),
+  // "auto" upgrade policy: take an update-only patch (one that names the installed version as
+  // its starting point) over a full release of the same version. Off: full releases first.
+  upgradePreferPatches: z.boolean().default(false),
+  // auto-download of a wanted game: also take the newest update patch that provably starts from
+  // the version of the release just grabbed (the "bundle" of the manual dialog, without the
+  // extras). Off by default.
+  autoIncludeUpdates: z.boolean().default(false),
+  // manual download dialog: a DLC or extra is offered with the main release only when its size
+  // is at most this percentage of the main release's (unknown sizes are never offered)
+  bundleExtraMaxPercent: z.number().int().min(1).max(100).default(25),
 });
 
 export type DownloadRules = z.infer<typeof downloadRulesSchema>;
@@ -872,6 +1523,17 @@ function validateUserSettingsEnums(
       code: z.ZodIssueCode.custom,
       path: ["transferMode"],
       message: "Invalid transfer mode",
+    });
+  }
+
+  if (
+    value.upgradePolicy !== undefined &&
+    !UPGRADE_POLICIES.includes(value.upgradePolicy as UpgradePolicy)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["upgradePolicy"],
+      message: "Invalid upgrade policy",
     });
   }
 
@@ -942,6 +1604,59 @@ function isJsonStringArray(raw: unknown): boolean {
     return false;
   }
 }
+
+export type ReleaseProfileRow = typeof releaseProfiles.$inferSelect;
+export type CustomFormatRow = typeof customFormats.$inferSelect;
+
+const formatSpecInputSchema = z.object({
+  field: z.enum(["title", "group", "uploader", "category", "protocol", "indexer"]),
+  mode: z.enum(["contains", "exact", "regex"]),
+  value: z.string().trim().min(1).max(200),
+  negate: z.boolean().optional(),
+  required: z.boolean().optional(),
+});
+
+/** Body of POST /api/custom-formats and PATCH (every field optional there). */
+export const customFormatInputSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  specs: z.array(formatSpecInputSchema).min(1).max(20),
+  score: z.number().int().min(-10000).max(10000),
+  hardReject: z.boolean().default(false),
+  enabled: z.boolean().default(true),
+});
+export type ParsedCustomFormatInput = z.infer<typeof customFormatInputSchema>;
+export type CustomFormatInput = Omit<ParsedCustomFormatInput, "specs"> & { specs: FormatSpec[] };
+
+export type CustomFormatUpdate = {
+  [K in keyof CustomFormatInput]?: CustomFormatInput[K] | undefined;
+};
+
+/** Drops the undefined flags zod leaves on optional keys (exactOptionalPropertyTypes). */
+export function toFormatSpecs(specs: ParsedCustomFormatInput["specs"]): FormatSpec[] {
+  return specs.map(({ negate, required, ...spec }) => ({
+    ...spec,
+    ...(negate !== undefined ? { negate } : {}),
+    ...(required !== undefined ? { required } : {}),
+  }));
+}
+
+const builtInOverrideSchema = z.object({
+  points: z.number().int().min(-10000).max(10000).optional(),
+  enabled: z.boolean().optional(),
+});
+
+/** Body of PUT /api/release-profile. */
+export const releaseProfileInputSchema = z.object({
+  minScore: z.number().int().min(-10000).max(10000),
+  protocolPreference: z.enum(["torrent", "usenet", "either"]),
+  requiredTerms: z.array(z.string().trim().min(1).max(200)).max(50),
+  ignoredTerms: z.array(z.string().trim().min(1).max(200)).max(50),
+  minSeeders: z.number().int().min(0).max(100000),
+  maxSizeBytes: z.number().int().positive().nullable(),
+  builtInOverrides: z.record(z.string().max(64), builtInOverrideSchema),
+  formatScores: z.record(z.string().max(64), z.number().int().min(-10000).max(10000)),
+});
+export type ReleaseProfileInput = z.infer<typeof releaseProfileInputSchema>;
 
 export const insertReleaseBlacklistSchema = createInsertSchema(releaseBlacklist).omit({
   id: true,
@@ -1024,6 +1739,50 @@ export type InsertDownloader = (typeof insertDownloaderSchema)["_output"];
 export type GameDownload = typeof gameDownloads.$inferSelect;
 export type InsertGameDownload = (typeof insertGameDownloadSchema)["_output"];
 
+export type Collection = typeof collections.$inferSelect;
+export type InsertCollection = {
+  userId: string;
+  name: string;
+  description: string | null;
+  type: CollectionType;
+  rules: CollectionRules | null;
+};
+export type CollectionGame = typeof collectionGames.$inferSelect;
+export type WebhookSubscription = typeof webhookSubscriptions.$inferSelect;
+export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
+/** A subscription as returned to clients: the secret never leaves the server after creation. */
+export type WebhookSubscriptionPublic = Omit<WebhookSubscription, "secret">;
+export type NewWebhookSubscriptionInput = {
+  userId: string;
+  name: string;
+  url: string;
+  /** Already encrypted. */
+  secret: string;
+  events: WebhookEventType[];
+  enabled?: boolean;
+};
+export type UpdateWebhookSubscriptionInput = Partial<
+  Pick<WebhookSubscription, "name" | "url" | "secret" | "events" | "enabled">
+>;
+export type NewWebhookDeliveryInput = Omit<WebhookDelivery, "id" | "createdAt">;
+
+export type Tag = typeof tags.$inferSelect;
+export type InsertTag = z.infer<typeof insertTagSchema>;
+export type UpdateTag = z.infer<typeof updateTagSchema>;
+
+export type GameTag = typeof gameTags.$inferSelect;
+export type InsertGameTag = z.infer<typeof insertGameTagSchema>;
+export type DdlHosterUsage = typeof ddlHosterUsage.$inferSelect;
+export type DdlJob = typeof ddlJobs.$inferSelect;
+export type InsertDdlJob = typeof ddlJobs.$inferInsert;
+export type Quest = typeof quests.$inferSelect;
+export type InsertQuest = typeof quests.$inferInsert;
+export type GameAchievementProgress = typeof gameAchievementProgress.$inferSelect;
+export type InsertGameAchievementProgress = typeof gameAchievementProgress.$inferInsert;
+export type GameStatusEvent = typeof gameStatusEvents.$inferSelect;
+export type InsertGameStatusEvent = typeof gameStatusEvents.$inferInsert;
+export type GamePlaySession = typeof gamePlaySessions.$inferSelect;
+export type InsertGamePlaySession = typeof gamePlaySessions.$inferInsert;
 export type GameJournalEntry = typeof gameJournalEntries.$inferSelect;
 export type InsertGameJournalEntry = (typeof insertGameJournalEntrySchema)["_output"];
 
@@ -1056,6 +1815,7 @@ export type NotificationEvent =
   | "gameUpdates"
   | "xrelRelease"
   | "steamSync"
+  | "achievementUnlocked"
   | "errorDetected"
   | "securityAlert";
 
@@ -1086,6 +1846,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   gameUpdates: { inApp: true, apprise: true, includeShelved: true, includeCompleted: true },
   xrelRelease: { inApp: true, apprise: true },
   steamSync: { inApp: true, apprise: false },
+  achievementUnlocked: { inApp: true, apprise: false },
   errorDetected: { inApp: true, apprise: false },
   securityAlert: { inApp: true, apprise: true },
 };
@@ -1190,6 +1951,11 @@ export interface DownloadStatus {
   errorI18n?: ServiceMessageDescriptor | undefined;
   category?: string | undefined;
   // Questarr tracking fields
+  /**
+   * True for a finished download that stays on a cloud client: nothing is copied or imported,
+   * the user fetches it through a link requested on demand (TorBox "link only" mode).
+   */
+  linkOnly?: boolean;
   trackedByQuestarr?: boolean; // True if the download was initiated through Questarr
   downloaderCategory?: string; // The category configured on the downloader (for display purposes)
   downloaderId?: string;
@@ -1243,13 +2009,32 @@ export interface SearchResult {
   errors?: string[];
 }
 
+/** Field names of a feed item, as the parser exposes them (e.g. "title", "content:encoded"). */
+export type RssFeedMapping = {
+  titleField?: string | undefined;
+  linkField?: string | undefined;
+  /** The field scanned for file-hoster links; empty means every text field of the item. */
+  linksField?: string | undefined;
+};
+
+export const rssFeedMappingSchema = z
+  .object({
+    titleField: z.string().trim().max(100).optional(),
+    linkField: z.string().trim().max(100).optional(),
+    linksField: z.string().trim().max(100).optional(),
+  })
+  .strict();
+
 export const rssFeeds = sqliteTable("rss_feeds", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   url: text("url").notNull(),
   type: text("type").notNull().default("custom"), // 'preset' or 'custom'
   enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
-  mapping: text("mapping", { mode: "json" }).$type<{ titleField?: string; linkField?: string }>(),
+  // Which item fields hold the title, the link and (direct-download feeds) the hoster links.
+  mapping: text("mapping", { mode: "json" }).$type<RssFeedMapping>(),
+  // Direct-download feed: pull file-hoster links out of each item's content.
+  extractLinks: integer("extract_links", { mode: "boolean" }).notNull().default(false),
   lastCheck: integer("last_check", { mode: "timestamp_ms" }),
   status: text("status").default("ok"), // 'ok' or 'error'
   errorMessage: text("error_message"),
@@ -1275,12 +2060,18 @@ export const rssFeedItems = sqliteTable("rss_feed_items", {
   igdbGameId: integer("igdb_game_id"),
   igdbGameName: text("igdb_game_name"),
   coverUrl: text("cover_url"),
+  // Hoster links found in the item content (direct-download feeds only).
+  links: text("links", { mode: "json" }).$type<string[]>(),
+  // First magnet link found in the item content (e.g. FitGirl's torrent mirrors).
+  magnetLink: text("magnet_link"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
     sql`(strftime('%s', 'now') * 1000)`
   ),
 });
 
-export const insertRssFeedSchema = createInsertSchema(rssFeeds).omit({
+export const insertRssFeedSchema = createInsertSchema(rssFeeds, {
+  mapping: () => rssFeedMappingSchema.nullable().optional(),
+}).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -1302,7 +2093,12 @@ export type RssFeedItem = typeof rssFeedItems.$inferSelect;
 export type InsertRssFeedItem = (typeof insertRssFeedItemSchema)["_output"];
 
 // Import task history
-export const IMPORT_TASK_TYPES = ["steam_wishlist", "file_import", "bulk_add"] as const;
+export const IMPORT_TASK_TYPES = [
+  "steam_wishlist",
+  "file_import",
+  "bulk_add",
+  "library_transfer",
+] as const;
 export type ImportTaskType = (typeof IMPORT_TASK_TYPES)[number];
 
 export const IMPORT_TASK_STATUSES = [
@@ -1374,6 +2170,44 @@ export type InsertImportTask = (typeof insertImportTaskSchema)["_output"];
 export type ImportTaskItem = typeof importTaskItems.$inferSelect;
 export type InsertImportTaskItem = (typeof insertImportTaskItemSchema)["_output"];
 
+export const DOWNLOAD_EVENT_TYPES = [
+  "grabbed",
+  "completed",
+  "imported",
+  "failed",
+  "needs_review",
+  "removed",
+  "blocklisted",
+  // A newer version of an owned game taken by the "auto" upgrade policy; the message says why.
+  "upgrade",
+] as const;
+export type DownloadEventType = (typeof DOWNLOAD_EVENT_TYPES)[number];
+
+// Append-only log of what happened to a game's downloads. gameId survives the game being
+// deleted as null; gameTitle is a snapshot so the entry still reads sensibly afterwards.
+export const downloadEvents = sqliteTable(
+  "download_events",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
+    gameTitle: text("game_title").notNull(),
+    eventType: text("event_type").notNull().$type<DownloadEventType>(),
+    releaseTitle: text("release_title").notNull(),
+    downloaderName: text("downloader_name"),
+    message: text("message"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [index("download_events_user_created_idx").on(t.userId, t.createdAt)]
+);
+
+export type DownloadEvent = typeof downloadEvents.$inferSelect;
+export type InsertDownloadEvent = Omit<typeof downloadEvents.$inferInsert, "id" | "createdAt">;
+
 export const gameFileCategorySchema = z.enum(["main", "dlc", "update", "extra"]);
 export type GameFileCategory = z.infer<typeof gameFileCategorySchema>;
 
@@ -1419,55 +2253,6 @@ export type InsertGameFile = (typeof insertGameFileSchema)["_output"];
 
 // Durable requests submitted by external services such as SeerrNG. The caller
 // key is scoped to one Questarr user so it cannot expose another user's game.
-export const integrationRequests = sqliteTable(
-  "integration_requests",
-  {
-    id: text("id").primaryKey(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    externalRequestId: text("external_request_id").notNull(),
-    // Exact IGDB identity supplied by SeerrNG. Kept nullable for requests
-    // created by older clients that only sent a title.
-    igdbId: integer("igdb_id"),
-    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
-    downloadId: text("download_id").references(() => gameDownloads.id, { onDelete: "set null" }),
-    title: text("title").notNull(),
-    operatingSystem: text("operating_system"),
-    architecture: text("architecture"),
-    status: text("status").notNull().default("accepted"),
-    errorMessage: text("error_message"),
-    // JSON of the edition or add-ons the requester chose beyond the base game,
-    // with the progress of acquiring each (see server/wanted-content.ts).
-    selection: text("selection"),
-    attemptedAt: integer("attempted_at", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s', 'now') * 1000)`
-    ),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s', 'now') * 1000)`
-    ),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(
-      sql`(strftime('%s', 'now') * 1000)`
-    ),
-  },
-  (t) => [
-    uniqueIndex("integration_requests_user_external_id_idx").on(t.userId, t.externalRequestId),
-    index("integration_requests_game_id_idx").on(t.gameId),
-  ]
-);
-
-export const insertIntegrationRequestSchema = createInsertSchema(integrationRequests).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export type IntegrationRequest = typeof integrationRequests.$inferSelect;
-export type InsertIntegrationRequest = (typeof insertIntegrationRequestSchema)["_output"];
-
-// Additional folders scanned for games already present on disk outside the
-// configured library root (e.g. an older library, a secondary drive). Purely
-// a discovery source — importing still goes through the normal library root.
 export const rootFolders = sqliteTable("root_folders", {
   id: text("id").primaryKey(),
   path: text("path").notNull().unique(),
@@ -1506,6 +2291,79 @@ export const updateRootFolderSchema = z.object({
   allowDelete: z.boolean().optional(),
 });
 
+// Folders the user told the library scan to skip for good (e.g. Proton builds
+// next to games in a Steam folder). Matched by folder name within a root
+// folder, so they stay ignored across rescans and path edits of the root.
+export const libraryScanIgnored = sqliteTable(
+  "library_scan_ignored",
+  {
+    id: text("id").primaryKey(),
+    rootFolderId: text("root_folder_id")
+      .notNull()
+      .references(() => rootFolders.id, { onDelete: "cascade" }),
+    folderName: text("folder_name").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [uniqueIndex("library_scan_ignored_root_name_idx").on(t.rootFolderId, t.folderName)]
+);
+
+export type LibraryScanIgnored = typeof libraryScanIgnored.$inferSelect;
+
+// Releases the classification pipeline was unsure about, kept for labeling when active
+// learning is enabled (docs/RELEASE_CLASSIFICATION.md). Nothing here is ground truth: only a
+// row a person verified (status "verified", humanLabel) can be exported as a training example.
+export const classificationCandidates = sqliteTable(
+  "classification_candidates",
+  {
+    id: text("id").primaryKey(),
+    dedupeKey: text("dedupe_key").notNull(),
+    releaseName: text("release_name").notNull(),
+    gameTitle: text("game_title"),
+    platform: text("platform"),
+    sizeBytes: integer("size_bytes"),
+    // JSON: why it was collected (low_confidence, disagreement, ...) and what each layer said
+    reasons: text("reasons").notNull(),
+    signals: text("signals").notNull(),
+    priority: integer("priority").notNull().default(0),
+    seenCount: integer("seen_count").notNull().default(1),
+    // pending | verified | ambiguous | rejected
+    status: text("status").notNull().default("pending"),
+    humanLabel: text("human_label"),
+    notes: text("notes"),
+    reviewedAt: integer("reviewed_at", { mode: "timestamp_ms" }),
+    suggestedLabel: text("suggested_label"),
+    suggestedConfidence: real("suggested_confidence"),
+    suggestedModel: text("suggested_model"),
+    suggestedAt: integer("suggested_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [uniqueIndex("classification_candidates_dedupe_idx").on(t.dedupeKey)]
+);
+
+// Persistent second level behind the in-memory classification caches (docs/RELEASE_CLASSIFICATION.md).
+// `id` is "<namespace>:<sha256 of the cache key>": the key carries the pipeline version, mode, model
+// versions and provider, so a changed version simply never matches and ages out. `verdict` is JSON.
+// Rows are pruned by age and by count; none of this is ground truth.
+export const classificationCache = sqliteTable(
+  "classification_cache",
+  {
+    id: text("id").primaryKey(),
+    namespace: text("namespace").notNull(),
+    verdict: text("verdict").notNull(),
+    storedAt: integer("stored_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("classification_cache_stored_at_idx").on(t.storedAt)]
+);
+
+export type ClassificationCacheRow = typeof classificationCache.$inferSelect;
+
+export type ClassificationCandidate = typeof classificationCandidates.$inferSelect;
+export type InsertClassificationCandidate = typeof classificationCandidates.$inferInsert;
+
 export type RootFolder = typeof rootFolders.$inferSelect;
 export type InsertRootFolder = (typeof insertRootFolderSchema)["_output"];
 export type UpdateRootFolder = z.infer<typeof updateRootFolderSchema>;
@@ -1535,8 +2393,19 @@ export type DownloaderDebugLoggingResponse = z.infer<typeof downloaderDebugLoggi
 // login flow (the Playnite extension, scripts, other self-hosted tools). Only a
 // SHA-256 hash of the key is stored, so a database leak never yields a usable
 // credential; the raw key is shown to the user once, at creation.
-export const API_KEY_SCOPES = ["integration:all", "integration:seerrng"] as const;
+// Existing QuestarrNG integration scopes remain distinct from the upstream API scopes.
+// The default remains integration-wide and does not grant configuration administration.
+export const API_KEY_SCOPES = [
+  "integration:all",
+  "integration:seerrng",
+  "all",
+  "library:write",
+  "read",
+  "requests",
+  "admin",
+] as const;
 export type ApiKeyScope = (typeof API_KEY_SCOPES)[number];
+export const DEFAULT_API_KEY_SCOPE: ApiKeyScope = "integration:all";
 
 export const apiKeys = sqliteTable(
   "api_keys",
@@ -1574,6 +2443,7 @@ export const insertApiKeySchema = createInsertSchema(apiKeys, {
 });
 
 export type ApiKey = typeof apiKeys.$inferSelect;
+
 export type InsertApiKey = (typeof insertApiKeySchema)["_output"];
 export type NewApiKeyInput = Pick<ApiKey, "userId" | "name" | "keyHash" | "prefix"> &
   Partial<Pick<ApiKey, "scope" | "expiresAt">>;
@@ -1605,3 +2475,100 @@ export const apiKeyCreatedResponseSchema = apiKeyPublicResponseSchema.extend({
   key: z.string(),
 });
 export type ApiKeyCreatedResponse = z.infer<typeof apiKeyCreatedResponseSchema>;
+
+// ── External requests ledger ─────────────────────────────────────────────────
+// Durable record of a request made by an external request app (SeerrNG). The
+// app owns users, approvals and quotas; Questarr only remembers which of its
+// own games answers which external request id, so a replayed POST is
+// idempotent and status can be read back after either service restarts.
+export const INTEGRATION_REQUEST_PROVIDERS = ["seerrng"] as const;
+export type IntegrationRequestProvider = (typeof INTEGRATION_REQUEST_PROVIDERS)[number];
+export const INTEGRATION_REQUEST_STATUSES = [
+  "accepted",
+  "searching",
+  "downloading",
+  "importing",
+  "available",
+  "failed",
+  "cancelled",
+] as const;
+export type IntegrationRequestStatus = (typeof INTEGRATION_REQUEST_STATUSES)[number];
+export const SEERRNG_OPERATING_SYSTEMS = ["windows", "linux", "macos"] as const;
+export const SEERRNG_ARCHITECTURES = ["x64", "arm64", "x86", "universal"] as const;
+export type SeerrngOperatingSystem = (typeof SEERRNG_OPERATING_SYSTEMS)[number];
+export type SeerrngArchitecture = (typeof SEERRNG_ARCHITECTURES)[number];
+
+export const integrationRequests = sqliteTable(
+  "integration_requests",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    provider: text("provider").$type<IntegrationRequestProvider>().notNull().default("seerrng"),
+    externalRequestId: text("external_request_id").notNull(),
+    // Exact IGDB identity supplied by the request app; null when it sent a title only.
+    igdbId: integer("igdb_id"),
+    // The game answering the request. Set null if the game is deleted, so the
+    // request stays readable (and retryable) instead of vanishing.
+    gameId: text("game_id").references(() => games.id, { onDelete: "set null" }),
+    title: text("title").notNull(),
+    operatingSystem: text("operating_system").$type<SeerrngOperatingSystem>(),
+    architecture: text("architecture").$type<SeerrngArchitecture>(),
+    status: text("status").$type<IntegrationRequestStatus>().notNull().default("accepted"),
+    downloadId: text("download_id").references(() => gameDownloads.id, { onDelete: "set null" }),
+    errorMessage: text("error_message"),
+    // JSON of the edition or add-ons the request app selected (contract v2.1); null for a plain game.
+    selection: text("selection"),
+    attemptedAt: integer("attempted_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).default(
+      sql`(strftime('%s', 'now') * 1000)`
+    ),
+  },
+  (t) => [
+    uniqueIndex("integration_requests_user_provider_external_idx").on(
+      t.userId,
+      t.provider,
+      t.externalRequestId
+    ),
+    index("integration_requests_game_id_idx").on(t.gameId),
+    // One live request per game; a cancelled request keeps its gameId until a new one takes over.
+    uniqueIndex("integration_requests_live_game_idx")
+      .on(t.userId, t.provider, t.gameId)
+      .where(sql`${t.gameId} is not null and ${t.status} <> 'cancelled'`),
+  ]
+);
+
+export type IntegrationRequest = typeof integrationRequests.$inferSelect;
+
+/** What a request asked for beyond the base game: a whole edition, or the missing add-ons. */
+export type IntegrationRequestSelection =
+  | { kind: "game-content"; mode: "edition"; editionId: number }
+  | { kind: "game-content"; mode: "missing-selected"; addonIds: number[] };
+export type NewIntegrationRequest = Pick<
+  IntegrationRequest,
+  "userId" | "externalRequestId" | "title"
+> &
+  Partial<
+    Pick<
+      IntegrationRequest,
+      | "provider"
+      | "igdbId"
+      | "gameId"
+      | "downloadId"
+      | "operatingSystem"
+      | "architecture"
+      | "selection"
+      | "attemptedAt"
+      | "status"
+      | "errorMessage"
+    >
+  >;
+export type IntegrationRequestUpdate = Partial<
+  Pick<IntegrationRequest, "gameId" | "status" | "errorMessage" | "selection">
+>;

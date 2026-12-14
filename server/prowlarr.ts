@@ -3,6 +3,18 @@ import { XMLParser } from "fast-xml-parser";
 import { torznabLogger } from "./logger.js";
 import { safeFetch } from "./ssrf.js";
 import { normalizeProwlarrUrl } from "./url-utils.js";
+import { ProwlarrRequestError } from "./prowlarr-errors.js";
+
+// The few fields this client reads; anything else in the reply is passed through untouched.
+function isIndexerLike(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.id === "number" &&
+    typeof item.name === "string" &&
+    typeof item.protocol === "string"
+  );
+}
 
 function stripTrailingSlashes(value: string): string {
   let end = value.length;
@@ -104,13 +116,22 @@ export class ProwlarrClient {
         requireHttps: protocol === "https:",
         // Credentials are scoped to the configured endpoint, never redirect targets.
         redirect: "manual",
+      }).catch((error: unknown) => {
+        // A wrong host or port, a timeout, or an http:// URL without the opt-in
+        throw new ProwlarrRequestError(0, error instanceof Error ? error.message : String(error));
       });
 
       if (!response.ok) {
-        throw new Error(`Failed to fetch indexers from Prowlarr: ${response.statusText}`);
+        throw new ProwlarrRequestError(response.status, response.statusText);
       }
 
-      const prowlarrIndexers = (await response.json()) as ProwlarrIndexer[];
+      const body: unknown = await response.json().catch(() => {
+        throw new ProwlarrRequestError(0, "the reply was not a list of indexers");
+      });
+      if (!Array.isArray(body) || !body.every(isIndexerLike)) {
+        throw new ProwlarrRequestError(0, "the reply was not a list of indexers");
+      }
+      const prowlarrIndexers = body as ProwlarrIndexer[];
 
       torznabLogger.info(
         {

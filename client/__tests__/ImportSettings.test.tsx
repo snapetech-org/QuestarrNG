@@ -31,6 +31,7 @@ const baseConfig: ImportConfig = {
   transferMode: "hardlink",
   autoDeleteAfterImport: false,
   sortExtras: false,
+  upgradeReplaceMode: "off",
   importPlatformIds: [],
   renamePattern: "{Title} ({Year})",
 } as unknown as ImportConfig;
@@ -130,6 +131,56 @@ describe("ImportSettings", () => {
         expect.objectContaining({ sortExtras: true })
       );
     });
+  });
+
+  it("keeps the previous version by default and explains the chosen mode", async () => {
+    renderComponent();
+    expect(await screen.findByLabelText("Previous version after an upgrade")).toHaveTextContent(
+      "Keep it"
+    );
+    expect(screen.getByText(/waits for your review/)).toBeInTheDocument();
+  });
+
+  it("warns that deleting the previous version cannot be undone and saves the mode", async () => {
+    const { apiRequest } = await import("@/lib/queryClient");
+    mockFetch({ config: { ...baseConfig, upgradeReplaceMode: "delete" } });
+    renderComponent();
+    expect(await screen.findByLabelText("Previous version after an upgrade")).toHaveTextContent(
+      "Delete it"
+    );
+    expect(screen.getByText(/This cannot be undone/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("switch", { name: /sort add-on files into subfolders/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
+
+    await waitFor(() => {
+      expect(apiRequest).toHaveBeenCalledWith(
+        "PATCH",
+        "/api/imports/config",
+        expect.objectContaining({ upgradeReplaceMode: "delete" })
+      );
+    });
+  });
+
+  it("inserts a token at the caret and shows a live preview", async () => {
+    renderComponent();
+    const input = await screen.findByLabelText("Naming Pattern");
+    expect(screen.getByTestId("naming-instant-preview")).toHaveTextContent(
+      "The Example Quest (2021)"
+    );
+    fireEvent.click(screen.getByRole("button", { name: /insert \{Group\}/i }));
+    expect((input as HTMLInputElement).value).toBe("{Title} ({Year}){Group}");
+    expect(screen.getByTestId("naming-instant-preview")).toHaveTextContent(
+      "The Example Quest (2021)GROUP"
+    );
+  });
+
+  it("flags an invalid pattern and blocks saving", async () => {
+    renderComponent();
+    const input = await screen.findByLabelText("Naming Pattern");
+    fireEvent.change(input, { target: { value: "../{Foo}" } });
+    expect(screen.getByText("Unknown token {Foo}")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /save changes/i })).toBeDisabled();
   });
 
   it("switches to the help tab and renders guidance content", async () => {

@@ -7,7 +7,7 @@ import type { Page } from "@playwright/test";
  */
 export async function seedGame(
   page: Page,
-  game: { title: string; igdbId: number; status?: string }
+  game: { title: string; igdbId: number; status?: string; timeToBeatNormally?: number }
 ): Promise<{ id: string; title: string }> {
   const cookies = await page.context().cookies();
   const csrf = cookies.find((c) => c.name === "questarr_csrf")?.value ?? "";
@@ -17,6 +17,7 @@ export async function seedGame(
       title: game.title,
       igdbId: game.igdbId,
       status: game.status ?? "wanted",
+      timeToBeatNormally: game.timeToBeatNormally,
       platforms: ["PC (Microsoft Windows)"],
       genres: ["Adventure"],
       releaseDate: "2020-01-15",
@@ -49,4 +50,45 @@ export async function patchUserSettings(
   if (!response.ok()) {
     throw new Error(`Updating settings failed: ${response.status()} ${await response.text()}`);
   }
+}
+
+const SETTINGS_SECTION_SLUGS: Record<string, string> = {
+  General: "general",
+  "Search & Downloads": "search-downloads",
+  "Release Scoring": "release-scoring",
+  Notifications: "notifications",
+  Connections: "connections",
+  Import: "import",
+  Security: "security",
+  System: "system",
+};
+
+/**
+ * Open a settings section by its title, the way a user does: through the sidebar. Without a
+ * sidebar (a phone) it goes to the section's page directly.
+ */
+export async function openSettingsSection(page: Page, title: string): Promise<void> {
+  const slug = SETTINGS_SECTION_SLUGS[title];
+  if (!slug) throw new Error(`Unknown settings section "${title}"`);
+  const path = `/settings/${slug}`;
+  if (new URL(page.url()).pathname === path) return;
+  const link = page.getByTestId(`nav-${title.toLowerCase().replace(/\s+/g, "-")}`);
+  if (await link.isVisible()) {
+    await link.click();
+  } else {
+    await page.goto(path);
+  }
+  await page.waitForURL((url) => url.pathname === path);
+}
+
+/** Send a state-changing API request with the double-submit CSRF header the browser client sends. */
+export async function apiSend(
+  page: Page,
+  method: "POST" | "PUT" | "PATCH" | "DELETE",
+  url: string,
+  data?: unknown
+) {
+  const cookies = await page.context().cookies();
+  const csrf = cookies.find((c) => c.name === "questarr_csrf")?.value ?? "";
+  return page.request.fetch(url, { method, headers: { "X-CSRF-Token": csrf }, data });
 }

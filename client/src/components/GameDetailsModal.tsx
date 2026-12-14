@@ -465,7 +465,7 @@ function StarHitTarget({
   return (
     <button
       type="button"
-      className={`absolute inset-0 ${isRightHalf ? "left-1/2 " : ""}w-1/2 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:rounded-sm`}
+      className={`absolute inset-0 ${isRightHalf ? "start-1/2 " : ""}w-1/2 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:rounded-sm`}
       aria-label={formatInterfaceMessage(source, { rating: ratingValue / 2 }, language)}
       lang={languageFor(source)}
       dir={directionFor(source)}

@@ -187,9 +187,17 @@ describe("DatabaseStorage Extended Coverage", () => {
       const versionUpdated = await storage.updateGameInstalledVersion(game.id, userId, "v1.2.3");
       expect(versionUpdated?.installedVersion).toBe("v1.2.3");
       expect(await storage.updateGameInstalledVersion(game.id, "other-user", "v9")).toBeUndefined();
+      expect(versionUpdated?.installedVersionSource).toBe("manual");
+      // A version typed by the user is never replaced by a detected one.
+      expect(await storage.replaceGameInstalledVersion(game.id, "v1.2.3", "v1.3")).toBe(false);
+      await storage.updateGameInstalledVersion(game.id, userId, null);
       expect(await storage.replaceGameInstalledVersion(game.id, "v1.0", "v1.3")).toBe(false);
-      expect(await storage.replaceGameInstalledVersion(game.id, "v1.2.3", "v1.3")).toBe(true);
-      expect((await storage.getGame(game.id))?.installedVersion).toBe("v1.3");
+      expect(await storage.replaceGameInstalledVersion(game.id, null, "v1.3", "install")).toBe(
+        true
+      );
+      const detected = await storage.getGame(game.id);
+      expect(detected?.installedVersion).toBe("v1.3");
+      expect(detected?.installedVersionSource).toBe("install");
 
       await storage.updateGameSearchResultsAvailable(game.id, true);
       const refetched = await storage.getGame(game.id);
@@ -201,6 +209,153 @@ describe("DatabaseStorage Extended Coverage", () => {
       const removed = await storage.removeGame(game.id);
       expect(removed).toBe(true);
       expect(await storage.getGame(game.id)).toBeUndefined();
+    });
+
+    it("play sessions are scoped to their game and owner and allow one running timer", async () => {
+      const userId = await createUser();
+      const game = await storage.addGame({
+        title: "Timed",
+        status: "playing",
+        userId,
+        hidden: false,
+      });
+      const otherGame = await storage.addGame({
+        title: "Other",
+        status: "playing",
+        userId,
+        hidden: false,
+      });
+      const start = new Date("2026-11-05T10:00:00Z");
+      const end = new Date("2026-11-05T11:30:00Z");
+
+      const manual = await storage.addGamePlaySession({
+        gameId: game.id,
+        userId,
+        startedAt: start,
+        endedAt: end,
+        source: "manual",
+      });
+      expect(manual.endedAt?.getTime()).toBe(end.getTime());
+      expect(await storage.getRunningPlaySession(userId)).toBeUndefined();
+
+      const timer = await storage.addGamePlaySession({
+        gameId: otherGame.id,
+        userId,
+        startedAt: new Date("2026-11-05T12:00:00Z"),
+        endedAt: null,
+        source: "timer",
+      });
+      expect((await storage.getRunningPlaySession(userId))?.id).toBe(timer.id);
+      expect(await storage.getRunningPlaySession("someone-else")).toBeUndefined();
+
+      expect(await storage.getGamePlaySessions(game.id, userId)).toHaveLength(1);
+      expect(await storage.getGamePlaySessions(game.id, "someone-else")).toHaveLength(0);
+      expect((await storage.getUserPlaySessions(userId)).map((x) => x.id)).toEqual([
+        timer.id,
+        manual.id,
+      ]);
+
+      const stopAt = new Date("2026-11-05T13:00:00Z");
+      expect(await storage.stopGamePlaySession(timer.id, "someone-else", stopAt)).toBeUndefined();
+      const stopped = await storage.stopGamePlaySession(timer.id, userId, stopAt);
+      expect(stopped?.endedAt?.getTime()).toBe(stopAt.getTime());
+      // Already ended: a second stop changes nothing.
+      expect(await storage.stopGamePlaySession(timer.id, userId, new Date())).toBeUndefined();
+      expect(await storage.getRunningPlaySession(userId)).toBeUndefined();
+
+      expect(await storage.deleteGamePlaySession(manual.id, otherGame.id, userId)).toBe(false);
+      expect(await storage.deleteGamePlaySession(manual.id, game.id, "someone-else")).toBe(false);
+      expect(await storage.deleteGamePlaySession(manual.id, game.id, userId)).toBe(true);
+      expect(await storage.getGamePlaySessions(game.id, userId)).toHaveLength(0);
+    });
+
+    it("updates and replaces only finished manual or timer play sessions", async () => {
+      const userId = await createUser();
+      const game = await storage.addGame({
+        title: "Edited",
+        status: "playing",
+        userId,
+        hidden: false,
+      });
+      const at = (h: number) => new Date(`2026-11-05T${String(h).padStart(2, "0")}:00:00Z`);
+      const add = (source: string, from: number, to: number | null) =>
+        storage.addGamePlaySession({
+          gameId: game.id,
+          userId,
+          startedAt: at(from),
+          endedAt: to === null ? null : at(to),
+          source,
+        });
+      const manual = await add("manual", 10, 11);
+      const timer = await add("timer", 11, 12);
+      const steam = await add("steam", 13, 14);
+      const running = await add("timer", 15, null);
+
+      const exp = (x: { id: string; startedAt: Date; endedAt: Date | null }) => ({
+        id: x.id,
+        startedAt: x.startedAt,
+        endedAt: x.endedAt!,
+      });
+      const moved = await storage.updateGamePlaySession(
+        manual.id,
+        game.id,
+        userId,
+        { startedAt: at(9), endedAt: at(11) },
+        exp(manual)
+      );
+      expect(moved?.startedAt.getTime()).toBe(at(9).getTime());
+      for (const blocked of [steam, running]) {
+        expect(
+          await storage.updateGamePlaySession(
+            blocked.id,
+            game.id,
+            userId,
+            { startedAt: at(1), endedAt: at(2) },
+            { startedAt: blocked.startedAt, endedAt: blocked.endedAt ?? at(2) }
+          )
+        ).toBeUndefined();
+      }
+      expect(
+        await storage.updateGamePlaySession(
+          manual.id,
+          game.id,
+          "someone-else",
+          { startedAt: at(1), endedAt: at(2) },
+          exp(moved!)
+        )
+      ).toBeUndefined();
+
+      // One imported session in the list: nothing changes.
+      expect(
+        await storage.replaceGamePlaySessions(
+          userId,
+          game.id,
+          [exp(moved!), exp(steam)],
+          [{ startedAt: at(9), endedAt: at(14), source: "manual" }]
+        )
+      ).toBeUndefined();
+      // A session read before it was moved is stale: nothing changes either.
+      expect(
+        await storage.replaceGamePlaySessions(
+          userId,
+          game.id,
+          [exp(manual), exp(timer)],
+          [{ startedAt: at(10), endedAt: at(12), source: "manual" }]
+        )
+      ).toBeUndefined();
+      expect(await storage.getGamePlaySessions(game.id, userId)).toHaveLength(4);
+
+      const merged = await storage.replaceGamePlaySessions(
+        userId,
+        game.id,
+        [exp(moved!), exp(timer)],
+        [{ startedAt: at(9), endedAt: at(12), source: "manual" }]
+      );
+      expect(merged).toHaveLength(1);
+      const left = await storage.getGamePlaySessions(game.id, userId);
+      expect(left.map((x) => x.id)).toContain(merged![0]!.id);
+      expect(left.map((x) => x.id)).not.toContain(manual.id);
+      expect(left).toHaveLength(3);
     });
 
     it("journal entries, milestones, and screenshots are scoped to their game and owner", async () => {
@@ -898,9 +1053,64 @@ describe("DatabaseStorage Extended Coverage", () => {
         fileSize: null,
       } as InsertGameDownload);
 
+      // A download cancelled through the integration API was already removed from the client.
+      const cancelled = await storage.addGameDownload({
+        gameId: game.id,
+        downloaderId: downloader.id,
+        downloadHash: "hash-cancelled",
+        downloadTitle: "Cancelled-GROUP",
+        status: "cancelled",
+        downloadType: "torrent",
+        fileSize: null,
+      } as InsertGameDownload);
+
       const ids = (await storage.getDownloadingGameDownloads()).map((d) => d.id);
       expect(ids).toContain(active!.id);
       expect(ids).not.toContain(failed!.id);
+      expect(ids).not.toContain(cancelled!.id);
+    });
+  });
+
+  describe("GameDownload: getRecentFailedUsenetDownloads", () => {
+    it("returns only recent failed usenet rows with a real client id", async () => {
+      const userId = await createUser();
+      const game = await storage.addGame({
+        title: "Failed Usenet Game",
+        igdbId: 8100,
+        status: "wanted",
+        hidden: false,
+        userId,
+      } as InsertGame);
+      const downloader = await storage.addDownloader({
+        name: "NZBGet",
+        type: "nzbget",
+        url: "http://localhost:6789",
+        apiKey: "",
+        enabled: true,
+        priority: 1,
+      } as InsertDownloader);
+      const add = (hash: string, status: string, downloadType: string, addedAt?: Date) =>
+        storage.addGameDownload({
+          gameId: game.id,
+          downloaderId: downloader.id,
+          downloadHash: hash,
+          downloadTitle: hash,
+          status,
+          downloadType,
+          fileSize: null,
+          ...(addedAt ? { addedAt } : {}),
+        } as InsertGameDownload);
+
+      const wanted = await add("100", "failed", "usenet");
+      await add("101", "downloading", "usenet");
+      await add("102", "failed", "torrent");
+      await add("questarr-add-abc", "failed", "usenet");
+      await add("103", "failed", "usenet", new Date(Date.now() - 30 * 24 * 60 * 60 * 1000));
+
+      const rows = await storage.getRecentFailedUsenetDownloads(
+        new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
+      );
+      expect(rows.map((r) => r.id)).toEqual([wanted!.id]);
     });
   });
 

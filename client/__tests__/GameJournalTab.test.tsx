@@ -41,25 +41,13 @@ interface Screenshot {
   url: string;
 }
 
-interface Achievement {
-  apiName: string;
-  displayName: string;
-  description: string | null;
-  icon: string;
-  iconGray: string;
-  hidden: boolean;
-  achieved: boolean;
-  unlockedAt: number | null;
-  globalPercent: number | null;
-}
-
 interface ServerState {
-  steamApiKeyConfigured: boolean;
-  achievements: Achievement[];
   entries: Entry[];
   milestones: Milestone[];
   screenshots: Screenshot[];
   failPostJournal: boolean;
+  failGetScreenshots: boolean;
+  sessions: { id: string; startedAt: string; endedAt: string | null }[];
 }
 
 interface RecordedRequest {
@@ -93,11 +81,11 @@ function installFetch() {
     if (typeof body === "string") body = JSON.parse(body);
     requests.push({ method, url, body });
 
-    if (url === "/api/settings/steam") {
-      return json({ apiKeyConfigured: state.steamApiKeyConfigured });
-    }
-    if (url === `${BASE}/achievements`) {
-      return json({ achievements: state.achievements });
+    if (url === `${BASE}/play-sessions`) return json(state.sessions);
+    const sessionItem = url.match(/\/play-sessions\/(.+)$/);
+    if (sessionItem && method === "DELETE") {
+      state.sessions = state.sessions.filter((s) => s.id !== sessionItem[1]);
+      return json({}, 200);
     }
 
     if (url === `${BASE}/journal`) {
@@ -151,6 +139,7 @@ function installFetch() {
     }
 
     if (url === `${BASE}/screenshots`) {
+      if (method === "GET" && state.failGetScreenshots) return json({ error: "unavailable" }, 500);
       if (method === "POST") {
         const shot: Screenshot = {
           id: `s${nextId++}`,
@@ -174,11 +163,11 @@ function installFetch() {
   }) as typeof fetch;
 }
 
-function renderTab(steamAppId: number | null = null) {
+function renderTab() {
   const queryClient = createTestQueryClient();
   return render(
     <QueryClientProvider client={queryClient}>
-      <GameJournalTab gameId={GAME_ID} steamAppId={steamAppId} />
+      <GameJournalTab gameId={GAME_ID} />
     </QueryClientProvider>
   );
 }
@@ -192,82 +181,60 @@ beforeEach(() => {
   requests = [];
   nextId = 1;
   state = {
-    steamApiKeyConfigured: false,
-    achievements: [],
     entries: [],
     milestones: [],
     screenshots: [],
     failPostJournal: false,
+    failGetScreenshots: false,
+    sessions: [],
   };
   installFetch();
 });
 
 describe("GameJournalTab", () => {
-  it("shows empty states and skips achievements when Steam is not configured", async () => {
-    renderTab(620);
+  it("lists finished play sessions with the notes, newest first, and deletes one", async () => {
+    state.entries = [
+      { id: "e1", gameId: GAME_ID, note: "Beat the boss", createdAt: "2026-09-02T10:00:00.000Z" },
+    ];
+    state.sessions = [
+      { id: "s1", startedAt: "2026-09-03T18:00:00.000Z", endedAt: "2026-09-03T19:30:00.000Z" },
+      { id: "s2", startedAt: "2026-09-01T18:00:00.000Z", endedAt: null }, // still running
+    ];
+    renderTab();
+
+    const rows = await screen.findAllByTestId("journal-session");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveTextContent("Played 1h 30m");
+    expect(screen.getByText("Beat the boss")).toBeInTheDocument();
+    // The session (Sep 3) comes before the note (Sep 2).
+    expect(
+      rows[0]!.compareDocumentPosition(screen.getByText("Beat the boss")) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+
+    fireEvent.click(
+      within(rows[0]!).getByRole("button", { name: /Delete the 1h 30m play session/ })
+    );
+    await waitFor(() => expect(requestsTo("DELETE", /play-sessions\/s1$/)).toHaveLength(1));
+  });
+
+  it("shows screenshot fetch failures and recovers with Retry", async () => {
+    state.failGetScreenshots = true;
+    renderTab();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load your screenshots.");
+    expect(screen.queryByText("No screenshots yet.")).not.toBeInTheDocument();
+    state.failGetScreenshots = false;
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("No screenshots yet.")).toBeInTheDocument();
+  });
+
+  it("shows the empty states", async () => {
+    renderTab();
 
     expect(await screen.findByText("No milestones yet.")).toBeInTheDocument();
     expect(screen.getByText("No journal entries yet.")).toBeInTheDocument();
-    expect(screen.getByText("No screenshots yet.")).toBeInTheDocument();
-
-    await waitFor(() => expect(requestsTo("GET", /\/api\/settings\/steam$/)).toHaveLength(1));
+    expect(await screen.findByText("No screenshots yet.")).toBeInTheDocument();
     expect(requestsTo("GET", /\/achievements$/)).toHaveLength(0);
-    expect(screen.queryByText("Achievements")).not.toBeInTheDocument();
-  });
-
-  it("does not ask for achievements for a game without a Steam app id", async () => {
-    state.steamApiKeyConfigured = true;
-    renderTab(null);
-
-    await screen.findByText("No milestones yet.");
-    await waitFor(() => expect(requestsTo("GET", /\/api\/settings\/steam$/)).toHaveLength(1));
-    expect(requestsTo("GET", /\/achievements$/)).toHaveLength(0);
-  });
-
-  it("lists Steam achievements with the unlocked count, rarity and locked icon", async () => {
-    state.steamApiKeyConfigured = true;
-    state.achievements = [
-      {
-        apiName: "WIN",
-        displayName: "Beat the game",
-        description: "Finish the story",
-        icon: "https://cdn.example/win.png",
-        iconGray: "https://cdn.example/win-gray.png",
-        hidden: false,
-        achieved: true,
-        unlockedAt: 1_700_000_000,
-        globalPercent: 42.345,
-      },
-      {
-        apiName: "SECRET",
-        displayName: "Hidden path",
-        description: null,
-        icon: "https://cdn.example/secret.png",
-        iconGray: "https://cdn.example/secret-gray.png",
-        hidden: true,
-        achieved: false,
-        unlockedAt: null,
-        globalPercent: null,
-      },
-    ];
-    const { container } = renderTab(620);
-
-    expect(await screen.findByText("Achievements")).toBeInTheDocument();
-    expect(screen.getByText("Beat the game")).toBeInTheDocument();
-    expect(screen.getByText("Finish the story")).toBeInTheDocument();
-    expect(screen.getByText("42.3% of players")).toBeInTheDocument();
-    expect(screen.getByText("Hidden path")).toBeInTheDocument();
-    expect(screen.getAllByText(/% of players/)).toHaveLength(1);
-
-    const heading = screen.getByText("Achievements").closest("h3");
-    expect(heading).toHaveTextContent("1/2");
-
-    const icons = Array.from(container.querySelectorAll("img")).map((img) =>
-      img.getAttribute("src")
-    );
-    expect(icons).toContain("https://cdn.example/win.png");
-    expect(icons).toContain("https://cdn.example/secret-gray.png");
-    expect(icons).not.toContain("https://cdn.example/secret.png");
   });
 
   it("adds a trimmed journal note, clears the draft, and deletes it again", async () => {
@@ -366,7 +333,7 @@ describe("GameJournalTab", () => {
     const file = new File(["png-bytes"], "shot.png", { type: "image/png" });
     fireEvent.change(fileInput, { target: { files: [file] } });
 
-    const thumbnail = await screen.findByRole("button", { name: "View screenshot" });
+    const thumbnail = await screen.findByRole("button", { name: "View screenshot 1" });
     const upload = requestsTo("POST", /\/screenshots$/)[0];
     expect(upload?.body).toBeInstanceOf(FormData);
     expect((upload?.body as FormData).get("file")).toBe(file);

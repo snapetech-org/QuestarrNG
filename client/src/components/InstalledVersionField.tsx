@@ -12,6 +12,7 @@ import { formatInterfaceMessage } from "@/lib/interface-locale";
 interface InstalledVersionFieldProps {
   readonly gameId: string;
   readonly installedVersion: string | null;
+  readonly installedVersionSource?: string | null;
   /** Release names of the game's downloads, mined for version suggestions. */
   readonly releaseNames: readonly string[];
 }

@@ -48,6 +48,12 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
   fi
 
+  # A non-root user may be unable to create the default log beside the app.
+  # Keep an explicit LOG_FILE authoritative and use the writable data volume as fallback.
+  if ! { [ -w /app/server.log ] || { [ ! -e /app/server.log ] && [ -w /app ]; }; }; then
+    export LOG_FILE_FALLBACK="/app/data/server.log"
+  fi
+
   exec "$@"
 fi
 
@@ -74,8 +80,8 @@ QUESTARR_GID=$(id -g questarr)
 # Only chown /app/data if the directory itself or any nested file/dir has wrong ownership.
 # Scanning recursively catches post-restore trees where the top-level inode matches but
 # inner files were created by a different host UID/GID.
-# -print -quit stops at the first mismatch so this is fast even on large trees.
-if find /app/data \( ! -user "$QUESTARR_UID" -o ! -group "$QUESTARR_GID" \) -print -quit 2>/dev/null | grep -q .; then
+# BusyBox find lacks -quit; head stops after the first mismatched path.
+if find /app/data \( ! -user "$QUESTARR_UID" -o ! -group "$QUESTARR_GID" \) -print 2>/dev/null | head -n 1 | grep -q .; then
   echo "Setting ownership of /app/data to questarr:questarr"
   chown -R questarr:questarr /app/data
 fi

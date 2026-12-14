@@ -36,6 +36,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import ShareDiscordDialog from "@/components/ShareDiscordDialog";
 import DiscordWebhookSettings from "@/components/DiscordWebhookSettings";
+import PlayTimeStats from "@/components/PlayTimeStats";
+import BacklogBurndown from "@/components/BacklogBurndown";
+import QuestsCard from "@/components/QuestsCard";
+import AchievementStats from "@/components/AchievementStats";
 
 export default function StatsPage() {
   const [shareOpen, setShareOpen] = useState(false);
@@ -397,6 +401,13 @@ export default function StatsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <QuestsCard showHistory />
+      <AchievementStats />
+
+      <PlayTimeStats />
+
+      <BacklogBurndown />
     </div>
   );
 }

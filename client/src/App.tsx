@@ -8,24 +8,35 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import AppSidebar from "@/components/AppSidebar";
 import Header from "@/components/Header";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import SetupWizardPrompt from "@/components/SetupWizardPrompt";
 import { getPageMessageId, getPageTitle } from "@/components/navigation-items";
 import { useInterfaceLanguage } from "@/lib/interface-locale";
 import { useRegionalPreference } from "@/lib/regional-format";
 import { useBackgroundNotifications } from "@/hooks/use-background-notifications";
 import { useGameUpdatedSocket } from "@/hooks/use-game-updated-socket";
+import { usePlaySessionsSocket } from "@/hooks/use-play-sessions-socket";
 import { AuthProvider } from "@/lib/auth";
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import LoadingFallback from "@/components/LoadingFallback";
 import { ThemeProvider } from "next-themes";
 import { routerBase } from "@/lib/app-path";
-import { routePaths } from "@/lib/routes";
+import { gameDetailsRoutePattern, routePaths } from "@/lib/routes";
 import { applyThemeClass, migrateLegacyTheme } from "@/lib/theme-mode";
 import { GHOST_UNLOCK_KEY } from "@/lib/ghost-mode";
+import "@/lib/in-app-history";
 
 // ⚡ Bolt: Code splitting with React.lazy
 // This reduces the initial bundle size by loading pages only when needed.
 const Library = lazy(() => import("@/components/Library"));
 const GameListsPage = lazy(() => import("@/pages/game-lists"));
+const GameDetailsPage = lazy(() => import("@/pages/game-details"));
+const SetupWizardPage = lazy(() => import("@/pages/setup-wizard"));
+const CollectionsPage = lazy(() => import("@/pages/collections"));
+const ActivityHistoryPage = lazy(() => import("@/pages/activity-history"));
+const ActivityBlocklistPage = lazy(() => import("@/pages/activity-blocklist"));
+const SystemTasksPage = lazy(() => import("@/pages/system-tasks"));
+const SystemBackupsPage = lazy(() => import("@/pages/system-backups"));
+const SystemDiagnosticsPage = lazy(() => import("@/pages/system-diagnostics"));
 const DiscoverPage = lazy(() => import("@/pages/discover"));
 const SearchPage = lazy(() => import("@/pages/search"));
 const DownloadsPage = lazy(() => import("@/pages/downloads"));
@@ -126,9 +137,12 @@ function Router() {
       <Switch>
         <Route path={routePaths.login} component={LoginPage} />
         <Route path={routePaths.setup} component={SetupPage} />
+        <Route path={routePaths.setupWizard} component={SetupWizardPage} />
         <Route path={routePaths.play} component={PlayPage} />
         <Route path={routePaths.library} component={Library} />
         <Route path={routePaths.gameLists} component={GameListsPage} />
+        <Route path={routePaths.collections} component={CollectionsPage} />
+        <Route path={gameDetailsRoutePattern} component={GameDetailsPage} />
         <Route path={routePaths.discover} component={DiscoverPage} />
         <Route path={routePaths.search} component={SearchPage} />
         <Route path={routePaths.downloads} component={DownloadsPage} />
@@ -144,6 +158,11 @@ function Router() {
         <Route path={routePaths.stats} component={StatsPage} />
         <Route path={routePaths.logs} component={LogsPage} />
         <Route path={routePaths.importHistory} component={ImportHistoryPage} />
+        <Route path={routePaths.activityHistory} component={ActivityHistoryPage} />
+        <Route path={routePaths.activityBlocklist} component={ActivityBlocklistPage} />
+        <Route path={routePaths.systemTasks} component={SystemTasksPage} />
+        <Route path={routePaths.systemBackups} component={SystemBackupsPage} />
+        <Route path={routePaths.systemDiagnostics} component={SystemDiagnosticsPage} />
         <Route component={NotFound} />
       </Switch>
     </Suspense>
@@ -154,6 +173,7 @@ function AppContent() {
   // Enable background notifications for downloads
   useBackgroundNotifications();
   useGameUpdatedSocket();
+  usePlaySessionsSocket();
 
   return <Router />;
 }
@@ -234,6 +254,7 @@ function AppShell() {
                     titleLanguage={pageTitleLanguage}
                     titleDirection={pageTitleDirection}
                   />
+                  <SetupWizardPrompt />
                   <main className="flex-1 overflow-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
                     <AppContent />
                   </main>

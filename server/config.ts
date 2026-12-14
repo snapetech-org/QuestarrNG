@@ -62,6 +62,18 @@ const envSchema = z
     // Steam Web API configuration (optional; required for the achievements
     // section in the game details Journal tab — player wishlist sync does not need it)
     STEAM_API_KEY: z.string().optional(),
+    CLASSIFICATION_MODE: z.enum(["local", "cloud", "hybrid"]).default("hybrid"),
+    CLASSIFIER_MODEL_PATH: z.string().optional(),
+    CLASSIFIER_LOCAL_THRESHOLD: z
+      .string()
+      .optional()
+      .refine((value) => value === undefined || (Number(value) > 0 && Number(value) <= 1), {
+        message: "CLASSIFIER_LOCAL_THRESHOLD must be above 0 and at most 1.",
+      })
+      .transform((value) => (value === undefined ? undefined : Number(value))),
+    CLASSIFICATION_HOLD_UNKNOWN: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    ACTIVE_LEARNING_COLLECT: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    ACTIVE_LEARNING_CLOUD_SUGGEST: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
 
     // Encryption key for indexer/downloader credentials at rest. A private
     // key file is generated when unset. PostgreSQL app instances must share
@@ -290,6 +302,19 @@ export const config = {
   steam: {
     apiKey: env.STEAM_API_KEY,
     isConfigured: !!env.STEAM_API_KEY,
+  } as { apiKey: string | undefined; isConfigured: boolean },
+  classification: {
+    mode: env.CLASSIFICATION_MODE,
+    modelPath: env.CLASSIFIER_MODEL_PATH,
+    localThreshold: env.CLASSIFIER_LOCAL_THRESHOLD ?? 0.7,
+    holdUnknown: env.CLASSIFICATION_HOLD_UNKNOWN,
+    activeLearning: {
+      collect: env.ACTIVE_LEARNING_COLLECT,
+      cloudSuggest: env.ACTIVE_LEARNING_CLOUD_SUGGEST,
+      lowConfidence: 0.85,
+      maxCandidates: 5000,
+      shareLabels: false,
+    },
   },
   credentials: {
     encryptionKey: env.CREDENTIALS_ENCRYPTION_KEY,
@@ -309,6 +334,6 @@ export const config = {
     trustProxy: env.TRUST_PROXY,
   },
   ssl: configLoader.getSslConfig(),
-} as const;
+};
 
 export type AppConfig = typeof config;

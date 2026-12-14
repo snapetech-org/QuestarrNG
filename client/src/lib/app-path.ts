@@ -47,6 +47,11 @@ function resolveBasePathFromRuntimeAsset(runtimeAssetHref?: string): string | un
 function findMatchedRoute(pathname: string): string | undefined {
   const normalizedPathname = trimTrailingSlashes(pathname);
 
+  const gameDetailsMatch = /\/games\/[^/]+$/.exec(normalizedPathname);
+  if (gameDetailsMatch) {
+    return gameDetailsMatch[0];
+  }
+
   return [...appRoutePaths]
     .filter((route) => route !== "/")
     .sort((left, right) => right.length - left.length)
@@ -107,6 +112,14 @@ const runtimeAssetHref =
 
 export const appBasePath = resolveBasePathFrom(configuredBase, currentHref, runtimeAssetHref);
 export const routerBase = appBasePath === "/" ? undefined : appBasePath.slice(0, -1);
+
+/** Remove the router base from a browser pathname, matching the paths Wouter reports. */
+export function stripRouterBase(pathname: string): string {
+  if (routerBase && (pathname === routerBase || pathname.startsWith(`${routerBase}/`))) {
+    return pathname.slice(routerBase.length) || "/";
+  }
+  return pathname;
+}
 
 export function withBasePathFrom(basePath: string, path: string): string {
   if (!path || path === "/") {

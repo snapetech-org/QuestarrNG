@@ -13,11 +13,13 @@ import { createWriteStream } from "node:fs";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { Readable } from "node:stream";
-import type { Downloader, DownloadDetails, DownloadStatus } from "../../shared/schema.js";
+import type { Downloader, DownloadDetails, DownloadStatus, DdlJob } from "../../shared/schema.js";
+import { getHosterCaps } from "../../shared/downloader-types.js";
+import { DDL_MAX_LINKS } from "../../shared/ddl-links.js";
 import { storage } from "../storage.js";
 import { downloadersLogger } from "../logger.js";
 import { safeFetch } from "../ssrf.js";
-import { fetchWithMagnetDetection } from "./utils.js";
+import { fetchWithMagnetDetection, getErrorMessage } from "./utils.js";
 import type {
   DownloadRequest,
   DownloaderActionResult,
@@ -25,8 +27,31 @@ import type {
   DownloaderClient,
 } from "./types.js";
 import { getRealDebridAccessToken } from "./realdebrid-auth.js";
+import { copyRemoteFile, beginStagingJob, trackedDownloadIds, stagingJobs, jobKey, type StagingJob } from "./debrid-staging.js";
+import { ddlJobDetails, ddlJobStatus, registerDdlJob, stageDdlParts, type AddLinksInput } from "./ddl-staging.js";
 
 export const REAL_DEBRID_API_URL = "https://api.real-debrid.com/rest/1.0";
+
+const DDL_ID = /^ddl[a-f0-9]{32}$/;
+export const isDdlJobId = (id: string): boolean => DDL_ID.test(id);
+export interface DdlLinkCheck {
+  link: string;
+  supported: boolean;
+  host?: string | undefined;
+  filename?: string | undefined;
+  filesize?: number | undefined;
+  error?: string | undefined;
+}
+
+let cachedFolderPatterns: { at: number; patterns: RegExp[] } | undefined;
+function parseFolderPattern(source: string): RegExp | null {
+  const match = /^\/(.*)\/([a-z]*)$/s.exec(source);
+  try {
+    return match ? new RegExp(match[1] ?? "", match[2]) : new RegExp(source);
+  } catch {
+    return null;
+  }
+}
 
 interface RealDebridFile {
   id: number;
@@ -143,6 +168,65 @@ export class RealDebridClient implements DownloaderClient {
 
   constructor(downloader: Downloader) {
     this.downloader = downloader;
+  }
+
+  async expandLinks(links: string[], containerFile?: Buffer): Promise<string[]> {
+    const expanded: string[] = [];
+    const add = (link: string) => { if (!expanded.includes(link)) expanded.push(link); };
+    if (links.length > 0) {
+      if (!cachedFolderPatterns || Date.now() - cachedFolderPatterns.at > 60 * 60 * 1000) {
+        const patterns = await this.request<string[]>("/hosts/regexFolder").catch(() => []);
+        cachedFolderPatterns = { at: Date.now(), patterns: patterns.map(parseFolderPattern).filter((item): item is RegExp => item !== null) };
+      }
+      for (const link of links) {
+        if (cachedFolderPatterns.patterns.some((pattern) => pattern.test(link))) {
+          const inner = await this.request<string[]>("/unrestrict/folder", {
+            method: "POST", form: new URLSearchParams({ link }),
+          });
+          inner.forEach(add);
+        } else add(link);
+      }
+    }
+    if (containerFile?.length) {
+      const token = await getRealDebridAccessToken(this.downloader);
+      const url = `${REAL_DEBRID_API_URL}/unrestrict/containerFile`;
+      const response = await safeFetch(url, {
+        method: "PUT",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/octet-stream" },
+        body: new Uint8Array(containerFile),
+        timeoutMs: 15000,
+        requireHttps: true,
+      });
+      if (!response.ok) throw new Error("Real-Debrid could not read the link container");
+      ((await response.json()) as string[]).forEach(add);
+    }
+    if (expanded.length > DDL_MAX_LINKS) throw new Error(`Too many links; limit is ${DDL_MAX_LINKS}`);
+    return expanded;
+  }
+
+  async checkLinks(links: string[]): Promise<DdlLinkCheck[]> {
+    const results: DdlLinkCheck[] = [];
+    for (const link of links.slice(0, DDL_MAX_LINKS)) {
+      try {
+        const info = await this.request<{ host?: string; filename?: string; filesize?: number; supported?: number }>(
+          "/unrestrict/check",
+          { method: "POST", form: new URLSearchParams({ link }) }
+        );
+        results.push({ link, supported: info.supported !== 0, host: info.host, filename: info.filename, filesize: info.filesize });
+      } catch (error) {
+        results.push({ link, supported: false, error: getErrorMessage(error) });
+      }
+    }
+    return results;
+  }
+
+  addLinks(input: AddLinksInput): Promise<DownloadResult> {
+    const root = this.downloader.downloadPath;
+    if (!root || !path.isAbsolute(root)) return Promise.resolve({ success: false, message: "Configure an absolute staging path first" });
+    return registerDdlJob(this.downloader, input, {
+      label: "Real-Debrid",
+      start: (ddl) => this.startDdlJob(ddl),
+    });
   }
 
   private async request<T>(
@@ -391,6 +475,10 @@ export class RealDebridClient implements DownloaderClient {
     id: string,
     _options?: { throwOnError?: boolean }
   ): Promise<DownloadStatus | null> {
+    if (isDdlJobId(id)) {
+      const ddl = await storage.getDdlJob(id);
+      return ddl ? this.ddlStatus(ddl, await this.isTracked(id)) : null;
+    }
     const key = taskKey(this.downloader.id, id);
     const task = stagingTasks.get(key);
     if (task) {
@@ -434,6 +522,10 @@ export class RealDebridClient implements DownloaderClient {
   }
 
   async getDownloadDetails(id: string): Promise<DownloadDetails | null> {
+    if (isDdlJobId(id)) {
+      const ddl = await storage.getDdlJob(id);
+      return ddl ? this.ddlDetails(ddl, await this.isTracked(id)) : null;
+    }
     const task = stagingTasks.get(taskKey(this.downloader.id, id));
     if (!task || task.state !== "completed") return null;
     const oneFile = task.files.length === 1;
@@ -469,7 +561,9 @@ export class RealDebridClient implements DownloaderClient {
         .filter((download) => download.downloaderId === this.downloader.id)
         .map((download) => download.downloadHash.toLowerCase())
     );
-    return (Array.isArray(torrents) ? torrents : [])
+    const ddlJobs = await storage.getDdlJobsByDownloader(this.downloader.id);
+    return [
+      ...(Array.isArray(torrents) ? torrents : [])
       .filter((torrent) => trackedIds.has(torrent.id.toLowerCase()))
       .map((torrent) => {
         recentTorrentCache.set(taskKey(this.downloader.id, torrent.id), {
@@ -477,7 +571,79 @@ export class RealDebridClient implements DownloaderClient {
           fetchedAt: Date.now(),
         });
         return this.asStatus(torrent);
-      });
+      }),
+      ...(await Promise.all(ddlJobs.map((job) => this.ddlStatus(job, trackedIds.has(job.id))))),
+    ];
+  }
+
+  private isTracked(id: string): Promise<boolean> {
+    return trackedDownloadIds(this.downloader.id).then((ids) => ids.has(id));
+  }
+
+  private stagingDir(id: string): string {
+    return path.resolve(this.downloader.downloadPath ?? ".", id);
+  }
+
+  private startDdlJob(ddl: DdlJob): StagingJob {
+    const root = this.downloader.downloadPath;
+    if (!root || !path.isAbsolute(root)) throw new Error("Configure an absolute staging path first");
+    const dir = this.stagingDir(ddl.id);
+    const staging = beginStagingJob({
+      downloaderId: this.downloader.id,
+      id: ddl.id,
+      bytesTotal: 0,
+      label: "Real-Debrid",
+      run: async (job) => {
+        await fs.mkdir(root, { recursive: true });
+        const rootInfo = await fs.lstat(root);
+        if (rootInfo.isSymbolicLink() || !rootInfo.isDirectory()) throw new Error("Unsafe Real-Debrid staging root");
+        const rootReal = await fs.realpath(root);
+        await fs.mkdir(dir, { recursive: true });
+        const dirInfo = await fs.lstat(dir);
+        if (dirInfo.isSymbolicLink() || !dirInfo.isDirectory() || !isContained(await fs.realpath(dir), rootReal)) {
+          throw new Error("Unsafe Real-Debrid direct-download directory");
+        }
+        await stageDdlParts({
+          ddl,
+          dir,
+          downloaderId: this.downloader.id,
+          job,
+          caps: getHosterCaps(this.downloader.settings),
+          prepare: async (link) => {
+            const file = await this.request<RealDebridUnrestrictedLink>("/unrestrict/link", {
+              method: "POST",
+              form: new URLSearchParams({ link }),
+            });
+            const size = Math.max(0, Number(file.filesize) || 0);
+            return {
+              filename: file.filename ?? "download",
+              size,
+              save: (target, targetDir) => copyRemoteFile(
+                { url: file.download, size, label: file.filename ?? "download" },
+                target,
+                targetDir,
+                job
+              ),
+            };
+          },
+        });
+      },
+    });
+    return staging;
+  }
+
+  private ddlStatus(ddl: DdlJob, tracked = true): Promise<DownloadStatus> {
+    return ddlJobStatus({
+      downloader: this.downloader,
+      ddl,
+      dir: this.stagingDir(ddl.id),
+      tracked,
+      start: () => this.startDdlJob(ddl),
+    });
+  }
+
+  private async ddlDetails(ddl: DdlJob, tracked = true): Promise<DownloadDetails> {
+    return ddlJobDetails(await this.ddlStatus(ddl, tracked), ddl, this.stagingDir(ddl.id));
   }
 
   async pauseDownload(_id: string): Promise<DownloaderActionResult> {
@@ -495,6 +661,19 @@ export class RealDebridClient implements DownloaderClient {
   }
 
   async removeDownload(id: string, deleteFiles = false): Promise<DownloaderActionResult> {
+    if (isDdlJobId(id)) {
+      stagingJobs.get(jobKey(this.downloader.id, id))?.abort.abort();
+      await storage.deleteDdlJob(id);
+      if (deleteFiles && this.downloader.downloadPath) {
+        const root = path.resolve(this.downloader.downloadPath);
+        const dir = this.stagingDir(id);
+        if (path.dirname(dir) !== root) throw new Error("Refusing to remove a path outside the staging root");
+        const info = await fs.lstat(dir).catch(() => null);
+        if (info?.isSymbolicLink()) throw new Error("Refusing to remove a symbolic-link staging directory");
+        if (info) await fs.rm(dir, { recursive: true, force: true });
+      }
+      return { success: true, message: "Direct-download job removed" };
+    }
     const key = taskKey(this.downloader.id, id);
     const task = stagingTasks.get(key);
     task?.controller.abort();

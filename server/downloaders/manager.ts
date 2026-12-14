@@ -25,6 +25,8 @@ import { NZBGetClient } from "./nzbget.js";
 import { SynologyDownloadStationClient } from "./synology.js";
 import { DelugeClient } from "./deluge.js";
 import { RealDebridClient } from "./realdebrid.js";
+import { TorBoxClient } from "./torbox.js";
+import { AllDebridClient } from "./alldebrid.js";
 
 // To add a new downloader:
 // 1. Create server/downloaders/mynewclient.ts — implement DownloaderClient from ./types.js
@@ -67,6 +69,10 @@ export class DownloaderManager {
         return new DelugeClient(downloader);
       case "realdebrid":
         return new RealDebridClient(downloader);
+      case "torbox":
+        return new TorBoxClient(downloader);
+      case "alldebrid":
+        return new AllDebridClient(downloader);
       default:
         throw new ServiceMessageError("service.downloader_type_unsupported", {
           type: downloader.type,

@@ -55,12 +55,12 @@ async function gameStatus(key: ReleaseKey): Promise<string | undefined> {
   return games.find((g) => g.id === gameIds[key])?.status;
 }
 
-/** Opens the game from its library card, then its download dialog, and grabs the release. */
+/** Opens the game from its library card, then its download dialog on the game page, and grabs the release. */
 async function grabFromLibrary(key: ReleaseKey): Promise<void> {
   const release = RELEASES[key];
   await page.goto("/");
   await page.getByLabel(`View details for ${release.game}`, { exact: true }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Download", exact: true }).click();
+  await page.getByTestId("button-download-game").click();
   const grab = page.getByRole("button", {
     name: `Download ${release.title}`,
     exact: true,
@@ -97,7 +97,8 @@ test("first-run setup creates the admin account", async () => {
     page.waitForResponse((r) => r.url().includes("/api/auth/setup") && r.status() === 200),
     page.getByRole("button", { name: "Create Account" }).click(),
   ]);
-  await expect(page).toHaveURL(/\/$/, { timeout: 15_000 });
+  // Since #1437 a fresh install lands on the setup wizard after account creation.
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(setup-wizard)?$/, { timeout: 15_000 });
 });
 
 test("SQLite upgrades preserve existing HTTP and HTTPS opt-outs", async () => {

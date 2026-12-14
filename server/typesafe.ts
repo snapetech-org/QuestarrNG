@@ -1,4 +1,6 @@
 import { logger } from "./logger.js";
+import { TieredCache } from "./classification/cache.js";
+import { classificationCacheStore } from "./classification/persistent-store.js";
 import { safeFetch } from "./ssrf.js";
 import { storage } from "./storage.js";
 import { RELEASE_TYPES, type ReleaseType } from "../shared/typesafe-types.js";
@@ -21,6 +23,18 @@ export interface ReleaseAnalysis {
   releaseType: ReleaseType | null;
   releaseTypeConfidence: number | null;
   legitimacyScore: number | null; // 0-1 probability the file size looks plausible
+}
+
+/** Only an answer that carried a release type was cached, so a stored one must still have one. */
+function parseStoredAnalysis(raw: unknown): ReleaseAnalysis | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const value = raw as Record<string, unknown>;
+  const number = (field: unknown) => field === null || typeof field === "number";
+  return (RELEASE_TYPES as readonly unknown[]).includes(value.releaseType) &&
+    number(value.releaseTypeConfidence) &&
+    number(value.legitimacyScore)
+    ? (raw as ReleaseAnalysis)
+    : null;
 }
 
 interface SystemOneAnswer {
@@ -63,6 +77,7 @@ class TypeSafeClient {
   private apiKey: string | null = null;
   private model: string = DEFAULT_MODEL;
   private loaded = false;
+  private revision = 0;
 
   /**
    * Set credentials directly (used by the settings route right after a save). Mirrors
@@ -78,16 +93,38 @@ class TypeSafeClient {
     this.apiUrl = trimmedUrl ?? (trimmedKey ? DEFAULT_API_URL : null);
     this.model = trimmedModel ?? DEFAULT_MODEL;
     this.loaded = true;
+    this.revision++;
+  }
+
+  /** Counts credential or endpoint changes, so cached answers from a replaced provider are not reused. */
+  get configRevision(): number {
+    return this.revision;
+  }
+
+  /**
+   * Names the endpoint and model, and stays the same across restarts (unlike the revision), so it
+   * can key persisted cache rows. The credentials are left out on purpose: the same endpoint and
+   * model give the same answers whichever key asked, and no secret reaches a cache key.
+   */
+  get providerFingerprint(): string {
+    return `${this.model}@${this.apiUrl ?? ""}`;
+  }
+
+  /** The configured model identifier; part of classification cache keys and log lines. */
+  get modelId(): string {
+    return this.model;
   }
 
   /** Forget the cached credentials so the next call re-reads them from storage. */
   invalidate(): void {
     this.loaded = false;
+    this.revision++;
   }
 
   /** Lazily loads credentials from system_config on first use (they're stored encrypted). */
   private async ensureLoaded(): Promise<void> {
     if (this.loaded) return;
+    const startedAt = this.revision;
     const [storedUrl, storedKey, storedModel] = await Promise.all([
       storage.getSystemConfig(TYPESAFE_URL_CONFIG_KEY),
       storage.getSystemConfig(TYPESAFE_KEY_CONFIG_KEY),
@@ -99,16 +136,29 @@ class TypeSafeClient {
     const apiKey = storedKey
       ? await (await import("./credential-crypto.js")).decryptCredential(storedKey)
       : null;
+    // A configure() or invalidate() during the read wins: this stale read must not overwrite it
+    if (this.revision !== startedAt) return this.ensureLoaded();
     this.apiUrl = storedUrl && storedUrl.trim().length > 0 ? storedUrl.trim() : DEFAULT_API_URL;
     this.apiKey = apiKey && apiKey.trim().length > 0 ? apiKey.trim() : null;
     this.model = storedModel && storedModel.trim().length > 0 ? storedModel.trim() : DEFAULT_MODEL;
     this.loaded = true;
+    this.revision++;
   }
 
   async isConfigured(): Promise<boolean> {
     await this.ensureLoaded();
     return !!(this.apiUrl && this.apiKey);
   }
+
+  // The same release name comes back on every search and cycle, and each call costs money:
+  // answers are kept in memory and in the classification_cache table, so a restart keeps them
+  private readonly analysisCache = new TieredCache<ReleaseAnalysis>({
+    namespace: "analysis",
+    store: classificationCacheStore,
+    parse: parseStoredAnalysis,
+  });
+  /** Requests under way, so concurrent calls for the same release share one paid call. */
+  private readonly analysisInFlight = new Map<string, Promise<ReleaseAnalysis | null>>();
 
   /**
    * Asks Jev to classify a release and judge whether its file size looks plausible.
@@ -122,7 +172,41 @@ class TypeSafeClient {
   }): Promise<ReleaseAnalysis | null> {
     await this.ensureLoaded();
     if (!this.apiUrl || !this.apiKey) return null;
+    // The request must use the provider the key was built from, even if the settings change
+    // while the cache lookup is awaiting the database
+    const provider = { apiUrl: this.apiUrl, apiKey: this.apiKey, model: this.model };
 
+    // The fingerprint changes with the endpoint or model, so a replaced provider never
+    // reuses another provider's answer, and it survives a restart so stored answers are found
+    const cacheKey = JSON.stringify([
+      this.providerFingerprint,
+      params.releaseName,
+      params.sizeBytes ?? null,
+      params.platform ?? null,
+    ]);
+    // Scoped to the cache generation and the settings revision (a rotated key included), so a
+    // call made after a clear or a settings change never joins a lookup that
+    // started before it and could still return the deleted verdict
+    const generation = this.analysisCache.generation;
+    const flightKey = `${generation}:${this.configRevision}:${cacheKey}`;
+    const pending = this.analysisInFlight.get(flightKey);
+    if (pending) return pending;
+
+    // Registered before the first await, so a concurrent caller joins this lookup
+    const request = (async () => {
+      const cached = await this.analysisCache.get(cacheKey);
+      return cached ?? this.requestAnalysis(cacheKey, params, generation, provider);
+    })().finally(() => this.analysisInFlight.delete(flightKey));
+    this.analysisInFlight.set(flightKey, request);
+    return request;
+  }
+
+  private async requestAnalysis(
+    cacheKey: string,
+    params: { releaseName: string; sizeBytes?: number | undefined; platform?: string | undefined },
+    generation: number,
+    provider: { apiUrl: string; apiKey: string; model: string }
+  ): Promise<ReleaseAnalysis | null> {
     const stateLines = [`Release name: ${params.releaseName}`];
     if (params.sizeBytes !== undefined) {
       stateLines.push(`File size: ${formatBytes(params.sizeBytes)}`);
@@ -133,7 +217,7 @@ class TypeSafeClient {
 
     const body = {
       state: stateLines.join("\n"),
-      model: this.model,
+      model: provider.model,
       questions: {
         releaseType: {
           type: "choice",
@@ -163,10 +247,10 @@ class TypeSafeClient {
     };
 
     try {
-      const response = await safeFetch(this.apiUrl, {
+      const response = await safeFetch(provider.apiUrl, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${this.apiKey}`,
+          Authorization: `Bearer ${provider.apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
@@ -191,11 +275,13 @@ class TypeSafeClient {
           ? (releaseTypeAnswer.choice as ReleaseType)
           : null;
 
-      return {
+      const analysis: ReleaseAnalysis = {
         releaseType,
         releaseTypeConfidence: toUnitInterval(releaseTypeAnswer?.confidence),
         legitimacyScore: toUnitInterval(legitimacyAnswer?.noul),
       };
+      if (releaseType !== null) await this.analysisCache.set(cacheKey, analysis, generation);
+      return analysis;
     } catch (error) {
       typesafeLogger.warn({ error }, "TypeSafe API call failed, skipping AI enrichment");
       return null;

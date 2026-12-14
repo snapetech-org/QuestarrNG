@@ -164,7 +164,7 @@ const GAME_UPDATE_TITLE_TO_EVENT: Record<string, NotificationEvent> = {
   "Game Delayed": "gameDelayed",
 };
 
-type DownloadSortBy = "seeders" | "date" | "size" | "priority";
+type DownloadSortBy = "seeders" | "date" | "size" | "priority" | "score";
 
 export interface AutoSearchRules {
   minSeeders: number;

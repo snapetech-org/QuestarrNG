@@ -36,7 +36,8 @@ import type { GameJournalEntry, GameMilestone } from "@shared/schema";
 
 interface GameJournalTabProps {
   gameId: string;
-  steamAppId: number | null;
+  steamAppId?: number | null;
+  showScreenshots?: boolean;
 }
 
 interface SteamAchievement {
@@ -74,7 +75,7 @@ function formatDate(value: string | Date | null): string {
   });
 }
 
-export default function GameJournalTab({ gameId, steamAppId }: Readonly<GameJournalTabProps>) {
+export default function GameJournalTab({ gameId, steamAppId, showScreenshots = true }: Readonly<GameJournalTabProps>) {
   const { toast } = useToast();
   const { language, t, languageFor, directionFor } = useInterfaceLanguage();
   const regionalPreference = useRegionalPreference();
@@ -463,7 +464,7 @@ export default function GameJournalTab({ gameId, steamAppId }: Readonly<GameJour
         </section>
 
         {/* ── Screenshots ── */}
-        <section>
+        {showScreenshots && <section>
           <div className="flex items-center justify-between mb-2">
             <h3 className="font-semibold flex items-center gap-2">
               <ImagePlus className="w-4 h-4" />
@@ -541,7 +542,7 @@ export default function GameJournalTab({ gameId, steamAppId }: Readonly<GameJour
               {t("interface.no_screenshots_yet_97fdff75")}
             </p>
           )}
-        </section>
+        </section>}
       </div>
 
       <Dialog

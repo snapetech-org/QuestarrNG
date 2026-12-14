@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { count, eq } from "drizzle-orm";
+import { count, eq, inArray } from "drizzle-orm";
 import { db } from "../db.js";
 import {
   apiKeys,
@@ -8,6 +8,7 @@ import {
   platformMappings,
   systemConfig,
   users,
+  gamePlaySessions,
 } from "../../shared/schema.js";
 import { encryptCredentialSync } from "../credential-crypto.js";
 import {
@@ -26,6 +27,39 @@ import type {
   User,
 } from "../../shared/schema.js";
 import type { SyncIndexersResult } from "./transactional-ops.js";
+import type { ExpectedPlaySession, PlaySessionReplacement } from "./transactional-ops.js";
+import type { GamePlaySession } from "../../shared/schema.js";
+
+export async function replaceGamePlaySessions(
+  userId: string,
+  gameId: string,
+  expected: ExpectedPlaySession[],
+  replacements: PlaySessionReplacement[]
+): Promise<GamePlaySession[] | undefined> {
+  const unique = [...new Map(expected.map((item) => [item.id, item])).values()];
+  return db.transaction((tx) => {
+    const rows = unique.length
+      ? tx.select().from(gamePlaySessions).where(inArray(gamePlaySessions.id, unique.map((item) => item.id))).all()
+      : [];
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const valid = unique.every((item) => {
+      const row = byId.get(item.id);
+      return row?.gameId === gameId && row.userId === userId &&
+        (row.source === "manual" || row.source === "timer") && row.endedAt !== null &&
+        row.startedAt.getTime() === item.startedAt.getTime() &&
+        row.endedAt.getTime() === item.endedAt.getTime();
+    });
+    if (!valid) return undefined;
+    if (unique.length) tx.delete(gamePlaySessions).where(inArray(gamePlaySessions.id, unique.map((item) => item.id))).run();
+    return replacements.map((item) => {
+      const [created] = tx.insert(gamePlaySessions).values({
+        id: randomUUID(), gameId, userId, startedAt: item.startedAt, endedAt: item.endedAt,
+        source: item.source, createdAt: new Date(),
+      }).returning().all();
+      return created!;
+    });
+  });
+}
 
 /**
  * SQLite implementations, moved verbatim from DatabaseStorage.

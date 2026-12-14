@@ -10,6 +10,16 @@ import type { Downloader, DownloadFile } from "@shared/schema.js";
 export const DOWNLOAD_CLIENT_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36";
 
+export function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export function escapeXml(value: string): string {
+  return value.replace(/[<>&'\"]/g, (character) => ({
+    "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '\"': "&quot;",
+  })[character] ?? character);
+}
+
 /** Returns whether a URL's scheme is literally `https:`. Any parse failure is treated as not HTTPS. */
 export function isHttpsUrl(url: string): boolean {
   try {

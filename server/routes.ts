@@ -297,6 +297,28 @@ import { ZipArchive } from "archiver";
 import helmet from "helmet";
 import { steamRoutes } from "./steam-routes.js";
 import { gameJournalRoutes, screenshotDirForGame } from "./game-journal-routes.js";
+import { steamLibraryRoutes } from "./steam-library-routes.js";
+import { steamPlaytimeRoutes } from "./steam-playtime-routes.js";
+import { steamAchievementsRoutes } from "./steam-achievements-routes.js";
+import { retroAchievementsRoutes } from "./retroachievements-routes.js";
+import { psnRoutes } from "./psn-routes.js";
+import { xboxRoutes } from "./xbox-routes.js";
+import { playniteSyncRoutes } from "./playnite-sync-routes.js";
+import { releaseScoringRoutes } from "./release-scoring-routes.js";
+import { classificationCandidatesRoutes } from "./classification-candidates-routes.js";
+import { classificationSettingsRoutes } from "./classification-settings-routes.js";
+import { playSessionRoutes } from "./play-session-routes.js";
+import { backlogRoutes } from "./backlog-routes.js";
+import { questRoutes } from "./quest-routes.js";
+import { collectionRoutes } from "./collection-routes.js";
+import tagRoutes from "./tag-routes.js";
+import { backupsRouter } from "./routes/backups.js";
+import { activityRouter } from "./routes/activity.js";
+import { ddlRouter } from "./routes/ddl.js";
+import { setupChecksRouter } from "./routes/setup-checks.js";
+import { setupWizardRouter } from "./routes/setup-wizard.js";
+import { webhooksRouter } from "./routes/webhooks.js";
+import { rommRouter } from "./routes/romm.js";
 import {
   getContentFilterFlags,
   isContentFiltered,
@@ -1051,7 +1073,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Use Steam Routes
   app.use(steamRoutes);
+  app.use(steamLibraryRoutes);
+  app.use(steamPlaytimeRoutes);
+  app.use(steamAchievementsRoutes);
+  app.use(retroAchievementsRoutes);
+  app.use(psnRoutes);
+  app.use(xboxRoutes);
+  app.use(playniteSyncRoutes);
+  app.use(releaseScoringRoutes);
+  app.use(classificationCandidatesRoutes);
+  app.use(classificationSettingsRoutes);
   app.use(gameJournalRoutes);
+  app.use(playSessionRoutes);
+  app.use(backlogRoutes);
+  app.use(questRoutes);
+  app.use(collectionRoutes);
+  app.use(tagRoutes);
   // Use PCGamingWiki Routes
   app.use(pcgamingwikiRouter);
   // Use HowLongToBeat Routes
@@ -1832,6 +1869,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // the identical jwt.verify + storage.getUser after the same middleware
   // already accepted the request) while doubling the per-request auth cost.
   app.use("/api/imports", importRouter);
+  app.use("/api/settings/romm", rommRouter);
+  app.use("/api/system/backups", backupsRouter);
+  app.use("/api/system/setup-checks", setupChecksRouter);
+  app.use("/api/system/setup-wizard", setupWizardRouter);
+  app.use("/api/activity", activityRouter);
+  app.use("/api/games/:gameId/ddl", ddlRouter);
+  app.use("/api/webhooks", webhooksRouter);
   app.use("/api/import-tasks", importTasksRouter);
   app.use("/api/system", systemRouter);
   // Authenticated by the /api gate above (JWT or integration API key); same
@@ -4613,6 +4657,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Mirror the form's opt-in, or testing a plain-HTTP LAN indexer always
           // fails with 401 because the key is withheld.
           allowInsecureLan: allowInsecureLan === true,
+          timeoutSeconds: null,
           createdAt: new Date(),
           updatedAt: new Date(),
         };

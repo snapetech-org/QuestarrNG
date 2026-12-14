@@ -1,126 +1,210 @@
 import {
-  type User,
-  type InsertUser,
-  type Game,
-  type InsertGame,
-  type UpdateGameStatus,
-  type Indexer,
-  type InsertIndexer,
-  type Downloader,
-  type InsertDownloader,
-  type GameDownload,
-  type InsertGameDownload,
-  type DownloadSummary,
-  type DashboardStatus,
-  type Notification,
-  type InsertNotification,
-  type UserSettings,
-  type InsertUserSettings,
-  type UpdateUserSettings,
-  type XrelNotifiedRelease,
-  type InsertXrelNotifiedRelease,
-  type RssFeed,
-  type InsertRssFeed,
-  type RssFeedItem,
-  type InsertRssFeedItem,
-  type ReleaseBlacklist,
-  type InsertReleaseBlacklist,
   type AiAutoDownloadHold,
-  type InsertAiAutoDownloadHold,
-  type GameJournalEntry,
-  type InsertGameJournalEntry,
-  type GameMilestone,
-  type InsertGameMilestone,
-  type GameScreenshot,
-  type GameList,
-  type GameListItem,
-  type ImportTask,
-  type ImportTaskItem,
-  type ImportTaskType,
-  type ImportTaskItemResult,
-  type InsertImportTaskItem,
-  type IntegrationRequest,
-  type InsertIntegrationRequest,
-  type PathMapping,
-  type InsertPathMapping,
-  type PlatformMapping,
-  type InsertPlatformMapping,
-  type ImportConfig,
-  type RomMConfig,
-  DEFAULT_ROMM_CONFIG,
-  rommConfigSchema,
-  importConfigSchema,
-  type GameFile,
-  type InsertGameFile,
-  type GameFileCategory,
   type ApiKey,
   type ApiKeyPublic,
-  type NewApiKeyInput,
+  type ClassificationCacheRow,
+  type ClassificationCandidate,
+  type Collection,
+  type CustomFormatInput,
+  type CustomFormatRow,
+  type CustomFormatUpdate,
+  type DashboardStatus,
+  type DdlJob,
+  DEFAULT_ROMM_CONFIG,
+  type Downloader,
+  type DownloadEvent,
+  type DownloadEventType,
+  type DownloadSummary,
+  EDITABLE_PLAY_SESSION_SOURCES,
+  type Game,
   GAME_LINK_REQUIRED_STATUS,
-  QUARANTINED_STATUS,
-  USER_CURATED_GAME_STATUSES,
-  isUserCuratedGameStatus,
-  type RootFolder,
+  type GameAchievementProgress,
+  type GameDownload,
+  type GameFile,
+  type GameFileCategory,
+  type GameJournalEntry,
+  type GameList,
+  type GameListItem,
+  type GameMilestone,
+  type GamePlaySession,
+  type GameScreenshot,
+  type GameStatusEvent,
+  type GameTag,
+  type ImportConfig,
+  importConfigSchema,
+  type ImportTask,
+  type ImportTaskItem,
+  type ImportTaskItemResult,
+  type ImportTaskType,
+  type Indexer,
+  type InsertAiAutoDownloadHold,
+  type InsertClassificationCandidate,
+  type InsertCollection,
+  type InsertDdlJob,
+  type InsertDownloader,
+  type InsertDownloadEvent,
+  type InsertGame,
+  type InsertGameAchievementProgress,
+  type InsertGameDownload,
+  type InsertGameFile,
+  type InsertGameJournalEntry,
+  type InsertGameMilestone,
+  type InsertGamePlaySession,
+  type InsertGameTag,
+  type InsertImportTaskItem,
+  type InsertIndexer,
+  type NewIntegrationRequest as InsertIntegrationRequest,
+  type InsertNotification,
+  type InsertPathMapping,
+  type InsertPlatformMapping,
+  type InsertQuest,
+  type InsertReleaseBlacklist,
   type InsertRootFolder,
+  type InsertRssFeed,
+  type InsertRssFeedItem,
+  type InsertTag,
+  type InsertUser,
+  type InsertUserSettings,
+  type InsertXrelNotifiedRelease,
+  type IntegrationRequest,
+  type IntegrationRequestProvider,
+  isEditablePlaySession,
+  isUserCuratedGameStatus,
+  type LibraryScanIgnored,
+  type NewApiKeyInput,
+  type NewWebhookDeliveryInput,
+  type NewWebhookSubscriptionInput,
+  type Notification,
+  type PathMapping,
+  type PlatformMapping,
+  QUARANTINED_STATUS,
+  type Quest,
+  type ReleaseBlacklist,
+  type ReleaseProfileInput,
+  type ReleaseProfileRow,
+  type RomMConfig,
+  rommConfigSchema,
+  type RootFolder,
+  type RssFeed,
+  type RssFeedItem,
+  type Tag,
+  type UpdateGameStatus,
   type UpdateRootFolder,
+  type UpdateTag,
+  type UpdateUserSettings,
+  type UpdateWebhookSubscriptionInput,
+  type UpgradePolicy,
+  type User,
+  USER_CURATED_GAME_STATUSES,
+  type UserSettings,
+  type WebhookDelivery,
+  type WebhookSubscription,
+  type XrelNotifiedRelease
 } from "../shared/schema.js";
 import {
-  users,
-  games,
-  gameJournalEntries,
-  gameMilestones,
-  gameScreenshots,
-  gameLists,
-  gameListItems,
-  indexers,
+  aiAutoDownloadHolds,
+  apiKeys,
+  classificationCache,
+  classificationCandidates,
+  collectionGames,
+  collections,
+  customFormats,
+  ddlHosterUsage,
+  ddlJobs,
   downloaders,
-  notifications,
+  downloadEvents,
+  gameAchievementProgress,
   gameDownloads,
-  userSettings,
-  systemConfig,
-  xrelNotifiedReleases,
-  rssFeeds,
-  rssFeedItems,
+  gameFiles,
+  gameJournalEntries,
+  gameListItems,
+  gameLists,
+  gameMilestones,
+  gamePlaySessions,
+  games,
+  gameScreenshots,
+  gameStatusEvents,
+  gameTags,
+  importTaskItems,
+  importTasks,
+  indexers,
+  integrationRequests,
+  libraryScanIgnored,
+  notifications,
   pathMappings,
   platformMappings,
-  importTasks,
-  importTaskItems,
-  integrationRequests,
+  quests,
   releaseBlacklist,
-  aiAutoDownloadHolds,
-  gameFiles,
-  apiKeys,
+  releaseProfiles,
   rootFolders,
+  rssFeedItems,
+  rssFeeds,
+  systemConfig,
+  tags,
+  users,
+  userSettings,
+  webhookDeliveries,
+  webhookSubscriptions,
+  xrelNotifiedReleases
 } from "./db/tables.js";
-import { persistedServiceMessage } from "../shared/service-messages.js";
-import { randomUUID } from "crypto";
-import { db } from "./db.js";
-import { normalizeDownloadHash } from "./download-hash.js";
 import {
+  persistedServiceMessage
+} from "../shared/service-messages.js";
+import {
+  randomUUID
+} from "crypto";
+import {
+  db
+} from "./db.js";
+import {
+  normalizeDownloadHash
+} from "./download-hash.js";
+import {
+  and,
+  asc,
+  count,
+  desc,
   eq,
+  exists,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
   like,
+  lt,
+  lte,
+  max,
+  not,
+  notInArray,
   or,
   sql,
-  desc,
-  and,
-  not,
-  inArray,
-  notInArray,
-  count,
-  isNull,
-  isNotNull,
-  gte,
-  lt,
+  type SQL
 } from "drizzle-orm";
-import { containsCI, distinctJoin, affectedRows } from "./sql-compat.js";
-import { transactionalOps } from "./db/transactional-ops.js";
-import { categorizeDownload } from "../shared/download-categorizer.js";
-import { firstOrThrow, stripUndefined } from "./object-utils.js";
 import {
-  encryptCredential,
+  affectedRows,
+  containsCI,
+  distinctJoin
+} from "./sql-compat.js";
+import {
+  type ExpectedPlaySession,
+  type PlaySessionReplacement,
+  transactionalOps
+} from "./db/transactional-ops.js";
+import {
+  categorizeDownload
+} from "../shared/download-categorizer.js";
+import {
+  firstOrThrow,
+  stripUndefined
+} from "./object-utils.js";
+import {
   decryptCredential,
-  getCredentialsEncryptionKey,
+  encryptCredential,
+  getCredentialsEncryptionKey
 } from "./credential-crypto.js";
+import {
+  logger
+} from "./logger.js";
 
 const isUpdateDownload = (title: string): boolean =>
   categorizeDownload(title).category === "update";
@@ -159,6 +243,9 @@ function buildImportConfigFromSettings(
     | "libraryRoot"
     | "autoDeleteAfterImport"
     | "sortExtras"
+    | "upgradeReplaceMode"
+    | "folderForSingleFiles"
+    | "addonSubfolders"
   >
 ): ImportConfig {
   const parsed = importConfigSchema.safeParse({
@@ -173,6 +260,9 @@ function buildImportConfigFromSettings(
     libraryRoot: settings?.libraryRoot ?? "/data",
     autoDeleteAfterImport: settings?.autoDeleteAfterImport ?? false,
     sortExtras: settings?.sortExtras ?? false,
+    upgradeReplaceMode: settings?.upgradeReplaceMode ?? "off",
+    folderForSingleFiles: settings?.folderForSingleFiles ?? true,
+    addonSubfolders: settings?.addonSubfolders ?? false,
   });
 
   if (parsed.success) return parsed.data;
@@ -189,6 +279,9 @@ function buildImportConfigFromSettings(
     libraryRoot: settings?.libraryRoot ?? "/data",
     autoDeleteAfterImport: settings?.autoDeleteAfterImport ?? false,
     sortExtras: settings?.sortExtras ?? false,
+    upgradeReplaceMode: (settings?.upgradeReplaceMode ?? "off") as ImportConfig["upgradeReplaceMode"],
+    folderForSingleFiles: settings?.folderForSingleFiles ?? true,
+    addonSubfolders: settings?.addonSubfolders ?? false,
   };
 }
 
@@ -541,6 +634,276 @@ export interface IStorage {
   getApiKeyByHash(keyHash: string): Promise<ApiKey | undefined>;
   touchApiKey(id: string): Promise<void>;
   removeApiKey(id: string, userId: string): Promise<boolean>;
+
+
+  updateGameFinishBy(
+    id: string,
+    userId: string,
+    finishBy: string | null
+  ): Promise<Game | undefined>;
+
+  updateGameUpgradePolicy(
+    id: string,
+    userId: string,
+    upgradePolicy: UpgradePolicy | null
+  ): Promise<Game | undefined>;
+
+
+  // Collections (manual lists and smart rule-based groups of games)
+  getCollections(userId: string): Promise<Collection[]>;
+
+  getCollection(id: string, userId: string): Promise<Collection | undefined>;
+
+  createCollection(collection: InsertCollection): Promise<Collection>;
+
+  updateCollection(
+    id: string,
+    userId: string,
+    patch: Partial<Omit<InsertCollection, "userId">>
+  ): Promise<Collection | undefined>;
+
+  deleteCollection(id: string, userId: string): Promise<boolean>;
+
+  /** Explicit game links of the user's manual collections, as collectionId/gameId pairs. */
+  getCollectionLinks(userId: string): Promise<{ collectionId: string; gameId: string }[]>;
+
+  addGameToCollection(collectionId: string, gameId: string): Promise<boolean>;
+
+  removeGameFromCollection(collectionId: string, gameId: string): Promise<boolean>;
+
+
+  // Tag methods (user-defined labels for games)
+  getTags(userId: string): Promise<Tag[]>;
+
+  getTag(id: string, userId: string): Promise<Tag | undefined>;
+
+  createTag(tag: InsertTag & { userId: string }): Promise<Tag>;
+
+  updateTag(id: string, userId: string, patch: UpdateTag): Promise<Tag | undefined>;
+
+  deleteTag(id: string, userId: string): Promise<boolean>;
+
+  getGameTags(gameId: string): Promise<GameTag[]>;
+
+  getGamesByTag(tagId: string, userId: string): Promise<string[]>;
+
+  getTagsByIds(tagIds: string[]): Promise<Tag[]>;
+
+  getGamesByIds(gameIds: string[]): Promise<Game[]>;
+
+  addTagToGame(gameTag: InsertGameTag): Promise<GameTag>;
+
+  removeTagFromGame(gameId: string, tagId: string): Promise<boolean>;
+
+
+  // Play session methods (time spent per game: manual entries and a start/stop timer)
+  getGamePlaySessions(gameId: string, userId: string): Promise<GamePlaySession[]>;
+
+  getUserPlaySessions(userId: string): Promise<GamePlaySession[]>;
+
+  /** The user's status history (one row per status change), oldest first. */
+  getUserGameStatusEvents(userId: string): Promise<GameStatusEvent[]>;
+
+
+  // Backlog quests
+  /** The user's quests, newest period first. */
+  getUserQuests(userId: string): Promise<Quest[]>;
+
+  /** Adds quests; one that already exists for the same user, period and kind is left alone. */
+  addQuests(rows: InsertQuest[]): Promise<void>;
+
+  updateQuest(
+    id: string,
+    patch: Partial<Pick<Quest, "progress" | "status" | "completedAt">>
+  ): Promise<boolean>;
+
+  // Achievement progress (one row per game, user and provider)
+  getUserAchievementProgress(userId: string): Promise<GameAchievementProgress[]>;
+
+  /** Insert or replace the row for (gameId, userId, provider). */
+  upsertAchievementProgress(
+    progress: Omit<InsertGameAchievementProgress, "id">
+  ): Promise<GameAchievementProgress>;
+
+  /** Drop every stored row of one provider for the user (the linked account changed). */
+  /** Forget a provider's rows of one user: all of them, or only those of the given games. */
+  deleteAchievementProgress(userId: string, provider: string, gameIds?: string[]): Promise<void>;
+
+
+  // Direct-download (DDL) jobs
+  addDdlJob(job: InsertDdlJob): Promise<DdlJob>;
+
+  getDdlJob(id: string): Promise<DdlJob | undefined>;
+
+  getDdlJobsByDownloader(downloaderId: string): Promise<DdlJob[]>;
+
+  deleteDdlJob(id: string): Promise<void>;
+
+  /** Adds bytes (negative gives them back, never below zero) to a downloader's tally for one hoster on one UTC day (YYYY-MM-DD). */
+  addDdlHosterBytes(
+    downloaderId: string,
+    hoster: string,
+    day: string,
+    bytes: number
+  ): Promise<void>;
+
+  /** Bytes fetched per hoster by a downloader on one UTC day. */
+  getDdlHosterUsage(downloaderId: string, day: string): Promise<Record<string, number>>;
+
+  /** The user's running timer (a session with no end), if any. */
+  getRunningPlaySession(userId: string): Promise<GamePlaySession | undefined>;
+
+  addGamePlaySession(
+    session: Omit<InsertGamePlaySession, "id" | "createdAt">
+  ): Promise<GamePlaySession>;
+
+  /** Ends a running session; resolves to `undefined` if it is missing or already ended. */
+  stopGamePlaySession(
+    id: string,
+    userId: string,
+    endedAt: Date
+  ): Promise<GamePlaySession | undefined>;
+
+  deleteGamePlaySession(id: string, gameId: string, userId: string): Promise<boolean>;
+
+  /** Moves a finished manual or timer session; `undefined` if it is missing, running or imported. */
+  updateGamePlaySession(
+    id: string,
+    gameId: string,
+    userId: string,
+    times: { startedAt: Date; endedAt: Date },
+    expected: { startedAt: Date; endedAt: Date }
+  ): Promise<GamePlaySession | undefined>;
+
+  /** Swaps finished manual or timer sessions for new ones in one transaction (merge, split). */
+  replaceGamePlaySessions(
+    userId: string,
+    gameId: string,
+    expected: ExpectedPlaySession[],
+    replacements: PlaySessionReplacement[]
+  ): Promise<GamePlaySession[] | undefined>;
+
+  // Usenet downloads marked "failed" since `since` that still carry a real downloader id
+  // (not a pending "questarr-add-" tag), so a job the user repaired in the client can be revived.
+  getRecentFailedUsenetDownloads(since: Date): Promise<GameDownload[]>;
+
+  /** Adds several feeds in one statement: either all of them are stored or none. */
+  addRssFeeds(feeds: InsertRssFeed[]): Promise<RssFeed[]>;
+
+
+  // Release scoring (profile + custom formats), one profile per user
+  getReleaseProfile(userId: string): Promise<ReleaseProfileRow | undefined>;
+
+  saveReleaseProfile(userId: string, input: ReleaseProfileInput): Promise<ReleaseProfileRow>;
+
+  getCustomFormats(userId: string): Promise<CustomFormatRow[]>;
+
+  createCustomFormat(userId: string, input: CustomFormatInput): Promise<CustomFormatRow>;
+
+  updateCustomFormat(
+    userId: string,
+    id: string,
+    updates: CustomFormatUpdate
+  ): Promise<CustomFormatRow | undefined>;
+
+  deleteCustomFormat(userId: string, id: string): Promise<boolean>;
+
+  removeAllReleaseBlacklists(userId: string): Promise<number>;
+
+
+  // Download event log (Activity > History)
+  addDownloadEvent(event: InsertDownloadEvent): Promise<void>;
+
+  getDownloadEvents(
+    userId: string,
+    options?: { eventType?: DownloadEventType; search?: string; limit?: number; offset?: number }
+  ): Promise<{ events: DownloadEvent[]; total: number }>;
+
+  deleteDownloadEventsOlderThan(cutoffMs: number): Promise<number>;
+
+  // Folders skipped by the library scan for good (Needs Review "Ignore")
+  getIgnoredScanFolders(rootFolderId?: string): Promise<LibraryScanIgnored[]>;
+
+  /** Idempotent: ignoring an already ignored folder returns the existing row. */
+  addIgnoredScanFolder(rootFolderId: string, folderName: string): Promise<LibraryScanIgnored>;
+
+  removeIgnoredScanFolder(id: string): Promise<LibraryScanIgnored | undefined>;
+
+
+  // Active-learning candidates (releases kept for labeling; never ground truth by themselves)
+  /** Inserts a candidate, or counts one more sighting of the existing one with the same key. */
+  upsertClassificationCandidate(
+    input: InsertClassificationCandidate
+  ): Promise<{ candidate: ClassificationCandidate; created: boolean }>;
+
+  getClassificationCandidates(filter?: { status?: string }): Promise<ClassificationCandidate[]>;
+
+  countClassificationCandidates(filter?: { status?: string }): Promise<number>;
+
+  getClassificationCandidate(id: string): Promise<ClassificationCandidate | undefined>;
+
+  updateClassificationCandidate(
+    id: string,
+    patch: Partial<Omit<InsertClassificationCandidate, "id" | "dedupeKey">>
+  ): Promise<ClassificationCandidate | undefined>;
+
+  /** Deletes every candidate, or only those with the given status. Returns how many. */
+  deleteClassificationCandidates(status?: string): Promise<number>;
+
+
+  // Persistent classification cache (second level behind the in-memory caches; never ground truth)
+  getClassificationCacheEntry(id: string): Promise<ClassificationCacheRow | undefined>;
+
+  putClassificationCacheEntry(row: ClassificationCacheRow): Promise<void>;
+
+  /** Drops rows stored before `olderThan`, then the oldest ones beyond `maxRows`. Returns how many. */
+  pruneClassificationCache(olderThan: Date, maxRows: number): Promise<number>;
+
+  countClassificationCache(): Promise<number>;
+
+  /** Empties the cache and returns how many rows it held. */
+  clearClassificationCache(): Promise<number>;
+
+
+  // Outbound webhooks. Subscription reads return the stored (encrypted) secret: only the
+  // dispatcher uses it; routes must strip it with toPublicWebhookSubscription.
+  getWebhookSubscriptions(userId: string): Promise<WebhookSubscription[]>;
+
+  getWebhookSubscription(id: string, userId: string): Promise<WebhookSubscription | undefined>;
+
+  /** Enabled subscriptions across all users, for event dispatch. */
+  getEnabledWebhookSubscriptions(): Promise<WebhookSubscription[]>;
+
+  addWebhookSubscription(input: NewWebhookSubscriptionInput): Promise<WebhookSubscription>;
+
+  updateWebhookSubscription(
+    id: string,
+    userId: string,
+    patch: UpdateWebhookSubscriptionInput
+  ): Promise<WebhookSubscription | undefined>;
+
+  removeWebhookSubscription(id: string, userId: string): Promise<boolean>;
+
+  addWebhookDelivery(input: NewWebhookDeliveryInput): Promise<WebhookDelivery>;
+
+  /** Newest first. */
+  getWebhookDeliveries(subscriptionId: string, limit: number): Promise<WebhookDelivery[]>;
+
+  /** Keeps the newest `keepPerSubscription` attempts of each subscription; returns rows removed. */
+  pruneWebhookDeliveries(keepPerSubscription: number): Promise<number>;
+
+  /** The request currently linked to a game, so one game never answers two requests. */
+  getIntegrationRequestByGameId(
+    userId: string,
+    gameId: string,
+    provider?: IntegrationRequestProvider
+  ): Promise<IntegrationRequest | undefined>;
+
+  /** All requests of a user, to relate requests that name the same add-on. */
+  getIntegrationRequests(
+    userId: string,
+    provider?: IntegrationRequestProvider
+  ): Promise<IntegrationRequest[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -733,6 +1096,11 @@ export class MemStorage implements IStorage {
       ...insertGame,
       id,
       userId: insertGame.userId || null,
+      upgradePolicy: insertGame.upgradePolicy ?? null,
+      statusSyncSource: insertGame.statusSyncSource ?? null,
+      installedVersionSource: insertGame.installedVersionSource ?? null,
+      finishBy: insertGame.finishBy ?? null,
+      videos: insertGame.videos ?? null,
       status: insertGame.status || "wanted",
       hidden: insertGame.hidden ?? false, // Convert boolean to number or keep as boolean depending on memory usage
       isAdultContent: insertGame.isAdultContent ?? false,
@@ -752,6 +1120,7 @@ export class MemStorage implements IStorage {
       seerrDispatching: insertGame.seerrDispatching ?? false,
       seerrRecoveryRequired: insertGame.seerrRecoveryRequired ?? false,
       genres: insertGame.genres || null,
+      gameModes: insertGame.gameModes ?? null,
       themes: insertGame.themes || null,
       publishers: insertGame.publishers || null,
       developers: insertGame.developers || null,
@@ -809,6 +1178,7 @@ export class MemStorage implements IStorage {
     };
 
     this.games.set(id, updatedGame);
+    if (game.status !== updatedGame.status) this.recordStatusEvent(updatedGame);
     return updatedGame;
   }
 
@@ -1217,6 +1587,7 @@ export class MemStorage implements IStorage {
       rssEnabled: insertIndexer.rssEnabled ?? true,
       autoSearchEnabled: insertIndexer.autoSearchEnabled ?? true,
       allowInsecureLan: insertIndexer.allowInsecureLan ?? false,
+      timeoutSeconds: insertIndexer.timeoutSeconds ?? null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -1276,6 +1647,7 @@ export class MemStorage implements IStorage {
             rssEnabled: idx.rssEnabled ?? existing.rssEnabled,
             autoSearchEnabled: idx.autoSearchEnabled ?? existing.autoSearchEnabled,
             allowInsecureLan: idx.allowInsecureLan ?? existing.allowInsecureLan,
+            timeoutSeconds: idx.timeoutSeconds ?? existing.timeoutSeconds,
             updatedAt: new Date(),
           };
           this.indexers.set(existing.id, updatedIndexer);
@@ -1294,6 +1666,7 @@ export class MemStorage implements IStorage {
             rssEnabled: idx.rssEnabled ?? true,
             autoSearchEnabled: idx.autoSearchEnabled ?? true,
             allowInsecureLan: idx.allowInsecureLan ?? false,
+            timeoutSeconds: idx.timeoutSeconds ?? null,
             createdAt: new Date(),
             updatedAt: new Date(),
           };
@@ -1732,6 +2105,7 @@ export class MemStorage implements IStorage {
       type: feed.type || "custom",
       enabled: feed.enabled ?? true,
       mapping: feed.mapping || null,
+      extractLinks: feed.extractLinks ?? false,
     };
     this.rssFeeds.set(id, newFeed);
     return newFeed;
@@ -1783,6 +2157,8 @@ export class MemStorage implements IStorage {
       coverUrl: item.coverUrl ?? null,
       pubDate: item.pubDate ?? null,
       sourceName: item.sourceName ?? null,
+      links: item.links ?? null,
+      magnetLink: item.magnetLink ?? null,
     };
     this.rssFeedItems.set(id, newItem);
     return newItem;
@@ -1823,6 +2199,11 @@ export class MemStorage implements IStorage {
       xrelSceneReleases: insertSettings.xrelSceneReleases ?? true,
       xrelP2pReleases: insertSettings.xrelP2pReleases ?? false,
       autoSearchUnreleased: insertSettings.autoSearchUnreleased ?? false,
+      upgradePolicy: insertSettings.upgradePolicy ?? "notify",
+      upgradeReplaceMode: insertSettings.upgradeReplaceMode ?? "off",
+      folderForSingleFiles: insertSettings.folderForSingleFiles ?? true,
+      addonSubfolders: insertSettings.addonSubfolders ?? false,
+      questsEnabled: insertSettings.questsEnabled ?? true,
       steamSyncFailures: 0,
       steamSyncEnabled: insertSettings.steamSyncEnabled ?? false,
       steamSyncIntervalHours: insertSettings.steamSyncIntervalHours ?? 24,
@@ -2199,6 +2580,7 @@ export class MemStorage implements IStorage {
       operatingSystem: request.operatingSystem ?? null,
       architecture: request.architecture ?? null,
       igdbId: request.igdbId ?? null,
+      provider: request.provider ?? "seerrng",
       status: request.status ?? "accepted",
       errorMessage: request.errorMessage ?? null,
       selection: request.selection ?? null,
@@ -2381,6 +2763,958 @@ export class MemStorage implements IStorage {
     const existing = this.apiKeys.get(id);
     if (!existing || existing.userId !== userId) return false;
     return this.apiKeys.delete(id);
+  }
+
+
+  private releaseProfiles = new Map<string, ReleaseProfileRow>();
+
+  private customFormats = new Map<string, CustomFormatRow>();
+
+  private downloadEventLog: DownloadEvent[] = [];
+
+  private ignoredScanFolders = new Map<string, LibraryScanIgnored>();
+
+  private classificationCandidates = new Map<string, ClassificationCandidate>();
+
+  private classificationCacheRows = new Map<string, ClassificationCacheRow>();
+
+  private webhookSubscriptionRows = new Map<string, WebhookSubscription>();
+
+  private webhookDeliveryRows = new Map<string, WebhookDelivery>();
+
+  private collections = new Map<string, Collection>();
+
+  private collectionGames = new Map<string, { id: string; collectionId: string; gameId: string }>();
+
+  private tags = new Map<string, Tag>();
+
+  private gameTags = new Map<string, GameTag>();
+
+  private gamePlaySessions = new Map<string, GamePlaySession>();
+
+  private gameStatusEvents: GameStatusEvent[] = [];
+
+  private quests: Quest[] = [];
+
+  private achievementProgress = new Map<string, GameAchievementProgress>();
+
+  private ddlJobs = new Map<string, DdlJob>();
+
+  private ddlHosterUsage = new Map<string, number>();
+
+
+  private recordStatusEvent(game: Game): void {
+    if (!game.userId) return;
+    // Strictly increasing per game, so quick successive changes keep their order.
+    const last = this.gameStatusEvents
+      .filter((e) => e.gameId === game.id)
+      .reduce((max, e) => Math.max(max, e.createdAt.getTime()), 0);
+    this.gameStatusEvents.push({
+      id: randomUUID(),
+      gameId: game.id,
+      userId: game.userId,
+      status: game.status,
+      createdAt: new Date(Math.max(Date.now(), last + 1)),
+    });
+  }
+
+
+  async getUserGameStatusEvents(userId: string): Promise<GameStatusEvent[]> {
+    return this.gameStatusEvents.filter((e) => e.userId === userId);
+  }
+
+
+  async getUserQuests(userId: string): Promise<Quest[]> {
+    return this.quests
+      .filter((q) => q.userId === userId)
+      .sort((a, b) => b.periodStart.localeCompare(a.periodStart));
+  }
+
+
+  async addQuests(rows: InsertQuest[]): Promise<void> {
+    for (const row of rows) {
+      const exists = this.quests.some(
+        (q) =>
+          q.userId === row.userId &&
+          q.period === row.period &&
+          q.periodStart === row.periodStart &&
+          q.kind === row.kind
+      );
+      if (exists) continue;
+      this.quests.push({
+        id: row.id,
+        userId: row.userId,
+        period: row.period,
+        periodStart: row.periodStart,
+        kind: row.kind,
+        gameId: row.gameId ?? null,
+        target: row.target,
+        progress: row.progress ?? 0,
+        status: row.status ?? "active",
+        completedAt: row.completedAt ?? null,
+        createdAt: new Date(),
+      });
+    }
+  }
+
+
+  async updateQuest(
+    id: string,
+    patch: Partial<Pick<Quest, "progress" | "status" | "completedAt">>
+  ): Promise<boolean> {
+    const quest = this.quests.find((q) => q.id === id);
+    if (quest?.status !== "active") return false;
+    Object.assign(quest, patch);
+    return true;
+  }
+
+
+  async getUserAchievementProgress(userId: string): Promise<GameAchievementProgress[]> {
+    return [...this.achievementProgress.values()].filter((r) => r.userId === userId);
+  }
+
+
+  async deleteAchievementProgress(
+    userId: string,
+    provider: string,
+    gameIds?: string[]
+  ): Promise<void> {
+    for (const [key, row] of this.achievementProgress) {
+      if (row.userId !== userId || row.provider !== provider) continue;
+      if (!gameIds || gameIds.includes(row.gameId)) this.achievementProgress.delete(key);
+    }
+  }
+
+
+  async upsertAchievementProgress(
+    progress: Omit<InsertGameAchievementProgress, "id">
+  ): Promise<GameAchievementProgress> {
+    const key = `${progress.gameId}:${progress.userId}:${progress.provider}`;
+    const row: GameAchievementProgress = {
+      id: this.achievementProgress.get(key)?.id ?? randomUUID(),
+      gameId: progress.gameId,
+      userId: progress.userId,
+      provider: progress.provider,
+      unlocked: progress.unlocked ?? 0,
+      total: progress.total ?? 0,
+      rarestName: progress.rarestName ?? null,
+      rarestPercent: progress.rarestPercent ?? null,
+      lastUnlockedAt: progress.lastUnlockedAt ?? null,
+      syncedAt: progress.syncedAt ?? new Date(),
+    };
+    this.achievementProgress.set(key, row);
+    return row;
+  }
+
+
+  async addDdlJob(job: InsertDdlJob): Promise<DdlJob> {
+    const created: DdlJob = {
+      id: job.id,
+      downloaderId: job.downloaderId,
+      gameId: job.gameId,
+      title: job.title,
+      links: job.links,
+      password: job.password ?? null,
+      createdAt: job.createdAt ?? new Date(),
+    };
+    this.ddlJobs.set(created.id, created);
+    return created;
+  }
+
+
+  async getDdlJob(id: string): Promise<DdlJob | undefined> {
+    return this.ddlJobs.get(id);
+  }
+
+
+  async getDdlJobsByDownloader(downloaderId: string): Promise<DdlJob[]> {
+    return [...this.ddlJobs.values()].filter((j) => j.downloaderId === downloaderId);
+  }
+
+
+  async deleteDdlJob(id: string): Promise<void> {
+    this.ddlJobs.delete(id);
+  }
+
+
+  async addDdlHosterBytes(
+    downloaderId: string,
+    hoster: string,
+    day: string,
+    bytes: number
+  ): Promise<void> {
+    const key = `${downloaderId}|${hoster}|${day}`;
+    this.ddlHosterUsage.set(key, Math.max(0, (this.ddlHosterUsage.get(key) ?? 0) + bytes));
+  }
+
+
+  async getDdlHosterUsage(downloaderId: string, day: string): Promise<Record<string, number>> {
+    const usage: Record<string, number> = {};
+    const prefix = `${downloaderId}|`;
+    const suffix = `|${day}`;
+    for (const [key, bytes] of this.ddlHosterUsage) {
+      if (key.startsWith(prefix) && key.endsWith(suffix)) {
+        usage[key.slice(prefix.length, key.length - suffix.length)] = bytes;
+      }
+    }
+    return usage;
+  }
+
+
+  async updateGameFinishBy(
+    id: string,
+    userId: string,
+    finishBy: string | null
+  ): Promise<Game | undefined> {
+    const game = this.games.get(id);
+    if (!game || game.userId !== userId) return undefined;
+
+    const updatedGame: Game = { ...game, finishBy };
+    this.games.set(id, updatedGame);
+    return updatedGame;
+  }
+
+
+  updateGameUpgradePolicy(
+    id: string,
+    userId: string,
+    upgradePolicy: UpgradePolicy | null
+  ): Promise<Game | undefined> {
+    const game = this.games.get(id);
+    if (game?.userId !== userId) return Promise.resolve(undefined);
+
+    const updatedGame: Game = { ...game, upgradePolicy };
+    this.games.set(id, updatedGame);
+    return Promise.resolve(updatedGame);
+  }
+
+
+  async getCollections(userId: string): Promise<Collection[]> {
+    return Array.from(this.collections.values())
+      .filter((c) => c.userId === userId)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+
+  async getCollection(id: string, userId: string): Promise<Collection | undefined> {
+    const collection = this.collections.get(id);
+    return collection?.userId === userId ? collection : undefined;
+  }
+
+
+  async createCollection(collection: InsertCollection): Promise<Collection> {
+    const created: Collection = {
+      id: randomUUID(),
+      userId: collection.userId,
+      name: collection.name,
+      description: collection.description,
+      type: collection.type,
+      rules: collection.rules,
+      createdAt: new Date(),
+    };
+    this.collections.set(created.id, created);
+    return created;
+  }
+
+
+  async updateCollection(
+    id: string,
+    userId: string,
+    patch: Partial<Omit<InsertCollection, "userId">>
+  ): Promise<Collection | undefined> {
+    const existing = await this.getCollection(id, userId);
+    if (!existing) return undefined;
+    const updated: Collection = { ...existing, ...patch };
+    this.collections.set(id, updated);
+    if (patch.type === "smart") {
+      for (const [linkId, link] of this.collectionGames) {
+        if (link.collectionId === id) this.collectionGames.delete(linkId);
+      }
+    }
+    return updated;
+  }
+
+
+  async deleteCollection(id: string, userId: string): Promise<boolean> {
+    if (!(await this.getCollection(id, userId))) return false;
+    for (const [linkId, link] of this.collectionGames) {
+      if (link.collectionId === id) this.collectionGames.delete(linkId);
+    }
+    return this.collections.delete(id);
+  }
+
+
+  async getCollectionLinks(userId: string): Promise<{ collectionId: string; gameId: string }[]> {
+    return Array.from(this.collectionGames.values())
+      .filter((link) => this.collections.get(link.collectionId)?.userId === userId)
+      .map(({ collectionId, gameId }) => ({ collectionId, gameId }));
+  }
+
+
+  async addGameToCollection(collectionId: string, gameId: string): Promise<boolean> {
+    const exists = Array.from(this.collectionGames.values()).some(
+      (link) => link.collectionId === collectionId && link.gameId === gameId
+    );
+    if (exists || this.collections.get(collectionId)?.type === "smart") return false;
+    const id = randomUUID();
+    this.collectionGames.set(id, { id, collectionId, gameId });
+    return true;
+  }
+
+
+  async removeGameFromCollection(collectionId: string, gameId: string): Promise<boolean> {
+    for (const [id, link] of this.collectionGames) {
+      if (link.collectionId === collectionId && link.gameId === gameId) {
+        return this.collectionGames.delete(id);
+      }
+    }
+    return false;
+  }
+
+
+  // Tag methods (SQLite implementation)
+  async getTags(userId: string): Promise<Tag[]> {
+    return Array.from(this.tags.values())
+      .filter((tag) => tag.userId === userId)
+      .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
+  }
+
+
+  async getTag(id: string, userId: string): Promise<Tag | undefined> {
+    const tag = this.tags.get(id);
+    return tag?.userId === userId ? tag : undefined;
+  }
+
+
+  async createTag(tag: InsertTag & { userId: string }): Promise<Tag> {
+    const id = randomUUID();
+    const now = new Date();
+    const newTag: Tag = {
+      id,
+      userId: tag.userId,
+      name: tag.name,
+      color: tag.color,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.tags.set(id, newTag);
+    return newTag;
+  }
+
+
+  async updateTag(id: string, userId: string, patch: UpdateTag): Promise<Tag | undefined> {
+    const existing = this.tags.get(id);
+    if (!existing || existing.userId !== userId) return undefined;
+    const updated: Tag = {
+      ...existing,
+      ...patch,
+      id,
+      name: patch.name ?? existing.name,
+      color: patch.color ?? existing.color,
+      updatedAt: new Date(),
+    };
+    this.tags.set(id, updated);
+    return updated;
+  }
+
+
+  async deleteTag(id: string, userId: string): Promise<boolean> {
+    const tag = this.tags.get(id);
+    if (!tag || tag.userId !== userId) return false;
+    // Remove all game_tags that reference this tag
+    for (const [gtId, gt] of this.gameTags) {
+      if (gt.tagId === id) {
+        this.gameTags.delete(gtId);
+      }
+    }
+    return this.tags.delete(id);
+  }
+
+
+  async getGameTags(gameId: string): Promise<GameTag[]> {
+    return Array.from(this.gameTags.values())
+      .filter((gt) => gt.gameId === gameId)
+      .map(({ id, gameId, tagId, addedAt }) => ({ id, gameId, tagId, addedAt }));
+  }
+
+
+  async getGamesByTag(tagId: string, userId: string): Promise<string[]> {
+    const tag = this.tags.get(tagId);
+    if (!tag || tag.userId !== userId) return [];
+    return Array.from(this.gameTags.values())
+      .filter((gt) => gt.tagId === tagId)
+      .map((gt) => gt.gameId);
+  }
+
+
+  async getTagsByIds(tagIds: string[]): Promise<Tag[]> {
+    return Array.from(this.tags.values()).filter((tag) => tagIds.includes(tag.id));
+  }
+
+
+  async getGamesByIds(gameIds: string[]): Promise<Game[]> {
+    return Array.from(this.games.values()).filter((game) => gameIds.includes(game.id));
+  }
+
+
+  async addTagToGame(gameTag: InsertGameTag): Promise<GameTag> {
+    const id = randomUUID();
+    const now = new Date();
+    const newGameTag: GameTag = {
+      id,
+      gameId: gameTag.gameId,
+      tagId: gameTag.tagId,
+      addedAt: now,
+    };
+    this.gameTags.set(id, newGameTag);
+    return newGameTag;
+  }
+
+
+  async removeTagFromGame(gameId: string, tagId: string): Promise<boolean> {
+    for (const [id, gt] of this.gameTags) {
+      if (gt.gameId === gameId && gt.tagId === tagId) {
+        return this.gameTags.delete(id);
+      }
+    }
+    return false;
+  }
+
+
+  async getGamePlaySessions(gameId: string, userId: string): Promise<GamePlaySession[]> {
+    return Array.from(this.gamePlaySessions.values())
+      .filter((s) => s.gameId === gameId && s.userId === userId)
+      .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
+  }
+
+
+  async getUserPlaySessions(userId: string): Promise<GamePlaySession[]> {
+    return Array.from(this.gamePlaySessions.values())
+      .filter((s) => s.userId === userId)
+      .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
+  }
+
+
+  async getRunningPlaySession(userId: string): Promise<GamePlaySession | undefined> {
+    return Array.from(this.gamePlaySessions.values()).find(
+      (s) => s.userId === userId && s.endedAt === null
+    );
+  }
+
+
+  async addGamePlaySession(
+    session: Omit<InsertGamePlaySession, "id" | "createdAt">
+  ): Promise<GamePlaySession> {
+    const created: GamePlaySession = {
+      id: randomUUID(),
+      gameId: session.gameId,
+      userId: session.userId,
+      startedAt: session.startedAt,
+      endedAt: session.endedAt ?? null,
+      source: session.source ?? "manual",
+      createdAt: new Date(),
+    };
+    this.gamePlaySessions.set(created.id, created);
+    return created;
+  }
+
+
+  async stopGamePlaySession(
+    id: string,
+    userId: string,
+    endedAt: Date
+  ): Promise<GamePlaySession | undefined> {
+    const session = this.gamePlaySessions.get(id);
+    if (session?.userId !== userId || session.endedAt !== null) return undefined;
+    const stopped = { ...session, endedAt };
+    this.gamePlaySessions.set(id, stopped);
+    return stopped;
+  }
+
+
+  async deleteGamePlaySession(id: string, gameId: string, userId: string): Promise<boolean> {
+    const session = this.gamePlaySessions.get(id);
+    if (session?.gameId !== gameId || session.userId !== userId) return false;
+    return this.gamePlaySessions.delete(id);
+  }
+
+
+  async updateGamePlaySession(
+    id: string,
+    gameId: string,
+    userId: string,
+    times: { startedAt: Date; endedAt: Date },
+    expected: { startedAt: Date; endedAt: Date }
+  ): Promise<GamePlaySession | undefined> {
+    const session = this.gamePlaySessions.get(id);
+    if (session?.gameId !== gameId || session.userId !== userId) return undefined;
+    if (!isEditablePlaySession(session)) return undefined;
+    if (
+      session.startedAt.getTime() !== expected.startedAt.getTime() ||
+      session.endedAt?.getTime() !== expected.endedAt.getTime()
+    ) {
+      return undefined;
+    }
+    const updated = { ...session, ...times };
+    this.gamePlaySessions.set(id, updated);
+    return updated;
+  }
+
+
+  async replaceGamePlaySessions(
+    userId: string,
+    gameId: string,
+    expected: ExpectedPlaySession[],
+    replacements: PlaySessionReplacement[]
+  ): Promise<GamePlaySession[] | undefined> {
+    const unique = new Map(expected.map((e) => [e.id, e]));
+    const valid = Array.from(unique.values()).every((e) => {
+      const s = this.gamePlaySessions.get(e.id);
+      return (
+        s?.gameId === gameId &&
+        s.userId === userId &&
+        isEditablePlaySession(s) &&
+        s.startedAt.getTime() === e.startedAt.getTime() &&
+        s.endedAt?.getTime() === e.endedAt.getTime()
+      );
+    });
+    if (!valid) return undefined;
+    for (const id of unique.keys()) this.gamePlaySessions.delete(id);
+    return Promise.all(replacements.map((r) => this.addGamePlaySession({ gameId, userId, ...r })));
+  }
+
+
+  async getRecentFailedUsenetDownloads(since: Date): Promise<GameDownload[]> {
+    return Array.from(this.gameDownloads.values()).filter(
+      (d) =>
+        d.status === "failed" &&
+        d.downloadType === "usenet" &&
+        !d.downloadHash.startsWith("questarr-add-") &&
+        (d.addedAt?.getTime() ?? 0) >= since.getTime()
+    );
+  }
+
+
+  async addRssFeeds(feeds: InsertRssFeed[]): Promise<RssFeed[]> {
+    return Promise.all(feeds.map((feed) => this.addRssFeed(feed)));
+  }
+
+
+  // Release scoring
+  async getReleaseProfile(userId: string): Promise<ReleaseProfileRow | undefined> {
+    return this.releaseProfiles.get(userId);
+  }
+
+
+  async saveReleaseProfile(userId: string, input: ReleaseProfileInput): Promise<ReleaseProfileRow> {
+    const existing = this.releaseProfiles.get(userId);
+    const row: ReleaseProfileRow = {
+      id: existing?.id ?? randomUUID(),
+      userId,
+      ...input,
+      createdAt: existing?.createdAt ?? new Date(),
+      updatedAt: new Date(),
+    };
+    this.releaseProfiles.set(userId, row);
+    return row;
+  }
+
+
+  async getCustomFormats(userId: string): Promise<CustomFormatRow[]> {
+    return Array.from(this.customFormats.values())
+      .filter((row) => row.userId === userId)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  }
+
+
+  async createCustomFormat(userId: string, input: CustomFormatInput): Promise<CustomFormatRow> {
+    const existing = await this.getCustomFormats(userId);
+    const row: CustomFormatRow = {
+      id: randomUUID(),
+      userId,
+      ...input,
+      sortOrder: existing.reduce((max, f) => Math.max(max, f.sortOrder + 1), 0),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.customFormats.set(row.id, row);
+    return row;
+  }
+
+
+  async updateCustomFormat(
+    userId: string,
+    id: string,
+    updates: CustomFormatUpdate
+  ): Promise<CustomFormatRow | undefined> {
+    const existing = this.customFormats.get(id);
+    if (existing?.userId !== userId) return undefined;
+    const updated: CustomFormatRow = {
+      ...existing,
+      ...stripUndefined(updates),
+      updatedAt: new Date(),
+    };
+    this.customFormats.set(id, updated);
+    return updated;
+  }
+
+
+  async deleteCustomFormat(userId: string, id: string): Promise<boolean> {
+    if (this.customFormats.get(id)?.userId !== userId) return false;
+    return this.customFormats.delete(id);
+  }
+
+
+  async removeAllReleaseBlacklists(userId: string): Promise<number> {
+    const userGameIds = new Set(
+      Array.from(this.games.values())
+        .filter((g) => g.userId === userId)
+        .map((g) => g.id)
+    );
+    let removed = 0;
+    for (const [id, entry] of Array.from(this.releaseBlacklists.entries())) {
+      if (userGameIds.has(entry.gameId)) {
+        this.releaseBlacklists.delete(id);
+        removed++;
+      }
+    }
+    return removed;
+  }
+
+
+  async addDownloadEvent(event: InsertDownloadEvent): Promise<void> {
+    this.downloadEventLog.push({
+      ...event,
+      id: randomUUID(),
+      gameId: event.gameId ?? null,
+      downloaderName: event.downloaderName ?? null,
+      message: event.message ?? null,
+      createdAt: new Date(),
+    });
+  }
+
+
+  async getDownloadEvents(
+    userId: string,
+    options: {
+      eventType?: DownloadEventType;
+      search?: string;
+      limit?: number;
+      offset?: number;
+    } = {}
+  ): Promise<{ events: DownloadEvent[]; total: number }> {
+    const matching = this.downloadEventLog
+      .filter(
+        (e) =>
+          e.userId === userId &&
+          (!options.eventType || e.eventType === options.eventType) &&
+          (!options.search ||
+            `${e.releaseTitle} ${e.gameTitle}`.toLowerCase().includes(options.search.toLowerCase()))
+      )
+      .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0));
+    const offset = options.offset ?? 0;
+    return {
+      events: matching.slice(offset, offset + (options.limit ?? 50)),
+      total: matching.length,
+    };
+  }
+
+
+  async deleteDownloadEventsOlderThan(cutoffMs: number): Promise<number> {
+    const before = this.downloadEventLog.length;
+    this.downloadEventLog = this.downloadEventLog.filter(
+      (e) => (e.createdAt?.getTime() ?? 0) >= cutoffMs
+    );
+    return before - this.downloadEventLog.length;
+  }
+
+
+  async getIgnoredScanFolders(rootFolderId?: string): Promise<LibraryScanIgnored[]> {
+    return Array.from(this.ignoredScanFolders.values()).filter(
+      (r) => rootFolderId === undefined || r.rootFolderId === rootFolderId
+    );
+  }
+
+
+  async addIgnoredScanFolder(
+    rootFolderId: string,
+    folderName: string
+  ): Promise<LibraryScanIgnored> {
+    const existing = Array.from(this.ignoredScanFolders.values()).find(
+      (r) => r.rootFolderId === rootFolderId && r.folderName === folderName
+    );
+    if (existing) return existing;
+    const row: LibraryScanIgnored = {
+      id: randomUUID(),
+      rootFolderId,
+      folderName,
+      createdAt: new Date(),
+    };
+    this.ignoredScanFolders.set(row.id, row);
+    return row;
+  }
+
+
+  async removeIgnoredScanFolder(id: string): Promise<LibraryScanIgnored | undefined> {
+    const row = this.ignoredScanFolders.get(id);
+    this.ignoredScanFolders.delete(id);
+    return row;
+  }
+
+
+  async upsertClassificationCandidate(
+    input: InsertClassificationCandidate
+  ): Promise<{ candidate: ClassificationCandidate; created: boolean }> {
+    const existing = Array.from(this.classificationCandidates.values()).find(
+      (c) => c.dedupeKey === input.dedupeKey
+    );
+    if (existing) {
+      const refreshed: ClassificationCandidate = {
+        ...existing,
+        seenCount: existing.seenCount + 1,
+        ...(existing.status === "pending"
+          ? {
+              priority: input.priority ?? existing.priority,
+              reasons: input.reasons,
+              signals: input.signals,
+            }
+          : {}),
+      };
+      this.classificationCandidates.set(existing.id, refreshed);
+      return { candidate: refreshed, created: false };
+    }
+    const row: ClassificationCandidate = {
+      id: input.id,
+      dedupeKey: input.dedupeKey,
+      releaseName: input.releaseName,
+      gameTitle: input.gameTitle ?? null,
+      platform: input.platform ?? null,
+      sizeBytes: input.sizeBytes ?? null,
+      reasons: input.reasons,
+      signals: input.signals,
+      priority: input.priority ?? 0,
+      seenCount: 1,
+      status: "pending",
+      humanLabel: null,
+      notes: null,
+      reviewedAt: null,
+      suggestedLabel: null,
+      suggestedConfidence: null,
+      suggestedModel: null,
+      suggestedAt: null,
+      createdAt: new Date(),
+    };
+    this.classificationCandidates.set(row.id, row);
+    return { candidate: row, created: true };
+  }
+
+
+  async getClassificationCandidates(filter?: {
+    status?: string;
+  }): Promise<ClassificationCandidate[]> {
+    return Array.from(this.classificationCandidates.values()).filter(
+      (c) => filter?.status === undefined || c.status === filter.status
+    );
+  }
+
+
+  async countClassificationCandidates(filter?: { status?: string }): Promise<number> {
+    if (filter?.status === undefined) return this.classificationCandidates.size;
+    let n = 0;
+    for (const c of this.classificationCandidates.values()) if (c.status === filter.status) n++;
+    return n;
+  }
+
+
+  async getClassificationCandidate(id: string): Promise<ClassificationCandidate | undefined> {
+    return this.classificationCandidates.get(id);
+  }
+
+
+  async updateClassificationCandidate(
+    id: string,
+    patch: Partial<Omit<InsertClassificationCandidate, "id" | "dedupeKey">>
+  ): Promise<ClassificationCandidate | undefined> {
+    const existing = this.classificationCandidates.get(id);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...stripUndefined(patch) } as ClassificationCandidate;
+    this.classificationCandidates.set(id, updated);
+    return updated;
+  }
+
+
+  async deleteClassificationCandidates(status?: string): Promise<number> {
+    let removed = 0;
+    for (const [id, row] of this.classificationCandidates) {
+      if (status === undefined || row.status === status) {
+        this.classificationCandidates.delete(id);
+        removed++;
+      }
+    }
+    return removed;
+  }
+
+
+  async getClassificationCacheEntry(id: string): Promise<ClassificationCacheRow | undefined> {
+    return this.classificationCacheRows.get(id);
+  }
+
+
+  async putClassificationCacheEntry(row: ClassificationCacheRow): Promise<void> {
+    this.classificationCacheRows.set(row.id, row);
+  }
+
+
+  async pruneClassificationCache(olderThan: Date, maxRows: number): Promise<number> {
+    let removed = 0;
+    for (const [id, row] of this.classificationCacheRows) {
+      if (row.storedAt.getTime() < olderThan.getTime()) {
+        this.classificationCacheRows.delete(id);
+        removed++;
+      }
+    }
+    const newestFirst = Array.from(this.classificationCacheRows.values()).sort(
+      (a, b) => b.storedAt.getTime() - a.storedAt.getTime() || (a.id < b.id ? 1 : -1)
+    );
+    for (const row of newestFirst.slice(maxRows)) {
+      this.classificationCacheRows.delete(row.id);
+      removed++;
+    }
+    return removed;
+  }
+
+
+  async countClassificationCache(): Promise<number> {
+    return this.classificationCacheRows.size;
+  }
+
+
+  async clearClassificationCache(): Promise<number> {
+    const removed = this.classificationCacheRows.size;
+    this.classificationCacheRows.clear();
+    return removed;
+  }
+
+
+  async getWebhookSubscriptions(userId: string): Promise<WebhookSubscription[]> {
+    return Array.from(this.webhookSubscriptionRows.values())
+      .filter((s) => s.userId === userId)
+      .sort((a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0));
+  }
+
+
+  async getWebhookSubscription(
+    id: string,
+    userId: string
+  ): Promise<WebhookSubscription | undefined> {
+    const row = this.webhookSubscriptionRows.get(id);
+    return row && row.userId === userId ? row : undefined;
+  }
+
+
+  async getEnabledWebhookSubscriptions(): Promise<WebhookSubscription[]> {
+    return Array.from(this.webhookSubscriptionRows.values()).filter((s) => s.enabled);
+  }
+
+
+  async addWebhookSubscription(input: NewWebhookSubscriptionInput): Promise<WebhookSubscription> {
+    const now = new Date();
+    const row: WebhookSubscription = {
+      id: randomUUID(),
+      userId: input.userId,
+      name: input.name,
+      url: input.url,
+      secret: input.secret,
+      events: input.events,
+      enabled: input.enabled ?? true,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.webhookSubscriptionRows.set(row.id, row);
+    return row;
+  }
+
+
+  async updateWebhookSubscription(
+    id: string,
+    userId: string,
+    patch: UpdateWebhookSubscriptionInput
+  ): Promise<WebhookSubscription | undefined> {
+    const existing = await this.getWebhookSubscription(id, userId);
+    if (!existing) return undefined;
+    const updated = { ...existing, ...stripUndefined(patch), updatedAt: new Date() };
+    this.webhookSubscriptionRows.set(id, updated);
+    return updated;
+  }
+
+
+  async removeWebhookSubscription(id: string, userId: string): Promise<boolean> {
+    const existing = await this.getWebhookSubscription(id, userId);
+    if (!existing) return false;
+    this.webhookSubscriptionRows.delete(id);
+    for (const [deliveryId, d] of this.webhookDeliveryRows) {
+      if (d.subscriptionId === id) this.webhookDeliveryRows.delete(deliveryId);
+    }
+    return true;
+  }
+
+
+  async addWebhookDelivery(input: NewWebhookDeliveryInput): Promise<WebhookDelivery> {
+    const row: WebhookDelivery = { ...input, id: randomUUID(), createdAt: new Date() };
+    this.webhookDeliveryRows.set(row.id, row);
+    return row;
+  }
+
+
+  async getWebhookDeliveries(subscriptionId: string, limit: number): Promise<WebhookDelivery[]> {
+    return Array.from(this.webhookDeliveryRows.values())
+      .filter((d) => d.subscriptionId === subscriptionId)
+      .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))
+      .slice(0, limit);
+  }
+
+
+  async pruneWebhookDeliveries(keepPerSubscription: number): Promise<number> {
+    let removed = 0;
+    for (const sub of this.webhookSubscriptionRows.values()) {
+      const rows = await this.getWebhookDeliveries(sub.id, Number.MAX_SAFE_INTEGER);
+      for (const stale of rows.slice(keepPerSubscription)) {
+        if (this.webhookDeliveryRows.delete(stale.id)) removed++;
+      }
+    }
+    return removed;
+  }
+
+
+  integrationRequestKey(
+    userId: string,
+    provider: IntegrationRequestProvider,
+    externalRequestId: string
+  ): string {
+    return `${userId}\0${provider}\0${externalRequestId}`;
+  }
+
+
+  async getIntegrationRequestByGameId(
+    userId: string,
+    gameId: string,
+    provider: IntegrationRequestProvider = "seerrng"
+  ): Promise<IntegrationRequest | undefined> {
+    // A live holder wins over a cancelled one: the unique index allows both on one game.
+    const holders = Array.from(this.integrationRequests.values()).filter(
+      (r) => r.userId === userId && r.provider === provider && r.gameId === gameId
+    );
+    return holders.find((r) => r.status !== "cancelled") ?? holders[0];
+  }
+
+
+  async getIntegrationRequests(
+    userId: string,
+    provider: IntegrationRequestProvider = "seerrng"
+  ): Promise<IntegrationRequest[]> {
+    return Array.from(this.integrationRequests.values()).filter(
+      (r) => r.userId === userId && r.provider === provider
+    );
   }
 }
 
@@ -2702,30 +4036,7 @@ export class DatabaseStorage implements IStorage {
     statusUpdate: UpdateGameStatus,
     options?: { preserveCurated?: boolean }
   ): Promise<Game | undefined> {
-    const existingGame = await this.getGame(id);
-    const leavingWanted = existingGame?.status === "wanted" && statusUpdate.status !== "wanted";
-
-    const [updatedGame] = await db
-      .update(games)
-      .set({
-        status: statusUpdate.status,
-        completedAt: statusUpdate.status === "completed" ? new Date() : null,
-        ...(leavingWanted
-          ? {
-              searchResultsAvailable: false,
-              updateSearchResultsAvailable: false,
-              packsSearchResultsAvailable: false,
-            }
-          : {}),
-      })
-      .where(
-        options?.preserveCurated
-          ? and(eq(games.id, id), not(inArray(games.status, [...USER_CURATED_GAME_STATUSES])))
-          : eq(games.id, id)
-      )
-      .returning();
-
-    return updatedGame || undefined;
+    return this.applyGameStatus(id, statusUpdate, options);
   }
 
   async updateGameHidden(id: string, hidden: boolean): Promise<Game | undefined> {
@@ -4341,6 +5652,1161 @@ export class DatabaseStorage implements IStorage {
       .delete(apiKeys)
       .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId)));
     return affectedRows(result) > 0;
+  }
+
+
+
+  /** Tail of the pending status writes of each game, so those writes run one at a time. */
+  private readonly statusEventQueues = new Map<string, Promise<unknown>>();
+
+
+  /** Runs `task` after the earlier status writes of the same game, keeping their order. */
+  private runPerGame<T>(gameId: string, task: () => Promise<T>): Promise<T> {
+    const previous = this.statusEventQueues.get(gameId) ?? Promise.resolve();
+    const run = previous.then(task, task);
+    const tail = run.catch(() => undefined);
+    this.statusEventQueues.set(gameId, tail);
+    void tail.then(() => {
+      if (this.statusEventQueues.get(gameId) === tail) this.statusEventQueues.delete(gameId);
+    });
+    return run;
+  }
+
+
+  /** Writes one status-history row, queued behind the other status writes of the game. */
+  private recordStatusEvent(game: Game): Promise<void> {
+    return this.runPerGame(game.id, () => this.writeStatusEvent(game));
+  }
+
+
+  /** Writes one status-history row; a game with no owner has no history. */
+  private async writeStatusEvent(game: Game): Promise<void> {
+    if (!game.userId) return;
+    try {
+      // Strictly increasing per game, so changes made within the same millisecond keep their order.
+      const [latest] = await db
+        .select({ at: max(gameStatusEvents.createdAt) })
+        .from(gameStatusEvents)
+        .where(eq(gameStatusEvents.gameId, game.id));
+      const last = latest?.at ? new Date(latest.at).getTime() : 0;
+      await db.insert(gameStatusEvents).values({
+        id: randomUUID(),
+        gameId: game.id,
+        userId: game.userId,
+        status: game.status,
+        createdAt: new Date(Math.max(Date.now(), last + 1)),
+      });
+    } catch (error) {
+      // The history is a nice-to-have; never fail the status change because of it.
+      logger.warn({ error, gameId: game.id }, "Could not record the game status change");
+    }
+  }
+
+
+  async getUserGameStatusEvents(userId: string): Promise<GameStatusEvent[]> {
+    return db
+      .select()
+      .from(gameStatusEvents)
+      .where(eq(gameStatusEvents.userId, userId))
+      .orderBy(asc(gameStatusEvents.createdAt), asc(gameStatusEvents.id));
+  }
+
+
+  async getUserQuests(userId: string): Promise<Quest[]> {
+    return db
+      .select()
+      .from(quests)
+      .where(eq(quests.userId, userId))
+      .orderBy(desc(quests.periodStart), asc(quests.kind));
+  }
+
+
+  async addQuests(rows: InsertQuest[]): Promise<void> {
+    if (rows.length === 0) return;
+    await db.insert(quests).values(rows).onConflictDoNothing();
+  }
+
+
+  async updateQuest(
+    id: string,
+    patch: Partial<Pick<Quest, "progress" | "status" | "completedAt">>
+  ): Promise<boolean> {
+    // Only an open quest changes: a completed or missed one is final, even if two syncs overlap.
+    const rows = await db
+      .update(quests)
+      .set(patch)
+      .where(and(eq(quests.id, id), eq(quests.status, "active")))
+      .returning({ id: quests.id });
+    // False when another sync already changed it, so only one of them notifies.
+    return rows.length > 0;
+  }
+
+
+  async getUserAchievementProgress(userId: string): Promise<GameAchievementProgress[]> {
+    return db
+      .select()
+      .from(gameAchievementProgress)
+      .where(eq(gameAchievementProgress.userId, userId));
+  }
+
+
+  async deleteAchievementProgress(
+    userId: string,
+    provider: string,
+    gameIds?: string[]
+  ): Promise<void> {
+    if (gameIds && gameIds.length === 0) return;
+    await db
+      .delete(gameAchievementProgress)
+      .where(
+        and(
+          eq(gameAchievementProgress.userId, userId),
+          eq(gameAchievementProgress.provider, provider),
+          gameIds ? inArray(gameAchievementProgress.gameId, gameIds) : undefined
+        )
+      );
+  }
+
+
+  async upsertAchievementProgress(
+    progress: Omit<InsertGameAchievementProgress, "id">
+  ): Promise<GameAchievementProgress> {
+    const values = {
+      ...progress,
+      unlocked: progress.unlocked ?? 0,
+      total: progress.total ?? 0,
+      syncedAt: progress.syncedAt ?? new Date(),
+    };
+    const rows = await db
+      .insert(gameAchievementProgress)
+      .values({ id: randomUUID(), ...values })
+      .onConflictDoUpdate({
+        target: [
+          gameAchievementProgress.gameId,
+          gameAchievementProgress.userId,
+          gameAchievementProgress.provider,
+        ],
+        set: {
+          unlocked: values.unlocked,
+          total: values.total,
+          rarestName: values.rarestName ?? null,
+          rarestPercent: values.rarestPercent ?? null,
+          lastUnlockedAt: values.lastUnlockedAt ?? null,
+          syncedAt: values.syncedAt,
+        },
+      })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async addDdlJob(job: InsertDdlJob): Promise<DdlJob> {
+    return firstOrThrow(await db.insert(ddlJobs).values(job).returning());
+  }
+
+
+  async getDdlJob(id: string): Promise<DdlJob | undefined> {
+    const rows = await db.select().from(ddlJobs).where(eq(ddlJobs.id, id)).limit(1);
+    return rows[0];
+  }
+
+
+  async getDdlJobsByDownloader(downloaderId: string): Promise<DdlJob[]> {
+    return db.select().from(ddlJobs).where(eq(ddlJobs.downloaderId, downloaderId));
+  }
+
+
+  async deleteDdlJob(id: string): Promise<void> {
+    await db.delete(ddlJobs).where(eq(ddlJobs.id, id));
+  }
+
+
+  async addDdlHosterBytes(
+    downloaderId: string,
+    hoster: string,
+    day: string,
+    bytes: number
+  ): Promise<void> {
+    // A negative amount gives booked bytes back; the tally never goes below zero.
+    const amount = Math.round(bytes);
+    await db
+      .insert(ddlHosterUsage)
+      .values({
+        id: `${downloaderId}|${hoster}|${day}`,
+        downloaderId,
+        hoster,
+        day,
+        bytes: Math.max(0, amount),
+      })
+      .onConflictDoUpdate({
+        target: ddlHosterUsage.id,
+        set: {
+          bytes: sql`CASE WHEN ${ddlHosterUsage.bytes} + ${amount} < 0 THEN 0 ELSE ${ddlHosterUsage.bytes} + ${amount} END`,
+        },
+      });
+    // Earlier days are never read again: keep the table small.
+    await db
+      .delete(ddlHosterUsage)
+      .where(and(eq(ddlHosterUsage.downloaderId, downloaderId), lt(ddlHosterUsage.day, day)));
+  }
+
+
+  async getDdlHosterUsage(downloaderId: string, day: string): Promise<Record<string, number>> {
+    const rows = await db
+      .select()
+      .from(ddlHosterUsage)
+      .where(and(eq(ddlHosterUsage.downloaderId, downloaderId), eq(ddlHosterUsage.day, day)));
+    return Object.fromEntries(rows.map((row) => [row.hoster, row.bytes]));
+  }
+
+
+  async applyGameStatus(
+    id: string,
+    statusUpdate: UpdateGameStatus,
+    options?: { preserveCurated?: boolean; syncSource?: string; allowWanted?: boolean }
+  ): Promise<Game | undefined> {
+    const existingGame = await this.getGame(id);
+    const leavingWanted = existingGame?.status === "wanted" && statusUpdate.status !== "wanted";
+
+    // Every applicable guard is checked in the UPDATE itself, so a status the user picks while a
+    // pipeline or a sync runs is never overwritten.
+    const guards: SQL[] = [eq(games.id, id)];
+    if (options?.syncSource) {
+      guards.push(
+        not(
+          inArray(games.status, options.allowWanted ? ["downloading"] : ["downloading", "wanted"])
+        )
+      );
+    }
+    if (options?.preserveCurated) {
+      guards.push(not(inArray(games.status, [...USER_CURATED_GAME_STATUSES])));
+    } else if (options?.syncSource) {
+      // A curated status only yields to a sync when an earlier sync wrote it.
+      guards.push(
+        or(
+          not(inArray(games.status, [...USER_CURATED_GAME_STATUSES])),
+          isNotNull(games.statusSyncSource)
+        )!
+      );
+    }
+
+    const [updatedGame] = await db
+      .update(games)
+      .set({
+        status: statusUpdate.status,
+        statusSyncSource: options?.syncSource ?? null,
+        completedAt: statusUpdate.status === "completed" ? new Date() : null,
+        ...(leavingWanted
+          ? {
+              searchResultsAvailable: false,
+              updateSearchResultsAvailable: false,
+              packsSearchResultsAvailable: false,
+            }
+          : {}),
+      })
+      .where(and(...guards))
+      .returning();
+
+    if (updatedGame && existingGame?.status !== updatedGame.status) {
+      await this.recordStatusEvent(updatedGame);
+    }
+    return updatedGame || undefined;
+  }
+
+
+  async updateGameFinishBy(
+    id: string,
+    userId: string,
+    finishBy: string | null
+  ): Promise<Game | undefined> {
+    const [updatedGame] = await db
+      .update(games)
+      .set({ finishBy })
+      .where(and(eq(games.id, id), eq(games.userId, userId)))
+      .returning();
+    return updatedGame || undefined;
+  }
+
+
+  async updateGameUpgradePolicy(
+    id: string,
+    userId: string,
+    upgradePolicy: UpgradePolicy | null
+  ): Promise<Game | undefined> {
+    const [updatedGame] = await db
+      .update(games)
+      .set({ upgradePolicy })
+      .where(and(eq(games.id, id), eq(games.userId, userId)))
+      .returning();
+    return updatedGame || undefined;
+  }
+
+
+  async getCollections(userId: string): Promise<Collection[]> {
+    return db
+      .select()
+      .from(collections)
+      .where(eq(collections.userId, userId))
+      .orderBy(collections.name);
+  }
+
+
+  async getCollection(id: string, userId: string): Promise<Collection | undefined> {
+    const [collection] = await db
+      .select()
+      .from(collections)
+      .where(and(eq(collections.id, id), eq(collections.userId, userId)));
+    return collection || undefined;
+  }
+
+
+  async createCollection(collection: InsertCollection): Promise<Collection> {
+    const rows = await db
+      .insert(collections)
+      .values({ id: randomUUID(), ...collection })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async updateCollection(
+    id: string,
+    userId: string,
+    patch: Partial<Omit<InsertCollection, "userId">>
+  ): Promise<Collection | undefined> {
+    if (Object.keys(patch).length === 0) return this.getCollection(id, userId);
+    const [updated] = await db
+      .update(collections)
+      .set(patch)
+      .where(and(eq(collections.id, id), eq(collections.userId, userId)))
+      .returning();
+    // A smart collection derives its members from rules: drop stale manual links so they
+    // cannot reappear if the collection is switched back to manual.
+    if (updated && patch.type === "smart") {
+      await db.delete(collectionGames).where(eq(collectionGames.collectionId, id));
+    }
+    return updated || undefined;
+  }
+
+
+  async deleteCollection(id: string, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(collections)
+      .where(and(eq(collections.id, id), eq(collections.userId, userId)))
+      .returning();
+    return result.length > 0;
+  }
+
+
+  async getCollectionLinks(userId: string): Promise<{ collectionId: string; gameId: string }[]> {
+    return db
+      .select({ collectionId: collectionGames.collectionId, gameId: collectionGames.gameId })
+      .from(collectionGames)
+      .innerJoin(collections, eq(collections.id, collectionGames.collectionId))
+      .where(eq(collections.userId, userId));
+  }
+
+
+  async addGameToCollection(collectionId: string, gameId: string): Promise<boolean> {
+    const rows = await db
+      .insert(collectionGames)
+      .values({ id: randomUUID(), collectionId, gameId })
+      .onConflictDoNothing()
+      .returning();
+    if (rows.length === 0) return false;
+    // A concurrent switch to smart clears links before or after this insert: re-check the
+    // type so a link can never survive on a smart collection.
+    const [collection] = await db
+      .select({ type: collections.type })
+      .from(collections)
+      .where(eq(collections.id, collectionId));
+    if (collection?.type === "smart") {
+      await db
+        .delete(collectionGames)
+        .where(
+          and(eq(collectionGames.collectionId, collectionId), eq(collectionGames.gameId, gameId))
+        );
+      return false;
+    }
+    return true;
+  }
+
+
+  async removeGameFromCollection(collectionId: string, gameId: string): Promise<boolean> {
+    const result = await db
+      .delete(collectionGames)
+      .where(
+        and(eq(collectionGames.collectionId, collectionId), eq(collectionGames.gameId, gameId))
+      )
+      .returning();
+    return result.length > 0;
+  }
+
+
+  // Tag methods (DatabaseStorage implementation)
+  async getTags(userId: string): Promise<Tag[]> {
+    return db.select().from(tags).where(eq(tags.userId, userId)).orderBy(asc(tags.name));
+  }
+
+
+  async getTag(id: string, userId: string): Promise<Tag | undefined> {
+    const result = await db
+      .select()
+      .from(tags)
+      .where(and(eq(tags.id, id), eq(tags.userId, userId)))
+      .limit(1);
+    return result[0];
+  }
+
+
+  async createTag(tag: InsertTag & { userId: string }): Promise<Tag> {
+    const now = new Date();
+    const rows = await db
+      .insert(tags)
+      .values({
+        id: randomUUID(),
+        userId: tag.userId,
+        name: tag.name,
+        color: tag.color,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async updateTag(id: string, userId: string, patch: UpdateTag): Promise<Tag | undefined> {
+    const result = await db
+      .update(tags)
+      .set({ ...patch, updatedAt: new Date() })
+      .where(and(eq(tags.id, id), eq(tags.userId, userId)))
+      .returning();
+    return result[0];
+  }
+
+
+  async deleteTag(id: string, userId: string): Promise<boolean> {
+    // First, delete all game_tags that reference this tag
+    await db.delete(gameTags).where(
+      and(
+        eq(gameTags.tagId, id),
+        exists(
+          db
+            .select()
+            .from(tags)
+            .where(and(eq(tags.id, id), eq(tags.userId, userId)))
+        )
+      )
+    );
+
+    const result = await db
+      .delete(tags)
+      .where(and(eq(tags.id, id), eq(tags.userId, userId)))
+      .returning();
+    return result.length > 0;
+  }
+
+
+  async getGameTags(gameId: string): Promise<GameTag[]> {
+    return db.select().from(gameTags).where(eq(gameTags.gameId, gameId));
+  }
+
+
+  async getGamesByTag(tagId: string, userId: string): Promise<string[]> {
+    const result = await db
+      .select({ gameId: gameTags.gameId })
+      .from(gameTags)
+      .where(
+        and(
+          eq(gameTags.tagId, tagId),
+          exists(
+            db
+              .select()
+              .from(tags)
+              .where(and(eq(tags.id, tagId), eq(tags.userId, userId)))
+          )
+        )
+      );
+    return result.map((row) => row.gameId);
+  }
+
+
+  async getTagsByIds(tagIds: string[]): Promise<Tag[]> {
+    return db.select().from(tags).where(inArray(tags.id, tagIds));
+  }
+
+
+  async getGamesByIds(gameIds: string[]): Promise<Game[]> {
+    return db.select().from(games).where(inArray(games.id, gameIds));
+  }
+
+
+  async addTagToGame(gameTag: InsertGameTag): Promise<GameTag> {
+    const rows = await db
+      .insert(gameTags)
+      .values({
+        id: randomUUID(),
+        gameId: gameTag.gameId,
+        tagId: gameTag.tagId,
+        addedAt: new Date(),
+      })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async removeTagFromGame(gameId: string, tagId: string): Promise<boolean> {
+    const result = await db
+      .delete(gameTags)
+      .where(and(eq(gameTags.gameId, gameId), eq(gameTags.tagId, tagId)))
+      .returning();
+    return result.length > 0;
+  }
+
+
+  async getGamePlaySessions(gameId: string, userId: string): Promise<GamePlaySession[]> {
+    return db
+      .select()
+      .from(gamePlaySessions)
+      .where(and(eq(gamePlaySessions.gameId, gameId), eq(gamePlaySessions.userId, userId)))
+      .orderBy(desc(gamePlaySessions.startedAt));
+  }
+
+
+  async getUserPlaySessions(userId: string): Promise<GamePlaySession[]> {
+    return db
+      .select()
+      .from(gamePlaySessions)
+      .where(eq(gamePlaySessions.userId, userId))
+      .orderBy(desc(gamePlaySessions.startedAt));
+  }
+
+
+  async getRunningPlaySession(userId: string): Promise<GamePlaySession | undefined> {
+    const rows = await db
+      .select()
+      .from(gamePlaySessions)
+      .where(and(eq(gamePlaySessions.userId, userId), isNull(gamePlaySessions.endedAt)))
+      .limit(1);
+    return rows[0];
+  }
+
+
+  async addGamePlaySession(
+    session: Omit<InsertGamePlaySession, "id" | "createdAt">
+  ): Promise<GamePlaySession> {
+    const rows = await db
+      .insert(gamePlaySessions)
+      .values({ id: randomUUID(), ...session })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async stopGamePlaySession(
+    id: string,
+    userId: string,
+    endedAt: Date
+  ): Promise<GamePlaySession | undefined> {
+    const rows = await db
+      .update(gamePlaySessions)
+      .set({ endedAt })
+      .where(
+        and(
+          eq(gamePlaySessions.id, id),
+          eq(gamePlaySessions.userId, userId),
+          isNull(gamePlaySessions.endedAt)
+        )
+      )
+      .returning();
+    return rows[0];
+  }
+
+
+  async deleteGamePlaySession(id: string, gameId: string, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(gamePlaySessions)
+      .where(
+        and(
+          eq(gamePlaySessions.id, id),
+          eq(gamePlaySessions.gameId, gameId),
+          eq(gamePlaySessions.userId, userId)
+        )
+      )
+      .returning();
+    return result.length > 0;
+  }
+
+
+  async updateGamePlaySession(
+    id: string,
+    gameId: string,
+    userId: string,
+    times: { startedAt: Date; endedAt: Date },
+    expected: { startedAt: Date; endedAt: Date }
+  ): Promise<GamePlaySession | undefined> {
+    const rows = await db
+      .update(gamePlaySessions)
+      .set(times)
+      .where(
+        and(
+          eq(gamePlaySessions.id, id),
+          eq(gamePlaySessions.gameId, gameId),
+          eq(gamePlaySessions.userId, userId),
+          eq(gamePlaySessions.startedAt, expected.startedAt),
+          eq(gamePlaySessions.endedAt, expected.endedAt),
+          inArray(gamePlaySessions.source, [...EDITABLE_PLAY_SESSION_SOURCES])
+        )
+      )
+      .returning();
+    return rows[0];
+  }
+
+
+  async replaceGamePlaySessions(
+    userId: string,
+    gameId: string,
+    expected: ExpectedPlaySession[],
+    replacements: PlaySessionReplacement[]
+  ): Promise<GamePlaySession[] | undefined> {
+    return transactionalOps.replaceGamePlaySessions(userId, gameId, expected, replacements);
+  }
+
+
+  async getRecentFailedUsenetDownloads(since: Date): Promise<GameDownload[]> {
+    return db
+      .select()
+      .from(gameDownloads)
+      .where(
+        and(
+          eq(gameDownloads.status, "failed"),
+          eq(gameDownloads.downloadType, "usenet"),
+          not(like(gameDownloads.downloadHash, "questarr-add-%")),
+          gte(gameDownloads.addedAt, since)
+        )
+      );
+  }
+
+
+  async getDownloadEventContext(id: string) {
+    try {
+      return await this.loadDownloadEventContext(id);
+    } catch (error) {
+      logger.warn({ error, downloadId: id }, "Failed to load download event context");
+      return undefined;
+    }
+  }
+
+
+  private async loadDownloadEventContext(id: string) {
+    const [row] = await db
+      .select({
+        status: gameDownloads.status,
+        gameId: gameDownloads.gameId,
+        releaseTitle: gameDownloads.downloadTitle,
+        gameTitle: games.title,
+        userId: games.userId,
+        downloaderName: downloaders.name,
+      })
+      .from(gameDownloads)
+      .innerJoin(games, eq(gameDownloads.gameId, games.id))
+      .leftJoin(downloaders, eq(gameDownloads.downloaderId, downloaders.id))
+      .where(eq(gameDownloads.id, id));
+    // Rows without an owner cannot be shown in anyone's history.
+    return row?.userId ? { ...row, userId: row.userId } : undefined;
+  }
+
+
+  async addRssFeeds(feeds: InsertRssFeed[]): Promise<RssFeed[]> {
+    if (feeds.length === 0) return [];
+    // One INSERT statement is atomic on both dialects
+    return db
+      .insert(rssFeeds)
+      .values(feeds.map((feed) => ({ ...feed, id: randomUUID() })))
+      .returning();
+  }
+
+
+  // Release scoring
+  async getReleaseProfile(userId: string): Promise<ReleaseProfileRow | undefined> {
+    const [row] = await db.select().from(releaseProfiles).where(eq(releaseProfiles.userId, userId));
+    return row || undefined;
+  }
+
+
+  async saveReleaseProfile(userId: string, input: ReleaseProfileInput): Promise<ReleaseProfileRow> {
+    const now = new Date();
+    const rows = await db
+      .insert(releaseProfiles)
+      .values({ id: randomUUID(), userId, ...input, createdAt: now, updatedAt: now })
+      .onConflictDoUpdate({
+        target: releaseProfiles.userId,
+        set: { ...input, updatedAt: now },
+      })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async getCustomFormats(userId: string): Promise<CustomFormatRow[]> {
+    return db
+      .select()
+      .from(customFormats)
+      .where(eq(customFormats.userId, userId))
+      .orderBy(asc(customFormats.sortOrder), asc(customFormats.createdAt));
+  }
+
+
+  async createCustomFormat(userId: string, input: CustomFormatInput): Promise<CustomFormatRow> {
+    const [last] = await db
+      .select({ sortOrder: customFormats.sortOrder })
+      .from(customFormats)
+      .where(eq(customFormats.userId, userId))
+      .orderBy(desc(customFormats.sortOrder))
+      .limit(1);
+    const now = new Date();
+    const rows = await db
+      .insert(customFormats)
+      .values({
+        id: randomUUID(),
+        userId,
+        ...input,
+        sortOrder: last ? last.sortOrder + 1 : 0,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async updateCustomFormat(
+    userId: string,
+    id: string,
+    updates: CustomFormatUpdate
+  ): Promise<CustomFormatRow | undefined> {
+    const [row] = await db
+      .update(customFormats)
+      .set({ ...stripUndefined(updates), updatedAt: new Date() })
+      .where(and(eq(customFormats.id, id), eq(customFormats.userId, userId)))
+      .returning();
+    return row || undefined;
+  }
+
+
+  async deleteCustomFormat(userId: string, id: string): Promise<boolean> {
+    const rows = await db
+      .delete(customFormats)
+      .where(and(eq(customFormats.id, id), eq(customFormats.userId, userId)))
+      .returning({ id: customFormats.id });
+    return rows.length > 0;
+  }
+
+
+  async removeAllReleaseBlacklists(userId: string): Promise<number> {
+    const result = await db
+      .delete(releaseBlacklist)
+      .where(
+        inArray(
+          releaseBlacklist.gameId,
+          db.select({ id: games.id }).from(games).where(eq(games.userId, userId))
+        )
+      );
+    return affectedRows(result);
+  }
+
+
+  /** Event logging must never break the operation that triggered it. */
+  private lastDownloadEventMs = 0;
+
+
+  async recordDownloadEvent(event: InsertDownloadEvent): Promise<void> {
+    try {
+      await this.addDownloadEvent(event);
+    } catch (error) {
+      logger.warn({ error, eventType: event.eventType }, "Failed to record download event");
+    }
+  }
+
+
+  async addDownloadEvent(event: InsertDownloadEvent): Promise<void> {
+    // Strictly increasing timestamps keep events recorded back to back in insertion order.
+    const nowMs = Math.max(Date.now(), this.lastDownloadEventMs + 1);
+    this.lastDownloadEventMs = nowMs;
+    await db
+      .insert(downloadEvents)
+      .values({ ...event, id: randomUUID(), createdAt: new Date(nowMs) });
+  }
+
+
+  async getDownloadEvents(
+    userId: string,
+    options: {
+      eventType?: DownloadEventType;
+      search?: string;
+      limit?: number;
+      offset?: number;
+    } = {}
+  ): Promise<{ events: DownloadEvent[]; total: number }> {
+    const search = options.search?.trim();
+    const where = and(
+      eq(downloadEvents.userId, userId),
+      options.eventType ? eq(downloadEvents.eventType, options.eventType) : undefined,
+      search
+        ? or(
+            containsCI(downloadEvents.releaseTitle, search),
+            containsCI(downloadEvents.gameTitle, search)
+          )
+        : undefined
+    );
+    const [events, [totalRow]] = await Promise.all([
+      db
+        .select()
+        .from(downloadEvents)
+        .where(where)
+        .orderBy(desc(downloadEvents.createdAt), desc(downloadEvents.id))
+        .limit(options.limit ?? 50)
+        .offset(options.offset ?? 0),
+      db.select({ total: count() }).from(downloadEvents).where(where),
+    ]);
+    return { events, total: totalRow?.total ?? 0 };
+  }
+
+
+  async deleteDownloadEventsOlderThan(cutoffMs: number): Promise<number> {
+    const result = await db
+      .delete(downloadEvents)
+      .where(lt(downloadEvents.createdAt, new Date(cutoffMs)));
+    return affectedRows(result);
+  }
+
+
+  async getIgnoredScanFolders(rootFolderId?: string): Promise<LibraryScanIgnored[]> {
+    const query = db.select().from(libraryScanIgnored);
+    return rootFolderId === undefined
+      ? query.orderBy(libraryScanIgnored.createdAt)
+      : query
+          .where(eq(libraryScanIgnored.rootFolderId, rootFolderId))
+          .orderBy(libraryScanIgnored.createdAt);
+  }
+
+
+  async addIgnoredScanFolder(
+    rootFolderId: string,
+    folderName: string
+  ): Promise<LibraryScanIgnored> {
+    await db
+      .insert(libraryScanIgnored)
+      .values({ id: randomUUID(), rootFolderId, folderName })
+      .onConflictDoNothing();
+    const [row] = await db
+      .select()
+      .from(libraryScanIgnored)
+      .where(
+        and(
+          eq(libraryScanIgnored.rootFolderId, rootFolderId),
+          eq(libraryScanIgnored.folderName, folderName)
+        )
+      )
+      .limit(1);
+    return firstOrThrow(row ? [row] : []);
+  }
+
+
+  async removeIgnoredScanFolder(id: string): Promise<LibraryScanIgnored | undefined> {
+    const [row] = await db
+      .delete(libraryScanIgnored)
+      .where(eq(libraryScanIgnored.id, id))
+      .returning();
+    return row;
+  }
+
+
+  async upsertClassificationCandidate(
+    input: InsertClassificationCandidate
+  ): Promise<{ candidate: ClassificationCandidate; created: boolean }> {
+    const inserted = await db
+      .insert(classificationCandidates)
+      .values(input)
+      .onConflictDoNothing()
+      .returning();
+    if (inserted[0]) return { candidate: inserted[0], created: true };
+    // Same key already collected: count the sighting, and only refresh what no one has reviewed yet
+    await db
+      .update(classificationCandidates)
+      .set({ seenCount: sql`${classificationCandidates.seenCount} + 1` })
+      .where(eq(classificationCandidates.dedupeKey, input.dedupeKey));
+    await db
+      .update(classificationCandidates)
+      .set({
+        priority: input.priority ?? 0,
+        reasons: input.reasons,
+        signals: input.signals,
+      })
+      .where(
+        and(
+          eq(classificationCandidates.dedupeKey, input.dedupeKey),
+          eq(classificationCandidates.status, "pending")
+        )
+      );
+    const [row] = await db
+      .select()
+      .from(classificationCandidates)
+      .where(eq(classificationCandidates.dedupeKey, input.dedupeKey))
+      .limit(1);
+    return { candidate: firstOrThrow(row ? [row] : []), created: false };
+  }
+
+
+  async getClassificationCandidates(filter?: {
+    status?: string;
+  }): Promise<ClassificationCandidate[]> {
+    const query = db.select().from(classificationCandidates);
+    return filter?.status === undefined
+      ? query.orderBy(desc(classificationCandidates.priority))
+      : query
+          .where(eq(classificationCandidates.status, filter.status))
+          .orderBy(desc(classificationCandidates.priority));
+  }
+
+
+  async countClassificationCandidates(filter?: { status?: string }): Promise<number> {
+    const query = db.select({ value: count() }).from(classificationCandidates);
+    const [row] = await (filter?.status === undefined
+      ? query
+      : query.where(eq(classificationCandidates.status, filter.status)));
+    return Number(row?.value ?? 0);
+  }
+
+
+  async getClassificationCandidate(id: string): Promise<ClassificationCandidate | undefined> {
+    const [row] = await db
+      .select()
+      .from(classificationCandidates)
+      .where(eq(classificationCandidates.id, id))
+      .limit(1);
+    return row;
+  }
+
+
+  async updateClassificationCandidate(
+    id: string,
+    patch: Partial<Omit<InsertClassificationCandidate, "id" | "dedupeKey">>
+  ): Promise<ClassificationCandidate | undefined> {
+    const values = stripUndefined(patch);
+    if (Object.keys(values).length === 0) return this.getClassificationCandidate(id);
+    const [row] = await db
+      .update(classificationCandidates)
+      .set(values)
+      .where(eq(classificationCandidates.id, id))
+      .returning();
+    return row;
+  }
+
+
+  async deleteClassificationCandidates(status?: string): Promise<number> {
+    const result = await db
+      .delete(classificationCandidates)
+      .where(status === undefined ? undefined : eq(classificationCandidates.status, status));
+    return affectedRows(result);
+  }
+
+
+  async getClassificationCacheEntry(id: string): Promise<ClassificationCacheRow | undefined> {
+    const [row] = await db
+      .select()
+      .from(classificationCache)
+      .where(eq(classificationCache.id, id))
+      .limit(1);
+    return row;
+  }
+
+
+  async putClassificationCacheEntry(row: ClassificationCacheRow): Promise<void> {
+    await db
+      .insert(classificationCache)
+      .values(row)
+      .onConflictDoUpdate({
+        target: classificationCache.id,
+        set: { verdict: row.verdict, storedAt: row.storedAt },
+      });
+  }
+
+
+  async pruneClassificationCache(olderThan: Date, maxRows: number): Promise<number> {
+    const expired = await db
+      .delete(classificationCache)
+      .where(lt(classificationCache.storedAt, olderThan));
+    let removed = affectedRows(expired);
+    // The row just past the limit marks the cut: it and every row after it in (storedAt, id)
+    // order go, so rows sharing the cut's millisecond but inside the limit stay
+    const [cut] = await db
+      .select({ id: classificationCache.id, storedAt: classificationCache.storedAt })
+      .from(classificationCache)
+      .orderBy(desc(classificationCache.storedAt), desc(classificationCache.id))
+      .limit(1)
+      .offset(maxRows);
+    if (cut) {
+      const surplus = await db
+        .delete(classificationCache)
+        .where(
+          or(
+            lt(classificationCache.storedAt, cut.storedAt),
+            and(eq(classificationCache.storedAt, cut.storedAt), lte(classificationCache.id, cut.id))
+          )
+        );
+      removed += affectedRows(surplus);
+    }
+    return removed;
+  }
+
+
+  async countClassificationCache(): Promise<number> {
+    const [row] = await db.select({ value: count() }).from(classificationCache);
+    return Number(row?.value ?? 0);
+  }
+
+
+  async clearClassificationCache(): Promise<number> {
+    return affectedRows(await db.delete(classificationCache));
+  }
+
+
+  async getWebhookSubscriptions(userId: string): Promise<WebhookSubscription[]> {
+    return db
+      .select()
+      .from(webhookSubscriptions)
+      .where(eq(webhookSubscriptions.userId, userId))
+      .orderBy(asc(webhookSubscriptions.createdAt));
+  }
+
+
+  async getWebhookSubscription(
+    id: string,
+    userId: string
+  ): Promise<WebhookSubscription | undefined> {
+    const [row] = await db
+      .select()
+      .from(webhookSubscriptions)
+      .where(and(eq(webhookSubscriptions.id, id), eq(webhookSubscriptions.userId, userId)));
+    return row ?? undefined;
+  }
+
+
+  async getEnabledWebhookSubscriptions(): Promise<WebhookSubscription[]> {
+    return db.select().from(webhookSubscriptions).where(eq(webhookSubscriptions.enabled, true));
+  }
+
+
+  async addWebhookSubscription(input: NewWebhookSubscriptionInput): Promise<WebhookSubscription> {
+    const rows = await db
+      .insert(webhookSubscriptions)
+      .values({ id: randomUUID(), ...input, enabled: input.enabled ?? true })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async updateWebhookSubscription(
+    id: string,
+    userId: string,
+    patch: UpdateWebhookSubscriptionInput
+  ): Promise<WebhookSubscription | undefined> {
+    const rows = await db
+      .update(webhookSubscriptions)
+      .set({ ...stripUndefined(patch), updatedAt: new Date() })
+      .where(and(eq(webhookSubscriptions.id, id), eq(webhookSubscriptions.userId, userId)))
+      .returning();
+    return rows[0] ?? undefined;
+  }
+
+
+  async removeWebhookSubscription(id: string, userId: string): Promise<boolean> {
+    const result = await db
+      .delete(webhookSubscriptions)
+      .where(and(eq(webhookSubscriptions.id, id), eq(webhookSubscriptions.userId, userId)));
+    return affectedRows(result) > 0;
+  }
+
+
+  async addWebhookDelivery(input: NewWebhookDeliveryInput): Promise<WebhookDelivery> {
+    const rows = await db
+      .insert(webhookDeliveries)
+      // createdAt set here: the column default only has second resolution, which ties
+      // attempts of one event and breaks "newest first".
+      .values({ id: randomUUID(), ...input, createdAt: new Date() })
+      .returning();
+    return firstOrThrow(rows);
+  }
+
+
+  async getWebhookDeliveries(subscriptionId: string, limit: number): Promise<WebhookDelivery[]> {
+    return db
+      .select()
+      .from(webhookDeliveries)
+      .where(eq(webhookDeliveries.subscriptionId, subscriptionId))
+      .orderBy(desc(webhookDeliveries.createdAt))
+      .limit(limit);
+  }
+
+
+  async pruneWebhookDeliveries(keepPerSubscription: number): Promise<number> {
+    const subs = await db.select({ id: webhookSubscriptions.id }).from(webhookSubscriptions);
+    let removed = 0;
+    for (const { id } of subs) {
+      const stale = await db
+        .select({ id: webhookDeliveries.id })
+        .from(webhookDeliveries)
+        .where(eq(webhookDeliveries.subscriptionId, id))
+        .orderBy(desc(webhookDeliveries.createdAt), desc(webhookDeliveries.id))
+        .offset(keepPerSubscription)
+        .limit(1_000_000);
+      if (stale.length === 0) continue;
+      const result = await db.delete(webhookDeliveries).where(
+        inArray(
+          webhookDeliveries.id,
+          stale.map((r) => r.id)
+        )
+      );
+      removed += affectedRows(result);
+    }
+    return removed;
+  }
+
+
+  async getIntegrationRequestByGameId(
+    userId: string,
+    gameId: string,
+    provider: IntegrationRequestProvider = "seerrng"
+  ): Promise<IntegrationRequest | undefined> {
+    const [row] = await db
+      .select()
+      .from(integrationRequests)
+      .where(
+        and(
+          eq(integrationRequests.userId, userId),
+          eq(integrationRequests.provider, provider),
+          eq(integrationRequests.gameId, gameId)
+        )
+      )
+      // A live holder wins over a cancelled one: the unique index allows both on one game.
+      .orderBy(sql`case when ${integrationRequests.status} = 'cancelled' then 1 else 0 end`)
+      .limit(1);
+    return row ?? undefined;
+  }
+
+
+  async getIntegrationRequests(
+    userId: string,
+    provider: IntegrationRequestProvider = "seerrng"
+  ): Promise<IntegrationRequest[]> {
+    return db
+      .select()
+      .from(integrationRequests)
+      .where(
+        and(eq(integrationRequests.userId, userId), eq(integrationRequests.provider, provider))
+      );
   }
 }
 

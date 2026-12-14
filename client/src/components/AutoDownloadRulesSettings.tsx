@@ -54,6 +54,13 @@ const DEFAULT_RULES: DownloadRules = {
   minSeeders: 0,
   sortBy: "seeders",
   visibleCategories: ["main", "update", "dlc", "extra", "packs"],
+  hideRejected: true,
+  autoPickBest: false,
+  upgradeCutoffScore: null,
+  upgradeMinScoreGain: 10,
+  upgradePreferPatches: false,
+  autoIncludeUpdates: false,
+  bundleExtraMaxPercent: 25,
 };
 
 export default function AutoDownloadRulesSettings({
@@ -65,7 +72,7 @@ export default function AutoDownloadRulesSettings({
   const queryClient = useQueryClient();
 
   const [minSeeders, setMinSeeders] = useState<number>(rules?.minSeeders ?? 0);
-  const [sortBy, setSortBy] = useState<"seeders" | "date" | "size" | "priority">(
+  const [sortBy, setSortBy] = useState<DownloadRules["sortBy"]>(
     rules?.sortBy ?? "seeders"
   );
   const [visibleCategories, setVisibleCategories] = useState<Set<DownloadCategory>>(
@@ -122,6 +129,8 @@ export default function AutoDownloadRulesSettings({
   // Automatically apply changes to parent component when local state changes
   useEffect(() => {
     onChange({
+      ...DEFAULT_RULES,
+      ...rules,
       minSeeders,
       sortBy,
       visibleCategories: Array.from(visibleCategories),
@@ -149,7 +158,7 @@ export default function AutoDownloadRulesSettings({
     setMinSeeders(value);
   };
 
-  const handleSortByChange = (value: "seeders" | "date" | "size" | "priority") => {
+  const handleSortByChange = (value: DownloadRules["sortBy"]) => {
     setSortBy(value);
   };
 
@@ -202,13 +211,14 @@ export default function AutoDownloadRulesSettings({
             <Select
               value={sortBy}
               onValueChange={(v) =>
-                handleSortByChange(v as "seeders" | "date" | "size" | "priority")
+                handleSortByChange(v as DownloadRules["sortBy"])
               }
             >
               <SelectTrigger id="sortBy">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="score">Score</SelectItem>
                 <SelectItem value="seeders">
                   <InterfaceText source={"Seeders (High to Low)"} />
                 </SelectItem>
@@ -280,6 +290,8 @@ export default function AutoDownloadRulesSettings({
           <Button
             onClick={() => {
               const rulesToSave = {
+                ...DEFAULT_RULES,
+                ...rules,
                 minSeeders,
                 sortBy,
                 visibleCategories: Array.from(visibleCategories),

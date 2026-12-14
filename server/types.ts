@@ -8,6 +8,7 @@ declare module "express-serve-static-core" {
     // sessions (for logging and for key-scoped behaviour).
     apiKeyId?: string;
     apiKeyScope?: ApiKeyScope;
+    apiKeyExpiresAt?: Date | null;
     // Set by authenticateToken/optionalAuthenticateToken to record which
     // mechanism authenticated this request, so csrfProtection (server/security.ts)
     // can require a CSRF check only for cookie-authenticated requests.
