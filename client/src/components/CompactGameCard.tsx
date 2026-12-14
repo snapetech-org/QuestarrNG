@@ -25,8 +25,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Slider } from "@/components/ui/slider";
 import { formatInterfaceMessage, useInterfaceLanguage } from "@/lib/interface-locale";
 import { InterfaceText } from "@/components/InterfaceText";
+import { Link } from "wouter";
+import { useGameDetailsLink } from "@/hooks/use-game-details-link";
 
-const GameDetailsModal = lazy(() => import("./GameDetailsModal"));
 const GameDownloadDialog = lazy(() => import("./GameDownloadDialog"));
 
 interface CompactGameCardProps {
@@ -69,7 +70,6 @@ const CompactGameCard = ({
   const regionalDirection = getRegionalDirection(regionalLocale);
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const [popoverRating, setPopoverRating] = useState<number>(game.userRating ?? DEFAULT_RATING);
   const releaseStatus = getReleaseStatus(game);
@@ -120,9 +120,11 @@ const CompactGameCard = ({
       }),
   });
 
-  const handleDetailsClick = () => {
-    setDetailsOpen(true);
+  const details = useGameDetailsLink(game);
+  const handleDetailsClick = (event?: React.MouseEvent) => {
+    event?.stopPropagation();
     onViewDetails?.(game.id);
+    details.openDetails(event);
   };
   const handleDownloadClick = async () => {
     if (isDiscoveryId(resolvedGame.id)) {
@@ -413,16 +415,6 @@ const CompactGameCard = ({
           </div>
         </div>
 
-        {detailsOpen && (
-          <Suspense fallback={<LazyModalFallback message="Loading game details..." />}>
-            <GameDetailsModal
-              game={resolvedGame}
-              open={detailsOpen}
-              onOpenChange={setDetailsOpen}
-            />
-          </Suspense>
-        )}
-
         {downloadOpen && (
           <Suspense fallback={<LazyModalFallback message="Loading download dialog..." />}>
             <GameDownloadDialog
@@ -439,7 +431,16 @@ const CompactGameCard = ({
   return (
     <>
       <div
-        onClick={handleDetailsClick}
+        onClick={(event) => handleDetailsClick(event)}
+        onAuxClick={details.onAuxClick}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            handleDetailsClick();
+          }
+        }}
         style={
           useSubgrid
             ? { gridColumn: "1 / -1", gridTemplateColumns: "subgrid" }
@@ -491,7 +492,16 @@ const CompactGameCard = ({
             lang="und"
             dir="auto"
           >
-            {game.title}
+            <Link
+              href={details.path}
+              onClick={(event) => {
+                event.stopPropagation();
+                onViewDetails?.(game.id);
+              }}
+              className="hover:underline focus-visible:underline"
+            >
+              {game.title}
+            </Link>
           </h3>
           <DownloadIndicator summary={downloadSummary} variant="inline" />
           <SearchResultsBadge
@@ -862,12 +872,6 @@ const CompactGameCard = ({
           )}
         </div>
       </div>
-
-      {detailsOpen && (
-        <Suspense fallback={<LazyModalFallback message="Loading game details..." />}>
-          <GameDetailsModal game={resolvedGame} open={detailsOpen} onOpenChange={setDetailsOpen} />
-        </Suspense>
-      )}
 
       {downloadOpen && (
         <Suspense fallback={<LazyModalFallback message="Loading download dialog..." />}>

@@ -54,6 +54,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { ApiKeysCard } from "@/components/ApiKeysCard";
+import { SteamPlaytimeSync } from "@/components/SteamPlaytimeSync";
 import AutoDownloadRulesSettings from "@/components/AutoDownloadRulesSettings";
 import PreferredReleaseGroupsSettings from "@/components/PreferredReleaseGroupsSettings";
 import ReleaseNameBlacklistSettings from "@/components/ReleaseNameBlacklistSettings";
@@ -93,6 +94,9 @@ import {
   type NotificationEvent,
   type DownloaderDebugLoggingResponse,
   type ReleaseBlacklist,
+  type UpgradePolicy,
+  DEFAULT_UPGRADE_POLICY,
+  resolveUpgradePolicy,
 } from "@shared/schema";
 import { parseJsonStringArray, CANONICAL_PLATFORMS } from "@shared/title-utils";
 import PlatformsSettings from "@/components/PlatformsSettings";
@@ -446,6 +450,7 @@ export default function SettingsPage() {
   // Local state for form
   const [autoSearchEnabled, setAutoSearchEnabled] = useState(true);
   const [autoSearchUnreleased, setAutoSearchUnreleased] = useState(false);
+  const [upgradePolicy, setUpgradePolicy] = useState<UpgradePolicy>(DEFAULT_UPGRADE_POLICY);
   const [autoDownloadEnabled, setAutoDownloadEnabled] = useState(false);
   const [searchIntervalHours, setSearchIntervalHours] = useState(6);
   const [igdbRateLimitPerSecond, setIgdbRateLimitPerSecond] = useState(3);
@@ -498,6 +503,7 @@ export default function SettingsPage() {
     if (userSettings && !settingsLoadedRef.current) {
       setAutoSearchEnabled(userSettings.autoSearchEnabled);
       setAutoSearchUnreleased(userSettings.autoSearchUnreleased ?? false);
+      setUpgradePolicy(resolveUpgradePolicy(undefined, userSettings.upgradePolicy));
       setAutoDownloadEnabled(userSettings.autoDownloadEnabled);
       setSearchIntervalHours(userSettings.searchIntervalHours);
       const rateLimit = userSettings.igdbRateLimitPerSecond;
@@ -1159,6 +1165,7 @@ export default function SettingsPage() {
       updates: {
         autoSearchEnabled,
         autoSearchUnreleased,
+        upgradePolicy,
         autoDownloadEnabled,
         searchIntervalHours,
         preferredPlatform: preferredPlatform || null,
@@ -1778,6 +1785,42 @@ export default function SettingsPage() {
                         checked={autoSearchUnreleased}
                         onCheckedChange={setAutoSearchUnreleased}
                       />
+                    </div>
+                  )}
+
+                  {/* Default policy for newer versions of owned games */}
+                  {autoSearchEnabled && (
+                    <div className="flex flex-col gap-2 ps-4 border-s-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="upgrade-policy-default" className="text-sm font-medium">
+                          <InterfaceText source="Updates for Owned Games" />
+                        </Label>
+                        <p className="text-xs text-muted-foreground">
+                          <InterfaceText source="Default for newer versions and repacks. Each game can override it. Download automatically only takes a release whose name proves a newer version than the installed one, and needs a scoring profile." />
+                        </p>
+                      </div>
+                      <Select
+                        value={upgradePolicy}
+                        onValueChange={(value) => setUpgradePolicy(value as UpgradePolicy)}
+                      >
+                        <SelectTrigger
+                          id="upgrade-policy-default"
+                          className="h-10 w-full sm:h-9 sm:w-56 sm:shrink-0"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="notify">
+                            <InterfaceText source="Notify me" />
+                          </SelectItem>
+                          <SelectItem value="auto">
+                            <InterfaceText source="Download automatically" />
+                          </SelectItem>
+                          <SelectItem value="off">
+                            <InterfaceText source="Off" />
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   )}
 
@@ -2458,6 +2501,8 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+
+            <SteamPlaytimeSync />
 
             {/* Nexus Mods Card */}
             <Card id="nexusmods-config">

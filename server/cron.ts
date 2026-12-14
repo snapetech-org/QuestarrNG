@@ -48,6 +48,11 @@ import { categorizeDownload } from "../shared/download-categorizer.js";
 import { isReleasePossiblyNewer } from "../shared/version-utils.js";
 import { recordVersionFromCompletedDownload } from "./game-version.js";
 import { rssService } from "./rss.js";
+import { registerTask, startTaskScheduler, type TaskDefinition } from "./task-registry.js";
+import { runScheduledSteamPlaytimeSync } from "./steam-playtime.js";
+import { runScheduledSteamAchievementsSync } from "./steam-achievements.js";
+import { runScheduledRommSync } from "./romm-sync.js";
+import { runScheduledLibraryRescan, LIBRARY_RESCAN_TICK_MS } from "./library-rescan.js";
 import {
   parseWantedContent,
   pendingAddons,
@@ -155,6 +160,11 @@ const STEAM_SYNC_CHECK_INTERVAL_MS = 60 * 60 * 1000; // 1 hour (per-user interva
 const XREL_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours (xREL search rate limit: 2/5s)
 const CLIENT_VERSION_LOG_INTERVAL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const RSS_REFRESH_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
+const ROMM_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const STEAM_PLAYTIME_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const STEAM_ACHIEVEMENTS_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000;
+const BACKUP_CHECK_INTERVAL_MS = 60 * 60 * 1000;
+const IMPORT_TASK_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000;
 // Every status where the user already has the game, so update/pack searches
 // keep running while it's being played or shelved too.
 const OWNED_STATUSES = new Set<string>([...ACQUIRED_GAME_STATUSES, "downloading"]);
@@ -577,55 +587,113 @@ export function startCronJobs() {
     "Cron job intervals configured"
   );
 
-  // Run immediately on startup (or after a slight delay to ensure DB is ready)
-  setTimeout(() => {
-    igdbLogger.info("Running initial cron job checks...");
-    checkGameUpdates().catch((err) => igdbLogger.error({ err }, "Error in checkGameUpdates"));
-    checkDownloadStatus().catch((err) => igdbLogger.error({ err }, "Error in checkDownloadStatus"));
-    checkAutoSearch().catch((err) => igdbLogger.error({ err }, "Error in checkAutoSearch"));
-    checkXrelReleases().catch((err) => igdbLogger.error({ err }, "Error in checkXrelReleases"));
-    checkSteamWishlist().catch((err) => igdbLogger.error({ err }, "Error in checkSteamWishlist"));
-    logClientVersions().catch((err) => igdbLogger.warn({ err }, "Error in logClientVersions"));
-    rssService.refreshFeeds().catch((err) => igdbLogger.error({ err }, "Error in refreshFeeds"));
-  }, 10000);
-
-  // Schedule periodic checks
-  setInterval(() => {
-    checkGameUpdates().catch((err) => igdbLogger.error({ err }, "Error in checkGameUpdates"));
-  }, CHECK_INTERVAL_MS);
-
-  setInterval(() => {
-    checkDownloadStatus().catch((err) => igdbLogger.error({ err }, "Error in checkDownloadStatus"));
-  }, DOWNLOAD_CHECK_INTERVAL_MS);
-
-  setInterval(() => {
-    checkAutoSearch().catch((err) => igdbLogger.error({ err }, "Error in checkAutoSearch"));
-  }, AUTO_SEARCH_CHECK_INTERVAL_MS);
-
-  setInterval(() => {
-    checkXrelReleases().catch((err) => igdbLogger.error({ err }, "Error in checkXrelReleases"));
-  }, XREL_CHECK_INTERVAL_MS);
-
-  setInterval(() => {
-    checkSteamWishlist().catch((err) => igdbLogger.error({ err }, "Error in checkSteamWishlist"));
-  }, STEAM_SYNC_CHECK_INTERVAL_MS);
-
-  setInterval(() => {
-    logClientVersions().catch((err) => igdbLogger.warn({ err }, "Error in logClientVersions"));
-  }, CLIENT_VERSION_LOG_INTERVAL_MS);
-
-  setInterval(() => {
-    rssService.refreshFeeds().catch((err) => igdbLogger.error({ err }, "Error in refreshFeeds"));
-  }, RSS_REFRESH_INTERVAL_MS);
-
-  const IMPORT_TASK_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
-  const runImportTaskCleanup = () => {
-    const cutoff = Date.now() - IMPORT_TASK_RETENTION_MS;
-    storage
-      .deleteImportTasksOlderThan(cutoff)
-      .catch((err) => igdbLogger.warn({ err }, "Import task cleanup failed"));
-  };
-  setInterval(runImportTaskCleanup, 24 * 60 * 60 * 1000);
+  const importTaskRetentionMs = 30 * 24 * 60 * 60 * 1000;
+  const tasks: TaskDefinition[] = [
+    {
+      name: "game-updates",
+      title: "Game updates",
+      description: "Refresh release dates and metadata of tracked games from IGDB.",
+      intervalMs: CHECK_INTERVAL_MS,
+      runOnStartup: true,
+      run: checkGameUpdates,
+    },
+    {
+      name: "download-status",
+      title: "Download status",
+      description: "Poll download clients, update progress and trigger imports.",
+      intervalMs: DOWNLOAD_CHECK_INTERVAL_MS,
+      runOnStartup: true,
+      run: checkDownloadStatus,
+    },
+    {
+      name: "auto-search",
+      title: "Auto search",
+      description: "Search indexers for wanted games and grab matching releases.",
+      intervalMs: AUTO_SEARCH_CHECK_INTERVAL_MS,
+      runOnStartup: true,
+      run: checkAutoSearch,
+    },
+    {
+      name: "xrel-releases",
+      title: "xREL.to releases",
+      description: "Check xREL.to for new scene releases of tracked games.",
+      intervalMs: XREL_CHECK_INTERVAL_MS,
+      runOnStartup: true,
+      run: checkXrelReleases,
+    },
+    {
+      name: "steam-wishlist",
+      title: "Steam wishlist sync",
+      description: "Import wishlists of users with Steam sync enabled.",
+      intervalMs: STEAM_SYNC_CHECK_INTERVAL_MS,
+      runOnStartup: true,
+      run: checkSteamWishlist,
+    },
+    {
+      name: "steam-playtime",
+      title: "Steam play-time sync",
+      description: "Record new Steam play time as estimated sessions for users who enabled sync.",
+      intervalMs: STEAM_PLAYTIME_SYNC_INTERVAL_MS,
+      run: runScheduledSteamPlaytimeSync,
+    },
+    {
+      name: "steam-achievements",
+      title: "Steam achievements sync",
+      description: "Refresh achievement progress for users who enabled Steam sync.",
+      intervalMs: STEAM_ACHIEVEMENTS_SYNC_INTERVAL_MS,
+      run: runScheduledSteamAchievementsSync,
+    },
+    {
+      name: "romm-sync",
+      title: "RomM sync",
+      description: "Synchronise the library with the configured RomM server.",
+      intervalMs: ROMM_SYNC_INTERVAL_MS,
+      runOnStartup: true,
+      run: runScheduledRommSync,
+    },
+    {
+      name: "library-rescan",
+      title: "Library rescan",
+      description: "Rescan configured library folders for new games.",
+      intervalMs: LIBRARY_RESCAN_TICK_MS,
+      runOnStartup: true,
+      run: async () => runScheduledLibraryRescan(),
+    },
+    {
+      name: "client-versions",
+      title: "Client version check",
+      description: "Record versions of connected download clients and indexers.",
+      intervalMs: CLIENT_VERSION_LOG_INTERVAL_MS,
+      runOnStartup: true,
+      run: logClientVersions,
+    },
+    {
+      name: "rss-refresh",
+      title: "RSS feeds",
+      description: "Fetch every enabled RSS feed.",
+      intervalMs: RSS_REFRESH_INTERVAL_MS,
+      runOnStartup: true,
+      run: () => rssService.refreshFeeds(),
+    },
+    {
+      name: "backup",
+      title: "Backup",
+      description: "Create scheduled backups when their configured interval has elapsed.",
+      intervalMs: BACKUP_CHECK_INTERVAL_MS,
+      run: async () => (await import("./backup/backup-service.js")).runScheduledBackup(),
+    },
+    {
+      name: "import-task-cleanup",
+      title: "History cleanup",
+      description: "Delete import history older than 30 days.",
+      intervalMs: IMPORT_TASK_CLEANUP_INTERVAL_MS,
+      run: async () => storage.deleteImportTasksOlderThan(Date.now() - importTaskRetentionMs),
+    },
+  ];
+  for (const task of tasks) registerTask(task);
+  void startTaskScheduler().catch((err) =>
+    igdbLogger.error({ err }, "Failed to start scheduled task registry")
+  );
 }
 
 async function logClientVersions(): Promise<void> {

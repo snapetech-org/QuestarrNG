@@ -1,7 +1,7 @@
 # QuestarrNG — Product Requirements Document
 
-- **Version:** 1.2
-- **Last reviewed:** 2026-10-16
+- **Version:** 1.3
+- **Last reviewed:** 2026-12-14
 - **Maintainer:** Snapetech QuestarrNG
 - **Audience:** Project owner, contributors, and coding agents
 - **Status:** Living product brief; planned work has no release-date commitment.
@@ -46,9 +46,9 @@ A user who wants to automate ROM downloads for retro gaming, feeding tools like 
 
 ---
 
-## 4. Current shipped capabilities (QuestarrNG 2.1.1)
+## 4. Current shipped capabilities (QuestarrNG 2.2.8)
 
-QuestarrNG 2.1.1 is the latest stable release reviewed for this brief. The
+QuestarrNG 2.2.8 is the latest published stable release reviewed for this brief. The
 release history and full change list are in [FORK_CHANGES.md](FORK_CHANGES.md)
 and [CHANGELOG.md](CHANGELOG.md).
 

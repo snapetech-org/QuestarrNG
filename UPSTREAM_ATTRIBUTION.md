@@ -8,6 +8,13 @@ Every audit status is included. Unreviewed and not-applicable records are explic
 
 ## Full-history merge: integrated upstream sources
 
+### Latest upstream sync reviewed 2026-12-14
+
+- [PR #1546](https://github.com/Doezer/Questarr/pull/1546), by [@dependabot](https://github.com/apps/dependabot), dependency-update pull request: refresh six development dependencies. QuestarrNG independently integrated the updated package declarations and lockfile.
+- [PR #1547](https://github.com/Doezer/Questarr/pull/1547), by [@dependabot](https://github.com/apps/dependabot), GitHub Actions dependency-update pull request: refresh the pinned setup-node and harden-runner actions. QuestarrNG independently updated the corresponding pins across its workflows.
+- [PR #1548](https://github.com/Doezer/Questarr/pull/1548), by [@dependabot](https://github.com/apps/dependabot), production dependency-update pull request: refresh 37 production packages. QuestarrNG independently integrated the compatible package updates and lockfile while retaining fork-only dependencies and overrides.
+- [PR #1549](https://github.com/Doezer/Questarr/pull/1549), by [@dependabot](https://github.com/apps/dependabot), dependency-update pull request: upgrade Framer Motion from 14.14.0 to 15.0.1. QuestarrNG independently integrated the package update and lockfile.
+
 The following upstream commits supplied ideas or patches used in this merge. Each author contributed or suggested the work to upstream Questarr; QuestarrNG independently adapted, integrated, and typechecked the resulting behavior. None of these upstream authors contributed directly to or endorsed QuestarrNG.
 
 - [Commit `4cb0860`](https://github.com/Doezer/Questarr/commit/4cb08609e601cdbc2bce768ef93708b237ab6533), by [@Doezer](https://github.com/Doezer), feature commit: Real-Debrid OAuth device authorization and local staging. Adapted for QuestarrNG's credential storage, downloader types, and local staging safeguards.
@@ -33,6 +40,10 @@ The following upstream commits supplied ideas or patches used in this merge. Eac
 
 ## Full-history merge: reviewed but not shipped
 
+- [Commit `9f23115`](https://github.com/Doezer/Questarr/commit/9f23115a21674955eca13cfbe28b97c506d3140a), by [@Doezer](https://github.com/Doezer), documentation commit: describe the upstream TrueNAS community catalog app. **Not applicable to QuestarrNG's installers.** The catalog entry currently pins `ghcr.io/doezer/questarr`, so documenting it as a QuestarrNG distribution would send fork users to a different product image. QuestarrNG will revisit TrueNAS distribution if a catalog entry supports the fork image.
+- [Commit `3bb57b2`](https://github.com/Doezer/Questarr/commit/3bb57b25), by [@claude](https://github.com/claude), acknowledgment documentation commit: credit SonarCloud for upstream code-quality analysis. **Not applicable.** QuestarrNG does not use that upstream service in the same way, so the fork keeps its own verified acknowledgment list.
+- [Commit `36fcb1b`](https://github.com/Doezer/Questarr/commit/36fcb1b2), [commit `d11a1b8`](https://github.com/Doezer/Questarr/commit/d11a1b89), and [commit `7db45ea`](https://github.com/Doezer/Questarr/commit/7db45ead), by [@claude](https://github.com/claude), roadmap and planning-documentation commits. **Not adopted.** QuestarrNG maintains a fork-specific product brief and roadmap; the upstream wording and removal of its PRD do not supersede that document.
+
 - [Commit `f0752de`](https://github.com/Doezer/Questarr/commit/f0752de43cfe2a3b4d6a612aa38b4567e0bc1e2b), by [@claude](https://github.com/claude), feature commit: publish standalone Linux tarballs with a systemd service. **Not shipped.** QuestarrNG's versioned release channels publish the multi-architecture container, Windows x64 installer, and Helm chart; the Linux archive workflow would add an unvalidated release channel and conflict with the fork's exact asset gate.
 - [Commit `77ef70a`](https://github.com/Doezer/Questarr/commit/77ef70ac1f90c22cca865eabf39cafb6d3f6d8a4), by [@claude](https://github.com/claude), feature commit: publish standalone macOS tarballs with a launchd agent. **Not shipped.** QuestarrNG has no macOS release channel, and adding one requires a separately validated release contract.
 - [Commit `9adac4c`](https://github.com/Doezer/Questarr/commit/9adac4c0cee93a5b070f592b135c3c9bfc988af0), by [@Doezer](https://github.com/Doezer), CI-policy commit: require a milestone on every pull request. **Not applicable.** QuestarrNG does not use upstream's milestone-based contribution policy; importing this gate would block the fork's existing review and release workflow.
@@ -44,7 +55,7 @@ The following upstream commits supplied ideas or patches used in this merge. Eac
 The fork audit verified that the represented behavior is present in QuestarrNG.
 
 - [issue #1](https://github.com/Doezer/Questarr/issues/1) — “Ajouter un middleware d’erreur global pour uniformiser réponses { error, details },” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
-- [issue #2](https://github.com/Doezer/Questarr/issues/2) — “Créer  src/server/config.ts avec validation environnement (IGDB, DATABASE_URL).,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
+- [issue #2](https://github.com/Doezer/Questarr/issues/2) — “Créer src/server/config.ts avec validation environnement (IGDB, DATABASE_URL).,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
 - [issue #3](https://github.com/Doezer/Questarr/issues/3) — “Extraire types DownloadStatus partagés dans shared pour éviter duplication,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
 - [issue #4](https://github.com/Doezer/Questarr/issues/4) — “Filtrer champs côté client avant POST (ne pas envoyer id, isReleased, inCollection dans AddGame).,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
 - [PR #5](https://github.com/Doezer/Questarr/pull/5) — “Filter client-side fields before POST to prevent sending database-generated fields,” opened upstream by [@Copilot](https://github.com/Copilot). Fork audit status: **verified**.
@@ -546,7 +557,7 @@ The fork audit verified that the represented behavior is present in QuestarrNG.
 - [PR #671](https://github.com/Doezer/Questarr/pull/671) — “⚡ Bolt: Consolidate array iterations in Discover page for O(N) performance,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
 - [PR #672](https://github.com/Doezer/Questarr/pull/672) — “🎨 Palette: Add ARIA label to download options button,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
 - [PR #673](https://github.com/Doezer/Questarr/pull/673) — “feat(search): date filter, infinite scroll, and library delete,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
-- [issue #674](https://github.com/Doezer/Questarr/issues/674) — “Issue during deploy with docker compose on a TOS 5  Terramaster f2-424,” opened upstream by [@Luigipie](https://github.com/Luigipie). Fork audit status: **verified**.
+- [issue #674](https://github.com/Doezer/Questarr/issues/674) — “Issue during deploy with docker compose on a TOS 5 Terramaster f2-424,” opened upstream by [@Luigipie](https://github.com/Luigipie). Fork audit status: **verified**.
 - [PR #677](https://github.com/Doezer/Questarr/pull/677) — “⚡ Bolt: optimize AddGameModal collection status lookups,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
 - [PR #678](https://github.com/Doezer/Questarr/pull/678) — “🎨 Palette: Add accessible labels to release group settings buttons,” opened upstream by [@Doezer](https://github.com/Doezer). Fork audit status: **verified**.
 - [PR #679](https://github.com/Doezer/Questarr/pull/679) — “Gate GOAL score E2E credit on Playwright validation,” opened upstream by [@Copilot](https://github.com/Copilot). Fork audit status: **verified**.

@@ -16,10 +16,18 @@ All notable changes to this project will be documented in this file.
 
 - Preserve fork defaults when migrating upstream SQLite settings whose new columns do not exist in older QuestarrNG databases.
 - Bound and scope Real-Debrid provider-regex processing to avoid unbounded regular-expression inputs.
+- Restore QuestarrNG's `/games/:id` details navigation across game cards and Backlog Roulette after the upstream merge reverted those flows to modals.
+- Restore the account-wide upgrade-policy setting, Steam play-time sync panel, and scheduled-task registry wiring expected by the merged server and settings APIs.
 
 ### Changed
 
 - Bring upstream Questarr features and fixes into QuestarrNG with fork-specific migration, workflow, and compatibility adaptations.
+- Refresh production and development dependencies and pinned GitHub Actions from upstream Questarr PRs [#1546](https://github.com/Doezer/Questarr/pull/1546), [#1547](https://github.com/Doezer/Questarr/pull/1547), [#1548](https://github.com/Doezer/Questarr/pull/1548), and [#1549](https://github.com/Doezer/Questarr/pull/1549). [@dependabot](https://github.com/apps/dependabot) proposed those updates to upstream; QuestarrNG independently integrated them while preserving fork-only packages and security overrides.
+
+### Reviewed, not shipped
+
+- Upstream's [TrueNAS community app documentation](https://github.com/Doezer/Questarr/commit/9f23115a21674955eca13cfbe28b97c506d3140a), written by [@Doezer](https://github.com/Doezer), describes a catalog entry pinned to the original `ghcr.io/doezer/questarr` image. QuestarrNG does not present it as a fork installation path because that catalog entry does not install QuestarrNG.
+- Upstream's [roadmap and PRD edits](https://github.com/Doezer/Questarr/commit/d11a1b89), by [@claude](https://github.com/claude), and its [tool acknowledgments](https://github.com/Doezer/Questarr/commit/3bb57b25) were reviewed but not adopted: QuestarrNG keeps its own product brief and independently verified service acknowledgments.
 
 ## [2.2.8] - 2026-12-10
 
