@@ -26,6 +26,7 @@ import { igdbLogger, routesLogger } from "./logger.js";
 import { notifyUser } from "./socket.js";
 import type { InsertGame, InsertGameFile, GameFileCategory } from "../shared/schema.js";
 import { isUserCuratedGameStatus } from "../shared/schema.js";
+import { isStrictlyInside } from "./root-folders.js";
 
 import {
   ServiceMessageError,
@@ -556,6 +557,31 @@ export async function replaceGameFilesFromPath(
     if (tracked) await storage.updateGameFileCategory(tracked.id, category);
   }
   return added;
+}
+
+/** Rebase recorded file paths after moving a game folder, keeping row ids and metadata. */
+export async function rebaseGameFiles(
+  gameId: string,
+  absolutePath: string,
+  previousPath: string,
+  canonical?: { from: string; to: string }
+): Promise<number> {
+  const moves = [{ from: path.resolve(previousPath), to: path.resolve(absolutePath) }];
+  if (canonical) moves.push({ from: path.resolve(canonical.from), to: path.resolve(canonical.to) });
+  let updated = 0;
+  for (const file of await storage.getGameFiles(gameId)) {
+    const filePath = path.resolve(file.filePath);
+    const move = moves.find(
+      (candidate) => filePath === candidate.from || isStrictlyInside(candidate.from, filePath)
+    );
+    if (!move) continue;
+    await storage.updateGameFilePath(
+      file.id,
+      path.join(move.to, path.relative(move.from, filePath))
+    );
+    updated++;
+  }
+  return updated;
 }
 
 // ---------- Public API ----------

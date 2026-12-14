@@ -327,6 +327,11 @@ import {
 import { normalizeInitialReleaseStatus } from "./game-status.js";
 import { quickAddGameByTitle } from "./game-quick-add.js";
 import { importRouter } from "./routes/import.js";
+import {
+  PlatformRelocationError,
+  previewPlatformRelocation,
+  changeGameTargetPlatform,
+} from "./platform-relocation.js";
 import { importTasksRouter } from "./routes/import-tasks.js";
 import { systemRouter } from "./routes/system.js";
 import { pcgamingwikiRouter } from "./pcgamingwiki-router.js";
@@ -2453,22 +2458,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         const { id } = req.params as { id: string };
         const userId = req.user!.id;
-        const target = updateGameTargetPlatformSchema.parse(req.body);
+        const { relocateFiles, ...target } = updateGameTargetPlatformSchema.parse(req.body);
 
         if (!(await resolveOwnedGame(id, userId, res))) return;
 
-        const updatedGame = await storage.updateGame(id, target);
-        if (!updatedGame) {
-          return res.status(404).json({ error: "Game not found" });
-        }
+        const { game: updatedGame, relocatedTo } = await changeGameTargetPlatform(
+          id,
+          userId,
+          target,
+          relocateFiles === true
+        );
 
-        return res.json(updatedGame);
+        return res.json({ ...updatedGame, relocatedTo });
       } catch (error) {
+        if (error instanceof PlatformRelocationError) {
+          return res.status(error.status).json({ error: error.message });
+        }
         if (error instanceof z.ZodError) {
           return respondWithZodError(res, error, "Invalid target platform data");
         }
         routesLogger.error({ error }, "error updating game target platform");
         return res.status(500).json({ error: "Failed to update target platform" });
+      }
+    }
+  );
+
+  // Preview a target-platform folder move without touching files or game state.
+  app.get(
+    "/api/games/:id/platform-relocation",
+    sensitiveEndpointLimiter,
+    sanitizeGameId,
+    validateRequest,
+    async (req: Request, res: Response) => {
+      try {
+        const { id } = req.params as { id: string };
+        const userId = req.user!.id;
+        const raw = req.query.targetPlatformId;
+        const targetPlatformId = raw === undefined || raw === "" ? null : Number(raw);
+        if (
+          targetPlatformId !== null &&
+          (!Number.isInteger(targetPlatformId) || targetPlatformId <= 0)
+        ) {
+          return res.status(400).json({ error: "Invalid target platform" });
+        }
+        const game = await resolveOwnedGame(id, userId, res);
+        if (!game) return;
+        const proposal = await previewPlatformRelocation(game, userId, targetPlatformId);
+        return res.json({
+          proposal: proposal && {
+            currentFolder: proposal.currentFolder,
+            newFolder: proposal.newFolder,
+            destinationExists: proposal.destinationExists,
+          },
+        });
+      } catch (error) {
+        routesLogger.error({ error }, "error previewing platform relocation");
+        return res.status(500).json({ error: "Failed to preview the move" });
       }
     }
   );

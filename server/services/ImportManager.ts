@@ -152,6 +152,11 @@ export class ImportManager {
   // restart cut short.
   private readonly importsInFlight = new Set<string>();
   private readonly gameImportQueues = new Map<string, Promise<void>>();
+  private readonly destinationLocks = new Map<symbol, string>();
+  private readonly destinationLockQueue: Array<{
+    key: string;
+    resolve: (release: () => void) => void;
+  }> = [];
 
   // Optional and defaulted (rather than required) so existing call sites — and
   // the many unit tests that construct an ImportManager directly — don't all
@@ -221,6 +226,49 @@ export class ImportManager {
     return this.resolvePlatformFolderName("", game);
   }
 
+  /** Resolve the actual root and relative platform directory used for an imported game. */
+  async resolveLibraryPlatformLocation(
+    game: { platforms?: unknown; targetPlatformId?: number | null },
+    allowedPlatformIds: number[],
+    userId: string
+  ): Promise<{ libraryRoot: string; platformFolder: string }> {
+    const importConfig = await this.storage.getImportConfig(userId);
+    const importRoot = path.resolve(importConfig.libraryRoot || "/data");
+    const ids = [
+      game.targetPlatformId,
+      ...this.getGamePlatformIds(game).filter(
+        (id) => allowedPlatformIds.length === 0 || allowedPlatformIds.includes(id)
+      ),
+      ...this.getGamePlatformIds(game),
+    ].filter((id): id is number => typeof id === "number");
+    const rommConfig = await this.storage.getRomMConfig(userId);
+    if (rommConfig.enabled) {
+      for (const id of ids) {
+        const slug =
+          (await this.storage.getPlatformMapping(id))?.rommPlatformSlug ??
+          ROMM_SLUG_BY_IGDB_PLATFORM_ID[id];
+        if (!slug) continue;
+        const libraryRoot = path.resolve(rommConfig.libraryRoot || importRoot);
+        const platformPath = this.getRommPlatformDir(rommConfig, slug);
+        const platformFolder = path.relative(libraryRoot, platformPath);
+        if (
+          platformFolder &&
+          !platformFolder.startsWith(`..${path.sep}`) &&
+          !path.isAbsolute(platformFolder)
+        ) {
+          return { libraryRoot, platformFolder };
+        }
+      }
+    }
+    const targetKey =
+      game.targetPlatformId == null ? undefined : IGDB_ID_TO_PLATFORM_KEY[game.targetPlatformId];
+    return {
+      libraryRoot: importRoot,
+      platformFolder:
+        (targetKey && PLATFORM_FOLDER_NAMES[targetKey]) || this.resolvePlatformFolderName("", game),
+    };
+  }
+
   async acquireGameLock(gameId: string): Promise<() => void> {
     const previous = this.gameImportQueues.get(gameId) ?? Promise.resolve();
     let release!: () => void;
@@ -234,6 +282,69 @@ export class ImportManager {
       release();
       if (this.gameImportQueues.get(gameId) === tail) this.gameImportQueues.delete(gameId);
     };
+  }
+
+  /** Serialize imports and folder moves whose destination paths overlap. */
+  async acquireDestinationLock(destination: string): Promise<() => void> {
+    const key = await this.canonicalDestinationPath(destination);
+    return new Promise((resolve) => {
+      this.destinationLockQueue.push({ key, resolve });
+      this.drainDestinationLockQueue();
+    });
+  }
+
+  private drainDestinationLockQueue(): void {
+    for (let index = 0; index < this.destinationLockQueue.length;) {
+      const request = this.destinationLockQueue[index]!;
+      const hasActiveConflict = [...this.destinationLocks.values()].some((active) =>
+        this.destinationPathsOverlap(active, request.key)
+      );
+      const hasEarlierConflict = this.destinationLockQueue
+        .slice(0, index)
+        .some((earlier) => this.destinationPathsOverlap(earlier.key, request.key));
+      if (hasActiveConflict || hasEarlierConflict) {
+        index++;
+        continue;
+      }
+      this.destinationLockQueue.splice(index, 1);
+      const token = Symbol(request.key);
+      this.destinationLocks.set(token, request.key);
+      let released = false;
+      request.resolve(() => {
+        if (released) return;
+        released = true;
+        this.destinationLocks.delete(token);
+        this.drainDestinationLockQueue();
+      });
+    }
+  }
+
+  private destinationPathsOverlap(first: string, second: string): boolean {
+    const relative = path.relative(first, second);
+    const reverse = path.relative(second, first);
+    const firstContainsSecond =
+      relative === "" ||
+      (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative));
+    const secondContainsFirst =
+      reverse === "" ||
+      (!reverse.startsWith(`..${path.sep}`) && reverse !== ".." && !path.isAbsolute(reverse));
+    return firstContainsSecond || secondContainsFirst;
+  }
+
+  private async canonicalDestinationPath(destination: string): Promise<string> {
+    const missing: string[] = [];
+    let current = path.resolve(destination);
+    for (;;) {
+      try {
+        return path.join(await fs.realpath(current), ...[...missing].reverse());
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        const parent = path.dirname(current);
+        if ((code !== "ENOENT" && code !== "ENOTDIR") || parent === current) throw error;
+        missing.push(path.basename(current));
+        current = parent;
+      }
+    }
   }
 
   private async getRommPlatformSlug(
@@ -438,32 +549,37 @@ export class ImportManager {
     password: string | undefined,
     sortExtras: boolean
   ): Promise<ImportResult> {
-    const strategy = new PCImportStrategy(await this.pathService.getConfiguredRoots());
+    const releaseDestination = await this.acquireDestinationLock(plan.proposedPath);
+    try {
+      const strategy = new PCImportStrategy(await this.pathService.getConfiguredRoots());
 
-    if (!resolution || resolution.alreadyExtracted) {
-      return strategy.executeImport(plan, transferMode, resolution?.excludePaths);
-    }
+      if (!resolution || resolution.alreadyExtracted) {
+        return strategy.executeImport(plan, transferMode, resolution?.excludePaths);
+      }
 
-    if (transferMode === "hardlink" || transferMode === "symlink") {
-      return this.unpackViaLinkedExtraction(
+      if (transferMode === "hardlink" || transferMode === "symlink") {
+        return this.unpackViaLinkedExtraction(
+          plan,
+          transferMode,
+          resolution,
+          strategy,
+          password,
+          sortExtras
+        );
+      }
+
+      return this.unpackViaRelocatedExtraction(
         plan,
         transferMode,
         resolution,
         strategy,
+        game,
         password,
         sortExtras
       );
+    } finally {
+      releaseDestination();
     }
-
-    return this.unpackViaRelocatedExtraction(
-      plan,
-      transferMode,
-      resolution,
-      strategy,
-      game,
-      password,
-      sortExtras
-    );
   }
 
   // hardlink/symlink never relocate the raw archive: extraction reads directly from the
@@ -1051,9 +1167,13 @@ export class ImportManager {
       return;
     }
     this.importsInFlight.add(downloadId);
+    let releaseGameLock: (() => void) | undefined;
     try {
+      const download = await this.storage.getGameDownload(downloadId);
+      if (download) releaseGameLock = await this.acquireGameLock(download.gameId);
       await this.runImport(downloadId, remoteDownloadPath, password);
     } finally {
+      releaseGameLock?.();
       this.importsInFlight.delete(downloadId);
     }
   }
@@ -1480,6 +1600,30 @@ export class ImportManager {
       unpack?: boolean | undefined;
       password?: string | undefined;
     },
+    callerUserId?: string
+  ): Promise<void> {
+    const initial = await this.storage.getGameDownload(downloadId, callerUserId);
+    if (!initial) {
+      throw new ServiceMessageError("service.api_import_download_missing", { downloadId });
+    }
+    const releaseGameLock = await this.acquireGameLock(initial.gameId);
+    try {
+      await this.confirmImportUnderGameLock(downloadId, overridePlan, callerUserId);
+    } finally {
+      releaseGameLock();
+    }
+  }
+
+  private async confirmImportUnderGameLock(
+    downloadId: string,
+    overridePlan:
+      | (ImportReview & {
+          strategy: "pc" | "romm";
+          transferMode?: "move" | "copy" | "hardlink" | "symlink" | undefined;
+          unpack?: boolean | undefined;
+          password?: string | undefined;
+        })
+      | undefined,
     callerUserId?: string
   ): Promise<void> {
     const download = await this.storage.getGameDownload(downloadId, callerUserId);
