@@ -133,7 +133,7 @@ export default function AutoDownloadRulesSettings({
       sortBy,
       visibleCategories: Array.from(visibleCategories),
     });
-  }, [minSeeders, sortBy, visibleCategories, onChange]);
+  }, [minSeeders, sortBy, visibleCategories, rules, onChange]);
 
   const handleCategoryChange = (category: DownloadCategory) => {
     setVisibleCategories((prev) => {
