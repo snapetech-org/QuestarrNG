@@ -1,0 +1,4 @@
+self-hosted-runner:
+  labels:
+    - public-pr-questarrng
+    - gvisor-sandbox

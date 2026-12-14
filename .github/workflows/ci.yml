@@ -152,6 +152,33 @@ jobs:
       - name: Check dependency licenses
         run: npm run check:licenses
 
+      # Pull requests rebuild the image only when relevant files changed; pushes always do.
+      - name: Detect changes that affect the Docker image
+        id: docker-changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The files API lists at most 3,000 files; build when the PR is bigger or when
+          # either call fails, rather than failing this job or skipping the image.
+          count=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.changed_files') || count=""
+          if [ -z "$count" ] || [ "$count" -gt 3000 ] \
+            || ! changed=$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename'); then
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if echo "$changed" | grep -qE '^(Dockerfile|\.dockerignore|entrypoint\.sh|package(-lock)?\.json|requirements/|migrations(-pg)?/|\.github/workflows/ci\.yml$)'; then
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docker=false" >> "$GITHUB_OUTPUT"
+          fi
+
   windows-service:
     if: >-
       (
@@ -203,35 +230,6 @@ jobs:
 
       - name: Verify published service executable
         run: test -s ./artifacts/windows-service/Questarr.Service.exe
-
-      # docker-build takes ~4 minutes. Pushes to main/release always run it; a PR only
-      # does when it touches something that can change the image beyond what `build`
-      # already checks (Dockerfile, dependencies, files copied into the image).
-      - name: Detect changes that affect the Docker image
-        id: docker-changes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPOSITORY: ${{ github.repository }}
-        run: |
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            echo "docker=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # The files API lists at most 3,000 files; build when the PR is bigger or when
-          # either call fails, rather than failing this job or skipping the image.
-          count=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.changed_files') || count=""
-          if [ -z "$count" ] || [ "$count" -gt 3000 ] \
-            || ! changed=$(gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[].filename'); then
-            echo "docker=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if echo "$changed" | grep -qE '^(Dockerfile|\.dockerignore|entrypoint\.sh|package(-lock)?\.json|requirements/|migrations(-pg)?/|\.github/workflows/ci\.yml$)'; then
-            echo "docker=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "docker=false" >> "$GITHUB_OUTPUT"
-          fi
 
       - name: Clean up temporary .NET SDK
         if: always()

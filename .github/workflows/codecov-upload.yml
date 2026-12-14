@@ -2,7 +2,7 @@
 name: Codecov upload
 
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] Limited to same-repository workflow_dispatch on main; uploads only matching-run artifacts and never checks out the source commit.
     workflows: [CI]
     types: [completed]
     branches: [main]

@@ -67,7 +67,6 @@ jobs:
       contents: read
       security-events: read
       checks: read
-      vulnerability-alerts: read
     outputs:
       version: ${{ steps.validate.outputs.version }}
       release_sha: ${{ steps.validate.outputs.release_sha }}
@@ -513,7 +512,6 @@ jobs:
       packages: write
       security-events: read
       checks: read
-      vulnerability-alerts: read
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -838,7 +836,6 @@ jobs:
       packages: write
       security-events: read
       checks: read
-      vulnerability-alerts: read
     outputs:
       release_sha: ${{ steps.validate.outputs.release_sha }}
       previous_tag: ${{ steps.validate.outputs.previous_tag }}

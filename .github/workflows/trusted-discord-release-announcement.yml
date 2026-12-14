@@ -2,7 +2,7 @@
 name: Announce trusted QuestarrNG releases
 
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] Restricted to successful same-repository v* publication runs; the job checks out trusted default-branch announcement tooling.
     workflows: ["Publish QuestarrNG image"]
     types: [completed]
 
