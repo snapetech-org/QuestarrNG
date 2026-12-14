@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Stop marking qualified hotfix and pre-release releases as possibly newer when the installed game is already past their base version. This fix was contributed to upstream Questarr by [@MrHoroX](https://github.com/MrHoroX) in [PR #1550](https://github.com/Doezer/Questarr/pull/1550); QuestarrNG independently adapted it while preserving its existing version parsing and property-based checks.
 - Preserve fork defaults when migrating upstream SQLite settings whose new columns do not exist in older QuestarrNG databases.
 - Bound and scope Real-Debrid provider-regex processing to avoid unbounded regular-expression inputs.
 - Restore QuestarrNG's `/games/:id` details navigation across game cards and Backlog Roulette after the upstream merge reverted those flows to modals.
@@ -26,6 +27,7 @@ All notable changes to this project will be documented in this file.
 
 ### Reviewed, not shipped
 
+- Upstream [PR #1553](https://github.com/Doezer/Questarr/pull/1553), contributed by [@Doezer](https://github.com/Doezer), adds automatic file relocation when correcting an imported game's platform. QuestarrNG reviewed the proposal but deferred it: the upstream implementation depends on new destination locking and file-row rebasing paths that are not present in the fork; these filesystem moves need a dedicated port and safety validation before shipping.
 - Upstream's [TrueNAS community app documentation](https://github.com/Doezer/Questarr/commit/9f23115a21674955eca13cfbe28b97c506d3140a), written by [@Doezer](https://github.com/Doezer), describes a catalog entry pinned to the original `ghcr.io/doezer/questarr` image. QuestarrNG does not present it as a fork installation path because that catalog entry does not install QuestarrNG.
 - Upstream's [roadmap and PRD edits](https://github.com/Doezer/Questarr/commit/d11a1b89), by [@claude](https://github.com/claude), and its [tool acknowledgments](https://github.com/Doezer/Questarr/commit/3bb57b25) were reviewed but not adopted: QuestarrNG keeps its own product brief and independently verified service acknowledgments.
 

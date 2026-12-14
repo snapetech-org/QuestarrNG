@@ -1239,4 +1239,16 @@ The fork audit reviewed these records and found them inapplicable; they remain l
 - [issue #906](https://github.com/Doezer/Questarr/issues/906) — “Cross-server library sharing — an open protocol you're welcome to take,” opened upstream by [@BlizzHacker](https://github.com/BlizzHacker). Fork audit status: **not-applicable**.
 - [PR #1083](https://github.com/Doezer/Questarr/pull/1083) — “Fix #906: Doezer/Questarr - slop agent,” opened upstream by [@tommyzingerfingers-ui](https://github.com/tommyzingerfingers-ui). Fork audit status: **not-applicable**.
 
-_Attribution ledger refreshed 2026-11-09; 1163 source records._
+## Upstream commits reviewed for QuestarrNG 2.3.0
+
+### Independently adapted and integrated
+
+- [PR #1550](https://github.com/Doezer/Questarr/pull/1550), contributed to upstream Questarr by [@MrHoroX](https://github.com/MrHoroX), including commits [b89d34a7](https://github.com/Doezer/Questarr/commit/b89d34a7371a46ef8f71b8038143c9444145343f), [bcf2b79d](https://github.com/Doezer/Questarr/commit/bcf2b79d1b504acefbdc8204fa51bfcb0cb29622), and [3c47e416](https://github.com/Doezer/Questarr/commit/3c47e4163afb495dfdc29735bf3939ea1dcd83e1). Source kind: pull request and implementation commits. Behavior: identify qualified hotfix or pre-release base versions and hide them from the update badge only when the installed version is provably past that base; keep ambiguous ranges, later versions, and auto-grab extraction conservative. QuestarrNG independently adapted this behavior while retaining its fork-specific parser and property-based checks.
+
+### Reviewed, not shipped
+
+- [PR #1553](https://github.com/Doezer/Questarr/pull/1553), contributed to upstream Questarr by [@Doezer](https://github.com/Doezer), including [commit e0468103](https://github.com/Doezer/Questarr/commit/e0468103cc3520ae345256e4d071eae81b60a0da). Source kind: pull request and implementation commit. Proposed behavior: offer to relocate imported game files into the folder for a corrected target platform, update stored file paths, and share rollback-safe folder movement with RomM repair. QuestarrNG independently reviewed the proposal against its code structure, but did not ship it in this release: its fork lacks the upstream destination-lock and file-row rebasing APIs, so the file-move flow needs a dedicated fork-specific port and safety validation. This is deferred, not implemented.
+
+_This release review covers all five upstream commits from `0c21f9ef` through `5f716b9e`: the three PR #1550 implementation commits, PR #1553, and the merge commit for PR #1550._
+
+_Attribution notes updated 2026-12-14._
