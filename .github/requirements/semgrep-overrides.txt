@@ -9,6 +9,6 @@ opentelemetry-sdk==1.45.3
 opentelemetry-exporter-otlp-proto-common==1.45.3
 opentelemetry-exporter-otlp-proto-http==1.45.3
 opentelemetry-proto==1.45.3
-# GHSA-53pm-wgxf-c6qf / CVE-2026-132276: wcmatch through 11.1 has
-# polynomial-time matching for adversarial multi-star patterns.
+# GHSA-53pm-wgxf-c6qf / CVE-2026-132276: replace Semgrep's <9 constraint
+# with the patched release, which also makes the resolved graph explicit.
 wcmatch==11.2

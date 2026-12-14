@@ -1,3 +1,7 @@
 semgrep==1.188.0
 # Semgrep's MCP dependency includes PyJWT; keep it above the affected releases.
 PyJWT==2.15.1
+# GHSA-53pm-wgxf-c6qf / CVE-2026-132276: fixed release for Semgrep's
+# transitive wcmatch dependency, also recorded as an explicit input so the
+# repository dependency graph sees the patched version.
+wcmatch==11.2
