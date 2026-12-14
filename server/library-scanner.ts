@@ -515,16 +515,22 @@ export async function replaceGameFilesFromPath(
   const existing = await storage.getGameFiles(gameId);
   const owned = existing.filter((file) => {
     const relative = path.relative(previous, path.resolve(file.filePath));
-    return relative === "" || (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative));
+    return (
+      relative === "" ||
+      (!relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative))
+    );
   });
   const overrides = new Map(
-    owned.filter((file) => file.categoryOverridden).map((file) => [path.relative(previous, file.filePath), file.category])
+    owned
+      .filter((file) => file.categoryOverridden)
+      .map((file) => [path.relative(previous, file.filePath), file.category])
   );
   const stat = await fs.promises.lstat(absolutePath);
   const files: Array<{ absolutePath: string; size: number }> = [];
   const walk = async (current: string): Promise<void> => {
     const info = await fs.promises.lstat(current);
-    if (info.isSymbolicLink()) throw new Error("Cannot track a repaired install containing symbolic links");
+    if (info.isSymbolicLink())
+      throw new Error("Cannot track a repaired install containing symbolic links");
     if (info.isFile()) {
       files.push({ absolutePath: current, size: info.size });
       return;
@@ -535,11 +541,18 @@ export async function replaceGameFilesFromPath(
   if (stat.isFile()) files.push({ absolutePath, size: stat.size });
   else if (stat.isDirectory()) await walk(absolutePath);
   const added = await assignFilesToGame(gameId, files);
-  const replacementByRelative = new Map(files.map((file) => [path.relative(path.resolve(absolutePath), file.absolutePath), file.absolutePath]));
+  const replacementByRelative = new Map(
+    files.map((file) => [
+      path.relative(path.resolve(absolutePath), file.absolutePath),
+      file.absolutePath,
+    ])
+  );
   for (const file of owned) await storage.removeGameFile(file.id);
   for (const [relative, category] of overrides) {
     const replacement = replacementByRelative.get(relative);
-    const tracked = replacement && (await storage.getGameFiles(gameId)).find((file) => file.filePath === replacement);
+    const tracked =
+      replacement &&
+      (await storage.getGameFiles(gameId)).find((file) => file.filePath === replacement);
     if (tracked) await storage.updateGameFileCategory(tracked.id, category);
   }
   return added;

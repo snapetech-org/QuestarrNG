@@ -75,7 +75,11 @@ function formatDate(value: string | Date | null): string {
   });
 }
 
-export default function GameJournalTab({ gameId, steamAppId, showScreenshots = true }: Readonly<GameJournalTabProps>) {
+export default function GameJournalTab({
+  gameId,
+  steamAppId,
+  showScreenshots = true,
+}: Readonly<GameJournalTabProps>) {
   const { toast } = useToast();
   const { language, t, languageFor, directionFor } = useInterfaceLanguage();
   const regionalPreference = useRegionalPreference();
@@ -464,85 +468,89 @@ export default function GameJournalTab({ gameId, steamAppId, showScreenshots = t
         </section>
 
         {/* ── Screenshots ── */}
-        {showScreenshots && <section>
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold flex items-center gap-2">
-              <ImagePlus className="w-4 h-4" />
-              <span
-                lang={languageFor("interface.screenshots_9ad59e86")}
-                dir={directionFor("interface.screenshots_9ad59e86")}
-              >
-                {t("interface.screenshots_9ad59e86")}
-              </span>
-            </h3>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploadScreenshotMutation.isPending}
-            >
-              {uploadScreenshotMutation.isPending ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Upload className="w-3.5 h-3.5" />
-              )}
-              <span
-                lang={languageFor("interface.upload_826f7f7c")}
-                dir={directionFor("interface.upload_826f7f7c")}
-              >
-                {t("interface.upload_826f7f7c")}
-              </span>
-            </Button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="hidden"
-              onChange={handleFileSelected}
-              aria-label={t("interface.upload_screenshot_10dc7ce0")}
-              lang={languageFor("interface.upload_screenshot_10dc7ce0")}
-              dir={directionFor("interface.upload_screenshot_10dc7ce0")}
-            />
-          </div>
-          {screenshots.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {screenshots.map((screenshot) => (
-                <button
-                  key={screenshot.id}
-                  type="button"
-                  className="relative aspect-video rounded-md overflow-hidden border border-border"
-                  onClick={() => setLightboxScreenshot(screenshot)}
-                  aria-label={t("interface.view_screenshot_e64b2c9c")}
-                  lang={languageFor("interface.view_screenshot_e64b2c9c")}
-                  dir={directionFor("interface.view_screenshot_e64b2c9c")}
+        {showScreenshots && (
+          <section>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-semibold flex items-center gap-2">
+                <ImagePlus className="w-4 h-4" />
+                <span
+                  lang={languageFor("interface.screenshots_9ad59e86")}
+                  dir={directionFor("interface.screenshots_9ad59e86")}
                 >
-                  <img
-                    src={withBasePath(screenshot.url)}
-                    alt={screenshot.caption ?? t("interface.game_screenshot_9be01171")}
-                    lang={
-                      screenshot.caption ? "und" : languageFor("interface.game_screenshot_9be01171")
-                    }
-                    dir={
-                      screenshot.caption
-                        ? "auto"
-                        : directionFor("interface.game_screenshot_9be01171")
-                    }
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))}
+                  {t("interface.screenshots_9ad59e86")}
+                </span>
+              </h3>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadScreenshotMutation.isPending}
+              >
+                {uploadScreenshotMutation.isPending ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                <span
+                  lang={languageFor("interface.upload_826f7f7c")}
+                  dir={directionFor("interface.upload_826f7f7c")}
+                >
+                  {t("interface.upload_826f7f7c")}
+                </span>
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={handleFileSelected}
+                aria-label={t("interface.upload_screenshot_10dc7ce0")}
+                lang={languageFor("interface.upload_screenshot_10dc7ce0")}
+                dir={directionFor("interface.upload_screenshot_10dc7ce0")}
+              />
             </div>
-          ) : (
-            <p
-              className="text-sm text-muted-foreground"
-              lang={languageFor("interface.no_screenshots_yet_97fdff75")}
-              dir={directionFor("interface.no_screenshots_yet_97fdff75")}
-            >
-              {t("interface.no_screenshots_yet_97fdff75")}
-            </p>
-          )}
-        </section>}
+            {screenshots.length > 0 ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {screenshots.map((screenshot) => (
+                  <button
+                    key={screenshot.id}
+                    type="button"
+                    className="relative aspect-video rounded-md overflow-hidden border border-border"
+                    onClick={() => setLightboxScreenshot(screenshot)}
+                    aria-label={t("interface.view_screenshot_e64b2c9c")}
+                    lang={languageFor("interface.view_screenshot_e64b2c9c")}
+                    dir={directionFor("interface.view_screenshot_e64b2c9c")}
+                  >
+                    <img
+                      src={withBasePath(screenshot.url)}
+                      alt={screenshot.caption ?? t("interface.game_screenshot_9be01171")}
+                      lang={
+                        screenshot.caption
+                          ? "und"
+                          : languageFor("interface.game_screenshot_9be01171")
+                      }
+                      dir={
+                        screenshot.caption
+                          ? "auto"
+                          : directionFor("interface.game_screenshot_9be01171")
+                      }
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p
+                className="text-sm text-muted-foreground"
+                lang={languageFor("interface.no_screenshots_yet_97fdff75")}
+                dir={directionFor("interface.no_screenshots_yet_97fdff75")}
+              >
+                {t("interface.no_screenshots_yet_97fdff75")}
+              </p>
+            )}
+          </section>
+        )}
       </div>
 
       <Dialog

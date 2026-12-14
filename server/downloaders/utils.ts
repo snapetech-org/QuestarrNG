@@ -15,9 +15,17 @@ export function getErrorMessage(error: unknown): string {
 }
 
 export function escapeXml(value: string): string {
-  return value.replace(/[<>&'\"]/g, (character) => ({
-    "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '\"': "&quot;",
-  })[character] ?? character);
+  return value.replace(
+    /[<>&'"]/g,
+    (character) =>
+      ({
+        "<": "&lt;",
+        ">": "&gt;",
+        "&": "&amp;",
+        "'": "&apos;",
+        '"': "&quot;",
+      })[character] ?? character
+  );
 }
 
 /** Returns whether a URL's scheme is literally `https:`. Any parse failure is treated as not HTTPS. */

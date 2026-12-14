@@ -8,7 +8,6 @@ import {
   startRealDebridDeviceAuth as startRealDebridDeviceFlow,
 } from "../downloaders/realdebrid-auth.js";
 
-
 // Mounted at /api/downloaders/:id/realdebrid
 export const realDebridRouter = Router({ mergeParams: true });
 

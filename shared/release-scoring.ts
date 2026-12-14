@@ -270,8 +270,6 @@ export function validateSavedReleaseScoringConfig(raw: unknown): boolean {
   return parseSavedReleaseScoringConfig(raw) !== null;
 }
 
-
-
 /** What the evaluation knows about the wanted game. */
 export interface ReleaseContext {
   gameTitle: string;

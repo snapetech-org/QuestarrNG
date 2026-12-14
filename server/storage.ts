@@ -99,7 +99,7 @@ import {
   type UserSettings,
   type WebhookDelivery,
   type WebhookSubscription,
-  type XrelNotifiedRelease
+  type XrelNotifiedRelease,
 } from "../shared/schema.js";
 import {
   aiAutoDownloadHolds,
@@ -145,20 +145,12 @@ import {
   userSettings,
   webhookDeliveries,
   webhookSubscriptions,
-  xrelNotifiedReleases
+  xrelNotifiedReleases,
 } from "./db/tables.js";
-import {
-  persistedServiceMessage
-} from "../shared/service-messages.js";
-import {
-  randomUUID
-} from "crypto";
-import {
-  db
-} from "./db.js";
-import {
-  normalizeDownloadHash
-} from "./download-hash.js";
+import { persistedServiceMessage } from "../shared/service-messages.js";
+import { randomUUID } from "crypto";
+import { db } from "./db.js";
+import { normalizeDownloadHash } from "./download-hash.js";
 import {
   and,
   asc,
@@ -178,33 +170,22 @@ import {
   notInArray,
   or,
   sql,
-  type SQL
+  type SQL,
 } from "drizzle-orm";
-import {
-  affectedRows,
-  containsCI,
-  distinctJoin
-} from "./sql-compat.js";
+import { affectedRows, containsCI, distinctJoin } from "./sql-compat.js";
 import {
   type ExpectedPlaySession,
   type PlaySessionReplacement,
-  transactionalOps
+  transactionalOps,
 } from "./db/transactional-ops.js";
-import {
-  categorizeDownload
-} from "../shared/download-categorizer.js";
-import {
-  firstOrThrow,
-  stripUndefined
-} from "./object-utils.js";
+import { categorizeDownload } from "../shared/download-categorizer.js";
+import { firstOrThrow, stripUndefined } from "./object-utils.js";
 import {
   decryptCredential,
   encryptCredential,
-  getCredentialsEncryptionKey
+  getCredentialsEncryptionKey,
 } from "./credential-crypto.js";
-import {
-  logger
-} from "./logger.js";
+import { logger } from "./logger.js";
 
 const isUpdateDownload = (title: string): boolean =>
   categorizeDownload(title).category === "update";
@@ -279,7 +260,8 @@ function buildImportConfigFromSettings(
     libraryRoot: settings?.libraryRoot ?? "/data",
     autoDeleteAfterImport: settings?.autoDeleteAfterImport ?? false,
     sortExtras: settings?.sortExtras ?? false,
-    upgradeReplaceMode: (settings?.upgradeReplaceMode ?? "off") as ImportConfig["upgradeReplaceMode"],
+    upgradeReplaceMode: (settings?.upgradeReplaceMode ??
+      "off") as ImportConfig["upgradeReplaceMode"],
     folderForSingleFiles: settings?.folderForSingleFiles ?? true,
     addonSubfolders: settings?.addonSubfolders ?? false,
   };
@@ -635,7 +617,6 @@ export interface IStorage {
   touchApiKey(id: string): Promise<void>;
   removeApiKey(id: string, userId: string): Promise<boolean>;
 
-
   updateGameFinishBy(
     id: string,
     userId: string,
@@ -647,7 +628,6 @@ export interface IStorage {
     userId: string,
     upgradePolicy: UpgradePolicy | null
   ): Promise<Game | undefined>;
-
 
   // Collections (manual lists and smart rule-based groups of games)
   getCollections(userId: string): Promise<Collection[]>;
@@ -670,7 +650,6 @@ export interface IStorage {
   addGameToCollection(collectionId: string, gameId: string): Promise<boolean>;
 
   removeGameFromCollection(collectionId: string, gameId: string): Promise<boolean>;
-
 
   // Tag methods (user-defined labels for games)
   getTags(userId: string): Promise<Tag[]>;
@@ -695,7 +674,6 @@ export interface IStorage {
 
   removeTagFromGame(gameId: string, tagId: string): Promise<boolean>;
 
-
   // Play session methods (time spent per game: manual entries and a start/stop timer)
   getGamePlaySessions(gameId: string, userId: string): Promise<GamePlaySession[]>;
 
@@ -703,7 +681,6 @@ export interface IStorage {
 
   /** The user's status history (one row per status change), oldest first. */
   getUserGameStatusEvents(userId: string): Promise<GameStatusEvent[]>;
-
 
   // Backlog quests
   /** The user's quests, newest period first. */
@@ -728,7 +705,6 @@ export interface IStorage {
   /** Drop every stored row of one provider for the user (the linked account changed). */
   /** Forget a provider's rows of one user: all of them, or only those of the given games. */
   deleteAchievementProgress(userId: string, provider: string, gameIds?: string[]): Promise<void>;
-
 
   // Direct-download (DDL) jobs
   addDdlJob(job: InsertDdlJob): Promise<DdlJob>;
@@ -790,7 +766,6 @@ export interface IStorage {
   /** Adds several feeds in one statement: either all of them are stored or none. */
   addRssFeeds(feeds: InsertRssFeed[]): Promise<RssFeed[]>;
 
-
   // Release scoring (profile + custom formats), one profile per user
   getReleaseProfile(userId: string): Promise<ReleaseProfileRow | undefined>;
 
@@ -810,7 +785,6 @@ export interface IStorage {
 
   removeAllReleaseBlacklists(userId: string): Promise<number>;
 
-
   // Download event log (Activity > History)
   addDownloadEvent(event: InsertDownloadEvent): Promise<void>;
 
@@ -828,7 +802,6 @@ export interface IStorage {
   addIgnoredScanFolder(rootFolderId: string, folderName: string): Promise<LibraryScanIgnored>;
 
   removeIgnoredScanFolder(id: string): Promise<LibraryScanIgnored | undefined>;
-
 
   // Active-learning candidates (releases kept for labeling; never ground truth by themselves)
   /** Inserts a candidate, or counts one more sighting of the existing one with the same key. */
@@ -850,7 +823,6 @@ export interface IStorage {
   /** Deletes every candidate, or only those with the given status. Returns how many. */
   deleteClassificationCandidates(status?: string): Promise<number>;
 
-
   // Persistent classification cache (second level behind the in-memory caches; never ground truth)
   getClassificationCacheEntry(id: string): Promise<ClassificationCacheRow | undefined>;
 
@@ -863,7 +835,6 @@ export interface IStorage {
 
   /** Empties the cache and returns how many rows it held. */
   clearClassificationCache(): Promise<number>;
-
 
   // Outbound webhooks. Subscription reads return the stored (encrypted) secret: only the
   // dispatcher uses it; routes must strip it with toPublicWebhookSubscription.
@@ -2765,7 +2736,6 @@ export class MemStorage implements IStorage {
     return this.apiKeys.delete(id);
   }
 
-
   private releaseProfiles = new Map<string, ReleaseProfileRow>();
 
   private customFormats = new Map<string, CustomFormatRow>();
@@ -2802,7 +2772,6 @@ export class MemStorage implements IStorage {
 
   private ddlHosterUsage = new Map<string, number>();
 
-
   private recordStatusEvent(game: Game): void {
     if (!game.userId) return;
     // Strictly increasing per game, so quick successive changes keep their order.
@@ -2818,18 +2787,15 @@ export class MemStorage implements IStorage {
     });
   }
 
-
   async getUserGameStatusEvents(userId: string): Promise<GameStatusEvent[]> {
     return this.gameStatusEvents.filter((e) => e.userId === userId);
   }
-
 
   async getUserQuests(userId: string): Promise<Quest[]> {
     return this.quests
       .filter((q) => q.userId === userId)
       .sort((a, b) => b.periodStart.localeCompare(a.periodStart));
   }
-
 
   async addQuests(rows: InsertQuest[]): Promise<void> {
     for (const row of rows) {
@@ -2857,7 +2823,6 @@ export class MemStorage implements IStorage {
     }
   }
 
-
   async updateQuest(
     id: string,
     patch: Partial<Pick<Quest, "progress" | "status" | "completedAt">>
@@ -2868,11 +2833,9 @@ export class MemStorage implements IStorage {
     return true;
   }
 
-
   async getUserAchievementProgress(userId: string): Promise<GameAchievementProgress[]> {
     return [...this.achievementProgress.values()].filter((r) => r.userId === userId);
   }
-
 
   async deleteAchievementProgress(
     userId: string,
@@ -2884,7 +2847,6 @@ export class MemStorage implements IStorage {
       if (!gameIds || gameIds.includes(row.gameId)) this.achievementProgress.delete(key);
     }
   }
-
 
   async upsertAchievementProgress(
     progress: Omit<InsertGameAchievementProgress, "id">
@@ -2906,7 +2868,6 @@ export class MemStorage implements IStorage {
     return row;
   }
 
-
   async addDdlJob(job: InsertDdlJob): Promise<DdlJob> {
     const created: DdlJob = {
       id: job.id,
@@ -2921,21 +2882,17 @@ export class MemStorage implements IStorage {
     return created;
   }
 
-
   async getDdlJob(id: string): Promise<DdlJob | undefined> {
     return this.ddlJobs.get(id);
   }
-
 
   async getDdlJobsByDownloader(downloaderId: string): Promise<DdlJob[]> {
     return [...this.ddlJobs.values()].filter((j) => j.downloaderId === downloaderId);
   }
 
-
   async deleteDdlJob(id: string): Promise<void> {
     this.ddlJobs.delete(id);
   }
-
 
   async addDdlHosterBytes(
     downloaderId: string,
@@ -2946,7 +2903,6 @@ export class MemStorage implements IStorage {
     const key = `${downloaderId}|${hoster}|${day}`;
     this.ddlHosterUsage.set(key, Math.max(0, (this.ddlHosterUsage.get(key) ?? 0) + bytes));
   }
-
 
   async getDdlHosterUsage(downloaderId: string, day: string): Promise<Record<string, number>> {
     const usage: Record<string, number> = {};
@@ -2959,7 +2915,6 @@ export class MemStorage implements IStorage {
     }
     return usage;
   }
-
 
   async updateGameFinishBy(
     id: string,
@@ -2974,7 +2929,6 @@ export class MemStorage implements IStorage {
     return updatedGame;
   }
 
-
   updateGameUpgradePolicy(
     id: string,
     userId: string,
@@ -2988,19 +2942,16 @@ export class MemStorage implements IStorage {
     return Promise.resolve(updatedGame);
   }
 
-
   async getCollections(userId: string): Promise<Collection[]> {
     return Array.from(this.collections.values())
       .filter((c) => c.userId === userId)
       .sort((a, b) => a.name.localeCompare(b.name));
   }
 
-
   async getCollection(id: string, userId: string): Promise<Collection | undefined> {
     const collection = this.collections.get(id);
     return collection?.userId === userId ? collection : undefined;
   }
-
 
   async createCollection(collection: InsertCollection): Promise<Collection> {
     const created: Collection = {
@@ -3015,7 +2966,6 @@ export class MemStorage implements IStorage {
     this.collections.set(created.id, created);
     return created;
   }
-
 
   async updateCollection(
     id: string,
@@ -3034,7 +2984,6 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
-
   async deleteCollection(id: string, userId: string): Promise<boolean> {
     if (!(await this.getCollection(id, userId))) return false;
     for (const [linkId, link] of this.collectionGames) {
@@ -3043,13 +2992,11 @@ export class MemStorage implements IStorage {
     return this.collections.delete(id);
   }
 
-
   async getCollectionLinks(userId: string): Promise<{ collectionId: string; gameId: string }[]> {
     return Array.from(this.collectionGames.values())
       .filter((link) => this.collections.get(link.collectionId)?.userId === userId)
       .map(({ collectionId, gameId }) => ({ collectionId, gameId }));
   }
-
 
   async addGameToCollection(collectionId: string, gameId: string): Promise<boolean> {
     const exists = Array.from(this.collectionGames.values()).some(
@@ -3061,7 +3008,6 @@ export class MemStorage implements IStorage {
     return true;
   }
 
-
   async removeGameFromCollection(collectionId: string, gameId: string): Promise<boolean> {
     for (const [id, link] of this.collectionGames) {
       if (link.collectionId === collectionId && link.gameId === gameId) {
@@ -3071,7 +3017,6 @@ export class MemStorage implements IStorage {
     return false;
   }
 
-
   // Tag methods (SQLite implementation)
   async getTags(userId: string): Promise<Tag[]> {
     return Array.from(this.tags.values())
@@ -3079,12 +3024,10 @@ export class MemStorage implements IStorage {
       .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
   }
 
-
   async getTag(id: string, userId: string): Promise<Tag | undefined> {
     const tag = this.tags.get(id);
     return tag?.userId === userId ? tag : undefined;
   }
-
 
   async createTag(tag: InsertTag & { userId: string }): Promise<Tag> {
     const id = randomUUID();
@@ -3101,7 +3044,6 @@ export class MemStorage implements IStorage {
     return newTag;
   }
 
-
   async updateTag(id: string, userId: string, patch: UpdateTag): Promise<Tag | undefined> {
     const existing = this.tags.get(id);
     if (!existing || existing.userId !== userId) return undefined;
@@ -3117,7 +3059,6 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
-
   async deleteTag(id: string, userId: string): Promise<boolean> {
     const tag = this.tags.get(id);
     if (!tag || tag.userId !== userId) return false;
@@ -3130,13 +3071,11 @@ export class MemStorage implements IStorage {
     return this.tags.delete(id);
   }
 
-
   async getGameTags(gameId: string): Promise<GameTag[]> {
     return Array.from(this.gameTags.values())
       .filter((gt) => gt.gameId === gameId)
       .map(({ id, gameId, tagId, addedAt }) => ({ id, gameId, tagId, addedAt }));
   }
-
 
   async getGamesByTag(tagId: string, userId: string): Promise<string[]> {
     const tag = this.tags.get(tagId);
@@ -3146,16 +3085,13 @@ export class MemStorage implements IStorage {
       .map((gt) => gt.gameId);
   }
 
-
   async getTagsByIds(tagIds: string[]): Promise<Tag[]> {
     return Array.from(this.tags.values()).filter((tag) => tagIds.includes(tag.id));
   }
 
-
   async getGamesByIds(gameIds: string[]): Promise<Game[]> {
     return Array.from(this.games.values()).filter((game) => gameIds.includes(game.id));
   }
-
 
   async addTagToGame(gameTag: InsertGameTag): Promise<GameTag> {
     const id = randomUUID();
@@ -3170,7 +3106,6 @@ export class MemStorage implements IStorage {
     return newGameTag;
   }
 
-
   async removeTagFromGame(gameId: string, tagId: string): Promise<boolean> {
     for (const [id, gt] of this.gameTags) {
       if (gt.gameId === gameId && gt.tagId === tagId) {
@@ -3180,13 +3115,11 @@ export class MemStorage implements IStorage {
     return false;
   }
 
-
   async getGamePlaySessions(gameId: string, userId: string): Promise<GamePlaySession[]> {
     return Array.from(this.gamePlaySessions.values())
       .filter((s) => s.gameId === gameId && s.userId === userId)
       .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
   }
-
 
   async getUserPlaySessions(userId: string): Promise<GamePlaySession[]> {
     return Array.from(this.gamePlaySessions.values())
@@ -3194,13 +3127,11 @@ export class MemStorage implements IStorage {
       .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
   }
 
-
   async getRunningPlaySession(userId: string): Promise<GamePlaySession | undefined> {
     return Array.from(this.gamePlaySessions.values()).find(
       (s) => s.userId === userId && s.endedAt === null
     );
   }
-
 
   async addGamePlaySession(
     session: Omit<InsertGamePlaySession, "id" | "createdAt">
@@ -3218,7 +3149,6 @@ export class MemStorage implements IStorage {
     return created;
   }
 
-
   async stopGamePlaySession(
     id: string,
     userId: string,
@@ -3231,13 +3161,11 @@ export class MemStorage implements IStorage {
     return stopped;
   }
 
-
   async deleteGamePlaySession(id: string, gameId: string, userId: string): Promise<boolean> {
     const session = this.gamePlaySessions.get(id);
     if (session?.gameId !== gameId || session.userId !== userId) return false;
     return this.gamePlaySessions.delete(id);
   }
-
 
   async updateGamePlaySession(
     id: string,
@@ -3259,7 +3187,6 @@ export class MemStorage implements IStorage {
     this.gamePlaySessions.set(id, updated);
     return updated;
   }
-
 
   async replaceGamePlaySessions(
     userId: string,
@@ -3283,7 +3210,6 @@ export class MemStorage implements IStorage {
     return Promise.all(replacements.map((r) => this.addGamePlaySession({ gameId, userId, ...r })));
   }
 
-
   async getRecentFailedUsenetDownloads(since: Date): Promise<GameDownload[]> {
     return Array.from(this.gameDownloads.values()).filter(
       (d) =>
@@ -3294,17 +3220,14 @@ export class MemStorage implements IStorage {
     );
   }
 
-
   async addRssFeeds(feeds: InsertRssFeed[]): Promise<RssFeed[]> {
     return Promise.all(feeds.map((feed) => this.addRssFeed(feed)));
   }
-
 
   // Release scoring
   async getReleaseProfile(userId: string): Promise<ReleaseProfileRow | undefined> {
     return this.releaseProfiles.get(userId);
   }
-
 
   async saveReleaseProfile(userId: string, input: ReleaseProfileInput): Promise<ReleaseProfileRow> {
     const existing = this.releaseProfiles.get(userId);
@@ -3319,13 +3242,11 @@ export class MemStorage implements IStorage {
     return row;
   }
 
-
   async getCustomFormats(userId: string): Promise<CustomFormatRow[]> {
     return Array.from(this.customFormats.values())
       .filter((row) => row.userId === userId)
       .sort((a, b) => a.sortOrder - b.sortOrder);
   }
-
 
   async createCustomFormat(userId: string, input: CustomFormatInput): Promise<CustomFormatRow> {
     const existing = await this.getCustomFormats(userId);
@@ -3340,7 +3261,6 @@ export class MemStorage implements IStorage {
     this.customFormats.set(row.id, row);
     return row;
   }
-
 
   async updateCustomFormat(
     userId: string,
@@ -3358,12 +3278,10 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
-
   async deleteCustomFormat(userId: string, id: string): Promise<boolean> {
     if (this.customFormats.get(id)?.userId !== userId) return false;
     return this.customFormats.delete(id);
   }
-
 
   async removeAllReleaseBlacklists(userId: string): Promise<number> {
     const userGameIds = new Set(
@@ -3381,7 +3299,6 @@ export class MemStorage implements IStorage {
     return removed;
   }
 
-
   async addDownloadEvent(event: InsertDownloadEvent): Promise<void> {
     this.downloadEventLog.push({
       ...event,
@@ -3392,7 +3309,6 @@ export class MemStorage implements IStorage {
       createdAt: new Date(),
     });
   }
-
 
   async getDownloadEvents(
     userId: string,
@@ -3419,7 +3335,6 @@ export class MemStorage implements IStorage {
     };
   }
 
-
   async deleteDownloadEventsOlderThan(cutoffMs: number): Promise<number> {
     const before = this.downloadEventLog.length;
     this.downloadEventLog = this.downloadEventLog.filter(
@@ -3428,13 +3343,11 @@ export class MemStorage implements IStorage {
     return before - this.downloadEventLog.length;
   }
 
-
   async getIgnoredScanFolders(rootFolderId?: string): Promise<LibraryScanIgnored[]> {
     return Array.from(this.ignoredScanFolders.values()).filter(
       (r) => rootFolderId === undefined || r.rootFolderId === rootFolderId
     );
   }
-
 
   async addIgnoredScanFolder(
     rootFolderId: string,
@@ -3454,13 +3367,11 @@ export class MemStorage implements IStorage {
     return row;
   }
 
-
   async removeIgnoredScanFolder(id: string): Promise<LibraryScanIgnored | undefined> {
     const row = this.ignoredScanFolders.get(id);
     this.ignoredScanFolders.delete(id);
     return row;
   }
-
 
   async upsertClassificationCandidate(
     input: InsertClassificationCandidate
@@ -3508,7 +3419,6 @@ export class MemStorage implements IStorage {
     return { candidate: row, created: true };
   }
 
-
   async getClassificationCandidates(filter?: {
     status?: string;
   }): Promise<ClassificationCandidate[]> {
@@ -3517,7 +3427,6 @@ export class MemStorage implements IStorage {
     );
   }
 
-
   async countClassificationCandidates(filter?: { status?: string }): Promise<number> {
     if (filter?.status === undefined) return this.classificationCandidates.size;
     let n = 0;
@@ -3525,11 +3434,9 @@ export class MemStorage implements IStorage {
     return n;
   }
 
-
   async getClassificationCandidate(id: string): Promise<ClassificationCandidate | undefined> {
     return this.classificationCandidates.get(id);
   }
-
 
   async updateClassificationCandidate(
     id: string,
@@ -3542,7 +3449,6 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
-
   async deleteClassificationCandidates(status?: string): Promise<number> {
     let removed = 0;
     for (const [id, row] of this.classificationCandidates) {
@@ -3554,16 +3460,13 @@ export class MemStorage implements IStorage {
     return removed;
   }
 
-
   async getClassificationCacheEntry(id: string): Promise<ClassificationCacheRow | undefined> {
     return this.classificationCacheRows.get(id);
   }
 
-
   async putClassificationCacheEntry(row: ClassificationCacheRow): Promise<void> {
     this.classificationCacheRows.set(row.id, row);
   }
-
 
   async pruneClassificationCache(olderThan: Date, maxRows: number): Promise<number> {
     let removed = 0;
@@ -3583,11 +3486,9 @@ export class MemStorage implements IStorage {
     return removed;
   }
 
-
   async countClassificationCache(): Promise<number> {
     return this.classificationCacheRows.size;
   }
-
 
   async clearClassificationCache(): Promise<number> {
     const removed = this.classificationCacheRows.size;
@@ -3595,13 +3496,11 @@ export class MemStorage implements IStorage {
     return removed;
   }
 
-
   async getWebhookSubscriptions(userId: string): Promise<WebhookSubscription[]> {
     return Array.from(this.webhookSubscriptionRows.values())
       .filter((s) => s.userId === userId)
       .sort((a, b) => (a.createdAt?.getTime() ?? 0) - (b.createdAt?.getTime() ?? 0));
   }
-
 
   async getWebhookSubscription(
     id: string,
@@ -3611,11 +3510,9 @@ export class MemStorage implements IStorage {
     return row && row.userId === userId ? row : undefined;
   }
 
-
   async getEnabledWebhookSubscriptions(): Promise<WebhookSubscription[]> {
     return Array.from(this.webhookSubscriptionRows.values()).filter((s) => s.enabled);
   }
-
 
   async addWebhookSubscription(input: NewWebhookSubscriptionInput): Promise<WebhookSubscription> {
     const now = new Date();
@@ -3634,7 +3531,6 @@ export class MemStorage implements IStorage {
     return row;
   }
 
-
   async updateWebhookSubscription(
     id: string,
     userId: string,
@@ -3647,7 +3543,6 @@ export class MemStorage implements IStorage {
     return updated;
   }
 
-
   async removeWebhookSubscription(id: string, userId: string): Promise<boolean> {
     const existing = await this.getWebhookSubscription(id, userId);
     if (!existing) return false;
@@ -3658,13 +3553,11 @@ export class MemStorage implements IStorage {
     return true;
   }
 
-
   async addWebhookDelivery(input: NewWebhookDeliveryInput): Promise<WebhookDelivery> {
     const row: WebhookDelivery = { ...input, id: randomUUID(), createdAt: new Date() };
     this.webhookDeliveryRows.set(row.id, row);
     return row;
   }
-
 
   async getWebhookDeliveries(subscriptionId: string, limit: number): Promise<WebhookDelivery[]> {
     return Array.from(this.webhookDeliveryRows.values())
@@ -3672,7 +3565,6 @@ export class MemStorage implements IStorage {
       .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))
       .slice(0, limit);
   }
-
 
   async pruneWebhookDeliveries(keepPerSubscription: number): Promise<number> {
     let removed = 0;
@@ -3685,7 +3577,6 @@ export class MemStorage implements IStorage {
     return removed;
   }
 
-
   integrationRequestKey(
     userId: string,
     provider: IntegrationRequestProvider,
@@ -3693,7 +3584,6 @@ export class MemStorage implements IStorage {
   ): string {
     return `${userId}\0${provider}\0${externalRequestId}`;
   }
-
 
   async getIntegrationRequestByGameId(
     userId: string,
@@ -3706,7 +3596,6 @@ export class MemStorage implements IStorage {
     );
     return holders.find((r) => r.status !== "cancelled") ?? holders[0];
   }
-
 
   async getIntegrationRequests(
     userId: string,
@@ -5654,11 +5543,8 @@ export class DatabaseStorage implements IStorage {
     return affectedRows(result) > 0;
   }
 
-
-
   /** Tail of the pending status writes of each game, so those writes run one at a time. */
   private readonly statusEventQueues = new Map<string, Promise<unknown>>();
-
 
   /** Runs `task` after the earlier status writes of the same game, keeping their order. */
   private runPerGame<T>(gameId: string, task: () => Promise<T>): Promise<T> {
@@ -5672,12 +5558,10 @@ export class DatabaseStorage implements IStorage {
     return run;
   }
 
-
   /** Writes one status-history row, queued behind the other status writes of the game. */
   private recordStatusEvent(game: Game): Promise<void> {
     return this.runPerGame(game.id, () => this.writeStatusEvent(game));
   }
-
 
   /** Writes one status-history row; a game with no owner has no history. */
   private async writeStatusEvent(game: Game): Promise<void> {
@@ -5702,7 +5586,6 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-
   async getUserGameStatusEvents(userId: string): Promise<GameStatusEvent[]> {
     return db
       .select()
@@ -5710,7 +5593,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(gameStatusEvents.userId, userId))
       .orderBy(asc(gameStatusEvents.createdAt), asc(gameStatusEvents.id));
   }
-
 
   async getUserQuests(userId: string): Promise<Quest[]> {
     return db
@@ -5720,12 +5602,10 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(quests.periodStart), asc(quests.kind));
   }
 
-
   async addQuests(rows: InsertQuest[]): Promise<void> {
     if (rows.length === 0) return;
     await db.insert(quests).values(rows).onConflictDoNothing();
   }
-
 
   async updateQuest(
     id: string,
@@ -5741,14 +5621,12 @@ export class DatabaseStorage implements IStorage {
     return rows.length > 0;
   }
 
-
   async getUserAchievementProgress(userId: string): Promise<GameAchievementProgress[]> {
     return db
       .select()
       .from(gameAchievementProgress)
       .where(eq(gameAchievementProgress.userId, userId));
   }
-
 
   async deleteAchievementProgress(
     userId: string,
@@ -5766,7 +5644,6 @@ export class DatabaseStorage implements IStorage {
         )
       );
   }
-
 
   async upsertAchievementProgress(
     progress: Omit<InsertGameAchievementProgress, "id">
@@ -5799,27 +5676,22 @@ export class DatabaseStorage implements IStorage {
     return firstOrThrow(rows);
   }
 
-
   async addDdlJob(job: InsertDdlJob): Promise<DdlJob> {
     return firstOrThrow(await db.insert(ddlJobs).values(job).returning());
   }
-
 
   async getDdlJob(id: string): Promise<DdlJob | undefined> {
     const rows = await db.select().from(ddlJobs).where(eq(ddlJobs.id, id)).limit(1);
     return rows[0];
   }
 
-
   async getDdlJobsByDownloader(downloaderId: string): Promise<DdlJob[]> {
     return db.select().from(ddlJobs).where(eq(ddlJobs.downloaderId, downloaderId));
   }
 
-
   async deleteDdlJob(id: string): Promise<void> {
     await db.delete(ddlJobs).where(eq(ddlJobs.id, id));
   }
-
 
   async addDdlHosterBytes(
     downloaderId: string,
@@ -5850,7 +5722,6 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(ddlHosterUsage.downloaderId, downloaderId), lt(ddlHosterUsage.day, day)));
   }
 
-
   async getDdlHosterUsage(downloaderId: string, day: string): Promise<Record<string, number>> {
     const rows = await db
       .select()
@@ -5858,7 +5729,6 @@ export class DatabaseStorage implements IStorage {
       .where(and(eq(ddlHosterUsage.downloaderId, downloaderId), eq(ddlHosterUsage.day, day)));
     return Object.fromEntries(rows.map((row) => [row.hoster, row.bytes]));
   }
-
 
   async applyGameStatus(
     id: string,
@@ -5913,7 +5783,6 @@ export class DatabaseStorage implements IStorage {
     return updatedGame || undefined;
   }
 
-
   async updateGameFinishBy(
     id: string,
     userId: string,
@@ -5926,7 +5795,6 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return updatedGame || undefined;
   }
-
 
   async updateGameUpgradePolicy(
     id: string,
@@ -5941,7 +5809,6 @@ export class DatabaseStorage implements IStorage {
     return updatedGame || undefined;
   }
 
-
   async getCollections(userId: string): Promise<Collection[]> {
     return db
       .select()
@@ -5949,7 +5816,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(collections.userId, userId))
       .orderBy(collections.name);
   }
-
 
   async getCollection(id: string, userId: string): Promise<Collection | undefined> {
     const [collection] = await db
@@ -5959,7 +5825,6 @@ export class DatabaseStorage implements IStorage {
     return collection || undefined;
   }
 
-
   async createCollection(collection: InsertCollection): Promise<Collection> {
     const rows = await db
       .insert(collections)
@@ -5967,7 +5832,6 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return firstOrThrow(rows);
   }
-
 
   async updateCollection(
     id: string,
@@ -5988,7 +5852,6 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
-
   async deleteCollection(id: string, userId: string): Promise<boolean> {
     const result = await db
       .delete(collections)
@@ -5997,7 +5860,6 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
 
-
   async getCollectionLinks(userId: string): Promise<{ collectionId: string; gameId: string }[]> {
     return db
       .select({ collectionId: collectionGames.collectionId, gameId: collectionGames.gameId })
@@ -6005,7 +5867,6 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(collections, eq(collections.id, collectionGames.collectionId))
       .where(eq(collections.userId, userId));
   }
-
 
   async addGameToCollection(collectionId: string, gameId: string): Promise<boolean> {
     const rows = await db
@@ -6031,7 +5892,6 @@ export class DatabaseStorage implements IStorage {
     return true;
   }
 
-
   async removeGameFromCollection(collectionId: string, gameId: string): Promise<boolean> {
     const result = await db
       .delete(collectionGames)
@@ -6042,12 +5902,10 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
 
-
   // Tag methods (DatabaseStorage implementation)
   async getTags(userId: string): Promise<Tag[]> {
     return db.select().from(tags).where(eq(tags.userId, userId)).orderBy(asc(tags.name));
   }
-
 
   async getTag(id: string, userId: string): Promise<Tag | undefined> {
     const result = await db
@@ -6057,7 +5915,6 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     return result[0];
   }
-
 
   async createTag(tag: InsertTag & { userId: string }): Promise<Tag> {
     const now = new Date();
@@ -6075,7 +5932,6 @@ export class DatabaseStorage implements IStorage {
     return firstOrThrow(rows);
   }
 
-
   async updateTag(id: string, userId: string, patch: UpdateTag): Promise<Tag | undefined> {
     const result = await db
       .update(tags)
@@ -6084,7 +5940,6 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return result[0];
   }
-
 
   async deleteTag(id: string, userId: string): Promise<boolean> {
     // First, delete all game_tags that reference this tag
@@ -6107,11 +5962,9 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
 
-
   async getGameTags(gameId: string): Promise<GameTag[]> {
     return db.select().from(gameTags).where(eq(gameTags.gameId, gameId));
   }
-
 
   async getGamesByTag(tagId: string, userId: string): Promise<string[]> {
     const result = await db
@@ -6131,16 +5984,13 @@ export class DatabaseStorage implements IStorage {
     return result.map((row) => row.gameId);
   }
 
-
   async getTagsByIds(tagIds: string[]): Promise<Tag[]> {
     return db.select().from(tags).where(inArray(tags.id, tagIds));
   }
 
-
   async getGamesByIds(gameIds: string[]): Promise<Game[]> {
     return db.select().from(games).where(inArray(games.id, gameIds));
   }
-
 
   async addTagToGame(gameTag: InsertGameTag): Promise<GameTag> {
     const rows = await db
@@ -6155,7 +6005,6 @@ export class DatabaseStorage implements IStorage {
     return firstOrThrow(rows);
   }
 
-
   async removeTagFromGame(gameId: string, tagId: string): Promise<boolean> {
     const result = await db
       .delete(gameTags)
@@ -6163,7 +6012,6 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return result.length > 0;
   }
-
 
   async getGamePlaySessions(gameId: string, userId: string): Promise<GamePlaySession[]> {
     return db
@@ -6173,7 +6021,6 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(gamePlaySessions.startedAt));
   }
 
-
   async getUserPlaySessions(userId: string): Promise<GamePlaySession[]> {
     return db
       .select()
@@ -6181,7 +6028,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(gamePlaySessions.userId, userId))
       .orderBy(desc(gamePlaySessions.startedAt));
   }
-
 
   async getRunningPlaySession(userId: string): Promise<GamePlaySession | undefined> {
     const rows = await db
@@ -6192,7 +6038,6 @@ export class DatabaseStorage implements IStorage {
     return rows[0];
   }
 
-
   async addGamePlaySession(
     session: Omit<InsertGamePlaySession, "id" | "createdAt">
   ): Promise<GamePlaySession> {
@@ -6202,7 +6047,6 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return firstOrThrow(rows);
   }
-
 
   async stopGamePlaySession(
     id: string,
@@ -6223,7 +6067,6 @@ export class DatabaseStorage implements IStorage {
     return rows[0];
   }
 
-
   async deleteGamePlaySession(id: string, gameId: string, userId: string): Promise<boolean> {
     const result = await db
       .delete(gamePlaySessions)
@@ -6237,7 +6080,6 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return result.length > 0;
   }
-
 
   async updateGamePlaySession(
     id: string,
@@ -6263,7 +6105,6 @@ export class DatabaseStorage implements IStorage {
     return rows[0];
   }
 
-
   async replaceGamePlaySessions(
     userId: string,
     gameId: string,
@@ -6272,7 +6113,6 @@ export class DatabaseStorage implements IStorage {
   ): Promise<GamePlaySession[] | undefined> {
     return transactionalOps.replaceGamePlaySessions(userId, gameId, expected, replacements);
   }
-
 
   async getRecentFailedUsenetDownloads(since: Date): Promise<GameDownload[]> {
     return db
@@ -6288,7 +6128,6 @@ export class DatabaseStorage implements IStorage {
       );
   }
 
-
   async getDownloadEventContext(id: string) {
     try {
       return await this.loadDownloadEventContext(id);
@@ -6297,7 +6136,6 @@ export class DatabaseStorage implements IStorage {
       return undefined;
     }
   }
-
 
   private async loadDownloadEventContext(id: string) {
     const [row] = await db
@@ -6317,7 +6155,6 @@ export class DatabaseStorage implements IStorage {
     return row?.userId ? { ...row, userId: row.userId } : undefined;
   }
 
-
   async addRssFeeds(feeds: InsertRssFeed[]): Promise<RssFeed[]> {
     if (feeds.length === 0) return [];
     // One INSERT statement is atomic on both dialects
@@ -6327,13 +6164,11 @@ export class DatabaseStorage implements IStorage {
       .returning();
   }
 
-
   // Release scoring
   async getReleaseProfile(userId: string): Promise<ReleaseProfileRow | undefined> {
     const [row] = await db.select().from(releaseProfiles).where(eq(releaseProfiles.userId, userId));
     return row || undefined;
   }
-
 
   async saveReleaseProfile(userId: string, input: ReleaseProfileInput): Promise<ReleaseProfileRow> {
     const now = new Date();
@@ -6348,7 +6183,6 @@ export class DatabaseStorage implements IStorage {
     return firstOrThrow(rows);
   }
 
-
   async getCustomFormats(userId: string): Promise<CustomFormatRow[]> {
     return db
       .select()
@@ -6356,7 +6190,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(customFormats.userId, userId))
       .orderBy(asc(customFormats.sortOrder), asc(customFormats.createdAt));
   }
-
 
   async createCustomFormat(userId: string, input: CustomFormatInput): Promise<CustomFormatRow> {
     const [last] = await db
@@ -6380,7 +6213,6 @@ export class DatabaseStorage implements IStorage {
     return firstOrThrow(rows);
   }
 
-
   async updateCustomFormat(
     userId: string,
     id: string,
@@ -6394,7 +6226,6 @@ export class DatabaseStorage implements IStorage {
     return row || undefined;
   }
 
-
   async deleteCustomFormat(userId: string, id: string): Promise<boolean> {
     const rows = await db
       .delete(customFormats)
@@ -6402,7 +6233,6 @@ export class DatabaseStorage implements IStorage {
       .returning({ id: customFormats.id });
     return rows.length > 0;
   }
-
 
   async removeAllReleaseBlacklists(userId: string): Promise<number> {
     const result = await db
@@ -6416,10 +6246,8 @@ export class DatabaseStorage implements IStorage {
     return affectedRows(result);
   }
 
-
   /** Event logging must never break the operation that triggered it. */
   private lastDownloadEventMs = 0;
-
 
   async recordDownloadEvent(event: InsertDownloadEvent): Promise<void> {
     try {
@@ -6429,7 +6257,6 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-
   async addDownloadEvent(event: InsertDownloadEvent): Promise<void> {
     // Strictly increasing timestamps keep events recorded back to back in insertion order.
     const nowMs = Math.max(Date.now(), this.lastDownloadEventMs + 1);
@@ -6438,7 +6265,6 @@ export class DatabaseStorage implements IStorage {
       .insert(downloadEvents)
       .values({ ...event, id: randomUUID(), createdAt: new Date(nowMs) });
   }
-
 
   async getDownloadEvents(
     userId: string,
@@ -6473,14 +6299,12 @@ export class DatabaseStorage implements IStorage {
     return { events, total: totalRow?.total ?? 0 };
   }
 
-
   async deleteDownloadEventsOlderThan(cutoffMs: number): Promise<number> {
     const result = await db
       .delete(downloadEvents)
       .where(lt(downloadEvents.createdAt, new Date(cutoffMs)));
     return affectedRows(result);
   }
-
 
   async getIgnoredScanFolders(rootFolderId?: string): Promise<LibraryScanIgnored[]> {
     const query = db.select().from(libraryScanIgnored);
@@ -6490,7 +6314,6 @@ export class DatabaseStorage implements IStorage {
           .where(eq(libraryScanIgnored.rootFolderId, rootFolderId))
           .orderBy(libraryScanIgnored.createdAt);
   }
-
 
   async addIgnoredScanFolder(
     rootFolderId: string,
@@ -6513,7 +6336,6 @@ export class DatabaseStorage implements IStorage {
     return firstOrThrow(row ? [row] : []);
   }
 
-
   async removeIgnoredScanFolder(id: string): Promise<LibraryScanIgnored | undefined> {
     const [row] = await db
       .delete(libraryScanIgnored)
@@ -6521,7 +6343,6 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return row;
   }
-
 
   async upsertClassificationCandidate(
     input: InsertClassificationCandidate
@@ -6558,7 +6379,6 @@ export class DatabaseStorage implements IStorage {
     return { candidate: firstOrThrow(row ? [row] : []), created: false };
   }
 
-
   async getClassificationCandidates(filter?: {
     status?: string;
   }): Promise<ClassificationCandidate[]> {
@@ -6570,7 +6390,6 @@ export class DatabaseStorage implements IStorage {
           .orderBy(desc(classificationCandidates.priority));
   }
 
-
   async countClassificationCandidates(filter?: { status?: string }): Promise<number> {
     const query = db.select({ value: count() }).from(classificationCandidates);
     const [row] = await (filter?.status === undefined
@@ -6578,7 +6397,6 @@ export class DatabaseStorage implements IStorage {
       : query.where(eq(classificationCandidates.status, filter.status)));
     return Number(row?.value ?? 0);
   }
-
 
   async getClassificationCandidate(id: string): Promise<ClassificationCandidate | undefined> {
     const [row] = await db
@@ -6588,7 +6406,6 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     return row;
   }
-
 
   async updateClassificationCandidate(
     id: string,
@@ -6604,14 +6421,12 @@ export class DatabaseStorage implements IStorage {
     return row;
   }
 
-
   async deleteClassificationCandidates(status?: string): Promise<number> {
     const result = await db
       .delete(classificationCandidates)
       .where(status === undefined ? undefined : eq(classificationCandidates.status, status));
     return affectedRows(result);
   }
-
 
   async getClassificationCacheEntry(id: string): Promise<ClassificationCacheRow | undefined> {
     const [row] = await db
@@ -6622,7 +6437,6 @@ export class DatabaseStorage implements IStorage {
     return row;
   }
 
-
   async putClassificationCacheEntry(row: ClassificationCacheRow): Promise<void> {
     await db
       .insert(classificationCache)
@@ -6632,7 +6446,6 @@ export class DatabaseStorage implements IStorage {
         set: { verdict: row.verdict, storedAt: row.storedAt },
       });
   }
-
 
   async pruneClassificationCache(olderThan: Date, maxRows: number): Promise<number> {
     const expired = await db
@@ -6661,17 +6474,14 @@ export class DatabaseStorage implements IStorage {
     return removed;
   }
 
-
   async countClassificationCache(): Promise<number> {
     const [row] = await db.select({ value: count() }).from(classificationCache);
     return Number(row?.value ?? 0);
   }
 
-
   async clearClassificationCache(): Promise<number> {
     return affectedRows(await db.delete(classificationCache));
   }
-
 
   async getWebhookSubscriptions(userId: string): Promise<WebhookSubscription[]> {
     return db
@@ -6680,7 +6490,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(webhookSubscriptions.userId, userId))
       .orderBy(asc(webhookSubscriptions.createdAt));
   }
-
 
   async getWebhookSubscription(
     id: string,
@@ -6693,11 +6502,9 @@ export class DatabaseStorage implements IStorage {
     return row ?? undefined;
   }
 
-
   async getEnabledWebhookSubscriptions(): Promise<WebhookSubscription[]> {
     return db.select().from(webhookSubscriptions).where(eq(webhookSubscriptions.enabled, true));
   }
-
 
   async addWebhookSubscription(input: NewWebhookSubscriptionInput): Promise<WebhookSubscription> {
     const rows = await db
@@ -6706,7 +6513,6 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return firstOrThrow(rows);
   }
-
 
   async updateWebhookSubscription(
     id: string,
@@ -6721,14 +6527,12 @@ export class DatabaseStorage implements IStorage {
     return rows[0] ?? undefined;
   }
 
-
   async removeWebhookSubscription(id: string, userId: string): Promise<boolean> {
     const result = await db
       .delete(webhookSubscriptions)
       .where(and(eq(webhookSubscriptions.id, id), eq(webhookSubscriptions.userId, userId)));
     return affectedRows(result) > 0;
   }
-
 
   async addWebhookDelivery(input: NewWebhookDeliveryInput): Promise<WebhookDelivery> {
     const rows = await db
@@ -6740,7 +6544,6 @@ export class DatabaseStorage implements IStorage {
     return firstOrThrow(rows);
   }
 
-
   async getWebhookDeliveries(subscriptionId: string, limit: number): Promise<WebhookDelivery[]> {
     return db
       .select()
@@ -6749,7 +6552,6 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(webhookDeliveries.createdAt))
       .limit(limit);
   }
-
 
   async pruneWebhookDeliveries(keepPerSubscription: number): Promise<number> {
     const subs = await db.select({ id: webhookSubscriptions.id }).from(webhookSubscriptions);
@@ -6774,7 +6576,6 @@ export class DatabaseStorage implements IStorage {
     return removed;
   }
 
-
   async getIntegrationRequestByGameId(
     userId: string,
     gameId: string,
@@ -6795,7 +6596,6 @@ export class DatabaseStorage implements IStorage {
       .limit(1);
     return row ?? undefined;
   }
-
 
   async getIntegrationRequests(
     userId: string,

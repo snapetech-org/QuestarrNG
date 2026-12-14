@@ -71,9 +71,18 @@ const envSchema = z
         message: "CLASSIFIER_LOCAL_THRESHOLD must be above 0 and at most 1.",
       })
       .transform((value) => (value === undefined ? undefined : Number(value))),
-    CLASSIFICATION_HOLD_UNKNOWN: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
-    ACTIVE_LEARNING_COLLECT: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
-    ACTIVE_LEARNING_CLOUD_SUGGEST: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+    CLASSIFICATION_HOLD_UNKNOWN: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    ACTIVE_LEARNING_COLLECT: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    ACTIVE_LEARNING_CLOUD_SUGGEST: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
 
     // Encryption key for indexer/downloader credentials at rest. A private
     // key file is generated when unset. PostgreSQL app instances must share

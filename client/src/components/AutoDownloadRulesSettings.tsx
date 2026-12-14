@@ -72,9 +72,7 @@ export default function AutoDownloadRulesSettings({
   const queryClient = useQueryClient();
 
   const [minSeeders, setMinSeeders] = useState<number>(rules?.minSeeders ?? 0);
-  const [sortBy, setSortBy] = useState<DownloadRules["sortBy"]>(
-    rules?.sortBy ?? "seeders"
-  );
+  const [sortBy, setSortBy] = useState<DownloadRules["sortBy"]>(rules?.sortBy ?? "seeders");
   const [visibleCategories, setVisibleCategories] = useState<Set<DownloadCategory>>(
     new Set(
       (rules?.visibleCategories ?? [
@@ -210,9 +208,7 @@ export default function AutoDownloadRulesSettings({
             </Label>
             <Select
               value={sortBy}
-              onValueChange={(v) =>
-                handleSortByChange(v as DownloadRules["sortBy"])
-              }
+              onValueChange={(v) => handleSortByChange(v as DownloadRules["sortBy"])}
             >
               <SelectTrigger id="sortBy">
                 <SelectValue />

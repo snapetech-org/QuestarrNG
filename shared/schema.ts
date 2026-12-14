@@ -1406,7 +1406,11 @@ export const insertDownloaderSchema = downloaderInputSchema
   )
   .refine(
     (data) =>
-      !(data.type === "torbox" && getTorBoxFetchMode(data.settings) === "local" && !data.downloadPath),
+      !(
+        data.type === "torbox" &&
+        getTorBoxFetchMode(data.settings) === "local" &&
+        !data.downloadPath
+      ),
     {
       message: "A staging path is required for TorBox",
       path: ["downloadPath"],

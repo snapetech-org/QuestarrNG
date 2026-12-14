@@ -197,7 +197,8 @@ export class ImportManager {
 
   getGamePlatformIds(game: { platforms?: unknown }): number[] {
     if (!Array.isArray(game.platforms)) return [];
-    return game.platforms.map((platform) => this.extractPlatformIdFromElement(platform))
+    return game.platforms
+      .map((platform) => this.extractPlatformIdFromElement(platform))
       .filter((id): id is number => id !== undefined);
   }
 
@@ -205,8 +206,12 @@ export class ImportManager {
     game: { platforms?: unknown; targetPlatformId?: number | null },
     allowedPlatformIds: number[]
   ): Promise<string> {
-    const ids = [game.targetPlatformId, ...this.getGamePlatformIds(game).filter((id) => allowedPlatformIds.length === 0 || allowedPlatformIds.includes(id))]
-      .filter((id): id is number => typeof id === "number");
+    const ids = [
+      game.targetPlatformId,
+      ...this.getGamePlatformIds(game).filter(
+        (id) => allowedPlatformIds.length === 0 || allowedPlatformIds.includes(id)
+      ),
+    ].filter((id): id is number => typeof id === "number");
     if (await isRommPlatformFoldersEnabled()) {
       for (const id of [...ids, ...this.getGamePlatformIds(game)]) {
         const slug = ROMM_SLUG_BY_IGDB_PLATFORM_ID[id];
@@ -219,7 +224,9 @@ export class ImportManager {
   async acquireGameLock(gameId: string): Promise<() => void> {
     const previous = this.gameImportQueues.get(gameId) ?? Promise.resolve();
     let release!: () => void;
-    const held = new Promise<void>((resolve) => { release = resolve; });
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
     const tail = previous.then(() => held);
     this.gameImportQueues.set(gameId, tail);
     await previous;

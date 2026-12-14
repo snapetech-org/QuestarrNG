@@ -5,7 +5,7 @@ name: Deploy Web App
 run-name: >-
   ${{ github.event_name == 'workflow_dispatch' &&
       format('action:{0}:pool:{1}', inputs.action, inputs.runner_pool) ||
-      format('action:publish:pool:public') }}
+      'action:publish:pool:public' }}
 on:
   workflow_dispatch:
     inputs:

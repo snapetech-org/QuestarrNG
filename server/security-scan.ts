@@ -32,7 +32,8 @@ export async function testClamAvConnectivity(
     socket.on("data", (chunk) => {
       response += chunk.toString("utf8");
       if (response.includes("PONG")) finish({ success: true });
-      else if (response.length > 128) finish({ success: false, error: "Unexpected response from clamd" });
+      else if (response.length > 128)
+        finish({ success: false, error: "Unexpected response from clamd" });
     });
     socket.once("connect", () => socket.write("zPING\0"));
   });
