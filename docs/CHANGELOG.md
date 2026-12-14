@@ -29,6 +29,10 @@ All notable changes to this project will be documented in this file.
 - Upstream's [TrueNAS community app documentation](https://github.com/Doezer/Questarr/commit/9f23115a21674955eca13cfbe28b97c506d3140a), written by [@Doezer](https://github.com/Doezer), describes a catalog entry pinned to the original `ghcr.io/doezer/questarr` image. QuestarrNG does not present it as a fork installation path because that catalog entry does not install QuestarrNG.
 - Upstream's [roadmap and PRD edits](https://github.com/Doezer/Questarr/commit/d11a1b89), by [@claude](https://github.com/claude), and its [tool acknowledgments](https://github.com/Doezer/Questarr/commit/3bb57b25) were reviewed but not adopted: QuestarrNG keeps its own product brief and independently verified service acknowledgments.
 
+### Security
+
+- Pin the Semgrep scanner's transitive `wcmatch` dependency to patched version 11.2 in the hash-locked Python toolchain, addressing [GHSA-53pm-wgxf-c6qf](https://github.com/advisories/GHSA-53pm-wgxf-c6qf).
+
 ## [2.2.8] - 2026-12-10
 
 ### Security

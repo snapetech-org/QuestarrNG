@@ -9,3 +9,6 @@ opentelemetry-sdk==1.45.3
 opentelemetry-exporter-otlp-proto-common==1.45.3
 opentelemetry-exporter-otlp-proto-http==1.45.3
 opentelemetry-proto==1.45.3
+# GHSA-53pm-wgxf-c6qf / CVE-2026-132276: wcmatch through 11.1 has
+# polynomial-time matching for adversarial multi-star patterns.
+wcmatch==11.2
