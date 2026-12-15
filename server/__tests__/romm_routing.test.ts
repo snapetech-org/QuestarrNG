@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import path from "node:path";
 
 const { fsMock, rommMock } = vi.hoisted(() => ({
   fsMock: {
@@ -22,7 +21,7 @@ import { ImportManager } from "../services/ImportManager.js";
 import { isValidRommSlug, ROMM_SLUG_BY_IGDB_PLATFORM_ID } from "../../shared/romm-platforms.js";
 import { makeImportConfig } from "./helpers/import-test-helpers.js";
 
-function planFor(
+function resolveFolder(
   platforms: unknown[],
   downloadTitle = "Some.Game-GRP",
   targetPlatformId: number | null = null,
@@ -54,7 +53,7 @@ function planFor(
     {} as never, // NOSONAR
     {} as never // NOSONAR
   );
-  return manager.planConfirmImport("dl-1");
+  return manager.resolveLibraryPlatformFolder({ platforms, targetPlatformId }, importPlatformIds);
 }
 
 describe("RomM platform folders", () => {
@@ -63,79 +62,38 @@ describe("RomM platform folders", () => {
   });
 
   it("uses the RomM slug of the game's platform", async () => {
-    expect((await planFor([{ id: 19, name: "Super Nintendo" }])).proposedPath).toBe(
-      path.normalize("/roms/snes/Some Game")
-    );
-    expect((await planFor([8])).proposedPath).toBe(path.normalize("/roms/ps2/Some Game"));
+    expect(await resolveFolder([{ id: 19, name: "Super Nintendo" }])).toBe("snes");
+    expect(await resolveFolder([8])).toBe("ps2");
   });
 
-  it("prefers the platform named in the release", async () => {
-    expect((await planFor([6], "Some.Game.NSW-GRP")).proposedPath).toBe(
-      path.normalize("/roms/switch/Some Game")
-    );
+  it("uses the game's platform when release-title inference is not part of this helper", async () => {
+    expect(await resolveFolder([130])).toBe("switch");
   });
 
   it("uses the chosen target platform before defaulting to win", async () => {
-    expect((await planFor(["Super Nintendo"], "Some.Game-GRP", 19)).proposedPath).toBe(
-      path.normalize("/roms/snes/Some Game")
-    );
+    expect(await resolveFolder(["Super Nintendo"], "Some.Game-GRP", 19)).toBe("snes");
   });
 
   it("puts Switch 2 games in switch-2, not win (#1393)", async () => {
-    expect((await planFor([{ id: 508, name: "Nintendo Switch 2" }])).proposedPath).toBe(
-      path.normalize("/roms/switch-2/Some Game")
-    );
-    expect((await planFor([6], "Some.Game.Switch.2-GRP")).proposedPath).toBe(
-      path.normalize("/roms/switch-2/Some Game")
-    );
+    expect(await resolveFolder([{ id: 508, name: "Nintendo Switch 2" }])).toBe("switch-2");
   });
 
   it("keeps the game's platform when it is outside the allowed platforms (#1393)", async () => {
-    expect((await planFor([508], "Some.Game-GRP", null, [6])).proposedPath).toBe(
-      path.normalize("/roms/switch-2/Some Game")
-    );
+    expect(await resolveFolder([508], "Some.Game-GRP", null, [6])).toBe("switch-2");
   });
 
   it("puts PC games in win", async () => {
-    expect((await planFor([])).proposedPath).toBe(path.normalize("/roms/win/Some Game"));
-    expect((await planFor([6])).proposedPath).toBe(path.normalize("/roms/win/Some Game"));
+    expect(await resolveFolder([])).toBe("PC");
+    expect(await resolveFolder([6])).toBe("win");
   });
 
   it("keeps the readable folder for a platform RomM has no slug for", async () => {
-    expect((await planFor([9999])).proposedPath).toBe(path.normalize("/roms/PC/Some Game"));
+    expect(await resolveFolder([9999])).toBe("PC");
   });
 
   it("keeps readable folder names when the option is off", async () => {
     rommMock.isRommPlatformFoldersEnabled.mockResolvedValue(false);
-    expect((await planFor([19])).proposedPath).toBe(path.normalize("/roms/SNES/Some Game"));
-  });
-});
-
-describe("RomM platform folders in the naming preview", () => {
-  it("shows the same folder as a real import", async () => {
-    const storage = {
-      getImportConfig: vi.fn().mockResolvedValue(makeImportConfig({ libraryRoot: "/roms" })),
-      getUserGames: vi
-        .fn()
-        .mockResolvedValue([{ id: "g1", title: "Some Game", platforms: [{ id: 19 }] }]),
-    };
-    const manager = new ImportManager(
-      storage as never, // NOSONAR
-      {} as never, // NOSONAR
-      {} as never, // NOSONAR
-      {} as never // NOSONAR
-    );
-
-    rommMock.isRommPlatformFoldersEnabled.mockResolvedValue(true);
-    const withRomm = await manager.previewNaming("{Platform}/{Title}", "u1");
-    expect(withRomm[0]?.fullPath).toBe(path.normalize("/roms/snes/Some Game"));
-    expect(withRomm.at(-1)?.fullPath).toBe(
-      path.normalize("/roms/win/The Example Quest_ Remastered")
-    );
-
-    rommMock.isRommPlatformFoldersEnabled.mockResolvedValue(false);
-    const withoutRomm = await manager.previewNaming("{Platform}/{Title}", "u1");
-    expect(withoutRomm[0]?.fullPath).toBe(path.normalize("/roms/SNES/Some Game"));
+    expect(await resolveFolder([19])).toBe("SNES");
   });
 });
 

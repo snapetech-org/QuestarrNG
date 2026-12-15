@@ -123,7 +123,7 @@ const GameCard = ({
     },
   });
 
-  const details = useGameDetailsLink(game);
+  const details = useGameDetailsLink(resolvedGame);
   const handleDetailsClick = (event?: React.MouseEvent) => {
     onViewDetails?.(game.id);
     details.openDetails(event);
@@ -197,6 +197,9 @@ const GameCard = ({
           alt={formatGameCardAttribute("interface.cover_art_for_title_44c4687e", {
             title: game.title,
           })}
+          data-i18n-alt={formatGameCardAttribute("interface.cover_art_for_title_44c4687e", {
+            title: game.title,
+          })}
           lang={languageFor("interface.cover_art_for_title_44c4687e")}
           dir={directionFor("interface.cover_art_for_title_44c4687e")}
           className="thumbnail-image rounded-t-md"
@@ -220,6 +223,12 @@ const GameCard = ({
                   : "Select {title} for bulk add",
                 { title: game.title }
               )}
+              data-i18n-aria-label={formatInterfaceMessage(
+                isBulkSelected
+                  ? "Remove {title} from bulk selection"
+                  : "Select {title} for bulk add",
+                { title: game.title }
+              )}
               aria-pressed={isBulkSelected}
               data-testid={`button-bulk-select-${game.id}`}
             >
@@ -234,6 +243,7 @@ const GameCard = ({
               variant="secondary"
               data-testid={`text-achievements-${game.id}`}
               aria-label={`Achievements ${achievementPercent}%`}
+              data-i18n-aria-label={`Achievements ${achievementPercent}%`}
             >
               {achievementPercent}%
             </Badge>
@@ -291,6 +301,10 @@ const GameCard = ({
                     game.hidden ? "Unhide {title}" : "Hide {title}",
                     { title: game.title }
                   )}
+                  data-i18n-aria-label={formatGameCardAttribute(
+                    game.hidden ? "Unhide {title}" : "Hide {title}",
+                    { title: game.title }
+                  )}
                   lang={languageFor(game.hidden ? "Unhide {title}" : "Hide {title}")}
                   dir={directionFor(game.hidden ? "Unhide {title}" : "Hide {title}")}
                   data-testid={`button-toggle-hidden-${game.id}`}
@@ -329,6 +343,12 @@ const GameCard = ({
                     aria-label={formatGameCardAttribute("interface.download_title_5de658d1", {
                       title: game.title,
                     })}
+                    data-i18n-aria-label={formatGameCardAttribute(
+                      "interface.download_title_5de658d1",
+                      {
+                        title: game.title,
+                      }
+                    )}
                     lang={languageFor("interface.download_title_5de658d1")}
                     dir={directionFor("interface.download_title_5de658d1")}
                     data-testid={`button-download-${game.id}`}
@@ -366,6 +386,17 @@ const GameCard = ({
               event.stopPropagation();
               onViewDetails?.(game.id);
             }}
+            aria-label={formatInterfaceMessage("interface.view_details_for_title_0a6aaff1", {
+              title: game.title,
+            })}
+            data-i18n-aria-label={formatInterfaceMessage(
+              "interface.view_details_for_title_0a6aaff1",
+              {
+                title: game.title,
+              }
+            )}
+            lang={languageFor("interface.view_details_for_title_0a6aaff1")}
+            dir={directionFor("interface.view_details_for_title_0a6aaff1")}
             className="w-full rounded-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             data-testid={`button-details-${game.id}`}
           >
@@ -387,6 +418,13 @@ const GameCard = ({
                 className="flex items-center gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 role="img"
                 aria-label={
+                  hasUserVisibleRating
+                    ? formatGameCardAttribute("interface.igdb_rating_rating_out_of_10_fbf37993", {
+                        rating: Number(game.rating),
+                      })
+                    : t("interface.not_rated_9de37148")
+                }
+                data-i18n-aria-label={
                   hasUserVisibleRating
                     ? formatGameCardAttribute("interface.igdb_rating_rating_out_of_10_fbf37993", {
                         rating: Number(game.rating),
@@ -428,6 +466,12 @@ const GameCard = ({
                       rating: game.userRating,
                     }
                   )}
+                  data-i18n-aria-label={formatGameCardAttribute(
+                    "interface.my_rating_rating_out_of_10_f3d2beef",
+                    {
+                      rating: game.userRating,
+                    }
+                  )}
                   lang={languageFor("interface.my_rating_rating_out_of_10_f3d2beef")}
                   dir={directionFor("interface.my_rating_rating_out_of_10_f3d2beef")}
                   tabIndex={0}
@@ -454,6 +498,12 @@ const GameCard = ({
                 aria-label={formatGameCardAttribute("interface.release_date_date_e2610e34", {
                   date: releaseYear,
                 })}
+                data-i18n-aria-label={formatGameCardAttribute(
+                  "interface.release_date_date_e2610e34",
+                  {
+                    date: releaseYear,
+                  }
+                )}
                 lang={languageFor("interface.release_date_date_e2610e34")}
                 dir={directionFor("interface.release_date_date_e2610e34")}
                 tabIndex={0}
@@ -499,6 +549,9 @@ const GameCard = ({
             aria-label={formatGameCardAttribute("interface.actions_for_title_f9d3c417", {
               title: game.title,
             })}
+            data-i18n-aria-label={formatGameCardAttribute("interface.actions_for_title_f9d3c417", {
+              title: game.title,
+            })}
             lang={languageFor("interface.actions_for_title_f9d3c417")}
             dir={directionFor("interface.actions_for_title_f9d3c417")}
             tabIndex={0}
@@ -510,6 +563,9 @@ const GameCard = ({
               onClick={() => void handleDownloadClick()}
               disabled={addGameMutation.isPending}
               aria-label={formatGameCardAttribute("interface.download_title_5de658d1", {
+                title: game.title,
+              })}
+              data-i18n-aria-label={formatGameCardAttribute("interface.download_title_5de658d1", {
                 title: game.title,
               })}
               lang={languageFor("interface.download_title_5de658d1")}
@@ -537,6 +593,9 @@ const GameCard = ({
               disabled={addGameMutation.isPending}
               data-testid={`button-track-${game.id}`}
               aria-label={formatGameCardAttribute("interface.track_title_c799ab04", {
+                title: game.title,
+              })}
+              data-i18n-aria-label={formatGameCardAttribute("interface.track_title_c799ab04", {
                 title: game.title,
               })}
               lang={languageFor("interface.track_title_c799ab04")}

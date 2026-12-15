@@ -14,6 +14,8 @@ export interface UpgradeReplacement {
   libraryRoot: string;
   /** The version in the library before the import. */
   oldPath: string;
+  /** Planned destination for the new version. */
+  newPath: string;
   /** The new version is imported to the same place, so the old one is moved aside first. */
   samePath: boolean;
   /** Where the old version waits while the new one is imported; set by setOldVersionAside. */
@@ -111,7 +113,7 @@ export async function planUpgradeReplacement(input: {
   if (overlaps(realOld!, realSource!)) return null;
   if (!samePath && overlaps(realOld!, realNew!)) return null;
 
-  return { mode: input.mode, libraryRoot, oldPath, samePath, asidePath: null };
+  return { mode: input.mode, libraryRoot, oldPath, newPath, samePath, asidePath: null };
 }
 
 /**

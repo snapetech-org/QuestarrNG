@@ -61,19 +61,15 @@ export default function PreferredReleaseGroupsSettings({
         setGroups([]);
         setFilterEnabled(false);
       }}
-      data-i18n-title={"Preferred Release Groups"}
+      data-i18n-title={"interface.preferred_release_groups_e3e4ebd1"}
     >
       <div className="flex items-center justify-between pt-2 border-t">
         <div className="space-y-0.5">
           <Label htmlFor="filter-by-groups" className="text-sm font-medium">
-            <InterfaceText source={"Pre-filter Download Search"} />
+            <InterfaceText source={"interface.pre_filter_download_search_a829b7af"} />
           </Label>
           <p className="text-xs text-muted-foreground">
-            <InterfaceText
-              source={
-                "Automatically filter the download dialog to show only preferred groups, and only send availability/update notifications when a preferred group release is found"
-              }
-            />
+            <InterfaceText source={"interface.automatically_filter_the_download_6cbe1db8"} />
           </p>
         </div>
         <Switch

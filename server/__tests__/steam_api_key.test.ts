@@ -24,7 +24,10 @@ vi.mock("../logger.js", () => ({
 }));
 
 vi.mock("../config.js", () => ({
-  config: { steam: { apiKey: "env-key", isConfigured: true } },
+  config: {
+    database: { dialect: "sqlite", url: ":memory:" },
+    steam: { apiKey: "env-key", isConfigured: true },
+  },
 }));
 
 const { config } = await import("../config.js");

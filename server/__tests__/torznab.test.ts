@@ -121,12 +121,12 @@ describe("TorznabClient — download link rewriting", () => {
     });
     mockFetchResponse(makeTorznabXml("https://usenet.example.com/get/some-game.nzb"));
     const nzb = await client.searchGames(prowlarrIndexer, { query: "game" });
-    expect(nzb.items[0].isNzb).toBe(true);
+    expect(nzb.items[0].downloadType).toBe("usenet");
     expect(nzb.items[0].link).not.toContain(".nzb");
 
     mockFetchResponse(makeTorznabXml("https://limetorrents.info/download/8/some-game.torrent"));
     const torrent = await client.searchGames(prowlarrIndexer, { query: "game" });
-    expect(torrent.items[0].isNzb).toBeUndefined();
+    expect(torrent.items[0].downloadType).toBe("torrent");
   });
 
   it("keeps a numeric grabs attribute and drops an invalid one", async () => {

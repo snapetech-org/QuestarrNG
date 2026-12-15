@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRightLeft, Loader2, AlertTriangle } from "lucide-react";
@@ -41,7 +42,10 @@ interface TransferPreview {
 }
 
 const MODE_LABELS: Record<TransferMode, { label: string; hint: string }> = {
-  copy: { label: "Copy", hint: "Keeps the original files where they are. Safest option." },
+  copy: {
+    label: "Copy",
+    hint: "Keeps the original files where they are. Safest option.",
+  },
   move: {
     label: "Move",
     hint: "Removes the original files once the copy is verified. Across disks this is copy, verify, then delete.",
@@ -126,14 +130,21 @@ export function ExternalGamesImport() {
       });
     },
     onSuccess: () => {
-      toast({ title: "Game Imported", description: "Its files are now in your library." });
+      toast({
+        title: "Game Imported",
+        description: "Its files are now in your library.",
+      });
       setSelected(null);
       queryClient.invalidateQueries({ queryKey: ["/api/library/external-games"] });
       queryClient.invalidateQueries({ queryKey: ["/api/games"] });
       queryClient.invalidateQueries({ queryKey: ["/api/import-tasks"] });
     },
     onError: (error: Error) => {
-      toast({ title: "Import Failed", description: error.message, variant: "destructive" });
+      toast({
+        title: "Import Failed",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -195,11 +206,11 @@ export function ExternalGamesImport() {
   return (
     <div className="space-y-3">
       <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        Import into Library ({games.length})
+        <InterfaceText source={"interface.import_into_library_ae77433d"} />
+        {games.length})
       </p>
       <p className="text-xs text-muted-foreground">
-        These games live in a root folder. Copy or move them into your library root to name and
-        organize them like downloaded games.
+        <InterfaceText source={"interface.these_games_live_in_a_root_folde_99295e17"} />
       </p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -211,7 +222,7 @@ export function ExternalGamesImport() {
             }
           />
           <Label htmlFor="external-games-select-all" className="text-xs font-normal">
-            Select all
+            <InterfaceText source={"interface.select_all_6af21072"} />
           </Label>
         </div>
         <Button
@@ -224,7 +235,8 @@ export function ExternalGamesImport() {
           }}
         >
           <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />
-          Import selected ({selectedGames.length})
+          <InterfaceText source={"interface.import_selected_6f98c605"} />
+          {selectedGames.length})
         </Button>
       </div>
       {games.map((game) => (
@@ -237,6 +249,7 @@ export function ExternalGamesImport() {
             checked={checked.has(game.gameId)}
             onCheckedChange={(on) => toggleChecked(game.gameId, on === true)}
             aria-label={`Select ${game.title}`}
+            data-i18n-aria-label={`Select ${game.title}`}
           />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{game.title}</p>
@@ -247,13 +260,15 @@ export function ExternalGamesImport() {
             size="sm"
             className="min-h-11 shrink-0 gap-2 sm:min-h-9"
             aria-label={`Import ${game.title} into the library`}
+            data-i18n-aria-label={`Import ${game.title} into the library`}
             onClick={() => {
               setMode("copy");
               setSelected(game);
             }}
           >
             <ArrowRightLeft className="h-4 w-4" aria-hidden="true" />
-            Import into library
+
+            <InterfaceText source={"interface.import_into_library_e9a9b7bd"} />
           </Button>
         </div>
       ))}
@@ -261,10 +276,12 @@ export function ExternalGamesImport() {
       <Dialog open={batchOpen} onOpenChange={(open) => !batchRunning && setBatchOpen(open)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Import {selectedGames.length} games into the library</DialogTitle>
+            <DialogTitle>
+              <InterfaceText source={"interface.import_573e0af4"} /> {selectedGames.length}{" "}
+              <InterfaceText source={"interface.games_into_the_library_a91bbe56"} />
+            </DialogTitle>
             <DialogDescription>
-              Each game goes to the library root with your naming pattern. Games that already exist
-              there, or that do not fit, are skipped and reported at the end.
+              <InterfaceText source={"interface.each_game_goes_to_the_library_ro_ce3b1979"} />
             </DialogDescription>
           </DialogHeader>
           <ul className="max-h-40 space-y-1 overflow-y-auto text-xs text-muted-foreground">
@@ -278,6 +295,7 @@ export function ExternalGamesImport() {
             value={mode}
             onValueChange={(value) => setMode(value as TransferMode)}
             aria-label="Transfer mode"
+            data-i18n-aria-label={"interface.transfer_mode_67e27e99"}
             className="gap-3"
             disabled={batchRunning}
           >
@@ -295,21 +313,23 @@ export function ExternalGamesImport() {
             <Alert>
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription className="text-xs">
-                The original files of every selected game will be deleted after its move.
+                <InterfaceText source={"interface.the_original_files_of_every_sele_cfe1ce0a"} />
               </AlertDescription>
             </Alert>
           )}
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" disabled={batchRunning} onClick={() => setBatchOpen(false)}>
-              Cancel
+              <InterfaceText source={"interface.cancel_35afca3b"} />
             </Button>
             <Button disabled={batchRunning} onClick={runBatch}>
               {batchRunning && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-              {batchRunning
-                ? `Importing ${batchDone}/${selectedGames.length}`
-                : mode === "move"
-                  ? "Move into library"
-                  : "Import into library"}
+              {batchRunning ? (
+                `Importing ${batchDone}/${selectedGames.length}`
+              ) : mode === "move" ? (
+                <InterfaceText source={"interface.move_into_library_40000cfd"} />
+              ) : (
+                <InterfaceText source={"interface.import_into_library_e9a9b7bd"} />
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -318,9 +338,12 @@ export function ExternalGamesImport() {
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Import {selected?.title} into the library</DialogTitle>
+            <DialogTitle>
+              <InterfaceText source={"interface.import_573e0af4"} /> {selected?.title}{" "}
+              <InterfaceText source={"interface.into_the_library_65a9cfc3"} />
+            </DialogTitle>
             <DialogDescription>
-              The destination is decided by your Import settings (library root and naming pattern).
+              <InterfaceText source={"interface.the_destination_is_decided_by_yo_36912ceb"} />
             </DialogDescription>
           </DialogHeader>
 
@@ -336,7 +359,9 @@ export function ExternalGamesImport() {
             <div className="space-y-4">
               <dl className="space-y-2 text-xs">
                 <div>
-                  <dt className="text-muted-foreground">From</dt>
+                  <dt className="text-muted-foreground">
+                    <InterfaceText source={"interface.from_18743595"} />
+                  </dt>
                   <dd className="break-all font-mono">{preview.sourcePath}</dd>
                 </div>
                 <div>
@@ -345,11 +370,15 @@ export function ExternalGamesImport() {
                 </div>
                 <div className="flex gap-6">
                   <div>
-                    <dt className="text-muted-foreground">Size</dt>
+                    <dt className="text-muted-foreground">
+                      <InterfaceText source={"interface.size_a6478e7c"} />
+                    </dt>
                     <dd>{formatBytes(preview.sizeBytes)}</dd>
                   </div>
                   <div>
-                    <dt className="text-muted-foreground">Free in library</dt>
+                    <dt className="text-muted-foreground">
+                      <InterfaceText source={"interface.free_in_library_baff7a79"} />
+                    </dt>
                     <dd>{formatBytes(preview.freeBytes)}</dd>
                   </div>
                 </div>
@@ -359,14 +388,16 @@ export function ExternalGamesImport() {
                 <Alert variant="destructive">
                   <AlertTriangle className="h-4 w-4" />
                   <AlertDescription>
-                    A folder with this name already exists in the library. Nothing is overwritten.
+                    <InterfaceText source={"interface.a_folder_with_this_name_already__bc45a812"} />
                   </AlertDescription>
                 </Alert>
               )}
               {preview.needsSpace && (mode === "copy" || preview.crossFilesystem) && (
                 <Alert variant="destructive">
                   <AlertTriangle className="h-4 w-4" />
-                  <AlertDescription>Not enough free space in the library root.</AlertDescription>
+                  <AlertDescription>
+                    <InterfaceText source={"interface.not_enough_free_space_in_the_lib_f307e6a3"} />
+                  </AlertDescription>
                 </Alert>
               )}
 
@@ -374,6 +405,7 @@ export function ExternalGamesImport() {
                 value={mode}
                 onValueChange={(value) => setMode(value as TransferMode)}
                 aria-label="Transfer mode"
+                data-i18n-aria-label={"interface.transfer_mode_67e27e99"}
                 className="gap-3"
               >
                 {(Object.keys(MODE_LABELS) as TransferMode[]).map((m) => (
@@ -393,7 +425,7 @@ export function ExternalGamesImport() {
                 <Alert>
                   <AlertTriangle className="h-4 w-4" />
                   <AlertDescription className="text-xs">
-                    The original files in the root folder will be deleted after the move.
+                    <InterfaceText source={"interface.the_original_files_in_the_root_f_c4835a8c"} />
                   </AlertDescription>
                 </Alert>
               )}
@@ -402,14 +434,18 @@ export function ExternalGamesImport() {
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setSelected(null)}>
-              Cancel
+              <InterfaceText source={"interface.cancel_35afca3b"} />
             </Button>
             <Button
               disabled={blocked || importMutation.isPending}
               onClick={() => selected && importMutation.mutate({ gameId: selected.gameId, mode })}
             >
               {importMutation.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-              {mode === "move" ? "Move into library" : "Import into library"}
+              {mode === "move" ? (
+                <InterfaceText source={"interface.move_into_library_40000cfd"} />
+              ) : (
+                <InterfaceText source={"interface.import_into_library_e9a9b7bd"} />
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -28,6 +28,7 @@ const SearchResultsBadge = memo(
             <Badge
               className="absolute bottom-2 start-2 bg-violet-500/90 hover:bg-violet-500/90 text-white border-violet-600 gap-1 text-[10px] py-0 px-1.5 cursor-default no-default-hover-elevate no-default-active-elevate"
               aria-label={t(labelKey)}
+              data-i18n-aria-label={t(labelKey)}
               lang={languageFor(labelKey)}
               dir={directionFor(labelKey)}
               role="status"
@@ -53,6 +54,7 @@ const SearchResultsBadge = memo(
           <span
             className="flex items-center justify-center w-5 h-5 rounded-full bg-violet-500 text-white shrink-0 inline-flex"
             aria-label={t(labelKey)}
+            data-i18n-aria-label={t(labelKey)}
             lang={languageFor(labelKey)}
             dir={directionFor(labelKey)}
             role="status"

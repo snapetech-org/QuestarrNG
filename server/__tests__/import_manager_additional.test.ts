@@ -7,6 +7,7 @@ const { fsMock, downloadersMock } = vi.hoisted(() => ({
     copy: vi.fn().mockResolvedValue(undefined),
     remove: vi.fn().mockResolvedValue(undefined),
     pathExists: vi.fn().mockResolvedValue(true),
+    realpath: vi.fn(async (input: string) => input),
     stat: vi.fn().mockResolvedValue({ isDirectory: () => false }),
     readdir: vi.fn().mockResolvedValue([]),
   },

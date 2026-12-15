@@ -236,10 +236,14 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
         <Select value={selectedPlatform} onValueChange={setSelectedPlatform}>
           <SelectTrigger
             aria-label={t("interface.platform_filter_8216ff70")}
+            data-i18n-aria-label={t("interface.platform_filter_8216ff70")}
             lang={languageFor("interface.platform_filter_8216ff70")}
             dir={directionFor("interface.platform_filter_8216ff70")}
           >
-            <SelectValue placeholder={t("interface.all_platforms_4bed1134")} />
+            <SelectValue
+              placeholder={t("interface.all_platforms_4bed1134")}
+              data-i18n-placeholder={t("interface.all_platforms_4bed1134")}
+            />
           </SelectTrigger>
           <SelectContent>
             <SelectItem
@@ -260,9 +264,11 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
           type="text"
           inputMode="numeric"
           placeholder={t("interface.release_year_e4615ec7")}
+          data-i18n-placeholder={t("interface.release_year_e4615ec7")}
           value={releaseYear}
           onChange={(event) => handleReleaseYearChange(event.target.value)}
           aria-label={t("interface.release_year_filter_3b994a57")}
+          data-i18n-aria-label={t("interface.release_year_filter_3b994a57")}
           lang={regionalLocale}
           dir={regionalDirection}
         />
@@ -299,6 +305,7 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
           onCheckedChange={setShowUndatedGames}
           disabled={hasValidReleaseYear}
           aria-label={t("interface.show_undated_games_first_cf4b82d4")}
+          data-i18n-aria-label={t("interface.show_undated_games_first_cf4b82d4")}
           lang={languageFor("interface.show_undated_games_first_cf4b82d4")}
           dir={directionFor("interface.show_undated_games_first_cf4b82d4")}
         />
@@ -342,10 +349,19 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
           aria-label={formatInterfaceMessage("interface.target_platform_for_title_57b072f4", {
             title: game.title,
           })}
+          data-i18n-aria-label={formatInterfaceMessage(
+            "interface.target_platform_for_title_57b072f4",
+            {
+              title: game.title,
+            }
+          )}
           lang={languageFor("interface.target_platform_for_title_57b072f4")}
           dir={directionFor("interface.target_platform_for_title_57b072f4")}
         >
-          <SelectValue placeholder={t("interface.account_default_a3be6849")} />
+          <SelectValue
+            placeholder={t("interface.account_default_a3be6849")}
+            data-i18n-placeholder={t("interface.account_default_a3be6849")}
+          />
         </SelectTrigger>
         <SelectContent>
           <SelectItem
@@ -463,11 +479,13 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                   <Input
                     type="search"
                     placeholder={t("interface.search_for_games_70015265")}
+                    data-i18n-placeholder={t("interface.search_for_games_70015265")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="ps-10 h-11"
                     data-testid="input-game-search"
                     aria-label={t("interface.search_games_1ca9688e")}
+                    data-i18n-aria-label={t("interface.search_games_1ca9688e")}
                     lang={languageFor("interface.search_games_1ca9688e")}
                     dir={directionFor("interface.search_games_1ca9688e")}
                   />
@@ -524,6 +542,12 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                       alt={formatInterfaceMessage("interface.cover_art_for_title_44c4687e", {
                         title: game.title,
                       })}
+                      data-i18n-alt={formatInterfaceMessage(
+                        "interface.cover_art_for_title_44c4687e",
+                        {
+                          title: game.title,
+                        }
+                      )}
                       lang={languageFor("interface.cover_art_for_title_44c4687e")}
                       dir={directionFor("interface.cover_art_for_title_44c4687e")}
                       className="w-14 h-20 object-cover rounded-md flex-shrink-0"
@@ -561,6 +585,12 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                                 title: game.title,
                               }
                             )}
+                            data-i18n-aria-label={formatInterfaceMessage(
+                              "interface.add_title_to_collection_a7b5e227",
+                              {
+                                title: game.title,
+                              }
+                            )}
                             lang={languageFor("interface.add_title_to_collection_a7b5e227")}
                             dir={directionFor("interface.add_title_to_collection_a7b5e227")}
                           >
@@ -586,6 +616,7 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                               : new Date(game.releaseDate).toLocaleDateString(getRegionalLocale(), {
                                   year: "numeric",
                                   month: "short",
+                                  timeZone: "UTC",
                                 })}
                           </span>
                         )}
@@ -685,11 +716,13 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                 <Input
                   type="search"
                   placeholder={t("interface.search_for_games_70015265")}
+                  data-i18n-placeholder={t("interface.search_for_games_70015265")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="ps-10"
                   data-testid="input-game-search"
                   aria-label={t("interface.search_games_1ca9688e")}
+                  data-i18n-aria-label={t("interface.search_games_1ca9688e")}
                   lang={languageFor("interface.search_games_1ca9688e")}
                   dir={directionFor("interface.search_games_1ca9688e")}
                 />
@@ -699,6 +732,7 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                 disabled={isSearching}
                 data-testid="button-search-games"
                 aria-label={t("navigation.search")}
+                data-i18n-aria-label={t("navigation.search")}
                 lang={languageFor("navigation.search")}
                 dir={directionFor("navigation.search")}
               >
@@ -743,6 +777,12 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                         alt={formatInterfaceMessage("interface.cover_art_for_title_44c4687e", {
                           title: game.title,
                         })}
+                        data-i18n-alt={formatInterfaceMessage(
+                          "interface.cover_art_for_title_44c4687e",
+                          {
+                            title: game.title,
+                          }
+                        )}
                         lang={languageFor("interface.cover_art_for_title_44c4687e")}
                         dir={directionFor("interface.cover_art_for_title_44c4687e")}
                         className="w-16 h-24 object-cover rounded-md flex-shrink-0"
@@ -773,6 +813,7 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                                         year: "numeric",
                                         month: "short",
                                         day: "numeric",
+                                        timeZone: "UTC",
                                       }
                                     )}
                               </div>
@@ -843,6 +884,12 @@ export default function AddGameModal({ children, initialQuery }: AddGameModalPro
                               disabled={addGameMutation.isPending}
                               data-testid={`button-add-${game.id}`}
                               aria-label={formatInterfaceMessage(
+                                "interface.add_title_to_collection_a7b5e227",
+                                {
+                                  title: game.title,
+                                }
+                              )}
+                              data-i18n-aria-label={formatInterfaceMessage(
                                 "interface.add_title_to_collection_a7b5e227",
                                 {
                                   title: game.title,

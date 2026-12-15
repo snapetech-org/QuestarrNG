@@ -115,7 +115,7 @@ export default function ReleaseScoringSettings({
     onSuccess: () => {
       setValidationError(null);
       toast({
-        title: "interface.release_scoring_saved_669d0e10",
+        title: "Release scoring saved",
         description: enabled
           ? "interface.manual_and_automatic_searches_will_fbc27d33"
           : "interface.your_profile_is_saved_and_scoring_9c5a735d",
@@ -126,7 +126,7 @@ export default function ReleaseScoringSettings({
       const isProfileError = error instanceof ReleaseScoringValidationError;
       setValidationError(isProfileError ? { kind: "profile" } : { kind: "request", error });
       toast({
-        title: "interface.could_not_save_release_scoring_30c243e4",
+        title: "Could not save release scoring",
         description: isProfileError ? (
           <InterfaceText source="interface.check_the_scoring_profile_and_cust_5782a7b2" />
         ) : (
@@ -290,6 +290,7 @@ export default function ReleaseScoringSettings({
                 id="release-required-terms"
                 rows={3}
                 placeholder={`${t("interface.one_per_line_e_g_9632168c")}\nGOG\n/\\bportable\\b/i`}
+                data-i18n-placeholder={`${t("interface.one_per_line_e_g_9632168c")}\nGOG\n/\\bportable\\b/i`}
                 value={termsText(profile.requiredTerms)}
                 onChange={(event) =>
                   updateProfile({ requiredTerms: parseTerms(event.target.value) })
@@ -304,6 +305,7 @@ export default function ReleaseScoringSettings({
                 id="release-ignored-terms"
                 rows={3}
                 placeholder={`${t("interface.one_per_line_e_g_9632168c")}\ncrackfix\n/\\bmultiplayer\\b/i`}
+                data-i18n-placeholder={`${t("interface.one_per_line_e_g_9632168c")}\ncrackfix\n/\\bmultiplayer\\b/i`}
                 value={termsText(profile.ignoredTerms)}
                 onChange={(event) =>
                   updateProfile({ ignoredTerms: parseTerms(event.target.value) })
@@ -366,7 +368,7 @@ export default function ReleaseScoringSettings({
                   {!rule.locked ? (
                     <div className="flex items-center justify-between gap-2">
                       <Label htmlFor={`enable-${rule.id}`} className="text-xs">
-                        <InterfaceText source={"Enabled"} />
+                        <InterfaceText source={"interface.enabled_9c86e43e"} />
                       </Label>
                       <Switch
                         id={`enable-${rule.id}`}
@@ -426,7 +428,7 @@ export default function ReleaseScoringSettings({
                   <div className="grid items-end gap-3 sm:grid-cols-[1fr_120px_auto_auto_auto]">
                     <div className="space-y-2">
                       <Label htmlFor={`format-name-${format.id}`}>
-                        <InterfaceText source={"Name"} />
+                        <InterfaceText source={"interface.name_0fe07306"} />
                       </Label>
                       <Input
                         id={`format-name-${format.id}`}
@@ -452,7 +454,7 @@ export default function ReleaseScoringSettings({
                     </div>
                     <div className="flex items-center gap-2 pb-2">
                       <Label htmlFor={`format-enabled-${format.id}`}>
-                        <InterfaceText source={"Enabled"} />
+                        <InterfaceText source={"interface.enabled_9c86e43e"} />
                       </Label>
                       <Switch
                         id={`format-enabled-${format.id}`}
@@ -477,6 +479,11 @@ export default function ReleaseScoringSettings({
                       size="icon"
                       variant="ghost"
                       aria-label={formatInterfaceMessage(
+                        "interface.remove_name_feab7316",
+                        { name: format.name || t("interface.custom_format_2e094849") },
+                        language
+                      )}
+                      data-i18n-aria-label={formatInterfaceMessage(
                         "interface.remove_name_feab7316",
                         { name: format.name || t("interface.custom_format_2e094849") },
                         language
@@ -551,6 +558,11 @@ export default function ReleaseScoringSettings({
                                 ? t("interface.e_g_gog_drm_free_df026737")
                                 : t("interface.text_to_match_744e05ce")
                             }
+                            data-i18n-placeholder={
+                              spec.mode === "regex"
+                                ? t("interface.e_g_gog_drm_free_df026737")
+                                : t("interface.text_to_match_744e05ce")
+                            }
                             onChange={(event) =>
                               updateSpec(format.id, index, { value: event.target.value })
                             }
@@ -585,6 +597,7 @@ export default function ReleaseScoringSettings({
                           variant="ghost"
                           size="icon"
                           aria-label={t("interface.remove_condition_e85ec5a0")}
+                          data-i18n-aria-label={t("interface.remove_condition_e85ec5a0")}
                           lang={languageFor("interface.remove_condition_e85ec5a0")}
                           dir={directionFor("interface.remove_condition_e85ec5a0")}
                           disabled={format.specs.length === 1}

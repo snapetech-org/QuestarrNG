@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Target, X } from "lucide-react";
@@ -36,12 +37,17 @@ function GoalSummary({
           })}
         </span>
         <span className="text-muted-foreground">
-          {progress.status === "done" ? "Completed" : formatDaysLeft(progress.daysLeft)}
+          {progress.status === "done" ? (
+            <InterfaceText source={"interface.completed_ec88aab2"} />
+          ) : (
+            formatDaysLeft(progress.daysLeft)
+          )}
         </span>
       </p>
       {progress.status !== "done" && progress.remainingMinutes !== null ? (
         <p className="text-muted-foreground" data-testid="text-goal-pace">
-          {formatMinutes(progress.remainingMinutes)} left to beat
+          {formatMinutes(progress.remainingMinutes)}{" "}
+          <InterfaceText source={"interface.left_to_beat_ece49d8f"} />
           {progress.neededMinutesPerDay !== null
             ? ` · needs ${formatMinutes(progress.neededMinutesPerDay)}/day`
             : ""}
@@ -50,7 +56,7 @@ function GoalSummary({
       ) : null}
       {progress.status === "no-estimate" ? (
         <p className="text-muted-foreground">
-          IGDB has no Time to Beat for this game, so only the countdown is shown.
+          <InterfaceText source={"interface.igdb_has_no_time_to_beat_for_thi_a583d092"} />
         </p>
       ) : null}
     </div>
@@ -109,7 +115,9 @@ export default function GamePlayGoal({
     <div className="space-y-3 rounded-md border border-border p-3" data-testid="section-goal">
       <div className="flex flex-wrap items-center gap-2">
         <Target className="h-4 w-4 text-primary" aria-hidden="true" />
-        <h3 className="text-sm font-medium">Finish by</h3>
+        <h3 className="text-sm font-medium">
+          <InterfaceText source={"interface.finish_by_62f0623f"} />
+        </h3>
         {progress && style ? (
           <Badge variant="outline" className={`ms-auto ${style.className}`}>
             {style.label}
@@ -121,20 +129,27 @@ export default function GamePlayGoal({
         <GoalSummary current={current} progress={progress} />
       ) : (
         <p className="text-sm text-muted-foreground">
-          Pick a day to finish this game and see if your pace gets you there.
+          <InterfaceText source={"interface.pick_a_day_to_finish_this_game_a_09b82dc4"} />
         </p>
       )}
 
       <form
         className="flex flex-wrap items-end gap-2"
         aria-label="Set a finish-by goal"
+        data-i18n-aria-label={"interface.set_a_finish_by_goal_76bb28e6"}
         onSubmit={(event) => {
           event.preventDefault();
           if (draft) save.mutate(draft);
         }}
       >
         <div className="space-y-1">
-          <Label htmlFor={`goal-date-${gameId}`}>{current ? "Change target" : "Target day"}</Label>
+          <Label htmlFor={`goal-date-${gameId}`}>
+            {current ? (
+              <InterfaceText source={"interface.change_target_c5183a6a"} />
+            ) : (
+              <InterfaceText source={"interface.target_day_398156c2"} />
+            )}
+          </Label>
           <Input
             id={`goal-date-${gameId}`}
             type="date"
@@ -150,7 +165,7 @@ export default function GamePlayGoal({
           className="h-10"
           disabled={!draft || save.isPending}
         >
-          Save goal
+          <InterfaceText source={"interface.save_goal_8614c2cb"} />
         </Button>
         {current ? (
           <Button
@@ -161,7 +176,8 @@ export default function GamePlayGoal({
             disabled={save.isPending}
           >
             <X className="h-4 w-4" aria-hidden="true" />
-            Clear goal
+
+            <InterfaceText source={"interface.clear_goal_2d1a8c79"} />
           </Button>
         ) : null}
       </form>

@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { lazy, Suspense, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useParams } from "wouter";
@@ -87,16 +88,23 @@ export default function GameDetailsPage() {
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-24 text-center">
         <AlertCircle className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
         <h1 className="text-xl font-semibold">
-          {notFound ? "Game not found" : "Couldn't load this game"}
+          {notFound ? (
+            <InterfaceText source={"service.import_game_missing"} />
+          ) : (
+            <InterfaceText source={"interface.couldn_t_load_this_game_3d903fff"} />
+          )}
         </h1>
         <p className="text-sm text-muted-foreground">
-          {notFound
-            ? "It may have been removed from your library, or the link is wrong."
-            : "Try again in a moment."}
+          {notFound ? (
+            <InterfaceText source={"interface.it_may_have_been_removed_from_yo_197578d4"} />
+          ) : (
+            <InterfaceText source={"interface.try_again_in_a_moment_937f09d8"} />
+          )}
         </p>
         <Button variant="outline" onClick={handleClose} className="gap-1.5">
           <ChevronLeft className="h-4 w-4" />
-          Back
+
+          <InterfaceText source={"interface.back_c2954bc2"} />
         </Button>
       </div>
     );

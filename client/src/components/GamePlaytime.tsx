@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Merge, Pencil, Plus, Scissors, Timer, Trash2 } from "lucide-react";
@@ -103,7 +104,11 @@ export default function GamePlaytime({
       setHours("");
       setMinutes("");
     },
-    onError: () => toast({ description: "Failed to add the session", variant: "destructive" }),
+    onError: () =>
+      toast({
+        description: "Failed to add the session",
+        variant: "destructive",
+      }),
   });
 
   const deleteSession = useMutation({
@@ -111,7 +116,11 @@ export default function GamePlaytime({
       await apiRequest("DELETE", `/api/games/${gameId}/play-sessions/${sessionId}`);
     },
     onSuccess: refresh,
-    onError: () => toast({ description: "Failed to delete the session", variant: "destructive" }),
+    onError: () =>
+      toast({
+        description: "Failed to delete the session",
+        variant: "destructive",
+      }),
   });
 
   const failure = (fallback: string) => (error: unknown) =>
@@ -212,9 +221,16 @@ export default function GamePlaytime({
         today={localToday()}
       />
 
-      <form onSubmit={submit} className="flex flex-wrap items-end gap-3" aria-label="Add a session">
+      <form
+        onSubmit={submit}
+        className="flex flex-wrap items-end gap-3"
+        aria-label="Add a session"
+        data-i18n-aria-label={"interface.add_a_session_3b43e597"}
+      >
         <div className="space-y-1">
-          <Label htmlFor={`play-date-${gameId}`}>Played on</Label>
+          <Label htmlFor={`play-date-${gameId}`}>
+            <InterfaceText source={"interface.played_on_6680c1ff"} />
+          </Label>
           <Input
             id={`play-date-${gameId}`}
             type="date"
@@ -225,7 +241,9 @@ export default function GamePlaytime({
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor={`play-hours-${gameId}`}>Hours</Label>
+          <Label htmlFor={`play-hours-${gameId}`}>
+            <InterfaceText source={"interface.hours_ab34e1d4"} />
+          </Label>
           <Input
             id={`play-hours-${gameId}`}
             type="number"
@@ -233,13 +251,16 @@ export default function GamePlaytime({
             min={0}
             max={24}
             placeholder="0"
+            data-i18n-placeholder={"0"}
             value={hours}
             onChange={(e) => setHours(e.target.value)}
             className="h-10 w-20"
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor={`play-minutes-${gameId}`}>Minutes</Label>
+          <Label htmlFor={`play-minutes-${gameId}`}>
+            <InterfaceText source={"interface.minutes_36d9968e"} />
+          </Label>
           <Input
             id={`play-minutes-${gameId}`}
             type="number"
@@ -247,6 +268,7 @@ export default function GamePlaytime({
             min={0}
             max={59}
             placeholder="0"
+            data-i18n-placeholder={"0"}
             value={minutes}
             onChange={(e) => setMinutes(e.target.value)}
             className="h-10 w-20"
@@ -259,19 +281,22 @@ export default function GamePlaytime({
           disabled={!canAdd || addSession.isPending}
         >
           <Plus className="h-4 w-4" />
-          Add session
+
+          <InterfaceText source={"interface.add_session_587d4f18"} />
         </Button>
       </form>
 
       {finished.length === 0 ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Timer className="h-4 w-4" />
-          No sessions yet. Start the timer or add the time you played.
+
+          <InterfaceText source={"interface.no_sessions_yet_start_the_timer__374f0e19"} />
         </p>
       ) : (
         <ul
           className="divide-y divide-border rounded-md border border-border"
           aria-label="Sessions"
+          data-i18n-aria-label={"interface.sessions_b69a8aec"}
         >
           {visible.map((session) => {
             const editable = isEditablePlaySession(session);
@@ -286,6 +311,7 @@ export default function GamePlaytime({
                       checked={selectedIds.includes(session.id)}
                       onCheckedChange={() => toggleSelected(session.id)}
                       aria-label={`Select the ${label} to merge`}
+                      data-i18n-aria-label={`Select the ${label} to merge`}
                     />
                   )}
                 </div>
@@ -309,14 +335,25 @@ export default function GamePlaytime({
                           ? "Estimated from the total play time Steam already held before tracking"
                           : undefined
                   }
+                  data-i18n-title={
+                    session.source === "steam"
+                      ? "Estimated from the growth of your Steam play time between two syncs"
+                      : session.source === "playnite_import"
+                        ? "Estimated from the total play time Playnite already held"
+                        : session.source === "steam_import"
+                          ? "Estimated from the total play time Steam already held before tracking"
+                          : undefined
+                  }
                 >
-                  {session.source === "steam"
-                    ? "Steam · estimated"
-                    : session.source === "playnite_import"
-                      ? "Playnite · imported"
-                      : session.source === "steam_import"
-                        ? "Steam · before tracking"
-                        : session.source}
+                  {session.source === "steam" ? (
+                    <InterfaceText source={"interface.steam_estimated_35d3a1cc"} />
+                  ) : session.source === "playnite_import" ? (
+                    <InterfaceText source={"interface.playnite_imported_04db8854"} />
+                  ) : session.source === "steam_import" ? (
+                    <InterfaceText source={"interface.steam_before_tracking_ae30c8b6"} />
+                  ) : (
+                    session.source
+                  )}
                 </Badge>
                 {editable && (
                   <>
@@ -327,6 +364,7 @@ export default function GamePlaytime({
                       className="h-11 w-11 shrink-0 text-muted-foreground"
                       onClick={() => setEditing(session)}
                       aria-label={`Edit the ${label}`}
+                      data-i18n-aria-label={`Edit the ${label}`}
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
@@ -337,6 +375,7 @@ export default function GamePlaytime({
                       className="h-11 w-11 shrink-0 text-muted-foreground"
                       onClick={() => setSplitting(session)}
                       aria-label={`Split the ${label}`}
+                      data-i18n-aria-label={`Split the ${label}`}
                     >
                       <Scissors className="h-4 w-4" />
                     </Button>
@@ -350,6 +389,7 @@ export default function GamePlaytime({
                   onClick={() => deleteSession.mutate(session.id)}
                   disabled={deleteSession.isPending}
                   aria-label={`Delete the ${label}`}
+                  data-i18n-aria-label={`Delete the ${label}`}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -363,7 +403,9 @@ export default function GamePlaytime({
           className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2"
           role="status"
         >
-          <span className="text-sm">{selectedIds.length} sessions selected</span>
+          <span className="text-sm">
+            {selectedIds.length} <InterfaceText source={"interface.sessions_selected_9c54e26d"} />
+          </span>
           <Button
             type="button"
             size="sm"
@@ -372,7 +414,8 @@ export default function GamePlaytime({
             disabled={mergeSessions.isPending}
           >
             <Merge className="h-4 w-4" />
-            Merge sessions
+
+            <InterfaceText source={"interface.merge_sessions_afe0c4ac"} />
           </Button>
           <Button
             type="button"
@@ -381,7 +424,7 @@ export default function GamePlaytime({
             className="h-10"
             onClick={() => setSelected([])}
           >
-            Clear
+            <InterfaceText source={"interface.clear_04a57fc2"} />
           </Button>
         </div>
       )}
@@ -401,7 +444,11 @@ export default function GamePlaytime({
       />
       {finished.length > SESSIONS_SHOWN && (
         <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll((v) => !v)}>
-          {showAll ? "Show fewer" : `Show all ${finished.length} sessions`}
+          {showAll ? (
+            <InterfaceText source={"interface.show_fewer_40e1838d"} />
+          ) : (
+            `Show all ${finished.length} sessions`
+          )}
         </Button>
       )}
     </div>

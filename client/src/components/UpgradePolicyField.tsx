@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowUpCircle } from "lucide-react";
 import {
@@ -41,14 +42,18 @@ export default function UpgradePolicyField({
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/games"] }),
     onError: () =>
-      toast({ description: "Failed to save the upgrade policy", variant: "destructive" }),
+      toast({
+        description: "Failed to save the upgrade policy",
+        variant: "destructive",
+      }),
   });
 
   return (
     <div data-testid="section-upgrade-policy">
       <label htmlFor="upgrade-policy" className="font-semibold mb-2 flex items-center gap-2">
         <ArrowUpCircle className="w-4 h-4" />
-        Updates
+
+        <InterfaceText source={"interface.updates_483075a5"} />
       </label>
       <Select
         value={upgradePolicy ?? FOLLOW_DEFAULT}
@@ -62,7 +67,8 @@ export default function UpgradePolicyField({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={FOLLOW_DEFAULT}>
-            Account default ({UPGRADE_POLICY_LABELS[defaultPolicy]})
+            <InterfaceText source={"interface.account_default_65ad02d9"} />
+            {UPGRADE_POLICY_LABELS[defaultPolicy]})
           </SelectItem>
           <SelectItem value="notify">{UPGRADE_POLICY_LABELS.notify}</SelectItem>
           <SelectItem value="auto">{UPGRADE_POLICY_LABELS.auto}</SelectItem>
@@ -70,9 +76,7 @@ export default function UpgradePolicyField({
         </SelectContent>
       </Select>
       <p className="mt-1 text-xs text-muted-foreground">
-        Notify: look for newer versions and repacks and flag them. Download automatically: also take
-        a release whose name proves a newer version than the installed one. Off: don&apos;t search
-        for updates or packs for this game.
+        <InterfaceText source={"interface.notify_look_for_newer_versions_a_06dfe3e0"} />
       </p>
     </div>
   );

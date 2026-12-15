@@ -18,6 +18,11 @@ interface InstalledVersionFieldProps {
 }
 
 const MAX_SUGGESTIONS = 6;
+const VERSION_SOURCE_LABELS: Record<string, string> = {
+  manual: "Set by you",
+  release: "From the downloaded release name",
+  install: "Read from the install files",
+};
 
 /** Distinct versions found in release names, newest first when they can be compared. */
 export function getVersionSuggestions(
@@ -42,6 +47,7 @@ export function getVersionSuggestions(
 export default function InstalledVersionField({
   gameId,
   installedVersion,
+  installedVersionSource,
   releaseNames,
 }: InstalledVersionFieldProps) {
   const { toast } = useToast();
@@ -75,7 +81,10 @@ export default function InstalledVersionField({
     onError: () => {
       if (queued.current) return; // a newer value is about to be sent
       setDraft(installedVersion ?? "");
-      toast({ description: "Failed to save the installed version", variant: "destructive" });
+      toast({
+        description: "Failed to save the installed version",
+        variant: "destructive",
+      });
     },
     onSettled: (_data, _error, sent) => {
       const next = queued.current;
@@ -89,7 +98,7 @@ export default function InstalledVersionField({
     [releaseNames, draft]
   );
 
-  const save = (value: string) => {
+  const save = (value: string, confirmDetected = false) => {
     const next = value.trim() || null;
     // Checked before comparing with the stored value, which is stale while a save is in
     // flight: going back to it then still needs a save to undo the in-flight one.
@@ -98,7 +107,11 @@ export default function InstalledVersionField({
       queued.current = mutation.variables === next ? null : { value: next };
       return;
     }
-    if (next === (installedVersion ?? null)) return;
+    if (
+      next === (installedVersion ?? null) &&
+      !(confirmDetected && installedVersionSource && installedVersionSource !== "manual")
+    )
+      return;
     mutation.mutate(next);
   };
 
@@ -109,7 +122,7 @@ export default function InstalledVersionField({
     <div data-testid="section-installed-version">
       <label htmlFor="installed-version" className="font-semibold mb-2 flex items-center gap-2">
         <Tag className="w-4 h-4" />
-        <InterfaceText source={"Installed version"} />
+        <InterfaceText source={"interface.installed_version_21cab28d"} />
       </label>
       <div className="relative w-full max-w-sm">
         <Input
@@ -126,14 +139,14 @@ export default function InstalledVersionField({
               // Enter confirming an IME candidate is not a submit.
               if (e.nativeEvent.isComposing) return;
               e.preventDefault();
-              save(draft);
+              save(draft, true);
             } else if (e.key === "Escape" && draft !== (installedVersion ?? "")) {
               e.stopPropagation();
               setDraft(installedVersion ?? "");
             }
           }}
           data-testid="input-installed-version"
-          data-i18n-placeholder={"Unknown (e.g. v1.2.3)"}
+          data-i18n-placeholder={"interface.unknown_e_g_v1_2_3_4557c06e"}
         />
         <span
           className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-muted-foreground"
@@ -143,14 +156,14 @@ export default function InstalledVersionField({
             <Loader2
               className="w-4 h-4 animate-spin"
               aria-label="Saving"
-              data-i18n-aria-label={"Saving"}
+              data-i18n-aria-label={"interface.saving_d52892c3"}
             />
           )}
           {showSaved && (
             <Check
               className="w-4 h-4 text-emerald-500"
               aria-label="Saved"
-              data-i18n-aria-label={"Saved"}
+              data-i18n-aria-label={"interface.saved_8a6979e4"}
             />
           )}
         </span>
@@ -158,7 +171,7 @@ export default function InstalledVersionField({
       {suggestions.length > 0 && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">
-            <InterfaceText source={"From your downloads:"} />
+            <InterfaceText source={"interface.from_your_downloads_054b63a5"} />
           </span>
           {suggestions.map((version) => (
             <Button
@@ -168,6 +181,12 @@ export default function InstalledVersionField({
               size="sm"
               className="h-8 px-2.5 text-xs"
               aria-label={formatInterfaceMessage(
+                "interface.set_installed_version_to_version_b6f4ba58",
+                {
+                  version: String(version ?? ""),
+                }
+              )}
+              data-i18n-aria-label={formatInterfaceMessage(
                 "interface.set_installed_version_to_version_b6f4ba58",
                 {
                   version: String(version ?? ""),
@@ -189,12 +208,18 @@ export default function InstalledVersionField({
         </div>
       )}
       <p className="mt-1 text-xs text-muted-foreground">
-        <InterfaceText
-          source={
-            "Detected from release names when a download finishes. Updates that are not newer than this version are not notified."
-          }
-        />
+        <InterfaceText source={"interface.detected_from_release_names_when_a_d434e253"} />
       </p>
+      {installedVersion &&
+        installedVersionSource &&
+        VERSION_SOURCE_LABELS[installedVersionSource] && (
+          <p
+            className="mt-1 text-xs text-muted-foreground"
+            data-testid="text-installed-version-source"
+          >
+            <InterfaceText source={VERSION_SOURCE_LABELS[installedVersionSource]!} />
+          </p>
+        )}
     </div>
   );
 }

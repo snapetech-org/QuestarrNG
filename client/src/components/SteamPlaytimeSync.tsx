@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiRequest } from "@/lib/queryClient";
@@ -126,12 +127,11 @@ export function SteamPlaytimeSync() {
       id="steam-playtime"
       icon={Clock}
       title="Steam play time"
+      data-i18n-title={"interface.steam_play_time_fe4ef8ac"}
       description="Record the time you play on Steam in your play-time statistics. Steam only reports a running total per game, so each sync adds the difference as one estimated session. The first sync only notes your current totals; use the import below to bring in earlier hours."
     >
       <p className="text-xs text-muted-foreground">
-        Estimated sessions count in your totals but not in the longest session or the streaks. Time
-        you already entered by hand, with the timer or from Playnite is not counted twice. Requires
-        a saved Steam ID, a Steam Web API key, and public Steam Game details.
+        <InterfaceText source={"interface.estimated_sessions_count_in_your_d53c6893"} />
       </p>
 
       <SettingRow
@@ -144,39 +144,53 @@ export function SteamPlaytimeSync() {
 
       {status && !status.available && (
         <p className="text-sm text-muted-foreground">
-          Save your Steam ID above and add a Steam Web API key in the Steam card to use this.
+          <InterfaceText source={"interface.save_your_steam_id_above_and_add_d18e3e61"} />
         </p>
       )}
 
       {status?.enabled && (
         <div className="space-y-2 rounded-md border bg-muted/30 p-4">
-          <output className="block text-sm" aria-label="Steam play-time sync status">
-            {status.lastSyncAt
-              ? `Last sync ${formatWhen(status.lastSyncAt)}: ${
-                  status.lastSessionsAdded === 0
-                    ? "nothing new"
-                    : `${status.lastSessionsAdded} session${
-                        status.lastSessionsAdded === 1 ? "" : "s"
-                      }, ${formatMinutes(status.lastMinutesAdded)}`
-                }.`
-              : "Not synced yet. The first sync records your current totals."}
+          <output
+            className="block text-sm"
+            aria-label="Steam play-time sync status"
+            data-i18n-aria-label={"interface.steam_play_time_sync_status_9029e8d8"}
+          >
+            {status.lastSyncAt ? (
+              `Last sync ${formatWhen(status.lastSyncAt)}: ${
+                status.lastSessionsAdded === 0
+                  ? "nothing new"
+                  : `${status.lastSessionsAdded} session${
+                      status.lastSessionsAdded === 1 ? "" : "s"
+                    }, ${formatMinutes(status.lastMinutesAdded)}`
+              }.`
+            ) : (
+              <InterfaceText source={"interface.not_synced_yet_the_first_sync_re_dc6ceabb"} />
+            )}
           </output>
-          <p className="text-xs text-muted-foreground">Runs automatically every 6 hours.</p>
+          <p className="text-xs text-muted-foreground">
+            <InterfaceText source={"interface.runs_automatically_every_6_hours_4c48604e"} />
+          </p>
           {status.lastError && (
             <p role="alert" className="text-sm text-destructive">
               {status.lastError}
             </p>
           )}
           <Button variant="outline" disabled={syncNow.isPending} onClick={() => syncNow.mutate()}>
-            {syncNow.isPending ? "Syncing…" : "Sync now"}
+            {syncNow.isPending ? (
+              <InterfaceText source={"interface.syncing_431a9560"} />
+            ) : (
+              <InterfaceText source={"interface.sync_now_a34dd8fe"} />
+            )}
           </Button>
           {result && !syncNow.isPending && !syncNow.error && (
             <p className="text-xs text-muted-foreground">
-              {result.result.sessionsAdded === 0
-                ? "No new play time found."
-                : `Added ${result.result.sessionsAdded} estimated session${
-                    result.result.sessionsAdded === 1 ? "" : "s"
-                  }.`}
+              {result.result.sessionsAdded === 0 ? (
+                <InterfaceText source={"interface.no_new_play_time_found_0c758b53"} />
+              ) : (
+                `Added ${result.result.sessionsAdded} estimated session${
+                  result.result.sessionsAdded === 1 ? "" : "s"
+                }.`
+              )}
             </p>
           )}
         </div>
@@ -186,12 +200,11 @@ export function SteamPlaytimeSync() {
         <SettingsSubsection
           headingId="steam-import-title"
           title="Import play time from before tracking"
+          data-i18n-title={"interface.import_play_time_from_before_tra_105929dd"}
           data-testid="steam-import"
         >
           <p className="text-xs text-muted-foreground">
-            Steam already holds your total hours per game. Preview what is missing from Questarr,
-            pick the games, and each one becomes one estimated session ending on the day you last
-            played it. Time already recorded is subtracted, and a game is imported only once.
+            <InterfaceText source={"interface.steam_already_holds_your_total_h_97814fab"} />
           </p>
           <Button
             variant="outline"
@@ -202,11 +215,15 @@ export function SteamPlaytimeSync() {
               void preview.refetch();
             }}
           >
-            {preview.isFetching ? "Reading Steam…" : "Preview import"}
+            {preview.isFetching ? (
+              <InterfaceText source={"interface.reading_steam_8e58b19b"} />
+            ) : (
+              <InterfaceText source={"interface.preview_import_986c3aa4"} />
+            )}
           </Button>
           {preview.isSuccess && candidates.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              Nothing to import: your recorded play time already matches Steam.
+              <InterfaceText source={"interface.nothing_to_import_your_recorded__a70a7f75"} />
             </p>
           )}
           {candidates.length > 0 && (
@@ -214,6 +231,7 @@ export function SteamPlaytimeSync() {
               <ul
                 className="max-h-64 divide-y divide-border overflow-y-auto rounded-md border bg-background"
                 aria-label="Games to import"
+                data-i18n-aria-label={"interface.games_to_import_9f8e2366"}
               >
                 {candidates.map((c) => (
                   <li key={c.gameId} className="flex items-center gap-3 px-3 py-2 text-sm">
@@ -227,7 +245,8 @@ export function SteamPlaytimeSync() {
                     <label htmlFor={`steam-import-${c.gameId}`} className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{c.title}</span>
                       <span className="block text-xs text-muted-foreground">
-                        Steam {formatMinutes(c.steamMinutes)}
+                        <InterfaceText source={"interface.steam_b6407b93"} />{" "}
+                        {formatMinutes(c.steamMinutes)}
                         {c.recordedMinutes > 0
                           ? ` · already ${formatMinutes(c.recordedMinutes)}`
                           : ""}
@@ -244,15 +263,18 @@ export function SteamPlaytimeSync() {
                 disabled={selected.length === 0 || runImport.isPending}
                 onClick={() => runImport.mutate()}
               >
-                {runImport.isPending
-                  ? "Importing…"
-                  : `Import ${selected.length} game${selected.length === 1 ? "" : "s"} (${formatMinutes(selectedMinutes)})`}
+                {runImport.isPending ? (
+                  <InterfaceText source={"interface.importing_10a1e4e6"} />
+                ) : (
+                  `Import ${selected.length} game${selected.length === 1 ? "" : "s"} (${formatMinutes(selectedMinutes)})`
+                )}
               </Button>
             </>
           )}
           {runImport.isSuccess && (
             <p className="text-xs text-muted-foreground" role="status">
-              Imported {runImport.data.sessionsAdded} session
+              <InterfaceText source={"interface.imported_d89d4365"} />{" "}
+              {runImport.data.sessionsAdded} session
               {runImport.data.sessionsAdded === 1 ? "" : "s"} (
               {formatMinutes(runImport.data.minutesAdded)}).
             </p>

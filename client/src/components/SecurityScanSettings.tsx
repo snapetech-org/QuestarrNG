@@ -134,11 +134,7 @@ export default function SecurityScanSettings() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-muted-foreground" />
             <p className="text-sm font-medium">
-              <InterfaceText
-                source={
-                  "Scans downloads for malware before they're unpacked or moved into your library."
-                }
-              />
+              <InterfaceText source={"interface.scans_downloads_for_malware_before_fb61b2ee"} />
             </p>
           </div>
 
@@ -149,14 +145,10 @@ export default function SecurityScanSettings() {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label className="text-sm font-medium">
-                  <InterfaceText source={"VirusTotal (Hash-Based)"} />
+                  <InterfaceText source={"interface.virustotal_hash_based_01e151b1"} />
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  <InterfaceText
-                    source={
-                      "Looks up the SHA-256 hash of the downloaded file against VirusTotal before import. Requires a free VirusTotal API key."
-                    }
-                  />
+                  <InterfaceText source={"interface.looks_up_the_sha_256_hash_of_the_d_dccf985b"} />
                 </p>
               </div>
               <Switch
@@ -174,7 +166,7 @@ export default function SecurityScanSettings() {
             >
               <div className="space-y-1.5">
                 <Label htmlFor="vt-api-key">
-                  <InterfaceText source={"API Key"} />
+                  <InterfaceText source={"interface.api_key_4ef4c78c"} />
                 </Label>
                 <div className="flex gap-2">
                   <Input
@@ -194,23 +186,24 @@ export default function SecurityScanSettings() {
                       })
                     }
                     className="flex-1"
-                    data-i18n-placeholder={"Your VirusTotal API key"}
+                    data-i18n-placeholder={"interface.your_virustotal_api_key_538ed2a0"}
                   />
                   <Button
                     type="button"
                     variant="outline"
                     disabled={testDisabled}
                     title={testTitle}
+                    data-i18n-title={testTitle}
                     onClick={() => testMutation.mutate("virustotal")}
                   >
-                    <InterfaceText source={"Test"} />
+                    <InterfaceText source={"interface.test_2ffcbe05"} />
                   </Button>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="vt-threshold">
-                  <InterfaceText source={"Detection Threshold"} />
+                  <InterfaceText source={"interface.detection_threshold_137b1cf7"} />
                 </Label>
                 <Input
                   id="vt-threshold"
@@ -229,24 +222,18 @@ export default function SecurityScanSettings() {
                   className="w-32"
                 />
                 <p className="text-xs text-muted-foreground">
-                  <InterfaceText
-                    source={
-                      "Abort the import if more than this many VirusTotal engines flag the file."
-                    }
-                  />
+                  <InterfaceText source={"interface.abort_the_import_if_more_than_this_cfc4d5d2"} />
                 </p>
               </div>
 
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
                   <Label>
-                    <InterfaceText source={"Block Unknown Hashes"} />
+                    <InterfaceText source={"interface.block_unknown_hashes_7c00ac00"} />
                   </Label>
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={
-                        "Block files VirusTotal has never scanned before. Disabled by default so new legitimate releases aren't blocked."
-                      }
+                      source={"interface.block_files_virustotal_has_never_s_21a534f7"}
                     />
                   </p>
                 </div>
@@ -270,14 +257,10 @@ export default function SecurityScanSettings() {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label className="text-sm font-medium">
-                  <InterfaceText source={"Local ClamAV (Deep Scan)"} />
+                  <InterfaceText source={"interface.local_clamav_deep_scan_b54a871c"} />
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  <InterfaceText
-                    source={
-                      "Streams downloaded files through a ClamAV daemon for signature-based scanning."
-                    }
-                  />
+                  <InterfaceText source={"interface.streams_downloaded_files_through_a_2cf18b38"} />
                 </p>
                 <p className="text-xs text-muted-foreground">
                   <InterfaceText source="interface.downloads_clamav_cannot_fully_scan_e84e5a81" />
@@ -298,7 +281,7 @@ export default function SecurityScanSettings() {
             >
               <div className="space-y-1.5 flex-1">
                 <Label htmlFor="clamav-host">
-                  <InterfaceText source={"Host"} />
+                  <InterfaceText source={"interface.host_302af18f"} />
                 </Label>
                 <Input
                   id="clamav-host"
@@ -307,12 +290,12 @@ export default function SecurityScanSettings() {
                   onChange={(e) =>
                     setLocal({ ...local, clamav: { ...local.clamav, host: e.target.value } })
                   }
-                  data-i18n-placeholder={"clamav"}
+                  data-i18n-placeholder={"interface.clamav_8dd3244b"}
                 />
               </div>
               <div className="space-y-1.5 w-32">
                 <Label htmlFor="clamav-port">
-                  <InterfaceText source={"Port"} />
+                  <InterfaceText source={"interface.port_e2c53cc6"} />
                 </Label>
                 <Input
                   id="clamav-port"
@@ -337,9 +320,10 @@ export default function SecurityScanSettings() {
                   variant="outline"
                   disabled={testDisabled}
                   title={testTitle}
+                  data-i18n-title={testTitle}
                   onClick={() => testMutation.mutate("clamav")}
                 >
-                  <InterfaceText source={"Test"} />
+                  <InterfaceText source={"interface.test_2ffcbe05"} />
                 </Button>
               </div>
             </div>
@@ -348,7 +332,7 @@ export default function SecurityScanSettings() {
           <div className="flex justify-end pt-2">
             <Button onClick={() => saveMutation.mutate(local)} disabled={saveMutation.isPending}>
               {saveMutation.isPending && <Loader2 className="h-4 w-4 me-2 animate-spin" />}
-              <InterfaceText source={"Save Changes"} />
+              <InterfaceText source={"interface.save_changes_174a0119"} />
             </Button>
           </div>
         </CardContent>

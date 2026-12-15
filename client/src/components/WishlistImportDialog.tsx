@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Upload } from "lucide-react";
@@ -58,7 +59,11 @@ export default function WishlistImportDialog({ open, onOpenChange }: WishlistImp
     toast({ title: "Wishlist imported", description: summaryText(data) });
   };
   const onError = (error: Error) =>
-    toast({ title: "Import failed", description: error.message, variant: "destructive" });
+    toast({
+      title: "Import failed",
+      description: error.message,
+      variant: "destructive",
+    });
 
   const gogMutation = useMutation({
     mutationFn: async () => {
@@ -101,30 +106,39 @@ export default function WishlistImportDialog({ open, onOpenChange }: WishlistImp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Import a store wishlist</DialogTitle>
+          <DialogTitle>
+            <InterfaceText source={"interface.import_a_store_wishlist_46e1bf15"} />
+          </DialogTitle>
           <DialogDescription>
-            New games are added as wanted. Games already in your library are left as they are.
+            <InterfaceText source={"interface.new_games_are_added_as_wanted_ga_f29d4340"} />
           </DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="gog" onValueChange={() => setResult(null)}>
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="gog">GOG profile</TabsTrigger>
-            <TabsTrigger value="paste">Paste or file</TabsTrigger>
+            <TabsTrigger value="gog">
+              <InterfaceText source={"interface.gog_profile_c6b63699"} />
+            </TabsTrigger>
+            <TabsTrigger value="paste">
+              <InterfaceText source={"interface.paste_or_file_cc906911"} />
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="gog" className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="gog-username">GOG username</Label>
+              <Label htmlFor="gog-username">
+                <InterfaceText source={"interface.gog_username_8d47516c"} />
+              </Label>
               <Input
                 id="gog-username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="your-gog-name"
+                data-i18n-placeholder={"your-gog-name"}
                 autoComplete="off"
               />
               <p className="text-xs text-muted-foreground">
-                Your GOG profile and wishlist must be public (gog.com/u/&lt;name&gt;/wishlist).
+                <InterfaceText source={"interface.your_gog_profile_and_wishlist_mu_d9220802"} />
               </p>
             </div>
             <Button
@@ -133,13 +147,16 @@ export default function WishlistImportDialog({ open, onOpenChange }: WishlistImp
               onClick={() => gogMutation.mutate()}
             >
               {gogMutation.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-              Import GOG wishlist
+
+              <InterfaceText source={"interface.import_gog_wishlist_5bd7e0d2"} />
             </Button>
           </TabsContent>
 
           <TabsContent value="paste" className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="wishlist-store">Store</Label>
+              <Label htmlFor="wishlist-store">
+                <InterfaceText source={"interface.store_6da32dce"} />
+              </Label>
               <select
                 id="wishlist-store"
                 value={store}
@@ -153,11 +170,13 @@ export default function WishlistImportDialog({ open, onOpenChange }: WishlistImp
                 ))}
               </select>
               <p className="text-xs text-muted-foreground">
-                Epic has no public wishlist, so copy the titles from your Epic wishlist page.
+                <InterfaceText source={"interface.epic_has_no_public_wishlist_so_c_83b3b9f4"} />
               </p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="wishlist-text">Game titles, one per line</Label>
+              <Label htmlFor="wishlist-text">
+                <InterfaceText source={"interface.game_titles_one_per_line_e38d8815"} />
+              </Label>
               <Textarea
                 id="wishlist-text"
                 value={text}
@@ -169,7 +188,8 @@ export default function WishlistImportDialog({ open, onOpenChange }: WishlistImp
                 htmlFor="wishlist-file"
                 className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground"
               >
-                <Upload className="h-3 w-3" /> Or load a .txt / .csv file
+                <Upload className="h-3 w-3" />{" "}
+                <InterfaceText source={"interface.or_load_a_txt_csv_file_83c08092"} />
               </Label>
               <input
                 id="wishlist-file"
@@ -185,29 +205,33 @@ export default function WishlistImportDialog({ open, onOpenChange }: WishlistImp
               onClick={() => pasteMutation.mutate()}
             >
               {pasteMutation.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-              Import{" "}
+              <InterfaceText source={"interface.import_573e0af4"} />{" "}
               {titles.length > 0 ? `${titles.length} game${titles.length === 1 ? "" : "s"}` : ""}
             </Button>
             {titles.length > 200 && (
-              <p className="text-xs text-destructive">Import at most 200 titles at a time.</p>
+              <p className="text-xs text-destructive">
+                <InterfaceText source={"interface.import_at_most_200_titles_at_a_t_24d6a2e0"} />
+              </p>
             )}
           </TabsContent>
         </Tabs>
 
         {result && (
           <p role="status" className="text-sm">
-            {result.received} received: {summaryText(result)}.
+            {result.received} <InterfaceText source={"interface.received_b74c3818"} />{" "}
+            {summaryText(result)}.
             {result.truncated && (
               <>
                 {" "}
-                {result.remaining} more wishlist games are left; run the import again to continue.
+                {result.remaining}{" "}
+                <InterfaceText source={"interface.more_wishlist_games_are_left_run_82da08b1"} />
               </>
             )}
           </p>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Close
+            <InterfaceText source={"interface.close_cd86acc3"} />
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -395,6 +395,12 @@ export const PLATFORM_CATALOG = [
     releasePattern: /(?:^|[^a-z0-9])(xbox(?:\s*(?:classic|original))?|xb)(?=$|[^a-z0-9])/i,
   },
   {
+    canonical: "Switch 2",
+    igdbIds: [508],
+    igdbNames: ["Nintendo Switch 2"],
+    releasePattern: /(?:^|[^a-z0-9])(nintendo\s*switch\s*2|switch\s*2|ns2)(?=$|[^a-z0-9])/i,
+  },
+  {
     canonical: "Switch",
     igdbIds: [130],
     igdbNames: ["Nintendo Switch"],
@@ -440,7 +446,8 @@ export const PLATFORM_CATALOG = [
     canonical: "SNES",
     igdbIds: [19],
     igdbNames: ["Super Nintendo Entertainment System"],
-    releasePattern: /(?:^|[^a-z0-9])(snes|super\s*nintendo|super\s*nes)(?=$|[^a-z0-9])/i,
+    releasePattern:
+      /(?:^|[^a-z0-9])(snes|super\s*nintendo|super\s*nes|super\s*famicom)(?=$|[^a-z0-9])/i,
   },
   {
     canonical: "NES",

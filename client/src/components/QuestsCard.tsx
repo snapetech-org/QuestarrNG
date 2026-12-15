@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Award, CalendarDays, CheckCircle2, ChevronDown, Target, Trophy } from "lucide-react";
@@ -55,8 +56,14 @@ const QUEST_TEXT: Record<QuestKind, { title: string; describe: (q: QuestView) =>
 };
 
 const MEDAL_TEXT: Record<string, { title: string; hint: string }> = {
-  backlog_slayer: { title: "Backlog Slayer", hint: "Complete a Backlog Slayer quest" },
-  retro_explorer: { title: "Retro Explorer", hint: "Complete a Retro Explorer quest" },
+  backlog_slayer: {
+    title: "Backlog Slayer",
+    hint: "Complete a Backlog Slayer quest",
+  },
+  retro_explorer: {
+    title: "Retro Explorer",
+    hint: "Complete a Retro Explorer quest",
+  },
   sprinter: { title: "Sprinter", hint: "Complete a Weekend Sprint quest" },
   regular: { title: "Regular", hint: "Complete 5 quests" },
 };
@@ -93,13 +100,18 @@ function QuestRow({ quest }: { quest: QuestView }) {
           </p>
         </div>
         <Badge variant="outline" className="shrink-0">
-          {quest.period === "week" ? "Weekly" : "Monthly"}
+          {quest.period === "week" ? (
+            <InterfaceText source={"interface.weekly_417cc4ce"} />
+          ) : (
+            <InterfaceText source={"interface.monthly_1640a356"} />
+          )}
         </Badge>
       </div>
       <div className="flex items-center gap-3">
         <Progress
           value={percent}
           aria-label={`${text?.title ?? quest.kind} progress`}
+          data-i18n-aria-label={`${text?.title ?? quest.kind} progress`}
           className="h-2 bg-muted"
         />
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
@@ -142,9 +154,11 @@ export default function QuestsCard({
     return (
       <Card data-testid="card-quests">
         <CardContent className="flex items-center justify-between gap-3 p-4">
-          <p className="text-sm text-muted-foreground">Could not load the backlog quests.</p>
+          <p className="text-sm text-muted-foreground">
+            <InterfaceText source={"interface.could_not_load_the_backlog_quest_dd10eb3e"} />
+          </p>
           <Button variant="outline" size="sm" className="min-h-11" onClick={() => refetch()}>
-            Retry
+            <InterfaceText source={"interface.retry_8036af59"} />
           </Button>
         </CardContent>
       </Card>
@@ -173,7 +187,8 @@ export default function QuestsCard({
         >
           <CardTitle className="flex min-w-0 items-center gap-2 text-base">
             <Trophy className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-            Backlog quests
+
+            <InterfaceText source={"interface.backlog_quests_22c73abb"} />
             <span
               className="truncate text-xs font-normal text-muted-foreground"
               data-testid="quests-summary"
@@ -191,7 +206,9 @@ export default function QuestsCard({
         {backlogProgress && (
           <div className="space-y-1.5" data-testid="quests-backlog-progress">
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <span className="font-medium">Backlog cleared this month</span>
+              <span className="font-medium">
+                <InterfaceText source={"interface.backlog_cleared_this_month_624394ce"} />
+              </span>
               <span className="tabular-nums text-muted-foreground">
                 {backlogProgress.completed}/{backlogProgress.total} · {backlogProgress.percent}%
               </span>
@@ -199,6 +216,7 @@ export default function QuestsCard({
             <Progress
               value={backlogProgress.percent}
               aria-label="Share of the backlog cleared this month"
+              data-i18n-aria-label={"interface.share_of_the_backlog_cleared_thi_29e699f9"}
               className="h-2 bg-muted"
             />
           </div>
@@ -206,8 +224,7 @@ export default function QuestsCard({
 
         {current.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No quest this period: add games you own or are playing to your backlog and quests will
-            appear here.
+            <InterfaceText source={"interface.no_quest_this_period_add_games_y_1a546d55"} />
           </p>
         ) : (
           <ul className="space-y-1.5">
@@ -218,9 +235,19 @@ export default function QuestsCard({
         )}
 
         {medals.length > 0 && (
-          <div className="flex flex-wrap gap-2" aria-label="Medals">
+          <div
+            className="flex flex-wrap gap-2"
+            aria-label="Medals"
+            data-i18n-aria-label={"interface.medals_6a66862d"}
+          >
             {medals.map((id) => (
-              <Badge key={id} variant="secondary" className="gap-1" title={MEDAL_TEXT[id]?.hint}>
+              <Badge
+                key={id}
+                variant="secondary"
+                className="gap-1"
+                title={MEDAL_TEXT[id]?.hint}
+                data-i18n-title={MEDAL_TEXT[id]?.hint}
+              >
                 <Award className="h-3 w-3" aria-hidden="true" />
                 {MEDAL_TEXT[id]?.title ?? id}
               </Badge>
@@ -241,7 +268,8 @@ export default function QuestsCard({
                 className={`h-4 w-4 transition-transform ${historyOpen ? "rotate-180" : ""}`}
                 aria-hidden="true"
               />
-              Past quests ({history.length})
+              <InterfaceText source={"interface.past_quests_fa6fba84"} />
+              {history.length})
             </Button>
             {historyOpen && (
               <ul className="mt-2 divide-y rounded-md border text-sm">
@@ -255,7 +283,12 @@ export default function QuestsCard({
                       </p>
                     </div>
                     <Badge variant={q.status === "completed" ? "default" : "outline"}>
-                      {q.status === "completed" ? "Completed" : "Missed"} · {q.progress}/{q.target}
+                      {q.status === "completed" ? (
+                        <InterfaceText source={"interface.completed_ec88aab2"} />
+                      ) : (
+                        <InterfaceText source={"interface.missed_290458d0"} />
+                      )}{" "}
+                      · {q.progress}/{q.target}
                     </Badge>
                   </li>
                 ))}

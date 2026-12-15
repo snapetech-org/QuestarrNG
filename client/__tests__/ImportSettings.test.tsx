@@ -135,9 +135,9 @@ describe("ImportSettings", () => {
 
   it("keeps the previous version by default and explains the chosen mode", async () => {
     renderComponent();
-    expect(await screen.findByLabelText("Previous version after an upgrade")).toHaveTextContent(
-      "Keep it"
-    );
+    expect(
+      await screen.findByLabelText("When an imported upgrade replaces an existing version")
+    ).toHaveTextContent("Keep it");
     expect(screen.getByText(/waits for your review/)).toBeInTheDocument();
   });
 
@@ -145,9 +145,9 @@ describe("ImportSettings", () => {
     const { apiRequest } = await import("@/lib/queryClient");
     mockFetch({ config: { ...baseConfig, upgradeReplaceMode: "delete" } });
     renderComponent();
-    expect(await screen.findByLabelText("Previous version after an upgrade")).toHaveTextContent(
-      "Delete it"
-    );
+    expect(
+      await screen.findByLabelText("When an imported upgrade replaces an existing version")
+    ).toHaveTextContent("Delete it");
     expect(screen.getByText(/This cannot be undone/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("switch", { name: /sort add-on files into subfolders/i }));

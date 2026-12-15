@@ -18,6 +18,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -29,6 +30,10 @@ import StatusBadge from "./StatusBadge";
 import { InterfaceText } from "./InterfaceText";
 
 type Pool = "owned" | "playing" | "all";
+type Length = "all" | "short" | "weekend";
+type Favour = "balanced" | "quick";
+const SNOOZED_KEY = "questarr:roulette-snoozed";
+const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
 const ALL_POOLS: Pool[] = ["owned", "playing", "all"];
 
@@ -38,6 +43,10 @@ export default function BacklogRoulette({
   loading,
   onStartPlaying,
   pools = ALL_POOLS,
+  tags: suppliedTags,
+  tagId: suppliedTagId,
+  tagGameIds: suppliedTagGameIds,
+  onTagChange,
 }: {
   games: Game[];
   loading: boolean;
@@ -45,56 +54,178 @@ export default function BacklogRoulette({
   onStartPlaying?: (gameId: string) => Promise<void>;
   /** Pools offered in the "Pick from" select; the first one is the default draw. */
   pools?: Pool[];
+  tags?: Tag[];
+  tagId?: string;
+  tagGameIds?: Set<string> | null;
+  onTagChange?: (tagId: string) => void;
 }) {
   const { language, t, languageFor, directionFor } = useInterfaceLanguage();
   const [open, setOpen] = useState(false);
   const [pool, setPool] = useState<Pool>(pools[0] ?? "all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tagFilter, setTagFilter] = useState("all");
+  const [tagFilter, setTagFilter] = useState(suppliedTagId ?? "all");
+  const [length, setLength] = useState<Length>("all");
+  const [favour, setFavour] = useState<Favour>("balanced");
+  const [onlyInstalled, setOnlyInstalled] = useState(false);
+  const [snoozed, setSnoozed] = useState<Record<string, number>>({});
+  const [drawnIds, setDrawnIds] = useState<string[]>([]);
   const [, navigate] = useLocation();
   const [starting, setStarting] = useState(false);
-  const { data: tags = [] } = useQuery<Tag[]>({ queryKey: TAGS_KEY });
+  const { data: fetchedTags = [] } = useQuery<Tag[]>({ queryKey: TAGS_KEY });
+  const tags = suppliedTags ?? fetchedTags;
   const { data: gamesWithTag } = useQuery<Game[]>({
     queryKey: [`/api/tags/${tagFilter}/games`],
     queryFn: async () => {
       const response = await apiRequest("GET", `/api/tags/${tagFilter}/games`);
       return response.json();
     },
-    enabled: tagFilter !== "all",
+    enabled: suppliedTagGameIds === undefined && tagFilter !== "all",
   });
   const taggedGameIds = useMemo(
-    () => new Set(gamesWithTag?.map((game) => game.id) ?? []),
-    [gamesWithTag]
+    () => suppliedTagGameIds ?? new Set(gamesWithTag?.map((game) => game.id) ?? []),
+    [gamesWithTag, suppliedTagGameIds]
   );
-  const availableGames =
-    tagFilter === "all" ? games : games.filter((game) => taggedGameIds.has(game.id));
-  const candidates = availableGames.filter(
-    (game) => !game.hidden && (pool === "all" || game.status === pool)
-  );
+  const tagIsLoading =
+    tagFilter !== "all" && suppliedTagGameIds === null && suppliedTagId !== undefined;
+  const candidates = useMemo(() => {
+    if (tagIsLoading) return [];
+    const availableGames =
+      tagFilter === "all" ? games : games.filter((game) => taggedGameIds.has(game.id));
+    const now = Date.now();
+    const activeSnoozes = Object.fromEntries(
+      Object.entries(snoozed).filter(([, until]) => until > now)
+    );
+    return availableGames.filter(
+      (game) =>
+        !game.hidden &&
+        (pool === "all" || game.status === pool) &&
+        (!onlyInstalled || Boolean(game.libraryPath)) &&
+        !activeSnoozes[game.id] &&
+        (length === "all" ||
+          (Number(game.timeToBeatNormally) > 0 &&
+            Number(game.timeToBeatNormally) <= (length === "short" ? 5 : 15)))
+    );
+  }, [games, length, onlyInstalled, pool, snoozed, tagFilter, tagIsLoading, taggedGameIds]);
   const selected = candidates.find((game) => game.id === selectedId);
 
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem(SNOOZED_KEY) ?? "{}") as Record<
+        string,
+        number
+      >;
+      setSnoozed(
+        Object.fromEntries(Object.entries(stored).filter(([, until]) => until > Date.now()))
+      );
+    } catch {
+      setSnoozed({});
+    }
+  }, []);
+  useEffect(() => {
+    if (suppliedTagId !== undefined) setTagFilter(suppliedTagId);
+  }, [suppliedTagId]);
+  useEffect(() => {
+    if (!selectedId || !candidates.some((game) => game.id === selectedId)) setSelectedId(null);
+  }, [candidates, selectedId]);
+
   /** Draw uniformly from the chosen pool, skipping the previous game when possible. */
-  function roll(nextPool = pool) {
-    const eligible = availableGames.filter(
-      (game) => !game.hidden && (nextPool === "all" || game.status === nextPool)
+  function roll(
+    nextPool = pool,
+    options: {
+      length?: Length;
+      favour?: Favour;
+      onlyInstalled?: boolean;
+      resetDrawn?: boolean;
+    } = {}
+  ) {
+    const nextLength = options.length ?? length;
+    const nextFavour = options.favour ?? favour;
+    const nextOnlyInstalled = options.onlyInstalled ?? onlyInstalled;
+    let latestSnoozes = snoozed;
+    try {
+      const stored = JSON.parse(localStorage.getItem(SNOOZED_KEY) ?? "{}") as Record<
+        string,
+        number
+      >;
+      latestSnoozes = Object.fromEntries(
+        Object.entries(stored).filter(([, until]) => until > Date.now())
+      );
+      if (JSON.stringify(latestSnoozes) !== JSON.stringify(snoozed)) setSnoozed(latestSnoozes);
+    } catch {
+      // Keep the in-memory snooze list if storage is unavailable.
+    }
+    const eligible = (tagIsLoading ? [] : availableGames).filter(
+      (game) =>
+        !game.hidden &&
+        (nextPool === "all" || game.status === nextPool) &&
+        (!nextOnlyInstalled || Boolean(game.libraryPath)) &&
+        (nextLength === "all" ||
+          (Number(game.timeToBeatNormally) > 0 &&
+            Number(game.timeToBeatNormally) <= (nextLength === "short" ? 5 : 15)))
     );
-    const choices =
-      eligible.length > 1 ? eligible.filter((game) => game.id !== selectedId) : eligible;
+    const unsnoozed = eligible.filter(
+      (game) => !(activeSnoozes[game.id] || (latestSnoozes[game.id] ?? 0) > Date.now())
+    );
+    const drawPool = unsnoozed.length ? unsnoozed : eligible;
+    const currentId = selectedId;
+    if (options.resetDrawn) setDrawnIds([]);
+    const unseen = options.resetDrawn
+      ? drawPool
+      : drawPool.filter((game) => !drawnIds.includes(game.id));
+    const choices = (unseen.length ? unseen : drawPool).filter((game) => game.id !== currentId);
+    if (choices.length === 0 && drawPool.length) choices.push(...drawPool);
     if (!choices.length) {
       setSelectedId(null);
       return;
     }
     // Reject the remainder of the uint32 range so modulo does not bias the draw.
-    const limit = Math.floor(2 ** 32 / choices.length) * choices.length;
+    const weights = choices.map((game) =>
+      nextFavour === "quick" ? 1 / Math.max(1, Number(game.timeToBeatNormally) || 1) : 1
+    );
+    const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+    const slots = 1000;
+    const limit = Math.floor(2 ** 32 / slots) * slots;
     let draw;
     do {
       [draw = 0] = crypto.getRandomValues(new Uint32Array(1));
     } while (draw >= limit);
-    setSelectedId(choices[draw % choices.length]?.id ?? null);
+    const ticket = draw % slots;
+    let cursor = 0;
+    for (let i = 0; i < choices.length; i += 1) {
+      cursor += (weights[i]! / totalWeight) * slots;
+      if (ticket < cursor) {
+        const chosenId = choices[i]?.id ?? null;
+        setSelectedId(chosenId);
+        if (chosenId) setDrawnIds((current) => [...new Set([...current, chosenId])]);
+        return;
+      }
+    }
+    const chosenId = choices.at(-1)?.id ?? null;
+    setSelectedId(chosenId);
+    if (chosenId) setDrawnIds((current) => [...new Set([...current, chosenId])]);
   }
 
   useEffect(() => {
-    if (tagFilter === "all" || gamesWithTag === undefined) return;
+    if (tagFilter === "all") return;
+    if (suppliedTagGameIds !== undefined) {
+      if (suppliedTagGameIds === null) {
+        setSelectedId(null);
+        return;
+      }
+      const tagged = games.filter((game) => suppliedTagGameIds.has(game.id));
+      const eligible = tagged.filter(
+        (game) =>
+          !game.hidden &&
+          (pool === "all" || game.status === pool) &&
+          (!onlyInstalled || Boolean(game.libraryPath)) &&
+          (length === "all" ||
+            (Number(game.timeToBeatNormally) > 0 &&
+              Number(game.timeToBeatNormally) <= (length === "short" ? 5 : 15)))
+      );
+      setSelectedId(eligible[0]?.id ?? null);
+      return;
+    }
+    if (gamesWithTag === undefined) return;
     const eligible = games.filter(
       (game) =>
         taggedGameIds.has(game.id) && !game.hidden && (pool === "all" || game.status === pool)
@@ -105,7 +236,52 @@ export default function BacklogRoulette({
     }
     const [draw = 0] = crypto.getRandomValues(new Uint32Array(1));
     setSelectedId(eligible[draw % eligible.length]?.id ?? null);
-  }, [tagFilter, gamesWithTag, games, pool, taggedGameIds]);
+  }, [
+    tagFilter,
+    gamesWithTag,
+    games,
+    pool,
+    taggedGameIds,
+    suppliedTagGameIds,
+    onlyInstalled,
+    length,
+  ]);
+
+  useEffect(() => {
+    if (open) roll(pool, { resetDrawn: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  function snoozeSelected() {
+    if (!selected) return;
+    let latest = snoozed;
+    try {
+      latest = { ...snoozed, ...JSON.parse(localStorage.getItem(SNOOZED_KEY) ?? "{}") };
+    } catch {
+      /* keep memory */
+    }
+    const next = { ...latest, [selected.id]: Date.now() + SNOOZE_MS };
+    setSnoozed(next);
+    try {
+      localStorage.setItem(SNOOZED_KEY, JSON.stringify(next));
+    } catch {
+      /* retain session state */
+    }
+    const remaining = candidates.filter(
+      (game) => game.id !== selected.id && !((next[game.id] ?? 0) > Date.now())
+    );
+    setSelectedId(remaining[0]?.id ?? null);
+  }
+
+  function restoreSnoozed() {
+    setSnoozed({});
+    try {
+      localStorage.removeItem(SNOOZED_KEY);
+    } catch {
+      /* in-memory state is authoritative */
+    }
+    roll(pool, { resetDrawn: true });
+  }
 
   /** Save the selected game's status; keep the dialog open if the save fails. */
   async function startPlaying() {
@@ -127,7 +303,6 @@ export default function BacklogRoulette({
         open={open}
         onOpenChange={(value) => {
           if (starting) return;
-          if (value) roll();
           setOpen(value);
         }}
       >
@@ -138,6 +313,7 @@ export default function BacklogRoulette({
             className="h-8 gap-1.5"
             disabled={loading}
             aria-label={t("interface.pick_a_game_c1a9f0fb")}
+            data-i18n-aria-label={t("interface.pick_a_game_c1a9f0fb")}
           >
             <Dices className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">
@@ -165,7 +341,7 @@ export default function BacklogRoulette({
               onValueChange={(value) => {
                 const nextPool = value as Pool;
                 setPool(nextPool);
-                roll(nextPool);
+                roll(nextPool, { resetDrawn: true });
               }}
             >
               <SelectTrigger id="roulette-pool">
@@ -189,26 +365,132 @@ export default function BacklogRoulette({
               <InterfaceText source="interface.your_current_search_and_filters_ap_d16bd663" />
             </p>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="roulette-tag">
-              <InterfaceText source="Tag" />
-            </Label>
-            <Select value={tagFilter} disabled={starting || loading} onValueChange={setTagFilter}>
-              <SelectTrigger id="roulette-tag" aria-label="Tag">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">
-                  <InterfaceText source="All Tags" />
-                </SelectItem>
-                {tags.map((tag) => (
-                  <SelectItem key={tag.id} value={tag.id}>
-                    {tag.name}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="roulette-length">
+                <InterfaceText source="interface.game_length_ff337555" />
+              </Label>
+              <Select
+                value={length}
+                disabled={starting || loading}
+                onValueChange={(value) => {
+                  const nextLength = value as Length;
+                  setLength(nextLength);
+                  roll(pool, { length: nextLength, resetDrawn: true });
+                }}
+              >
+                <SelectTrigger
+                  id="roulette-length"
+                  aria-label="Game length"
+                  data-i18n-aria-label={"interface.game_length_ff337555"}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">
+                    <InterfaceText source="interface.any_length_16fbc937" />
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  <SelectItem value="short">
+                    <InterfaceText source="interface.a_short_adventure_up_to_5_hours_dacf385d" />
+                  </SelectItem>
+                  <SelectItem value="weekend">
+                    <InterfaceText source="interface.a_weekend_quest_up_to_15_hours_6149e401" />
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="roulette-favour">
+                <InterfaceText source="interface.favour_ebc94c14" />
+              </Label>
+              <Select
+                value={favour}
+                disabled={starting || loading}
+                onValueChange={(value) => {
+                  const nextFavour = value as Favour;
+                  setFavour(nextFavour);
+                  roll(pool, { favour: nextFavour, resetDrawn: true });
+                }}
+              >
+                <SelectTrigger
+                  id="roulette-favour"
+                  aria-label="Favour"
+                  data-i18n-aria-label={"interface.favour_ebc94c14"}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="balanced">
+                    <InterfaceText source="interface.even_chances_a1aa91e0" />
+                  </SelectItem>
+                  <SelectItem value="quick">
+                    <InterfaceText source="interface.quick_wins_a5ea96ab" />
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="roulette-installed"
+              checked={onlyInstalled}
+              onCheckedChange={(value) => {
+                const nextInstalled = value === true;
+                setOnlyInstalled(nextInstalled);
+                roll(pool, { onlyInstalled: nextInstalled, resetDrawn: true });
+              }}
+            />
+            <Label htmlFor="roulette-installed">
+              <InterfaceText source="interface.only_installed_games_82c3b7e6" />
+            </Label>
+          </div>
+          {tags.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="roulette-tag">
+                <InterfaceText source="interface.tag_f8835433" />
+              </Label>
+              <Select
+                value={tagFilter}
+                disabled={starting || loading}
+                onValueChange={(value) => {
+                  setTagFilter(value);
+                  onTagChange?.(value);
+                  if (suppliedTagGameIds !== undefined) roll(pool, { resetDrawn: true });
+                }}
+              >
+                <SelectTrigger
+                  id="roulette-tag"
+                  aria-label="Tag"
+                  data-i18n-aria-label={"interface.tag_f8835433"}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">
+                    <InterfaceText source="interface.all_tags_419dba15" />
+                  </SelectItem>
+                  {tags.map((tag) => (
+                    <SelectItem key={tag.id} value={tag.id}>
+                      {tag.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+          {Object.keys(activeSnoozes).length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+              <p>
+                <InterfaceText
+                  source="interface.count_snoozed_games_are_resting__d0ebefd2"
+                  values={{ count: Object.keys(activeSnoozes).length }}
+                />
+              </p>
+              <Button variant="ghost" size="sm" onClick={restoreSnoozed}>
+                <InterfaceText source="interface.bring_them_back_92bf3722" />
+              </Button>
+            </div>
+          )}
           <div aria-live="polite" aria-atomic="true">
             {selected ? (
               <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
@@ -220,6 +502,11 @@ export default function BacklogRoulette({
                     key={selected.id}
                     src={coverSrc(selected.coverUrl)}
                     alt={formatInterfaceMessage(
+                      "interface.cover_art_for_title_44c4687e",
+                      { title: selected.title },
+                      language
+                    )}
+                    data-i18n-alt={formatInterfaceMessage(
                       "interface.cover_art_for_title_44c4687e",
                       { title: selected.title },
                       language
@@ -236,6 +523,14 @@ export default function BacklogRoulette({
                     <p className="text-sm text-muted-foreground break-words">
                       {selected.genres?.join(" · ")}
                     </p>
+                    {Number(selected.timeToBeatNormally) > 0 && (
+                      <p className="text-sm text-muted-foreground">
+                        <InterfaceText
+                          source="interface.about_hours_hours_to_finish_933838aa"
+                          values={{ hours: Number(Number(selected.timeToBeatNormally).toFixed(1)) }}
+                        />
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground break-words">
                       {selected.platforms?.join(" · ")}
                     </p>
@@ -243,7 +538,11 @@ export default function BacklogRoulette({
                 </div>
                 <p className="text-xs text-muted-foreground">
                   <InterfaceText
-                    source="interface.eligible_options_count_f3ea0f53"
+                    source={
+                      candidates.length === 1
+                        ? "Chosen from {count} matching game."
+                        : "Chosen from {count} matching games."
+                    }
                     values={{ count: Intl.NumberFormat(language).format(candidates.length) }}
                   />
                 </p>
@@ -279,6 +578,11 @@ export default function BacklogRoulette({
               <Dices className="h-4 w-4 me-2" />
               <InterfaceText source="interface.roll_again_ba2a178a" />
             </Button>
+            {selected && (
+              <Button variant="outline" onClick={snoozeSelected} disabled={starting || loading}>
+                <InterfaceText source="interface.not_now_2c3d6fce" />
+              </Button>
+            )}
             {selected && (
               <>
                 <Button

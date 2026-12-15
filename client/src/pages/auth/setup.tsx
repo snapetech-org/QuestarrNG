@@ -128,7 +128,7 @@ export default function SetupPage() {
       return res.json();
     },
     onSuccess: async () => {
-      toast({ title: "interface.setup_complete_welcome_25138a36" });
+      toast({ title: "Setup complete! Welcome." });
       // Keep this confirmation local to the current setup screen. Choosing a
       // destination performs a full navigation so the new httpOnly session is
       // picked up by the normal authenticated app flow.
@@ -136,7 +136,7 @@ export default function SetupPage() {
     },
     onError: (error: Error) => {
       toast({
-        title: "interface.setup_failed_fea065f3",
+        title: "Setup failed",
         description: <ApiErrorDescription error={error} />,
         variant: "destructive",
       });
@@ -311,6 +311,7 @@ export default function SetupPage() {
                         <Input
                           className="ps-9"
                           placeholder={t("interface.choose_a_username_bb3303d5")}
+                          data-i18n-placeholder={t("interface.choose_a_username_bb3303d5")}
                           lang={languageFor("interface.choose_a_username_bb3303d5")}
                           dir="auto"
                           {...field}
@@ -342,6 +343,7 @@ export default function SetupPage() {
                           type="password"
                           className="ps-9"
                           placeholder={t("interface.choose_a_password_d74f1a34")}
+                          data-i18n-placeholder={t("interface.choose_a_password_d74f1a34")}
                           lang={languageFor("interface.choose_a_password_d74f1a34")}
                           dir={directionFor("interface.choose_a_password_d74f1a34")}
                           {...field}
@@ -379,6 +381,7 @@ export default function SetupPage() {
                           type="password"
                           className="ps-9"
                           placeholder={t("interface.confirm_your_password_0e47abbb")}
+                          data-i18n-placeholder={t("interface.confirm_your_password_0e47abbb")}
                           lang={languageFor("interface.confirm_your_password_0e47abbb")}
                           dir={directionFor("interface.confirm_your_password_0e47abbb")}
                           {...field}
@@ -430,6 +433,7 @@ export default function SetupPage() {
                         <FormControl>
                           <Input
                             placeholder={t("interface.igdb_client_id_397a9eef")}
+                            data-i18n-placeholder={t("interface.igdb_client_id_397a9eef")}
                             lang={languageFor("interface.igdb_client_id_397a9eef")}
                             dir="ltr"
                             {...field}
@@ -458,6 +462,7 @@ export default function SetupPage() {
                           <Input
                             type="password"
                             placeholder={t("interface.igdb_client_secret_472349b2")}
+                            data-i18n-placeholder={t("interface.igdb_client_secret_472349b2")}
                             lang={languageFor("interface.igdb_client_secret_472349b2")}
                             dir="ltr"
                             {...field}

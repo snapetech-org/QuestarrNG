@@ -72,6 +72,7 @@ export default function TagListEditor({
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={t(placeholder)}
+          data-i18n-placeholder={t(placeholder)}
           lang={inputValue ? "und" : languageFor(placeholder)}
           dir={inputValue ? "auto" : directionFor(placeholder)}
           className="flex-1"
@@ -83,6 +84,7 @@ export default function TagListEditor({
           onClick={handleAdd}
           disabled={!inputValue.trim()}
           aria-label={t(addAriaLabel)}
+          data-i18n-aria-label={t(addAriaLabel)}
           lang={languageFor(addAriaLabel)}
           dir={directionFor(addAriaLabel)}
         >
@@ -109,6 +111,11 @@ export default function TagListEditor({
                 onClick={() => handleRemove(tag)}
                 className="ms-1 rounded-full hover:bg-muted-foreground/20 p-0.5"
                 aria-label={formatInterfaceMessage(removeNameSource, { name: tag }, language)}
+                data-i18n-aria-label={formatInterfaceMessage(
+                  removeNameSource,
+                  { name: tag },
+                  language
+                )}
                 lang={languageFor(removeNameSource)}
                 dir={directionFor(removeNameSource)}
               >

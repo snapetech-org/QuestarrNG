@@ -57,39 +57,37 @@ export function PlatformPicker({
   return (
     <div className={`space-y-2 ${className ?? ""}`}>
       <label htmlFor={`${idPrefix}-search`} className="sr-only">
-        <InterfaceText source={"Search platforms"} />
+        <InterfaceText source={"interface.search_platforms_4fc4d2a5"} />
       </label>
       <Input
         id={`${idPrefix}-search`}
         placeholder="Search platforms..."
         value={platformSearch}
         onChange={(e) => setPlatformSearch(e.target.value)}
-        data-i18n-placeholder={"Search platforms..."}
+        data-i18n-placeholder={"interface.search_platforms_7b349c79"}
       />
       <div className="max-h-48 overflow-y-auto space-y-2 rounded-md border p-3">
         {platformsLoading && (
           <p className="text-xs text-muted-foreground">
-            <InterfaceText source={"Loading platforms..."} />
+            <InterfaceText source={"interface.loading_platforms_ac32a60f"} />
           </p>
         )}
         {platformsError && (
           <div className="space-y-2">
             <p className="text-xs text-amber-500">
-              <InterfaceText source={"Could not load platform list from IGDB."} />
+              <InterfaceText source={"interface.could_not_load_platform_list_from_20649c44"} />
             </p>
             <Button type="button" variant="outline" size="sm" onClick={() => refetchPlatforms()}>
-              <InterfaceText source={"Retry"} />
+              <InterfaceText source={"interface.retry_8036af59"} />
             </Button>
           </div>
         )}
         {!platformsLoading && !platformsError && igdbPlatforms.length === 0 && (
           <p className="text-xs text-muted-foreground">
             {appConfig?.igdb.configured ? (
-              <InterfaceText source={"IGDB returned no platforms. Try again in a few seconds."} />
+              <InterfaceText source={"interface.igdb_returned_no_platforms_try_aga_0148b33f"} />
             ) : (
-              <InterfaceText
-                source={"IGDB is not configured yet — platform filters unavailable."}
-              />
+              <InterfaceText source={"interface.igdb_is_not_configured_yet_platfor_2d575e52"} />
             )}
           </p>
         )}
@@ -98,7 +96,7 @@ export function PlatformPicker({
           igdbPlatforms.length > 0 &&
           filteredPlatforms.length === 0 && (
             <p className="text-xs text-muted-foreground">
-              <InterfaceText source={"No platforms match your search."} />
+              <InterfaceText source={"interface.no_platforms_match_your_search_024fc6d0"} />
             </p>
           )}
         {filteredPlatforms.map((platform) => (

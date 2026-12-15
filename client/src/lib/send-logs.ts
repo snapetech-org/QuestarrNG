@@ -10,7 +10,8 @@
 import { SUPPORT_WORKER_URL, GITHUB_ISSUES_URL } from "./support-config";
 import { hasInterfaceMessage } from "./interface-locale";
 
-export { scrubPii, scrubLogLines } from "@shared/log-scrub";
+import { scrubPii, scrubLogLines } from "@shared/log-scrub";
+export { scrubPii, scrubLogLines };
 
 // ── Worker communication ──────────────────────────────────────────────────────
 
@@ -43,6 +44,146 @@ export interface SendLogsFailure {
 }
 
 export type SendLogsResult = SendLogsSuccess | SendLogsFailure;
+
+const SENT_REPORTS_KEY = "questarr.sentSupportReports";
+const MAX_SENT_REPORTS = 100;
+const DUPLICATE_WINDOW_MS = 60 * 60 * 1000;
+
+interface ErrorSummary {
+  module: string;
+  message: string;
+  count: number;
+  detail: string;
+}
+
+function parseErrorSummaries(logLines: string[]): ErrorSummary[] {
+  const summaries = new Map<string, ErrorSummary>();
+  for (const line of logLines) {
+    try {
+      const entry = JSON.parse(line) as {
+        level?: number;
+        module?: string;
+        msg?: string;
+        error?: { name?: string; code?: string; message?: string };
+      };
+      if ((entry.level ?? 0) < 50 || !entry.msg) continue;
+      const moduleName = entry.module || "application";
+      const error = entry.error;
+      const detail = error
+        ? `${[error.name, error.code].filter(Boolean).join(" ")}${error.message ? `: ${error.message}` : ""}`
+        : "";
+      const key = `${moduleName}\n${entry.msg}\n${detail}`;
+      const current = summaries.get(key);
+      if (current) current.count += 1;
+      else summaries.set(key, { module: moduleName, message: entry.msg, count: 1, detail });
+    } catch {
+      // Non-JSON log lines are retained in the report but cannot form a summary.
+    }
+  }
+  return [...summaries.values()];
+}
+
+function reportFingerprint(logLines: string[], note: string): string {
+  const summaries = parseErrorSummaries(logLines);
+  const source = summaries.length
+    ? summaries
+        .map((item) => `${item.module}:${item.message}:${item.detail}`)
+        .sort()
+        .join("\n")
+    : note.trim().toLowerCase();
+  if (!source) return "";
+  // FNV-1a gives a compact, deterministic localStorage key without retaining raw logs.
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < source.length; i++) {
+    hash ^= source.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+export function prepareReport(input: {
+  logLines: string[];
+  diagnostics: string;
+  note: string;
+  appVersion: string;
+  platform: string;
+}): { title: string; labels: string[]; note: string; logs: string; duplicateKey: string } {
+  const note = scrubPii(input.note.trim());
+  const summaries = parseErrorSummaries(input.logLines);
+  const first = summaries[0];
+  const title = first
+    ? `Support log v${input.appVersion} - ${first.module}: ${first.message}${first.detail ? `: ${first.detail}` : ""}`
+    : `Support log v${input.appVersion}${note ? ` - ${note.slice(0, 100)}` : ""}`;
+  const labels = [
+    "trigger:manual",
+    `version:${input.appVersion}`,
+    `platform:${input.platform.toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`,
+    ...(first ? [`module:${first.module.toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`] : []),
+  ];
+  const summaryText = summaries.length
+    ? `=== ERROR SUMMARY ===\n${summaries.map((item) => `${item.count}x [${item.module}] ${item.message}${item.detail ? `: ${item.detail}` : ""}`).join("\n")}`
+    : "=== ERROR SUMMARY ===\nNo errors found in the selected logs.";
+  const sections = [
+    summaryText,
+    note ? `=== USER NOTE ===\n${note}` : "",
+    input.diagnostics.trim(),
+    scrubLogLines(input.logLines),
+  ].filter(Boolean);
+  return {
+    title,
+    labels,
+    note,
+    logs: sections.join("\n\n"),
+    duplicateKey: reportFingerprint(input.logLines, note),
+  };
+}
+
+interface SentReport {
+  key: string;
+  code: string;
+  sentAt: number;
+}
+
+export function loadSentReports(): SentReport[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(SENT_REPORTS_KEY) ?? "[]");
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (item): item is SentReport =>
+            !!item &&
+            typeof item.key === "string" &&
+            typeof item.code === "string" &&
+            Number.isFinite(item.sentAt)
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordSentReport(key: string, code: string, sentAt: number): void {
+  if (!key) return;
+  try {
+    const reports = loadSentReports().filter((item) => item.key !== key);
+    reports.push({ key, code, sentAt });
+    localStorage.setItem(SENT_REPORTS_KEY, JSON.stringify(reports.slice(-MAX_SENT_REPORTS)));
+  } catch {
+    // Duplicate detection is best-effort; blocked storage must not block log submission.
+  }
+}
+
+export function findRecentDuplicate(
+  logLines: string[],
+  note: string,
+  now = Date.now()
+): { code: string; sentAt: number } | undefined {
+  const key = reportFingerprint(logLines, note);
+  if (!key) return undefined;
+  const match = loadSentReports().find(
+    (item) => item.key === key && now >= item.sentAt && now - item.sentAt < DUPLICATE_WINDOW_MS
+  );
+  return match ? { code: match.code, sentAt: match.sentAt } : undefined;
+}
 
 export async function sendLogs(payload: SendLogsPayload): Promise<SendLogsResult> {
   if (SUPPORT_WORKER_URL.includes("REPLACE_ME")) {

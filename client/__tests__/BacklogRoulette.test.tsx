@@ -1,10 +1,31 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Game } from "@shared/schema";
 import BacklogRoulette from "../src/components/BacklogRoulette";
 import { setInterfaceLanguage } from "@/lib/interface-locale";
+
+function render(ui: React.ReactElement) {
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, queryFn: async () => [] },
+      mutations: { retry: false },
+    },
+  });
+  function Wrapper({ children }: { children: React.ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  }
+  return rtlRender(ui, { wrapper: Wrapper });
+}
 
 /** Build a Library fixture with the fields used by roulette. */
 function game(id: string, status = "owned", hidden = false): Game {
@@ -64,7 +85,7 @@ describe("Backlog roulette", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Pick a game" }));
     expect(screen.getByTestId("roulette-title")).toHaveTextContent("Quest a");
-    expect(screen.getByText("Eligible options: 2")).toBeVisible();
+    expect(screen.getByText("Chosen from 2 matching games.")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Roll again" }));
     expect(screen.getByTestId("roulette-title")).toHaveTextContent("Quest b");
     fireEvent.click(screen.getByRole("button", { name: "Roll again" }));
@@ -88,12 +109,12 @@ describe("Backlog roulette", () => {
     expect(screen.getByRole("button", { name: "Roll again" })).toBeDisabled();
     await choosePool("Currently playing");
     expect(screen.getByTestId("roulette-title")).toHaveTextContent("Quest playing");
-    expect(screen.getByText("Eligible options: 1")).toBeVisible();
+    expect(screen.getByText("Chosen from 1 matching game.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Roll again" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Mark as Playing" })).not.toBeInTheDocument();
     await choosePool("All visible games");
     expect(screen.getByTestId("roulette-title")).toHaveTextContent("Quest wanted");
-    expect(screen.getByText("Eligible options: 2")).toBeVisible();
+    expect(screen.getByText("Chosen from 2 matching games.")).toBeVisible();
   });
 
   it("restricts the draw to the given pools and hides Mark as Playing without a handler", async () => {
@@ -106,7 +127,7 @@ describe("Backlog roulette", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Pick a game" }));
     expect(screen.getByTestId("roulette-title")).toHaveTextContent("Quest playing");
-    expect(screen.getByText("Eligible options: 1")).toBeVisible();
+    expect(screen.getByText("Chosen from 1 matching game.")).toBeVisible();
     fireEvent.keyDown(screen.getByRole("combobox", { name: "Pick from" }), { key: "ArrowDown" });
     expect(await screen.findAllByRole("option")).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Mark as Playing" })).not.toBeInTheDocument();

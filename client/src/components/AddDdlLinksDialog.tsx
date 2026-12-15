@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Link2, Loader2, XCircle } from "lucide-react";
@@ -138,17 +139,21 @@ export default function AddDdlLinksDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Add download links</DialogTitle>
+          <DialogTitle>
+            <InterfaceText source={"interface.add_download_links_e5b8149d"} />
+          </DialogTitle>
           <DialogDescription>
-            Paste the file-hoster links for {game.title}, or attach a DLC container. Your debrid
-            services fetch them, each link going to the first one that supports its host, then
-            Questarr imports the files. DLC containers need a Real-Debrid downloader.
+            <InterfaceText source={"interface.paste_the_file_hoster_links_for_9da5a479"} />{" "}
+            {game.title}
+            <InterfaceText source={"interface.or_attach_a_dlc_container_your_d_572797a9"} />
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="ddl-links">Links</Label>
+            <Label htmlFor="ddl-links">
+              <InterfaceText source={"interface.links_9202088e"} />
+            </Label>
             <Textarea
               id="ddl-links"
               value={text}
@@ -158,6 +163,7 @@ export default function AddDdlLinksDialog({
               }}
               rows={6}
               placeholder="One link per line, or paste a whole post"
+              data-i18n-placeholder={"interface.one_link_per_line_or_paste_a_who_0733bd90"}
               className="font-mono text-xs"
               data-testid="input-ddl-links"
             />
@@ -167,7 +173,9 @@ export default function AddDdlLinksDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ddl-container">Link container (DLC, CCF, RSDF)</Label>
+            <Label htmlFor="ddl-container">
+              <InterfaceText source={"interface.link_container_dlc_ccf_rsdf_9b68abf3"} />
+            </Label>
             <div className="flex items-center gap-2">
               <input
                 ref={fileInput}
@@ -187,16 +195,20 @@ export default function AddDdlLinksDialog({
                 className="h-10 sm:h-9"
                 onClick={() => fileInput.current?.click()}
               >
-                Choose file
+                <InterfaceText source={"interface.choose_file_7ccb86d6"} />
               </Button>
               <span className="truncate text-sm text-muted-foreground">
-                {container?.name ?? "No file selected"}
+                {container?.name ?? (
+                  <InterfaceText source={"interface.no_file_selected_d1f08ab1"} />
+                )}
               </span>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ddl-password">Archive password (optional)</Label>
+            <Label htmlFor="ddl-password">
+              <InterfaceText source={"interface.archive_password_optional_d16d34b5"} />
+            </Label>
             <Input
               id="ddl-password"
               value={password}
@@ -208,8 +220,7 @@ export default function AddDdlLinksDialog({
 
           {split && (
             <p className="text-xs text-amber-500" role="status">
-              These links are split across several services. Multi-part archives split this way are
-              staged separately and may need a manual import.
+              <InterfaceText source={"interface.these_links_are_split_across_sev_5e96fe95"} />
             </p>
           )}
           {checks && (
@@ -220,11 +231,13 @@ export default function AddDdlLinksDialog({
                     <CheckCircle2
                       className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"
                       aria-label="OK"
+                      data-i18n-aria-label={"OK"}
                     />
                   ) : (
                     <XCircle
                       className="mt-0.5 h-4 w-4 shrink-0 text-destructive"
                       aria-label="Problem"
+                      data-i18n-aria-label={"interface.problem_448c5c7c"}
                     />
                   )}
                   <span className="min-w-0 break-all">
@@ -253,7 +266,8 @@ export default function AddDdlLinksDialog({
             data-testid="button-ddl-check"
           >
             {checkMutation.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-            Check links
+
+            <InterfaceText source={"interface.check_links_87edb26e"} />
           </Button>
           <Button
             type="button"
@@ -267,7 +281,8 @@ export default function AddDdlLinksDialog({
             ) : (
               <Link2 className="h-4 w-4" />
             )}
-            Send links
+
+            <InterfaceText source={"interface.send_links_c7343016"} />
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -829,14 +829,10 @@ export default function DiscoverPage() {
           <AlertCircle className="h-12 w-12 text-muted-foreground" />
         </div>
         <h2 className="text-2xl font-bold">
-          <InterfaceText source={"Game Metadata Provider Required"} />
+          <InterfaceText source={"interface.game_metadata_provider_required_ee3be4a2"} />
         </h2>
         <p className="text-muted-foreground max-w-md">
-          <InterfaceText
-            source={
-              "Configure IGDB or the optional RAWG provider in Settings to discover and browse games."
-            }
-          />
+          <InterfaceText source={"interface.configure_igdb_or_the_optional_raw_5c5d94b1"} />
         </p>
         <Link href="/settings">
           <Button>{textNode("Go to Settings")}</Button>
@@ -873,7 +869,7 @@ export default function DiscoverPage() {
               <LinuxFilterSelect value={linuxFilter} onChange={setLinuxFilter} />
               <TabsList>
                 <TabsTrigger value="igdb" disabled={!config?.igdb.configured}>
-                  <InterfaceText source={"IGDB"} />
+                  <InterfaceText source={"interface.igdb_4fd0803f"} />
                 </TabsTrigger>
                 {config?.rawg?.configured && (
                   <TabsTrigger value="rawg">
@@ -881,7 +877,7 @@ export default function DiscoverPage() {
                   </TabsTrigger>
                 )}
                 <TabsTrigger value="rss" className="gap-2">
-                  <Rss className="h-4 w-4" /> <InterfaceText source={"RSS"} />
+                  <Rss className="h-4 w-4" /> <InterfaceText source={"interface.rss_72b67853"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -974,6 +970,7 @@ export default function DiscoverPage() {
                 className="gap-2"
                 onClick={() => setShowSettings(true)}
                 aria-label={t("interface.discovery_settings_c74f6d62")}
+                data-i18n-aria-label={t("interface.discovery_settings_c74f6d62")}
                 lang={languageFor("interface.discovery_settings_c74f6d62")}
                 dir={directionFor("interface.discovery_settings_c74f6d62")}
               >
@@ -995,7 +992,7 @@ export default function DiscoverPage() {
             {/* Popular Games Section */}
             <GameCarouselSection
               title="Popular Games"
-              data-i18n-title={"Popular Games"}
+              data-i18n-title={"interface.popular_games_3ecdb331"}
               queryKey={igdbCarouselQueryKeys.popular}
               queryFn={fetchPopularGames}
               staleTime={DISCOVERY_STALE_TIME}
@@ -1011,7 +1008,7 @@ export default function DiscoverPage() {
             {/* Recent Releases Section */}
             <GameCarouselSection
               title="Recent Releases"
-              data-i18n-title={"Recent Releases"}
+              data-i18n-title={"interface.recent_releases_2b5d7358"}
               queryKey={igdbCarouselQueryKeys.recent}
               queryFn={fetchRecentGames}
               staleTime={DISCOVERY_STALE_TIME}
@@ -1027,7 +1024,7 @@ export default function DiscoverPage() {
             {/* Upcoming Releases Section */}
             <GameCarouselSection
               title="Coming Soon"
-              data-i18n-title={"Coming Soon"}
+              data-i18n-title={"interface.coming_soon_0f47ca99"}
               queryKey={igdbCarouselQueryKeys.upcoming}
               queryFn={fetchUpcomingGames}
               staleTime={DISCOVERY_STALE_TIME}
@@ -1056,7 +1053,10 @@ export default function DiscoverPage() {
                     data-testid="select-genre"
                     loading={isFetchingGenres}
                   >
-                    <SelectValue placeholder={t("interface.select_genre_afa02ce2")} />
+                    <SelectValue
+                      placeholder={t("interface.select_genre_afa02ce2")}
+                      data-i18n-placeholder={t("interface.select_genre_afa02ce2")}
+                    />
                   </SelectTriggerWithSpinner>
                   <SelectContent>
                     {displayGenres.map((genre: Genre) => (
@@ -1070,6 +1070,9 @@ export default function DiscoverPage() {
               {/* Keep the label in sync with its debounced query while the filter settles. */}
               <GameCarouselSection
                 title={formatInterfaceMessage("interface.selectedgenre_games_26eebef6", {
+                  selectedGenre: String(debouncedGenre ?? ""),
+                })}
+                data-i18n-title={formatInterfaceMessage("interface.selectedgenre_games_26eebef6", {
                   selectedGenre: String(debouncedGenre ?? ""),
                 })}
                 queryKey={genreCarouselQueryKey}
@@ -1106,7 +1109,10 @@ export default function DiscoverPage() {
                       data-testid="select-platform"
                       loading={isFetchingPlatforms}
                     >
-                      <SelectValue placeholder={t("interface.select_platform_3f01db88")} />
+                      <SelectValue
+                        placeholder={t("interface.select_platform_3f01db88")}
+                        data-i18n-placeholder={t("interface.select_platform_3f01db88")}
+                      />
                     </SelectTriggerWithSpinner>
                     <SelectContent>
                       {displayPlatforms.map((platform: Platform) => (
@@ -1122,6 +1128,12 @@ export default function DiscoverPage() {
                   title={formatInterfaceMessage("interface.selectedplatform_games_797e8bc0", {
                     selectedPlatform: String(selectedPlatform ?? ""),
                   })}
+                  data-i18n-title={formatInterfaceMessage(
+                    "interface.selectedplatform_games_797e8bc0",
+                    {
+                      selectedPlatform: String(selectedPlatform ?? ""),
+                    }
+                  )}
                   queryKey={platformCarouselQueryKey}
                   queryFn={fetchGamesByPlatform}
                   staleTime={DISCOVERY_STALE_TIME}
@@ -1158,6 +1170,7 @@ export default function DiscoverPage() {
               {debouncedRawgSearch.trim() ? (
                 <GameCarouselSection
                   title="RAWG Search Results"
+                  data-i18n-title={"interface.rawg_search_results_c60afcc8"}
                   queryKey={rawgSearchCarouselQueryKey}
                   queryFn={fetchRawgSearch}
                   staleTime={DISCOVERY_STALE_TIME}
@@ -1173,6 +1186,7 @@ export default function DiscoverPage() {
                 <>
                   <GameCarouselSection
                     title="Popular Games"
+                    data-i18n-title={"interface.popular_games_3ecdb331"}
                     queryKey={rawgCarouselQueryKeys.popular}
                     queryFn={fetchRawgPopular}
                     staleTime={DISCOVERY_STALE_TIME}
@@ -1186,6 +1200,7 @@ export default function DiscoverPage() {
                   />
                   <GameCarouselSection
                     title="Recent Releases"
+                    data-i18n-title={"interface.recent_releases_2b5d7358"}
                     queryKey={rawgCarouselQueryKeys.recent}
                     queryFn={fetchRawgRecent}
                     staleTime={DISCOVERY_STALE_TIME}
@@ -1199,6 +1214,7 @@ export default function DiscoverPage() {
                   />
                   <GameCarouselSection
                     title="Upcoming Games"
+                    data-i18n-title={"interface.upcoming_games_bcda5f20"}
                     queryKey={rawgCarouselQueryKeys.upcoming}
                     queryFn={fetchRawgUpcoming}
                     staleTime={DISCOVERY_STALE_TIME}

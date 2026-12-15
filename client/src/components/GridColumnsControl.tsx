@@ -22,6 +22,7 @@ export default function GridColumnsControl({ columns, onColumnsChange }: GridCol
           size="icon"
           className="h-8 w-8"
           aria-label={t("interface.configure_grid_columns_0e899c02")}
+          data-i18n-aria-label={t("interface.configure_grid_columns_0e899c02")}
           lang={languageFor("interface.configure_grid_columns_0e899c02")}
           dir={directionFor("interface.configure_grid_columns_0e899c02")}
         >
@@ -48,6 +49,7 @@ export default function GridColumnsControl({ columns, onColumnsChange }: GridCol
             max={GRID_COLUMNS_MAX}
             step={1}
             aria-label={t("interface.grid_columns_18fbc6ce")}
+            data-i18n-aria-label={t("interface.grid_columns_18fbc6ce")}
             lang={languageFor("interface.grid_columns_18fbc6ce")}
             dir={directionFor("interface.grid_columns_18fbc6ce")}
           />

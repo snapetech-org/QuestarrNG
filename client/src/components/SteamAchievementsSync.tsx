@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -60,10 +61,7 @@ export function SteamAchievementsSync() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Keep the achievement progress of your owned and playing Steam games up to date. The
-        percentage appears on game cards, and the Statistics page shows your completion rate and
-        your rarest unlock. Requires a saved Steam ID, a Steam Web API key, and public Steam Game
-        details.
+        <InterfaceText source={"interface.keep_the_achievement_progress_of_58b5b43c"} />
       </p>
 
       <SettingRow
@@ -77,31 +75,43 @@ export function SteamAchievementsSync() {
 
       {status && !status.available && (
         <p className="text-sm text-muted-foreground">
-          Save your Steam ID above and add a Steam Web API key in the Steam card to use this.
+          <InterfaceText source={"interface.save_your_steam_id_above_and_add_d18e3e61"} />
         </p>
       )}
 
       {status?.enabled && (
         <div className="space-y-2 rounded-md border bg-muted/30 p-4">
-          <output className="block text-sm" aria-label="Steam achievements sync status">
-            {status.lastSyncAt
-              ? `Last sync ${formatWhen(status.lastSyncAt)}: ${status.lastGamesSynced} game${
-                  status.lastGamesSynced === 1 ? "" : "s"
-                } checked, ${
-                  status.lastNewUnlocks === 0
-                    ? "no new unlocks"
-                    : `${status.lastNewUnlocks} new unlock${status.lastNewUnlocks === 1 ? "" : "s"}`
-                }.`
-              : "Not synced yet. The first sync records your current progress."}
+          <output
+            className="block text-sm"
+            aria-label="Steam achievements sync status"
+            data-i18n-aria-label={"interface.steam_achievements_sync_status_401897c2"}
+          >
+            {status.lastSyncAt ? (
+              `Last sync ${formatWhen(status.lastSyncAt)}: ${status.lastGamesSynced} game${
+                status.lastGamesSynced === 1 ? "" : "s"
+              } checked, ${
+                status.lastNewUnlocks === 0
+                  ? "no new unlocks"
+                  : `${status.lastNewUnlocks} new unlock${status.lastNewUnlocks === 1 ? "" : "s"}`
+              }.`
+            ) : (
+              <InterfaceText source={"interface.not_synced_yet_the_first_sync_re_ba78854b"} />
+            )}
           </output>
-          <p className="text-xs text-muted-foreground">Runs automatically every 12 hours.</p>
+          <p className="text-xs text-muted-foreground">
+            <InterfaceText source={"interface.runs_automatically_every_12_hour_456180e7"} />
+          </p>
           {status.lastError && (
             <p role="alert" className="text-sm text-destructive">
               {status.lastError}
             </p>
           )}
           <Button variant="outline" disabled={syncNow.isPending} onClick={() => syncNow.mutate()}>
-            {syncNow.isPending ? "Syncing…" : "Sync now"}
+            {syncNow.isPending ? (
+              <InterfaceText source={"interface.syncing_431a9560"} />
+            ) : (
+              <InterfaceText source={"interface.sync_now_a34dd8fe"} />
+            )}
           </Button>
         </div>
       )}
@@ -109,10 +119,10 @@ export function SteamAchievementsSync() {
       {statusError && !status && (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-destructive">
-            Could not load the Steam achievements status.
+            <InterfaceText source={"interface.could_not_load_the_steam_achieve_770c9aaa"} />
           </p>
           <Button variant="outline" onClick={() => void refetch()}>
-            Retry
+            <InterfaceText source={"interface.retry_8036af59"} />
           </Button>
         </div>
       )}

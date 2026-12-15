@@ -110,7 +110,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
     let badgeLabel: string | undefined;
     let badgeClassName: string | undefined;
     let badgeVariant: NavItemWithBadge["badgeVariant"];
-    if (item.title === "All Games" && games.length > 0) {
+    if (item.messageId === "navigation.all_games" && games.length > 0) {
       badge = formatRegionalNumber(games.length);
       badgeLabel = formatRegionalPluralMessage(
         games.length,
@@ -123,7 +123,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
         regionalPreference
       );
       badgeVariant = "outline";
-    } else if (item.title === "Wishlist" && wishlistCount > 0) {
+    } else if (item.messageId === "navigation.wishlist" && wishlistCount > 0) {
       badge = formatRegionalNumber(wishlistCount);
       badgeLabel = formatRegionalPluralMessage(
         wishlistCount,
@@ -135,7 +135,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
         language,
         regionalPreference
       );
-    } else if (item.title === "Playing" && playingCount > 0) {
+    } else if (item.messageId === "navigation.playing" && playingCount > 0) {
       badge = formatRegionalNumber(playingCount);
       badgeLabel = formatRegionalPluralMessage(
         playingCount,
@@ -148,7 +148,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
         regionalPreference
       );
       badgeClassName = "border-transparent bg-cyan-600 text-white";
-    } else if (item.title === "Downloads" && activeDownloadsCount > 0) {
+    } else if (item.messageId === "navigation.downloads" && activeDownloadsCount > 0) {
       badge = formatRegionalNumber(activeDownloadsCount);
       badgeLabel = formatRegionalPluralMessage(
         activeDownloadsCount,
@@ -182,6 +182,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
             <img
               src={withBasePath("/Questarr.svg")}
               alt={t("interface.questarrng_logo_48dde88a")}
+              data-i18n-alt={t("interface.questarrng_logo_48dde88a")}
               lang={languageFor("interface.questarrng_logo_48dde88a")}
               dir={directionFor("interface.questarrng_logo_48dde88a")}
               className="w-8 h-8"
@@ -189,7 +190,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
           </div>
           <div>
             <span className="truncate font-semibold">
-              <InterfaceText source={"QuestarrNG"} />
+              <InterfaceText source={"interface.questarrng_226f6e77"} />
             </span>
             <p
               className="text-xs text-muted-foreground"
@@ -259,6 +260,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
                                   lang={languageFor(child.title)}
                                   dir={directionFor(child.title)}
                                   aria-label={child.badgeLabel}
+                                  data-i18n-aria-label={child.badgeLabel}
                                 >
                                   <div className="flex items-center gap-2">
                                     <child.icon className="w-4 h-4" aria-hidden="true" />
@@ -300,6 +302,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
                         lang={navigationLanguage(item)}
                         dir={navigationDirection(item)}
                         aria-label={item.badgeLabel}
+                        data-i18n-aria-label={item.badgeLabel}
                       >
                         <div className="flex items-center gap-2">
                           <item.icon className="w-4 h-4" aria-hidden="true" />
@@ -462,7 +465,7 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
           <div className="px-3 pb-2 text-center text-xs text-muted-foreground">
             <InterfaceText source="interface.game_metadata_by_bc91010d" />{" "}
             <a className="underline" href="https://rawg.io" target="_blank" rel="noreferrer">
-              RAWG
+              <InterfaceText source={"RAWG"} />
             </a>
           </div>
         )}

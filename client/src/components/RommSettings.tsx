@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -216,19 +217,19 @@ export function RommSettings() {
       <CardContent className="pt-6 space-y-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-            RomM
+            <InterfaceText source={"interface.romm_d42e27dc"} />
           </p>
           <p className="text-xs text-muted-foreground">
-            Retro and console games imported by Questarr can land where{" "}
+            <InterfaceText source={"interface.retro_and_console_games_imported_27dd024a"} />{" "}
             <a
               href="https://romm.app"
               target="_blank"
               rel="noreferrer"
               className="underline underline-offset-2"
             >
-              RomM
+              <InterfaceText source={"interface.romm_d42e27dc"} />
             </a>{" "}
-            looks for them, and Questarr can read your RomM library to mark games as owned.
+            <InterfaceText source={"interface.looks_for_them_and_questarr_can__a2aee219"} />
           </p>
         </div>
 
@@ -237,9 +238,15 @@ export function RommSettings() {
           label="RomM platform folders"
           description={
             <>
-              Place imports in <code>&lt;library root&gt;/&lt;platform&gt;/</code> using RomM folder
-              names (<code>snes</code>, <code>ps2</code>, <code>win</code>…). Point the library root
-              at RomM&apos;s <code>roms</code> folder. Works without the API below.
+              <InterfaceText source={"interface.place_imports_in_e7c39c05"} />{" "}
+              <code>
+                <InterfaceText source={"interface.library_root_platform_684209bb"} />
+              </code>{" "}
+              <InterfaceText source={"interface.using_romm_folder_names_8ad8c888"} />
+              <code>snes</code>, <code>ps2</code>, <code>win</code>
+              <InterfaceText source={"interface.point_the_library_root_at_romm_s_92b612ac"} />{" "}
+              <code>roms</code>{" "}
+              <InterfaceText source={"interface.folder_works_without_the_api_bel_aa046f31"} />
             </>
           }
           checked={form.platformFolders}
@@ -249,48 +256,60 @@ export function RommSettings() {
         <SettingRow
           id="romm-enabled"
           label="Connect to the RomM API"
-          description={<>Needed to read your RomM library and to trigger a rescan after imports.</>}
+          description={
+            <>
+              <InterfaceText source={"interface.needed_to_read_your_romm_library_1398806b"} />
+            </>
+          }
           checked={form.enabled}
           onCheckedChange={(value) => set("enabled", value)}
         />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="romm-url">RomM URL</Label>
+            <Label htmlFor="romm-url">
+              <InterfaceText source={"interface.romm_url_4137a66d"} />
+            </Label>
             <Input
               id="romm-url"
               placeholder="https://romm.example.com"
+              data-i18n-placeholder={"interface.https_romm_example_com_ae767718"}
               value={form.url}
               onChange={(e) => set("url", e.target.value)}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="romm-token">API token</Label>
+            <Label htmlFor="romm-token">
+              <InterfaceText source={"interface.api_token_b72c4cb2"} />
+            </Label>
             <Input
               id="romm-token"
               type="password"
               autoComplete="off"
               placeholder="rmm_…"
+              data-i18n-placeholder={"rmm_…"}
               value={form.apiToken}
               onChange={(e) => set("apiToken", e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Create one in RomM under Profile → Client API Tokens (read access to platforms and
-              ROMs, plus permission to run tasks for the rescan).
+              <InterfaceText source={"interface.create_one_in_romm_under_profile_5dd6cc4e"} />
             </p>
           </div>
         </div>
         {insecure && (
           <p className="text-xs text-amber-500" role="alert">
-            This URL uses http://, so the API token travels unencrypted. Prefer https:// unless RomM
-            is on a network you trust.
+            <InterfaceText source={"interface.this_url_uses_http_so_the_api_to_5edf2ff5"} />
           </p>
         )}
 
         <SettingRow
           id="romm-scan"
           label="Rescan RomM after an import"
-          description={<>A RomM outage never fails or delays an import.</>}
+          description={
+            <>
+              <InterfaceText source={"interface.a_romm_outage_never_fails_or_del_b33a205a"} />
+            </>
+          }
           checked={form.scanAfterImport}
           onCheckedChange={(value) => set("scanAfterImport", value)}
         />
@@ -300,9 +319,7 @@ export function RommSettings() {
           label="Mark games found in RomM as owned"
           description={
             <>
-              Every 6 hours, games in your wishlist that RomM already has become owned. Games are
-              matched by IGDB id, then by title. Nothing is created, and playing, shelved or
-              completed games are left alone.
+              <InterfaceText source={"interface.every_6_hours_games_in_your_wish_38911ffa"} />
             </>
           }
           checked={form.syncEnabled}
@@ -312,7 +329,8 @@ export function RommSettings() {
         <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => save.mutate(form)} disabled={save.isPending}>
             {save.isPending && <Loader2 className="me-2 h-4 w-4 motion-safe:animate-spin" />}
-            Save RomM settings
+
+            <InterfaceText source={"interface.save_romm_settings_1e9683b2"} />
           </Button>
           <Button
             variant="outline"
@@ -320,7 +338,8 @@ export function RommSettings() {
             disabled={test.isPending || !form.url || !form.apiToken}
           >
             {test.isPending && <Loader2 className="me-2 h-4 w-4 motion-safe:animate-spin" />}
-            Test connection
+
+            <InterfaceText source={"interface.test_connection_e0f3b6b7"} />
           </Button>
           <Button
             variant="outline"
@@ -328,18 +347,20 @@ export function RommSettings() {
             disabled={sync.isPending || !data?.enabled || !data.url || !data.apiToken}
           >
             {sync.isPending && <Loader2 className="me-2 h-4 w-4 motion-safe:animate-spin" />}
-            Sync now
+
+            <InterfaceText source={"interface.sync_now_a34dd8fe"} />
           </Button>
         </div>
 
         <div className="space-y-3 border-t pt-5">
           <div>
-            <p className="text-sm font-medium">Fix misplaced platform folders</p>
+            <p className="text-sm font-medium">
+              <InterfaceText source={"interface.fix_misplaced_platform_folders_2ca6a660"} />
+            </p>
             <p className="text-xs text-muted-foreground">
-              Finds games stored in the wrong RomM folder (for example a Switch 2 game in{" "}
-              <code>win</code>) and moves them to the right one. Nothing moves until you confirm,
-              and an existing folder is never overwritten. Requires RomM platform folders to be
-              saved as on.
+              <InterfaceText source={"interface.finds_games_stored_in_the_wrong__42e87a06"} />{" "}
+              <code>win</code>
+              <InterfaceText source={"interface.and_moves_them_to_the_right_one__cefcb3f4"} />
             </p>
           </div>
           <Button
@@ -348,16 +369,21 @@ export function RommSettings() {
             disabled={scanFolders.isPending || !data?.platformFolders}
           >
             {scanFolders.isPending && <Loader2 className="me-2 h-4 w-4 motion-safe:animate-spin" />}
-            Check library folders
+
+            <InterfaceText source={"interface.check_library_folders_d8e3aa45"} />
           </Button>
           {proposals?.length === 0 && failures.length === 0 && (
             <output className="block text-sm text-muted-foreground">
-              No misplaced folders found.
+              <InterfaceText source={"interface.no_misplaced_folders_found_5dc52e91"} />
             </output>
           )}
           {proposals && proposals.length > 0 && (
             <>
-              <ul className="space-y-2" aria-label="Folders to move">
+              <ul
+                className="space-y-2"
+                aria-label="Folders to move"
+                data-i18n-aria-label={"interface.folders_to_move_4706e838"}
+              >
                 {proposals.map((p) => (
                   <li key={p.gameId} className="rounded-md border p-3 text-sm">
                     <p className="font-medium">{p.title}</p>
@@ -366,7 +392,9 @@ export function RommSettings() {
                     </p>
                     {p.destinationExists && (
                       <p className="text-xs text-amber-500">
-                        The destination already exists, so this one will be skipped.
+                        <InterfaceText
+                          source={"interface.the_destination_already_exists_s_28f7d28f"}
+                        />
                       </p>
                     )}
                   </li>
@@ -379,7 +407,8 @@ export function RommSettings() {
                 {repairFolders.isPending && (
                   <Loader2 className="me-2 h-4 w-4 motion-safe:animate-spin" />
                 )}
-                Move {proposals.length} game{proposals.length === 1 ? "" : "s"}
+                <InterfaceText source={"interface.move_7f2c2a34"} /> {proposals.length} game
+                {proposals.length === 1 ? "" : "s"}
               </Button>
             </>
           )}
@@ -396,14 +425,18 @@ export function RommSettings() {
 
         {summary && (
           <p className="text-sm text-muted-foreground" role="status">
-            {summary.totalRoms} ROMs in RomM: {summary.matched} matched, {summary.markedOwned}{" "}
-            marked as owned, {summary.alreadyOwned} already owned or in progress,{" "}
-            {summary.notInLibrary} not in your library.
+            {summary.totalRoms} <InterfaceText source={"interface.roms_in_romm_6cd614c4"} />{" "}
+            {summary.matched} matched, {summary.markedOwned}{" "}
+            <InterfaceText source={"interface.marked_as_owned_302de70e"} /> {summary.alreadyOwned}{" "}
+            <InterfaceText source={"interface.already_owned_or_in_progress_bf869e1b"} />{" "}
+            {summary.notInLibrary}{" "}
+            <InterfaceText source={"interface.not_in_your_library_11765f9f"} />
           </p>
         )}
         {!summary && data?.lastSync && (
           <p className="text-xs text-muted-foreground">
-            Last sync: {new Date(data.lastSync).toLocaleString()}
+            <InterfaceText source={"interface.last_sync_7a2cfca2"} />{" "}
+            {new Date(data.lastSync).toLocaleString()}
           </p>
         )}
       </CardContent>

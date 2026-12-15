@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Magnet } from "lucide-react";
 import type { Downloader, Game, RssFeedItem } from "@shared/schema";
@@ -44,7 +45,11 @@ export default function RssItemMagnet({ item }: Readonly<{ item: RssFeedItem }>)
     },
     onSuccess: (result) => {
       if (result.success === false) {
-        toast({ title: "Download failed", description: result.error, variant: "destructive" });
+        toast({
+          title: "Download failed",
+          description: result.error,
+          variant: "destructive",
+        });
         return;
       }
       toast({ title: "Sent to your torrent client", description: item.title });
@@ -56,7 +61,11 @@ export default function RssItemMagnet({ item }: Readonly<{ item: RssFeedItem }>)
       });
     },
     onError: (error: Error) => {
-      toast({ title: "Download failed", description: error.message, variant: "destructive" });
+      toast({
+        title: "Download failed",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -76,14 +85,17 @@ export default function RssItemMagnet({ item }: Readonly<{ item: RssFeedItem }>)
         aria-disabled={reason !== undefined || sendMutation.isPending}
         aria-describedby={reason ? reasonId : undefined}
         title={reason}
+        data-i18n-title={reason}
         onClick={() => {
           if (!reason && !sendMutation.isPending) sendMutation.mutate();
         }}
         aria-label={`Send the magnet link of ${item.title} to your torrent client`}
+        data-i18n-aria-label={`Send the magnet link of ${item.title} to your torrent client`}
         data-testid={`button-rss-magnet-${item.id}`}
       >
         <Magnet className="h-4 w-4" aria-hidden="true" />
-        Magnet
+
+        <InterfaceText source={"interface.magnet_d6c378df"} />
       </Button>
       {reason && (
         <span id={reasonId} className="sr-only">

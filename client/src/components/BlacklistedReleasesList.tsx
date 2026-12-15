@@ -37,7 +37,10 @@ export default function BlacklistedReleasesList() {
       toast({ description: "Release removed from blacklist" });
     },
     onError: () => {
-      toast({ variant: "destructive", description: "Failed to remove from blacklist" });
+      toast({
+        variant: "destructive",
+        description: "Failed to remove from blacklist",
+      });
     },
   });
 
@@ -105,6 +108,11 @@ export default function BlacklistedReleasesList() {
                     size="icon"
                     className="shrink-0"
                     aria-label={formatInterfaceMessage(
+                      "interface.remove_title_from_blacklist_36f68958",
+                      { title: entry.releaseTitle },
+                      language
+                    )}
+                    data-i18n-aria-label={formatInterfaceMessage(
                       "interface.remove_title_from_blacklist_36f68958",
                       { title: entry.releaseTitle },
                       language

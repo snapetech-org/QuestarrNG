@@ -4,11 +4,12 @@ import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 
 const migrationsDir = path.resolve(__dirname, "../../migrations");
-const migrationFiles = () =>
-  fs
-    .readdirSync(migrationsDir)
-    .filter((f) => f.endsWith(".sql"))
-    .sort();
+const migrationFiles = () => {
+  const journal = JSON.parse(
+    fs.readFileSync(path.join(migrationsDir, "meta/_journal.json"), "utf8")
+  );
+  return journal.entries.map((entry: { tag: string }) => `${entry.tag}.sql`);
+};
 /** The migration that creates the live-game index, wherever it sits in the sequence. */
 const indexMigration = () =>
   migrationFiles().find((f) =>
@@ -21,12 +22,19 @@ function migratedDb(stopBeforeIndex = false) {
   const dir = migrationsDir;
   const db = new Database(":memory:");
   const files = migrationFiles();
-  for (const file of stopBeforeIndex ? files.slice(0, files.indexOf(indexMigration())) : files) {
-    for (const statement of fs
+  const targetFile = indexMigration();
+  for (const file of files) {
+    const statements = fs
       .readFileSync(path.join(dir, file), "utf8")
-      .split("--> statement-breakpoint")) {
+      .split("--> statement-breakpoint");
+    for (const statement of statements) {
+      if (stopBeforeIndex && file === targetFile && statement.includes("ranked_live_requests")) {
+        db.pragma("foreign_keys = OFF");
+        return db;
+      }
       if (statement.trim()) db.exec(statement);
     }
+    if (stopBeforeIndex && file === targetFile) return db;
   }
   db.pragma("foreign_keys = OFF");
   return db;
@@ -63,11 +71,16 @@ describe("integration_requests live game index", () => {
     insertAt.run("newer", "newer", "searching", 2000);
     insertAt.run("older", "older", "searching", 1000);
     insertAt.run("cancelled", "cancelled", "cancelled", 500);
-    for (const statement of fs
+    const indexStatements = fs
       .readFileSync(path.join(migrationsDir, indexMigration()), "utf8")
-      .split("--> statement-breakpoint")) {
-      if (statement.trim()) db.exec(statement);
-    }
+      .split("--> statement-breakpoint")
+      .filter(
+        (statement) =>
+          statement.includes("ranked_live_requests") ||
+          statement.includes("integration_requests_live_game_idx")
+      );
+    expect(indexStatements).toHaveLength(2);
+    for (const statement of indexStatements) db.exec(statement);
     expect(
       db.prepare("select id, game_id, status from integration_requests order by id").all()
     ).toEqual([

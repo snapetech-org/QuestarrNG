@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -84,7 +85,9 @@ export function NamingPatternEditor({ value, onChange }: NamingPatternEditorProp
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <Label htmlFor="rename-pattern">Naming Pattern</Label>
+        <Label htmlFor="rename-pattern">
+          <InterfaceText source={"interface.naming_pattern_482881eb"} />
+        </Label>
         <Input
           id="rename-pattern"
           ref={inputRef}
@@ -95,9 +98,9 @@ export function NamingPatternEditor({ value, onChange }: NamingPatternEditorProp
           onChange={(e) => onChange(e.target.value)}
         />
         <p id="rename-pattern-help" className="text-xs text-muted-foreground">
-          The game&apos;s path inside the library root. Use / to separate folders; the last part
-          names the game&apos;s folder (or its file, for single-file releases). Nothing is added
-          automatically: start with {"{Platform}"}/ to group games by platform.
+          <InterfaceText source={"interface.the_game_s_path_inside_the_libra_6607f66c"} />{" "}
+          {<InterfaceText source={"{Platform}"} />}
+          <InterfaceText source={"interface.to_group_games_by_platform_e3ba16db"} />
         </p>
         <div id="rename-pattern-errors" aria-live="polite">
           {validation.errors.map((message) => (
@@ -108,7 +111,12 @@ export function NamingPatternEditor({ value, onChange }: NamingPatternEditorProp
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Insert a token">
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Insert a token"
+        data-i18n-aria-label={"interface.insert_a_token_61a2dbf6"}
+      >
         {NAMING_TOKENS.map((token) => (
           <Button
             key={token}
@@ -117,7 +125,9 @@ export function NamingPatternEditor({ value, onChange }: NamingPatternEditorProp
             size="sm"
             className="h-11 px-3 font-mono text-xs md:h-8"
             title={NAMING_TOKEN_HELP[token]}
+            data-i18n-title={NAMING_TOKEN_HELP[token]}
             aria-label={`Insert {${token}}: ${NAMING_TOKEN_HELP[token]}`}
+            data-i18n-aria-label={`Insert {${token}}: ${NAMING_TOKEN_HELP[token]}`}
             onClick={() => insertToken(token)}
           >
             {`{${token}}`}
@@ -125,7 +135,12 @@ export function NamingPatternEditor({ value, onChange }: NamingPatternEditorProp
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Presets">
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Presets"
+        data-i18n-aria-label={"interface.presets_e8511c37"}
+      >
         {PRESETS.map((preset) => (
           <Button
             key={preset}
@@ -140,16 +155,22 @@ export function NamingPatternEditor({ value, onChange }: NamingPatternEditorProp
         ))}
       </div>
 
-      <div className="rounded-md border bg-muted/30 p-3 space-y-2" aria-label="Preview">
+      <div
+        className="rounded-md border bg-muted/30 p-3 space-y-2"
+        aria-label="Preview"
+        data-i18n-aria-label={"interface.preview_fdda4cf7"}
+      >
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Preview
+          <InterfaceText source={"interface.preview_fdda4cf7"} />
         </p>
         {validation.ok ? (
           <p className="text-sm font-mono break-all" data-testid="naming-instant-preview">
             {instant}
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">Fix the pattern to see a preview.</p>
+          <p className="text-sm text-muted-foreground">
+            <InterfaceText source={"interface.fix_the_pattern_to_see_a_preview_099858d8"} />
+          </p>
         )}
         {debouncedValid && preview?.samples && (
           <ul

@@ -24,6 +24,7 @@ const CompactRssFeedItem = ({ item }: CompactRssFeedItemProps) => {
           <img
             src={item.coverUrl}
             alt={item.igdbGameName || item.title}
+            data-i18n-alt={item.igdbGameName || item.title}
             lang="und"
             dir="auto"
             className="w-full h-full object-cover"
@@ -39,7 +40,13 @@ const CompactRssFeedItem = ({ item }: CompactRssFeedItemProps) => {
       {/* Content */}
       <div className="flex-grow min-w-0 flex flex-col gap-1">
         <div className="flex items-center gap-2 flex-wrap">
-          <h3 className="font-semibold text-base truncate" title={item.title} lang="und" dir="auto">
+          <h3
+            className="font-semibold text-base truncate"
+            title={item.title}
+            data-i18n-title={item.title}
+            lang="und"
+            dir="auto"
+          >
             {item.title}
           </h3>
           <Badge variant="secondary" className="text-xs" lang="und" dir="auto">
@@ -87,6 +94,11 @@ const CompactRssFeedItem = ({ item }: CompactRssFeedItemProps) => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={formatInterfaceMessage(
+              "interface.view_original_article_for_title_730db17a",
+              { title: item.title },
+              language
+            )}
+            data-i18n-aria-label={formatInterfaceMessage(
               "interface.view_original_article_for_title_730db17a",
               { title: item.title },
               language

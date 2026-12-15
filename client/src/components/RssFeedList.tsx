@@ -56,13 +56,11 @@ export default function RssFeedList() {
       <div className="flex flex-col justify-center items-center h-64 text-muted-foreground space-y-4">
         <AlertTriangle className="h-12 w-12 opacity-50" />
         <p>
-          <InterfaceText
-            source={"No RSS items found. Make sure you have enabled feeds and refreshed."}
-          />
+          <InterfaceText source={"interface.no_rss_items_found_make_sure_you_h_35ea381d"} />
         </p>
         <Button onClick={() => refreshFeeds()} disabled={isRefreshing} variant="outline">
           <RefreshCw className={`me-2 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-          <InterfaceText source={"Refresh Feeds"} />
+          <InterfaceText source={"interface.refresh_feeds_98aa1401"} />
         </Button>
       </div>
     );
@@ -80,14 +78,14 @@ export default function RssFeedList() {
                 className="h-8 w-8 p-0"
                 onClick={() => setViewMode("grid")}
                 aria-label="Grid View"
-                data-i18n-aria-label={"Grid View"}
+                data-i18n-aria-label={"interface.grid_view_6a1dec06"}
               >
                 <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
               <p>
-                <InterfaceText source={"Grid View"} />
+                <InterfaceText source={"interface.grid_view_6a1dec06"} />
               </p>
             </TooltipContent>
           </Tooltip>
@@ -99,14 +97,14 @@ export default function RssFeedList() {
                 className="h-8 w-8 p-0"
                 onClick={() => setViewMode("list")}
                 aria-label="List View"
-                data-i18n-aria-label={"List View"}
+                data-i18n-aria-label={"interface.list_view_23b8e256"}
               >
                 <List className="h-4 w-4" aria-hidden="true" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
               <p>
-                <InterfaceText source={"List View"} />
+                <InterfaceText source={"interface.list_view_23b8e256"} />
               </p>
             </TooltipContent>
           </Tooltip>
@@ -114,7 +112,7 @@ export default function RssFeedList() {
 
         <Button onClick={() => refreshFeeds()} disabled={isRefreshing} size="sm" variant="outline">
           <RefreshCw className={`me-2 h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
-          <InterfaceText source={"Refresh Feeds"} />
+          <InterfaceText source={"interface.refresh_feeds_98aa1401"} />
         </Button>
       </div>
 
@@ -137,11 +135,12 @@ export default function RssFeedList() {
                   <img
                     src={item.coverUrl}
                     alt={item.igdbGameName || item.title}
+                    data-i18n-alt={item.igdbGameName || item.title}
                     className="w-full h-full object-cover"
                   />
                   {item.igdbGameName && (
                     <div className="absolute bottom-0 start-0 end-0 bg-black/60 text-white p-2 text-xs truncate">
-                      <InterfaceText source={"Matched:"} /> {item.igdbGameName}
+                      <InterfaceText source={"interface.matched_48b4fef7"} /> {item.igdbGameName}
                     </div>
                   )}
                 </div>
@@ -157,7 +156,11 @@ export default function RssFeedList() {
                     </span>
                   )}
                 </div>
-                <CardTitle className="text-sm font-medium leading-tight" title={item.title}>
+                <CardTitle
+                  className="text-sm font-medium leading-tight"
+                  title={item.title}
+                  data-i18n-title={item.title}
+                >
                   {item.title}
                 </CardTitle>
               </CardHeader>
@@ -173,11 +176,11 @@ export default function RssFeedList() {
                       title: String(item.title ?? ""),
                     }
                   )}
-                  data-i18n-aria-label={"View original article for {title}"}
+                  data-i18n-aria-label={"interface.view_original_article_for_title_730db17a"}
                   data-i18n-aria-label-values={JSON.stringify({ title: String(item.title ?? "") })}
                 >
                   <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  <InterfaceText source={"View Original"} />
+                  <InterfaceText source={"interface.view_original_2940a9e7"} />
                 </a>
                 <RssItemMagnet item={item} />
                 <RssItemLinks item={item} />

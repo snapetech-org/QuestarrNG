@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import React, { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Loader2, Upload, X } from "lucide-react";
@@ -77,25 +78,35 @@ export default function GameScreenshotGallery({
   /** Render each fetch state explicitly so failed requests never look like an empty gallery. */
   function renderScreenshots() {
     if (screenshotsQuery.isPending) {
-      return <output className="block text-sm text-muted-foreground">Loading screenshots…</output>;
+      return (
+        <output className="block text-sm text-muted-foreground">
+          <InterfaceText source={"interface.loading_screenshots_166c5930"} />
+        </output>
+      );
     }
     if (screenshotsQuery.isError) {
       return (
         <div role="alert" className="text-sm space-y-2">
-          <p>Could not load your screenshots.</p>
+          <p>
+            <InterfaceText source={"interface.could_not_load_your_screenshots_08622259"} />
+          </p>
           <Button
             variant="outline"
             size="sm"
             onClick={() => void screenshotsQuery.refetch()}
             disabled={screenshotsQuery.isFetching}
           >
-            Retry
+            <InterfaceText source={"interface.retry_8036af59"} />
           </Button>
         </div>
       );
     }
     if (screenshots.length === 0) {
-      return <p className="text-sm text-muted-foreground">No screenshots yet.</p>;
+      return (
+        <p className="text-sm text-muted-foreground">
+          <InterfaceText source={"interface.no_screenshots_yet_97fdff75"} />
+        </p>
+      );
     }
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -106,10 +117,12 @@ export default function GameScreenshotGallery({
             className="relative aspect-video rounded-md overflow-hidden border border-border"
             onClick={() => setLightboxScreenshot(screenshot)}
             aria-label={`View screenshot ${index + 1}`}
+            data-i18n-aria-label={`View screenshot ${index + 1}`}
           >
             <img
               src={withBasePath(screenshot.url)}
               alt={screenshot.caption ?? "Game screenshot"}
+              data-i18n-alt={screenshot.caption ?? "Game screenshot"}
               loading="lazy"
               className="w-full h-full object-cover"
             />
@@ -121,7 +134,7 @@ export default function GameScreenshotGallery({
 
   return (
     <>
-      <section aria-label={title}>
+      <section aria-label={title} data-i18n-aria-label={title}>
         <div className="flex items-center justify-between mb-2">
           <h3 className="font-semibold flex items-center gap-2">
             <ImagePlus className="w-4 h-4" />
@@ -139,7 +152,8 @@ export default function GameScreenshotGallery({
             ) : (
               <Upload className="w-3.5 h-3.5" />
             )}
-            Upload
+
+            <InterfaceText source={"interface.upload_826f7f7c"} />
           </Button>
           <input
             ref={fileInputRef}
@@ -148,10 +162,11 @@ export default function GameScreenshotGallery({
             className="hidden"
             onChange={handleFileSelected}
             aria-label="Upload screenshot"
+            data-i18n-aria-label={"interface.upload_screenshot_10dc7ce0"}
           />
         </div>
         <p className="text-xs text-muted-foreground mb-3">
-          JPEG, PNG or WebP · up to 8 MB per image · stored on your server.
+          <InterfaceText source={"interface.jpeg_png_or_webp_up_to_8_mb_per__45435780"} />
         </p>
         {renderScreenshots()}
       </section>
@@ -163,12 +178,15 @@ export default function GameScreenshotGallery({
           className="max-w-3xl max-h-[90dvh] overflow-y-auto p-2"
           aria-describedby={undefined}
         >
-          <DialogTitle className="sr-only">Screenshot</DialogTitle>
+          <DialogTitle className="sr-only">
+            <InterfaceText source={"interface.screenshot_d51a9351"} />
+          </DialogTitle>
           {lightboxScreenshot && (
             <div className="space-y-2">
               <img
                 src={withBasePath(lightboxScreenshot.url)}
                 alt={lightboxScreenshot.caption ?? "Game screenshot"}
+                data-i18n-alt={lightboxScreenshot.caption ?? "Game screenshot"}
                 className="w-full max-h-[70dvh] rounded-md object-contain"
               />
               <div className="flex justify-end px-1 pb-1">
@@ -180,7 +198,8 @@ export default function GameScreenshotGallery({
                   disabled={deleteScreenshotMutation.isPending}
                 >
                   <X className="w-3.5 h-3.5" />
-                  Delete
+
+                  <InterfaceText source={"interface.delete_5797ea6a"} />
                 </Button>
               </div>
             </div>

@@ -134,6 +134,21 @@ export const ADDITIONAL_API_ERROR_DETAIL_SOURCE_MESSAGES = [
   "The provided URL is not allowed for security reasons.",
   "The provided string is not a valid URL.",
   "Too many IGDB requests are queued; try again shortly",
+  "Invalid target platform",
+  "Failed to preview the move",
+  "Failed to read ignored folders",
+  "Could not ignore folder",
+  "Could not restore folder",
+  "Failed to fetch game",
+  "Failed to fetch franchise games",
+  "Failed to update Steam API key",
+  "Unknown task",
+  "Task is already running",
+  "This API key cannot import wishlists",
+  "Invalid wishlist payload",
+  "Failed to import the wishlist",
+  "Connection timed out",
+  "Unexpected response from clamd",
 ] as const;
 
 export type AdditionalApiErrorDetailSourceMessage =

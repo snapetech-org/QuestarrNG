@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, RefreshCw } from "lucide-react";
@@ -29,7 +30,10 @@ const PLATFORM_LABELS: Record<WizardPlatform, { label: string; hint: string }> =
   xbox: { label: "Xbox", hint: "Console or Xbox app" },
   playstation: { label: "PlayStation", hint: "PS3 to PS5" },
   nintendo: { label: "Nintendo", hint: "Switch and older" },
-  retro: { label: "Retro and emulation", hint: "Consoles from the 80s to the 2000s" },
+  retro: {
+    label: "Retro and emulation",
+    hint: "Consoles from the 80s to the 2000s",
+  },
 };
 
 export interface StepProps {
@@ -48,7 +52,11 @@ function useInvalidate() {
 function useSaveError() {
   const { toast } = useToast();
   return (error: Error) =>
-    toast({ title: "Could not save", description: error.message, variant: "destructive" });
+    toast({
+      title: "Could not save",
+      description: error.message,
+      variant: "destructive",
+    });
 }
 
 /** Save part of the account settings (`PATCH /api/settings`) and refresh them. */
@@ -107,7 +115,7 @@ function SecretKeyField({
           autoComplete="off"
         />
         <Button onClick={() => save.mutate()} disabled={save.isPending || !apiKey.trim()}>
-          Save
+          <InterfaceText source={"interface.save_4d2d5d68"} />
         </Button>
       </div>
       <a
@@ -139,7 +147,15 @@ function OpenInSettings({ href, label }: Readonly<{ href: string; label: string 
 }
 
 export function ConfiguredBadge({ configured }: Readonly<{ configured: boolean }>) {
-  return configured ? <Badge>Configured</Badge> : <Badge variant="outline">Not configured</Badge>;
+  return configured ? (
+    <Badge>
+      <InterfaceText source={"interface.configured_92d5201d"} />
+    </Badge>
+  ) : (
+    <Badge variant="outline">
+      <InterfaceText source={"interface.not_configured_1164a60e"} />
+    </Badge>
+  );
 }
 
 // --- Questions -------------------------------------------------------------
@@ -157,9 +173,11 @@ export function QuestionsStep({
   return (
     <StepSection>
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">Which platforms do you manage games for?</legend>
+        <legend className="text-sm font-medium">
+          <InterfaceText source={"interface.which_platforms_do_you_manage_ga_3af68aac"} />
+        </legend>
         <p className="text-sm text-muted-foreground">
-          This decides which services are offered next, for example achievements or trophies.
+          <InterfaceText source={"interface.this_decides_which_services_are__a5e22015"} />
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {WIZARD_PLATFORMS.map((platform) => {
@@ -233,12 +251,15 @@ export function IgdbStep({ status }: Readonly<StepProps>) {
         <IgdbHelpPopover />
       </div>
       <p className="text-sm text-muted-foreground">
-        Questarr gets covers, descriptions and release dates from IGDB, through a free Twitch
-        developer application.
-        {configured && " Credentials are already in place; fill the fields only to replace them."}
+        <InterfaceText source={"interface.questarr_gets_covers_description_f727cfc0"} />
+        {configured && (
+          <InterfaceText source={"interface.credentials_are_already_in_place_c06bef4a"} />
+        )}
       </p>
       <div className="space-y-2">
-        <Label htmlFor="wizard-igdb-id">Client ID</Label>
+        <Label htmlFor="wizard-igdb-id">
+          <InterfaceText source={"interface.client_id_96a12137"} />
+        </Label>
         <Input
           id="wizard-igdb-id"
           value={clientId}
@@ -247,7 +268,9 @@ export function IgdbStep({ status }: Readonly<StepProps>) {
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="wizard-igdb-secret">Client Secret</Label>
+        <Label htmlFor="wizard-igdb-secret">
+          <InterfaceText source={"interface.client_secret_603b406a"} />
+        </Label>
         <Input
           id="wizard-igdb-secret"
           type="password"
@@ -266,7 +289,7 @@ export function IgdbStep({ status }: Readonly<StepProps>) {
           onClick={() => save.mutate()}
           disabled={save.isPending || !clientId.trim() || !clientSecret.trim()}
         >
-          Save credentials
+          <InterfaceText source={"interface.save_credentials_5c03625e"} />
         </Button>
       </div>
     </StepSection>
@@ -311,7 +334,8 @@ function LinkOutStep({
         <OpenInSettings href={href} label={label} />
         <Button variant="ghost" className="gap-2" onClick={status.refresh}>
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          Check again
+
+          <InterfaceText source={"interface.check_again_5162fccf"} />
         </Button>
       </div>
     </StepSection>
@@ -367,7 +391,12 @@ interface AutomationSettings {
 
 export function AutomationStep() {
   const { data, patch } = useSettingsPatch<AutomationSettings>();
-  if (!data) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!data)
+    return (
+      <p className="text-sm text-muted-foreground">
+        <InterfaceText source={"interface.loading_2e7e4ae3"} />
+      </p>
+    );
   return (
     <StepSection>
       <SettingRow
@@ -378,7 +407,9 @@ export function AutomationStep() {
         onCheckedChange={(autoSearchEnabled) => patch.mutate({ autoSearchEnabled })}
       />
       <div className="space-y-2">
-        <Label htmlFor="wizard-search-interval">Search every (hours)</Label>
+        <Label htmlFor="wizard-search-interval">
+          <InterfaceText source={"interface.search_every_hours_46031794"} />
+        </Label>
         <Input
           id="wizard-search-interval"
           type="number"
@@ -426,8 +457,7 @@ export function SteamStep({ status }: Readonly<StepProps>) {
     <StepSection>
       <ConfiguredBadge configured={Boolean(status.configured.steam)} />
       <p className="text-sm text-muted-foreground">
-        With a Steam Web API key and your 64-bit Steam ID, Questarr can import your library and
-        wishlist and track playtime and achievements. Your Steam profile must be public.
+        <InterfaceText source={"interface.with_a_steam_web_api_key_and_you_1ef2d037"} />
       </p>
       <SecretKeyField
         id="wizard-steam-key"
@@ -441,23 +471,25 @@ export function SteamStep({ status }: Readonly<StepProps>) {
         }}
       />
       <div className="space-y-2">
-        <Label htmlFor="wizard-steam-id">Steam ID (64-bit)</Label>
+        <Label htmlFor="wizard-steam-id">
+          <InterfaceText source={"interface.steam_id_64_bit_8d9fc0cf"} />
+        </Label>
         <div className="flex gap-2">
           <Input
             id="wizard-steam-id"
             inputMode="numeric"
             placeholder="7656…"
+            data-i18n-placeholder={"7656…"}
             value={steamId}
             onChange={(e) => setSteamId(e.target.value)}
           />
           <Button onClick={() => saveId.mutate()} disabled={saveId.isPending || !steamId.trim()}>
-            Save
+            <InterfaceText source={"interface.save_4d2d5d68"} />
           </Button>
         </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Importing the library and turning on playtime or achievement sync is done from Settings &gt;
-        Connections once the key and ID are saved.
+        <InterfaceText source={"interface.importing_the_library_and_turnin_b2ad85d7"} />
       </p>
     </StepSection>
   );
@@ -469,8 +501,7 @@ export function RetroAchievementsStep() {
   return (
     <StepSection>
       <p className="text-sm text-muted-foreground">
-        Add your RetroAchievements username and Web API key to follow your unlocks next to your
-        retro games.
+        <InterfaceText source={"interface.add_your_retroachievements_usern_f11f9943"} />
       </p>
       <RetroAchievementsSync />
     </StepSection>
@@ -483,7 +514,7 @@ export function XboxStep() {
   return (
     <StepSection>
       <p className="text-sm text-muted-foreground">
-        Add an OpenXBL key to follow your Xbox achievements next to your games.
+        <InterfaceText source={"interface.add_an_openxbl_key_to_follow_you_4e006b68"} />
       </p>
       <XboxAchievementsSync />
     </StepSection>
@@ -494,7 +525,7 @@ export function PsnStep() {
   return (
     <StepSection>
       <p className="text-sm text-muted-foreground">
-        Add your PlayStation NPSSO token to follow your trophies next to your games.
+        <InterfaceText source={"interface.add_your_playstation_npsso_token_88e38938"} />
       </p>
       <PsnAchievementsSync />
     </StepSection>
@@ -508,7 +539,7 @@ export function NexusModsStep({ status }: Readonly<StepProps>) {
     <StepSection>
       <ConfiguredBadge configured={Boolean(status.configured.nexusmods)} />
       <p className="text-sm text-muted-foreground">
-        A personal NexusMods API key lets game pages show popular and trending mods.
+        <InterfaceText source={"interface.a_personal_nexusmods_api_key_let_205f1376"} />
       </p>
       <SecretKeyField
         id="wizard-nexus-key"
@@ -534,7 +565,12 @@ interface PrivacySettings {
 
 export function PrivacyStep() {
   const { data, patch } = useSettingsPatch<PrivacySettings>();
-  if (!data) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!data)
+    return (
+      <p className="text-sm text-muted-foreground">
+        <InterfaceText source={"interface.loading_2e7e4ae3"} />
+      </p>
+    );
   return (
     <StepSection>
       <SettingRow

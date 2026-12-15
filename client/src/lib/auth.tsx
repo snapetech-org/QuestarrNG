@@ -31,16 +31,14 @@ type FetchUserError = Error & { status?: number };
  * login/setup, sent automatically via credentials: "include"). This runs
  * once, synchronously, before anything else in AuthProvider mounts: it
  * migrates a session that logged in before this change (localStorage-token
- * only, no cookie yet) into an in-memory bearer token for the current tab,
- * and scrubs the token out of localStorage immediately so it's no longer
- * sitting in persistent storage. New logins never write here again -- from
- * their perspective, everything after this migration is cookie-only.
+ * only, no cookie yet) into an in-memory bearer token for the current tab.
+ * The persistent token is removed in a layout effect after commit and before
+ * React Query starts its auth requests. New logins never write here again.
  */
-function migrateLegacyLocalStorageToken(): void {
+function migrateLegacyLocalStorageToken(): string | null {
   const legacyToken = localStorage.getItem("token");
   if (legacyToken) {
     setBearerToken(legacyToken);
-    localStorage.removeItem("token");
   } else {
     // Deterministically reset the in-memory bearer token on every mount
     // (rather than only ever setting it), so a stale value from a prior
@@ -48,6 +46,7 @@ function migrateLegacyLocalStorageToken(): void {
     // can never leak into a session that has no legacy token to migrate.
     setBearerToken(null);
   }
+  return legacyToken;
 }
 
 interface AuthProviderProps {
@@ -69,10 +68,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // React.StrictMode's dev-only double-invocation -- can't run the
   // migration twice and clobber a just-migrated bearer token back to null.
   const migrationRanRef = useRef(false);
+  const legacyTokenRef = useRef<string | null>(null);
   if (!migrationRanRef.current) {
     migrationRanRef.current = true;
-    migrateLegacyLocalStorageToken();
+    legacyTokenRef.current = migrateLegacyLocalStorageToken();
   }
+  useEffect(() => {
+    const legacyToken = legacyTokenRef.current;
+    if (legacyToken && localStorage.getItem("token") === legacyToken) {
+      localStorage.removeItem("token");
+    }
+    legacyTokenRef.current = null;
+  }, []);
 
   const {
     isLoading: isCheckingSetup,

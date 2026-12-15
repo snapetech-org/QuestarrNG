@@ -39,14 +39,14 @@ export function IgdbHelpPopover() {
         <Button variant="ghost" size="icon" className="h-6 w-6 rounded-full">
           <HelpCircle className="h-4 w-4 text-muted-foreground" />
           <span className="sr-only">
-            <InterfaceText source={"How to get credentials"} />
+            <InterfaceText source={"interface.how_to_get_credentials_00b8f980"} />
           </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80">
         <div className="space-y-2 text-sm">
           <h4 className="font-bold">
-            <InterfaceText source={"How to get IGDB credentials:"} />
+            <InterfaceText source={"interface.how_to_get_igdb_credentials_b30da690"} />
           </h4>
           <ol className="list-decimal list-inside space-y-1 text-muted-foreground">
             <li>
@@ -56,14 +56,14 @@ export function IgdbHelpPopover() {
                 rel="noreferrer"
                 className="text-primary underline"
               >
-                <InterfaceText source={"Open the Twitch Developer Portal"} />
+                <InterfaceText source={"interface.open_the_twitch_developer_portal_4af70cbf"} />
               </a>
             </li>
             <li>
-              <InterfaceText source={"Register a new application (name it 'Questarr')"} />
+              <InterfaceText source={"interface.register_a_new_application_name_it_b30f72b5"} />
             </li>
             <li>
-              <InterfaceText source={"Set Redirect URI to:"} />
+              <InterfaceText source={"interface.set_redirect_uri_to_795361ea"} />
               <div className="mt-1 flex items-center gap-1.5 rounded border bg-muted/50 p-1 ps-2">
                 <code className="flex-1 text-foreground">{IGDB_REDIRECT_URI}</code>
                 <Button
@@ -73,38 +73,34 @@ export function IgdbHelpPopover() {
                   className="h-6 gap-1 px-2 text-xs"
                   onClick={handleCopy}
                   aria-label="Copy redirect URI"
-                  data-i18n-aria-label={"Copy redirect URI"}
+                  data-i18n-aria-label={"interface.copy_redirect_uri_cb474d36"}
                 >
                   {copied ? (
                     <>
                       <Check className="h-3 w-3 text-emerald-500" />
-                      <InterfaceText source={"Copied"} />
+                      <InterfaceText source={"interface.copied_8dc21305"} />
                     </>
                   ) : (
                     <>
                       <Copy className="h-3 w-3" />
-                      <InterfaceText source={"Copy"} />
+                      <InterfaceText source={"interface.copy_658f3664"} />
                     </>
                   )}
                 </Button>
               </div>
             </li>
             <li>
-              <InterfaceText source={"Select 'Application Integration' as category"} />
+              <InterfaceText source={"interface.select_application_integration_as_4126a229"} />
             </li>
             <li>
-              <InterfaceText source={"Copy the Client ID"} />
+              <InterfaceText source={"interface.copy_the_client_id_eaad3a2f"} />
             </li>
             <li>
-              <InterfaceText source={"Click 'New Secret' to get your Client Secret"} />
+              <InterfaceText source={"interface.click_new_secret_to_get_your_clien_f26c223c"} />
             </li>
           </ol>
           <p className="text-xs text-muted-foreground border-t pt-2 mt-2">
-            <InterfaceText
-              source={
-                "Questarr can't ship a working credential out of the box: Twitch requires every application to register its own Client ID/Secret, and a secret baked into Questarr's open-source code would be public the moment it's committed."
-              }
-            />
+            <InterfaceText source={"interface.questarr_can_t_ship_a_working_cred_df8b7046"} />
           </p>
         </div>
       </PopoverContent>
@@ -192,16 +188,16 @@ export function IgdbTestConnectionButton({
         {state === "testing" ? (
           <span role="status" className="flex items-center gap-2">
             <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
-            <InterfaceText source={"Testing..."} />
+            <InterfaceText source={"interface.testing_e29ac0e7"} />
           </span>
         ) : (
-          <InterfaceText source={"Test connection"} />
+          <InterfaceText source={"interface.test_connection_e0f3b6b7"} />
         )}
       </Button>
       {state === "success" && (
         <p className="flex items-center gap-1.5 text-xs text-emerald-500">
           <CheckCircle2 className="h-3.5 w-3.5" />
-          <InterfaceText source={"Connected successfully."} />
+          <InterfaceText source={"interface.connected_successfully_d0a96091"} />
         </p>
       )}
       {state === "error" && (

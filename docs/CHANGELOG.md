@@ -2,16 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
-
-### Added
-
-- Import owned itch.io games by previewing and selecting the account's owned keys, then tracking safe exact-title IGDB matches through resumable background jobs. The feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1556](https://github.com/Doezer/Questarr/pull/1556); QuestarrNG independently adapted it with encrypted per-user credentials, strict retryable IGDB lookups, persistent progress, and the fork's localized settings UI.
-
 ## [2.3.0] - 2026-12-15
 
 ### Added
 
+- Import owned itch.io games by previewing and selecting the account's owned keys, then tracking safe exact-title IGDB matches through resumable background jobs. The feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1556](https://github.com/Doezer/Questarr/pull/1556); QuestarrNG independently adapted it with encrypted per-user credentials, strict retryable IGDB lookups, persistent progress, and the fork's localized settings UI.
+- Add a chronological game journal timeline for play sessions and notes, and let users retry screenshot loads after a failure. This recovery work builds on the journal feature contributed upstream by [@Doezer](https://github.com/Doezer) in [PR #1080](https://github.com/Doezer/Questarr/pull/1080); QuestarrNG independently adapted it to the fork's journal model.
+
+### Fixed
+
+- Choose a custom tag in Backlog Roulette to draw only from that tag's visible games. This extension was suggested upstream by [@Doezer](https://github.com/Doezer) in [PR #1165](https://github.com/Doezer/Questarr/pull/1165); QuestarrNG independently adapted the roulette flow to its tag filters.
+- Route Nintendo Switch 2 imports to RomM's `switch-2` folder and preserve the game's platform when it is outside the allowed-platform selection. This fix was suggested upstream by [@AdoringStan](https://github.com/AdoringStan) in [issue #1393](https://github.com/Doezer/Questarr/issues/1393) and implemented upstream in [PR #1402](https://github.com/Doezer/Questarr/pull/1402); QuestarrNG independently adapted the behavior.
 - Add a persistent Linux support filter to Library, Wishlist, and Discover. The feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1554](https://github.com/Doezer/Questarr/pull/1554); QuestarrNG independently integrated it with its saved filters and localized interface.
 - Show ProtonDB and Steam Deck compatibility badges, add native-or-Proton filtering, and let each account skip incompatible games during auto-search. These ideas were contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1560](https://github.com/Doezer/Questarr/pull/1560), following [management issue #127](https://github.com/Doezer/Questarr-mgmt/issues/127); QuestarrNG independently adapted the bounded lookups, per-user policy, and localized filter and badge controls.
 - Add GOG public wishlist sync and pasted or CSV wishlist imports, with bounded title matching and a per-user integration endpoint. This feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1559](https://github.com/Doezer/Questarr/pull/1559); QuestarrNG independently adapted it to its import and API-key scope rules.

@@ -66,6 +66,7 @@ import {
   type InsertUser,
   type InsertUserSettings,
   type InsertXrelNotifiedRelease,
+  type InstalledVersionSource,
   type FileIntegrity,
   type InsertFileIntegrity,
   type IntegrationRequest,
@@ -349,7 +350,9 @@ export interface IStorage {
   replaceGameInstalledVersion(
     id: string,
     expected: string | null,
-    installedVersion: string
+    installedVersion: string,
+    source?: Exclude<InstalledVersionSource, "manual">,
+    overManual?: boolean
   ): Promise<boolean>;
   updateGameSearchResultsAvailable(gameId: string, available: boolean): Promise<void>;
   updateGameSearchResultsByCategory(
@@ -604,7 +607,8 @@ export interface IStorage {
   // Durable SeerrNG request ledger, scoped to the authenticated Questarr user.
   getIntegrationRequest(
     userId: string,
-    externalRequestId: string
+    externalRequestId: string,
+    provider?: IntegrationRequestProvider
   ): Promise<IntegrationRequest | undefined>;
   addIntegrationRequest(request: InsertIntegrationRequest): Promise<IntegrationRequest>;
   /** Requests whose edition or add-on selection is not fully acquired yet. */
@@ -989,6 +993,13 @@ export class MemStorage implements IStorage {
   async updateUserSteamId(userId: string, steamId: string): Promise<User | undefined> {
     const user = this.users.get(userId);
     if (!user) return undefined;
+    if (user.steamId64 && user.steamId64 !== steamId) {
+      for (const [key, progress] of this.achievementProgress) {
+        if (progress.userId === userId && progress.provider === "steam") {
+          this.achievementProgress.delete(key);
+        }
+      }
+    }
     const updatedUser = { ...user, steamId64: steamId };
     this.users.set(userId, updatedUser);
     return updatedUser;
@@ -1203,7 +1214,11 @@ export class MemStorage implements IStorage {
     const game = this.games.get(id);
     if (game?.userId !== userId) return Promise.resolve(undefined);
 
-    const updatedGame: Game = { ...game, installedVersion };
+    const updatedGame: Game = {
+      ...game,
+      installedVersion,
+      installedVersionSource: installedVersion === null ? null : "manual",
+    };
     this.games.set(id, updatedGame);
     return Promise.resolve(updatedGame);
   }
@@ -1211,11 +1226,23 @@ export class MemStorage implements IStorage {
   replaceGameInstalledVersion(
     id: string,
     expected: string | null,
-    installedVersion: string
+    installedVersion: string,
+    source?: Exclude<InstalledVersionSource, "manual">,
+    overManual?: boolean
   ): Promise<boolean> {
     const game = this.games.get(id);
-    if (!game || (game.installedVersion ?? null) !== expected) return Promise.resolve(false);
-    this.games.set(id, { ...game, installedVersion });
+    if (
+      !game ||
+      (game.installedVersion ?? null) !== expected ||
+      (!overManual && game.installedVersionSource === "manual")
+    ) {
+      return Promise.resolve(false);
+    }
+    this.games.set(id, {
+      ...game,
+      installedVersion,
+      installedVersionSource: source ?? "release",
+    });
     return Promise.resolve(true);
   }
 
@@ -2577,13 +2604,15 @@ export class MemStorage implements IStorage {
 
   async getIntegrationRequest(
     userId: string,
-    externalRequestId: string
+    externalRequestId: string,
+    provider: IntegrationRequestProvider = "seerrng"
   ): Promise<IntegrationRequest | undefined> {
-    return this.integrationRequests.get(`${userId}\0${externalRequestId}`);
+    return this.integrationRequests.get(`${userId}\0${provider}\0${externalRequestId}`);
   }
 
   async addIntegrationRequest(request: InsertIntegrationRequest): Promise<IntegrationRequest> {
-    const key = `${request.userId}\0${request.externalRequestId}`;
+    const provider = request.provider ?? "seerrng";
+    const key = `${request.userId}\0${provider}\0${request.externalRequestId}`;
     const existing = this.integrationRequests.get(key);
     if (existing) return existing;
     const now = new Date();
@@ -2771,7 +2800,12 @@ export class MemStorage implements IStorage {
 
   async touchApiKey(id: string): Promise<void> {
     const existing = this.apiKeys.get(id);
-    if (existing) this.apiKeys.set(id, { ...existing, lastUsedAt: new Date() });
+    if (
+      existing &&
+      (!existing.lastUsedAt || Date.now() - existing.lastUsedAt.getTime() >= 60_000)
+    ) {
+      this.apiKeys.set(id, { ...existing, lastUsedAt: new Date() });
+    }
   }
 
   async removeApiKey(id: string, userId: string): Promise<boolean> {
@@ -3816,11 +3850,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserSteamId(userId: string, steamId: string): Promise<User | undefined> {
+    const currentUser = await this.getUser(userId);
     const [user] = await db
       .update(users)
       .set({ steamId64: steamId })
       .where(eq(users.id, userId))
       .returning();
+    if (user && currentUser?.steamId64 && currentUser.steamId64 !== steamId) {
+      await this.deleteAchievementProgress(userId, "steam");
+    }
     return user;
   }
 
@@ -3938,6 +3976,7 @@ export class DatabaseStorage implements IStorage {
       seerrDispatching: insertGame.seerrDispatching ?? false,
       seerrRecoveryRequired: insertGame.seerrRecoveryRequired ?? false,
       genres: insertGame.genres ?? null,
+      gameModes: insertGame.gameModes ?? null,
       themes: insertGame.themes ?? null,
       publishers: insertGame.publishers ?? null,
       developers: insertGame.developers ?? null,
@@ -3961,7 +4000,9 @@ export class DatabaseStorage implements IStorage {
     };
 
     const rows = await db.insert(games).values(gameWithId).returning();
-    return firstOrThrow(rows);
+    const game = firstOrThrow(rows);
+    await this.recordStatusEvent(game);
+    return game;
   }
 
   async updateGameStatus(
@@ -4001,7 +4042,10 @@ export class DatabaseStorage implements IStorage {
   ): Promise<Game | undefined> {
     const [updatedGame] = await db
       .update(games)
-      .set({ installedVersion })
+      .set({
+        installedVersion,
+        installedVersionSource: installedVersion === null ? null : "manual",
+      })
       .where(and(eq(games.id, id), eq(games.userId, userId)))
       .returning();
     return updatedGame || undefined;
@@ -4010,14 +4054,27 @@ export class DatabaseStorage implements IStorage {
   async replaceGameInstalledVersion(
     id: string,
     expected: string | null,
-    installedVersion: string
+    installedVersion: string,
+    source: Exclude<InstalledVersionSource, "manual"> = "release",
+    overManual = false
   ): Promise<boolean> {
     const current =
       expected === null ? isNull(games.installedVersion) : eq(games.installedVersion, expected);
     const result = await db
       .update(games)
-      .set({ installedVersion })
-      .where(and(eq(games.id, id), current));
+      .set({ installedVersion, installedVersionSource: source })
+      .where(
+        and(
+          eq(games.id, id),
+          current,
+          overManual
+            ? undefined
+            : or(
+                isNull(games.installedVersionSource),
+                not(eq(games.installedVersionSource, "manual"))
+              )
+        )
+      );
     return affectedRows(result) > 0;
   }
 
@@ -4598,6 +4655,7 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .returning();
+    if (updated) await this.recordDownloadEventFor(updated, "needs_review");
     return updated;
   }
 
@@ -4669,6 +4727,8 @@ export class DatabaseStorage implements IStorage {
     errorMessage?: string | null,
     errorMessageI18n?: string | null
   ): Promise<void> {
+    const [previous] = await db.select().from(gameDownloads).where(eq(gameDownloads.id, id));
+    if (!previous) return;
     const updates: Partial<typeof gameDownloads.$inferInsert> = {
       status: status as (typeof gameDownloads.$inferInsert)["status"],
       completedAt: status === "completed" ? new Date() : null,
@@ -4679,7 +4739,15 @@ export class DatabaseStorage implements IStorage {
     } else if (errorMessageI18n !== undefined) {
       updates.errorMessageI18n = errorMessageI18n;
     }
-    await db.update(gameDownloads).set(updates).where(eq(gameDownloads.id, id));
+    const [updated] = await db
+      .update(gameDownloads)
+      .set(updates)
+      .where(eq(gameDownloads.id, id))
+      .returning();
+    if (updated && previous.status !== status) {
+      const eventType = this.downloadEventTypeForStatus(status);
+      if (eventType) await this.recordDownloadEventFor(updated, eventType);
+    }
   }
 
   async updateGameDownloadHash(
@@ -4775,10 +4843,20 @@ export class DatabaseStorage implements IStorage {
       })
       .onConflictDoNothing()
       .returning();
+    if (gameDownload) {
+      const eventType = this.downloadEventTypeForStatus(gameDownload.status);
+      if (eventType) await this.recordDownloadEventFor(gameDownload, eventType);
+    }
     return gameDownload;
   }
 
   async removeGameDownload(id: string, gameId: string): Promise<boolean> {
+    const [download] = await db
+      .select()
+      .from(gameDownloads)
+      .where(and(eq(gameDownloads.id, id), eq(gameDownloads.gameId, gameId)));
+    if (!download) return false;
+    await this.recordDownloadEventFor(download, "removed");
     const result = await db
       .delete(gameDownloads)
       .where(and(eq(gameDownloads.id, id), eq(gameDownloads.gameId, gameId)))
@@ -5164,6 +5242,18 @@ export class DatabaseStorage implements IStorage {
         );
       return firstOrThrow(existingRows);
     }
+    const game = await this.getGame(entry.gameId);
+    if (game?.userId) {
+      await this.recordDownloadEvent({
+        userId: game.userId,
+        gameId: game.id,
+        gameTitle: game.title,
+        eventType: "blocklisted",
+        releaseTitle: entry.releaseTitle,
+        downloaderName: null,
+        message: null,
+      });
+    }
     return row;
   }
 
@@ -5510,7 +5600,8 @@ export class DatabaseStorage implements IStorage {
 
   async getIntegrationRequest(
     userId: string,
-    externalRequestId: string
+    externalRequestId: string,
+    provider: IntegrationRequestProvider = "seerrng"
   ): Promise<IntegrationRequest | undefined> {
     const [row] = await db
       .select()
@@ -5518,6 +5609,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(integrationRequests.userId, userId),
+          eq(integrationRequests.provider, provider),
           eq(integrationRequests.externalRequestId, externalRequestId)
         )
       )
@@ -5530,11 +5622,19 @@ export class DatabaseStorage implements IStorage {
       .insert(integrationRequests)
       .values({ ...request, id: randomUUID() })
       .onConflictDoNothing({
-        target: [integrationRequests.userId, integrationRequests.externalRequestId],
+        target: [
+          integrationRequests.userId,
+          integrationRequests.provider,
+          integrationRequests.externalRequestId,
+        ],
       })
       .returning();
     if (row) return row;
-    const existing = await this.getIntegrationRequest(request.userId, request.externalRequestId);
+    const existing = await this.getIntegrationRequest(
+      request.userId,
+      request.externalRequestId,
+      request.provider ?? "seerrng"
+    );
     if (!existing) throw new Error("Unable to persist integration request");
     return existing;
   }
@@ -5603,7 +5703,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async touchApiKey(id: string): Promise<void> {
-    await db.update(apiKeys).set({ lastUsedAt: new Date() }).where(eq(apiKeys.id, id));
+    const cutoff = new Date(Date.now() - 60_000);
+    await db
+      .update(apiKeys)
+      .set({ lastUsedAt: new Date() })
+      .where(
+        and(eq(apiKeys.id, id), or(isNull(apiKeys.lastUsedAt), lt(apiKeys.lastUsedAt, cutoff)))
+      );
   }
 
   async removeApiKey(id: string, userId: string): Promise<boolean> {
@@ -5805,52 +5911,52 @@ export class DatabaseStorage implements IStorage {
     statusUpdate: UpdateGameStatus,
     options?: { preserveCurated?: boolean; syncSource?: string; allowWanted?: boolean }
   ): Promise<Game | undefined> {
-    const existingGame = await this.getGame(id);
-    const leavingWanted = existingGame?.status === "wanted" && statusUpdate.status !== "wanted";
+    return this.runPerGame(id, async () => {
+      const existingGame = await this.getGame(id);
+      const leavingWanted = existingGame?.status === "wanted" && statusUpdate.status !== "wanted";
 
-    // Every applicable guard is checked in the UPDATE itself, so a status the user picks while a
-    // pipeline or a sync runs is never overwritten.
-    const guards: SQL[] = [eq(games.id, id)];
-    if (options?.syncSource) {
-      guards.push(
-        not(
-          inArray(games.status, options.allowWanted ? ["downloading"] : ["downloading", "wanted"])
-        )
-      );
-    }
-    if (options?.preserveCurated) {
-      guards.push(not(inArray(games.status, [...USER_CURATED_GAME_STATUSES])));
-    } else if (options?.syncSource) {
-      // A curated status only yields to a sync when an earlier sync wrote it.
-      guards.push(
-        or(
-          not(inArray(games.status, [...USER_CURATED_GAME_STATUSES])),
-          isNotNull(games.statusSyncSource)
-        )!
-      );
-    }
+      const guards: SQL[] = [eq(games.id, id)];
+      if (options?.syncSource) {
+        guards.push(
+          not(
+            inArray(games.status, options.allowWanted ? ["downloading"] : ["downloading", "wanted"])
+          )
+        );
+      }
+      if (options?.preserveCurated) {
+        guards.push(not(inArray(games.status, [...USER_CURATED_GAME_STATUSES])));
+      } else if (options?.syncSource) {
+        // A curated status only yields to a sync when an earlier sync wrote it.
+        guards.push(
+          or(
+            not(inArray(games.status, [...USER_CURATED_GAME_STATUSES])),
+            isNotNull(games.statusSyncSource)
+          )!
+        );
+      }
 
-    const [updatedGame] = await db
-      .update(games)
-      .set({
-        status: statusUpdate.status,
-        statusSyncSource: options?.syncSource ?? null,
-        completedAt: statusUpdate.status === "completed" ? new Date() : null,
-        ...(leavingWanted
-          ? {
-              searchResultsAvailable: false,
-              updateSearchResultsAvailable: false,
-              packsSearchResultsAvailable: false,
-            }
-          : {}),
-      })
-      .where(and(...guards))
-      .returning();
+      const [updatedGame] = await db
+        .update(games)
+        .set({
+          status: statusUpdate.status,
+          statusSyncSource: options?.syncSource ?? null,
+          completedAt: statusUpdate.status === "completed" ? new Date() : null,
+          ...(leavingWanted
+            ? {
+                searchResultsAvailable: false,
+                updateSearchResultsAvailable: false,
+                packsSearchResultsAvailable: false,
+              }
+            : {}),
+        })
+        .where(and(...guards))
+        .returning();
 
-    if (updatedGame && existingGame?.status !== updatedGame.status) {
-      await this.recordStatusEvent(updatedGame);
-    }
-    return updatedGame || undefined;
+      if (updatedGame && existingGame?.status !== updatedGame.status) {
+        await this.writeStatusEvent(updatedGame);
+      }
+      return updatedGame || undefined;
+    });
   }
 
   async updateGameFinishBy(
@@ -6318,6 +6424,38 @@ export class DatabaseStorage implements IStorage {
 
   /** Event logging must never break the operation that triggered it. */
   private lastDownloadEventMs = 0;
+
+  private downloadEventTypeForStatus(status: string): DownloadEventType | undefined {
+    if (status === "completed") return "completed";
+    if (status === "failed") return "failed";
+    if (
+      ["manual_review_required", GAME_LINK_REQUIRED_STATUS, QUARANTINED_STATUS].includes(status)
+    ) {
+      return "needs_review";
+    }
+    if (["downloading", "paused"].includes(status)) return "grabbed";
+    return undefined;
+  }
+
+  private async recordDownloadEventFor(
+    download: GameDownload,
+    eventType: DownloadEventType,
+    message: string | null = null
+  ): Promise<void> {
+    const game = download.gameId ? await this.getGame(download.gameId) : undefined;
+    const userId = download.ownerUserId ?? game?.userId;
+    if (!userId) return;
+    const downloader = await this.getDownloader(download.downloaderId);
+    await this.recordDownloadEvent({
+      userId,
+      gameId: download.gameId ?? null,
+      gameTitle: game?.title ?? download.downloadTitle,
+      eventType,
+      releaseTitle: download.downloadTitle,
+      downloaderName: downloader?.name ?? null,
+      message,
+    });
+  }
 
   async recordDownloadEvent(event: InsertDownloadEvent): Promise<void> {
     try {

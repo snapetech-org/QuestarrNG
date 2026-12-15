@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useRef } from "react";
 import { formatMinutes } from "@/lib/play-time";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -115,17 +116,23 @@ export function PlayTimeHeatmap({ heatmap }: Readonly<{ heatmap: PlayHeatmap }>)
   return (
     <Card data-testid="play-heatmap">
       <CardHeader>
-        <CardTitle className="text-lg font-medium">Activity</CardTitle>
+        <CardTitle className="text-lg font-medium">
+          <InterfaceText source={"interface.activity_9e75940c"} />
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {hasPlay ? null : (
           <p className="text-sm text-muted-foreground">
-            No timed play in this range. Sessions estimated from Steam or imported play time are not
-            placed on the calendar.
+            <InterfaceText source={"interface.no_timed_play_in_this_range_sess_44971a4a"} />
           </p>
         )}
         <div ref={scroller} className="max-w-full overflow-x-auto pb-2">
-          <div className="flex gap-[3px]" role="group" aria-label="Play time per day">
+          <div
+            className="flex gap-[3px]"
+            role="group"
+            aria-label="Play time per day"
+            data-i18n-aria-label={"interface.play_time_per_day_668929cd"}
+          >
             <div className="flex shrink-0 flex-col gap-[3px] pt-4 pe-1 text-[10px] text-muted-foreground">
               {WEEKDAYS.map((d, i) => (
                 <span key={d} className="flex h-3 items-center">
@@ -148,7 +155,9 @@ export function PlayTimeHeatmap({ heatmap }: Readonly<{ heatmap: PlayHeatmap }>)
                       role="img"
                       className={`h-3 w-3 rounded-[2px] ${LEVEL_CLASS[lvl]}`}
                       title={`${dayLabel(cell.start)}: ${cell.minutes > 0 ? formatMinutes(cell.minutes) : "no play"}`}
+                      data-i18n-title={`${dayLabel(cell.start)}: ${cell.minutes > 0 ? formatMinutes(cell.minutes) : "no play"}`}
                       aria-label={`${dayLabel(cell.start)}: ${cell.minutes > 0 ? formatMinutes(cell.minutes) : "no play"}`}
+                      data-i18n-aria-label={`${dayLabel(cell.start)}: ${cell.minutes > 0 ? formatMinutes(cell.minutes) : "no play"}`}
                     />
                   );
                 })}
@@ -157,15 +166,26 @@ export function PlayTimeHeatmap({ heatmap }: Readonly<{ heatmap: PlayHeatmap }>)
           </div>
         </div>
         <div className="flex items-center gap-1 text-xs text-muted-foreground" aria-hidden="true">
-          Less
+          <InterfaceText source={"interface.less_a197a3d8"} />
           {LEVEL_CLASS.map((c) => (
             <span key={c} className={`h-3 w-3 rounded-[2px] ${c}`} />
           ))}
-          More
+
+          <InterfaceText source={"navigation.more"} />
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
-          <MiniBars title="By weekday" labels={WEEKDAYS} values={heatmap.perWeekday} />
-          <MiniBars title="By time of day" labels={hours.labels} values={hours.values} />
+          <MiniBars
+            title="By weekday"
+            data-i18n-title={"interface.by_weekday_5895017a"}
+            labels={WEEKDAYS}
+            values={heatmap.perWeekday}
+          />
+          <MiniBars
+            title="By time of day"
+            data-i18n-title={"interface.by_time_of_day_0607bbfc"}
+            labels={hours.labels}
+            values={hours.values}
+          />
         </div>
       </CardContent>
     </Card>
@@ -178,17 +198,22 @@ export function PlaySessionLengths({ stats }: Readonly<{ stats: PlaySessionDurat
   return (
     <Card data-testid="play-session-lengths">
       <CardHeader>
-        <CardTitle className="text-lg font-medium">Session length</CardTitle>
+        <CardTitle className="text-lg font-medium">
+          <InterfaceText source={"interface.session_length_6ed50405"} />
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {stats.sampleSize === 0 ? (
-          <p className="text-sm text-muted-foreground">No timed sessions in this range.</p>
+          <p className="text-sm text-muted-foreground">
+            <InterfaceText source={"interface.no_timed_sessions_in_this_range_bd690ad8"} />
+          </p>
         ) : (
           <>
             <p className="text-sm">
-              Average{" "}
+              <InterfaceText source={"interface.average_48078dc8"} />{" "}
               <strong className="tabular-nums">{formatMinutes(stats.averageMinutes)}</strong>
-              {" · "}Median{" "}
+              {" · "}
+              <InterfaceText source={"interface.median_e8dc40b7"} />{" "}
               <strong className="tabular-nums">{formatMinutes(stats.medianMinutes)}</strong>
               <span className="text-muted-foreground"> over {stats.sampleSize} sessions</span>
             </p>
@@ -207,8 +232,7 @@ export function PlaySessionLengths({ stats }: Readonly<{ stats: PlaySessionDurat
               ))}
             </ul>
             <p className="text-xs text-muted-foreground">
-              Estimated Steam and imported sessions are left out: they do not say how long one
-              sitting lasted.
+              <InterfaceText source={"interface.estimated_steam_and_imported_ses_7e8f9d4c"} />
             </p>
           </>
         )}

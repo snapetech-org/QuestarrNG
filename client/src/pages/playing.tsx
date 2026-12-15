@@ -135,7 +135,7 @@ export default function PlayingPage() {
       <EmptyState
         icon={Gamepad2}
         title="Failed to load games"
-        data-i18n-title={"Failed to load games"}
+        data-i18n-title={"interface.failed_to_load_games_63f624fc"}
         description="Refresh the page or try again later."
       />
     );
@@ -144,7 +144,7 @@ export default function PlayingPage() {
       <EmptyState
         icon={Gamepad2}
         title="Nothing in progress"
-        data-i18n-title={"Nothing in progress"}
+        data-i18n-title={"interface.nothing_in_progress_f738bacc"}
         description="Mark a game as Playing from your Library to track it here — journal entries, screenshots, and milestones live on its details page."
         actionLabel="Go to Library"
         actionLink="/"
@@ -155,6 +155,7 @@ export default function PlayingPage() {
       <EmptyState
         icon={Gamepad2}
         title={emptyStateContent.title}
+        data-i18n-title={emptyStateContent.title}
         description={emptyStateContent.description}
         {...(searchQuery ? { descriptionValues: { query: searchQuery } } : {})}
       />

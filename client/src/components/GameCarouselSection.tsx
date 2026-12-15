@@ -183,6 +183,7 @@ const GameCarouselSection = ({
                 disabled={isFetching}
                 className="h-8 w-8"
                 aria-label={t("interface.refresh_games_8afd0f9f")}
+                data-i18n-aria-label={t("interface.refresh_games_8afd0f9f")}
                 lang={languageFor("interface.refresh_games_8afd0f9f")}
                 dir={directionFor("interface.refresh_games_8afd0f9f")}
               >
@@ -202,6 +203,9 @@ const GameCarouselSection = ({
                 className="inline-block"
                 role={canScrollPrev ? undefined : "group"}
                 aria-label={canScrollPrev ? undefined : t("interface.first_page_reached_e70e1122")}
+                data-i18n-aria-label={
+                  canScrollPrev ? undefined : t("interface.first_page_reached_e70e1122")
+                }
                 lang={languageFor(previousLabel)}
                 dir={directionFor(previousLabel)}
                 tabIndex={canScrollPrev ? undefined : 0}
@@ -213,6 +217,7 @@ const GameCarouselSection = ({
                   onClick={scrollPrev}
                   disabled={!canScrollPrev}
                   aria-label={t(previousLabel)}
+                  data-i18n-aria-label={t(previousLabel)}
                   lang={languageFor(previousLabel)}
                   dir={directionFor(previousLabel)}
                   data-testid={`carousel-prev-${title.toLowerCase().replace(/\s+/g, "-")}`}
@@ -233,6 +238,9 @@ const GameCarouselSection = ({
                 className="inline-block"
                 role={canScrollNext ? undefined : "group"}
                 aria-label={canScrollNext ? undefined : t("interface.last_page_reached_0918b29a")}
+                data-i18n-aria-label={
+                  canScrollNext ? undefined : t("interface.last_page_reached_0918b29a")
+                }
                 lang={languageFor(nextLabel)}
                 dir={directionFor(nextLabel)}
                 tabIndex={canScrollNext ? undefined : 0}
@@ -244,6 +252,7 @@ const GameCarouselSection = ({
                   onClick={scrollNext}
                   disabled={!canScrollNext}
                   aria-label={t(nextLabel)}
+                  data-i18n-aria-label={t(nextLabel)}
                   lang={languageFor(nextLabel)}
                   dir={directionFor(nextLabel)}
                   data-testid={`carousel-next-${title.toLowerCase().replace(/\s+/g, "-")}`}

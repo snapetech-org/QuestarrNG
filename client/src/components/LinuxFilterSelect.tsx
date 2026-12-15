@@ -33,7 +33,11 @@ export default function LinuxFilterSelect({
       <SelectTrigger
         id={id}
         className={className}
-        aria-label={translateInterfaceLabel("Linux support filter", language)}
+        aria-label={translateInterfaceLabel("interface.linux_support_filter_00d24660", language)}
+        data-i18n-aria-label={translateInterfaceLabel(
+          "interface.linux_support_filter_00d24660",
+          language
+        )}
       >
         <SelectValue />
       </SelectTrigger>

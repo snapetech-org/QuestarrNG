@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { formatBytes } from "@/lib/utils";
@@ -74,6 +75,7 @@ export default function ImportProgressPanel({
             value={percent}
             className="h-2"
             aria-label={`${PHASE_LABELS[operation.phase]} ${percent}%`}
+            data-i18n-aria-label={`${PHASE_LABELS[operation.phase]} ${percent}%`}
           />
           <p className="text-xs tabular-nums text-muted-foreground">
             {formatBytes(operation.bytesProcessed)} of {formatBytes(operation.bytesTotal)} (
@@ -83,8 +85,7 @@ export default function ImportProgressPanel({
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
-          Large files on slow storage can take several minutes. You can close this window; progress
-          is restored when you reopen it.
+          <InterfaceText source={"interface.large_files_on_slow_storage_can__6a0596f0"} />
         </p>
       )}
     </div>

@@ -120,14 +120,14 @@ export default function DownloadDetailsModal({
         >
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent me-2" />
           <span>
-            <InterfaceText source={"Loading download details..."} />
+            <InterfaceText source={"interface.loading_download_details_f38bc6b7"} />
           </span>
         </div>
       )}
 
       {error && (
         <div className="text-destructive py-4" data-testid="download-details-error">
-          <InterfaceText source={"Failed to load download details:"} />{" "}
+          <InterfaceText source={"interface.failed_to_load_download_details_eedc9c73"} />{" "}
           <ApiErrorDescription error={error} fallbackSource="Unknown error" />
         </div>
       )}
@@ -147,16 +147,16 @@ export default function DownloadDetailsModal({
                 <TabsList className="grid w-full grid-cols-3 flex-shrink-0">
                   <TabsTrigger value="info" data-testid="tab-info">
                     <Activity className="w-4 h-4 me-2" />
-                    <InterfaceText source={"Info"} />
+                    <InterfaceText source={"interface.info_8fe1e625"} />
                   </TabsTrigger>
                   <TabsTrigger value="files" data-testid="tab-files">
                     <File className="w-4 h-4 me-2" />
-                    <InterfaceText source={"Files ("} />
+                    <InterfaceText source={"interface.files_27f593c8"} />
                     {filesCountLabel})
                   </TabsTrigger>
                   <TabsTrigger value="trackers" data-testid="tab-trackers">
                     <Server className="w-4 h-4 me-2" />
-                    <InterfaceText source={"Trackers ("} />
+                    <InterfaceText source={"interface.trackers_f2ac92b0"} />
                     {details.trackers.length})
                   </TabsTrigger>
                 </TabsList>
@@ -175,7 +175,7 @@ export default function DownloadDetailsModal({
                             <Hash className="w-5 h-5 text-muted-foreground mt-0.5" />
                             <div>
                               <p className="text-sm font-medium text-muted-foreground">
-                                <InterfaceText source={"Hash"} />
+                                <InterfaceText source={"interface.hash_4ef356f1"} />
                               </p>
                               <p className="text-sm font-mono break-all" data-testid="detail-hash">
                                 {details.hash}
@@ -189,7 +189,7 @@ export default function DownloadDetailsModal({
                             <Folder className="w-5 h-5 text-muted-foreground mt-0.5" />
                             <div>
                               <p className="text-sm font-medium text-muted-foreground">
-                                <InterfaceText source={"Download Location"} />
+                                <InterfaceText source={"interface.download_location_48fe18fc"} />
                               </p>
                               <p className="text-sm break-all" data-testid="detail-download-dir">
                                 {details.downloadDir}
@@ -203,7 +203,7 @@ export default function DownloadDetailsModal({
                             <HardDrive className="w-5 h-5 text-muted-foreground mt-0.5" />
                             <div>
                               <p className="text-sm font-medium text-muted-foreground">
-                                <InterfaceText source={"Size"} />
+                                <InterfaceText source={"interface.size_a6478e7c"} />
                               </p>
                               <p className="text-sm" data-testid="detail-size">
                                 {formatBytes(details.downloaded || 0)} / {formatBytes(details.size)}
@@ -217,7 +217,7 @@ export default function DownloadDetailsModal({
                             <Calendar className="w-5 h-5 text-muted-foreground mt-0.5" />
                             <div>
                               <p className="text-sm font-medium text-muted-foreground">
-                                <InterfaceText source={"Added"} />
+                                <InterfaceText source={"interface.added_b35c3185"} />
                               </p>
                               <p className="text-sm" data-testid="detail-added-date">
                                 {formatDate(details.addedDate)}
@@ -231,7 +231,7 @@ export default function DownloadDetailsModal({
                             <Clock className="w-5 h-5 text-muted-foreground mt-0.5" />
                             <div>
                               <p className="text-sm font-medium text-muted-foreground">
-                                <InterfaceText source={"Completed"} />
+                                <InterfaceText source={"interface.completed_ec88aab2"} />
                               </p>
                               <p className="text-sm" data-testid="detail-completed-date">
                                 {formatDate(details.completedDate)}
@@ -245,7 +245,7 @@ export default function DownloadDetailsModal({
                             <Users className="w-5 h-5 text-muted-foreground mt-0.5" />
                             <div>
                               <p className="text-sm font-medium text-muted-foreground">
-                                <InterfaceText source={"Connected Peers"} />
+                                <InterfaceText source={"interface.connected_peers_60017005"} />
                               </p>
                               <p className="text-sm" data-testid="detail-peers">
                                 {details.connectedPeers}
@@ -260,7 +260,7 @@ export default function DownloadDetailsModal({
                       <div>
                         <div className="flex justify-between text-sm mb-2">
                           <span>
-                            <InterfaceText source={"Progress"} />
+                            <InterfaceText source={"interface.progress_1a36a166"} />
                           </span>
                           <span data-testid="detail-progress">
                             {formatRegionalPercent(
@@ -280,7 +280,7 @@ export default function DownloadDetailsModal({
                             {details.creator && (
                               <div>
                                 <p className="text-sm font-medium text-muted-foreground">
-                                  <InterfaceText source={"Created By"} />
+                                  <InterfaceText source={"interface.created_by_09d3eb60"} />
                                 </p>
                                 <p className="text-sm" data-testid="detail-creator">
                                   {details.creator}
@@ -290,7 +290,7 @@ export default function DownloadDetailsModal({
                             {details.comment && (
                               <div>
                                 <p className="text-sm font-medium text-muted-foreground">
-                                  <InterfaceText source={"Comment"} />
+                                  <InterfaceText source={"interface.comment_984f9ffe"} />
                                 </p>
                                 <p className="text-sm" data-testid="detail-comment">
                                   {details.comment}
@@ -325,7 +325,9 @@ export default function DownloadDetailsModal({
                         className="text-center text-muted-foreground py-8"
                         data-testid="no-files"
                       >
-                        <InterfaceText source={"No files reported yet for this download"} />
+                        <InterfaceText
+                          source={"interface.no_files_reported_yet_for_this_dow_2cdfa355"}
+                        />
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -364,7 +366,7 @@ export default function DownloadDetailsModal({
                             </div>
                             {!file.wanted && (
                               <Badge variant="outline" className="text-xs">
-                                <InterfaceText source={"Skipped"} />
+                                <InterfaceText source={"interface.skipped_32d7a557"} />
                               </Badge>
                             )}
                           </div>
@@ -386,7 +388,9 @@ export default function DownloadDetailsModal({
                         className="text-center text-muted-foreground py-8"
                         data-testid="no-trackers"
                       >
-                        <InterfaceText source={"No tracker information available"} />
+                        <InterfaceText
+                          source={"interface.no_tracker_information_available_cdf2c037"}
+                        />
                       </div>
                     ) : (
                       <div className="space-y-3">
@@ -411,35 +415,37 @@ export default function DownloadDetailsModal({
 
                             <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                               <span>
-                                <InterfaceText source={"Tier:"} /> {tracker.tier}
+                                <InterfaceText source={"interface.tier_140efbe9"} /> {tracker.tier}
                               </span>
                               {tracker.seeders !== undefined && (
                                 <span>
-                                  <InterfaceText source={"• Seeds:"} /> {tracker.seeders}
+                                  <InterfaceText source={"interface.seeds_30df856b"} />{" "}
+                                  {tracker.seeders}
                                 </span>
                               )}
                               {tracker.leechers !== undefined && (
                                 <span>
-                                  <InterfaceText source={"• Leechers:"} /> {tracker.leechers}
+                                  <InterfaceText source={"interface.leechers_0524269a"} />{" "}
+                                  {tracker.leechers}
                                 </span>
                               )}
                             </div>
 
                             {tracker.lastAnnounce && (
                               <div className="text-xs text-muted-foreground">
-                                <InterfaceText source={"Last announce:"} />{" "}
+                                <InterfaceText source={"interface.last_announce_b2d5447a"} />{" "}
                                 {formatDate(tracker.lastAnnounce)}
                               </div>
                             )}
                             {tracker.nextAnnounce && (
                               <div className="text-xs text-muted-foreground">
-                                <InterfaceText source={"Next announce:"} />{" "}
+                                <InterfaceText source={"interface.next_announce_ea1453c3"} />{" "}
                                 {formatDate(tracker.nextAnnounce)}
                               </div>
                             )}
                             {tracker.error && (
                               <div className="text-xs text-destructive">
-                                <InterfaceText source={"Error:"} />{" "}
+                                <InterfaceText source={"interface.error_32edd391"} />{" "}
                                 <ServiceMessageText
                                   message={tracker.error}
                                   metadata={tracker.errorI18n}
@@ -472,7 +478,7 @@ export default function DownloadDetailsModal({
               {downloadName}
             </DrawerTitle>
             <DrawerDescription className="sr-only">
-              <InterfaceText source={"Download details including files, trackers, and metadata"} />
+              <InterfaceText source={"interface.download_details_including_files_t_e77b19ac"} />
             </DrawerDescription>
           </DrawerHeader>
           {innerContent}
@@ -492,7 +498,7 @@ export default function DownloadDetailsModal({
             {downloadName}
           </DialogTitle>
           <DialogDescription>
-            <InterfaceText source={"Download details including files, trackers, and metadata"} />
+            <InterfaceText source={"interface.download_details_including_files_t_e77b19ac"} />
           </DialogDescription>
         </DialogHeader>
         {innerContent}

@@ -276,7 +276,10 @@ export default function SearchPage() {
               ),
           });
         } else {
-          toast({ title: "No results found", description: "Try a different search query" });
+          toast({
+            title: "No results found",
+            description: "Try a different search query",
+          });
         }
         const errors = data.pages.at(0)?.errors;
         if (errors && errors.length > 0) {
@@ -422,10 +425,10 @@ export default function SearchPage() {
     <div className="h-full overflow-auto p-6">
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight">
-          <InterfaceText source={"Search"} />
+          <InterfaceText source={"navigation.search"} />
         </h1>
         <p className="text-muted-foreground text-sm mt-0.5">
-          <InterfaceText source={"Search for games across configured indexers"} />
+          <InterfaceText source={"interface.search_for_games_across_configured_47f97c02"} />
         </p>
       </div>
 
@@ -438,7 +441,7 @@ export default function SearchPage() {
         <div className="flex-1">
           <Input
             placeholder="Enter game title..."
-            data-i18n-placeholder={"Enter game title..."}
+            data-i18n-placeholder={"interface.enter_game_title_cba9342b"}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             data-testid="input-search-query"
@@ -448,12 +451,12 @@ export default function SearchPage() {
           {isSearching ? (
             <>
               <Search className="h-4 w-4 me-2 animate-spin" />
-              <InterfaceText source={"Searching..."} />
+              <InterfaceText source={"interface.searching_a889b573"} />
             </>
           ) : (
             <>
               <Search className="h-4 w-4 me-2" />
-              <InterfaceText source={"Search"} />
+              <InterfaceText source={"navigation.search"} />
             </>
           )}
         </Button>
@@ -462,7 +465,7 @@ export default function SearchPage() {
           variant="outline"
           onClick={() => setShowFilters((v) => !v)}
           aria-label="Toggle filters"
-          data-i18n-aria-label={"Toggle filters"}
+          data-i18n-aria-label={"interface.toggle_filters_f4e496fe"}
           aria-expanded={showFilters}
           data-testid="button-toggle-filters"
         >
@@ -492,11 +495,11 @@ export default function SearchPage() {
       {showFilters && (
         <div className="flex flex-wrap items-center gap-3 mb-6 p-3 rounded-md border bg-muted/30">
           <span className="text-sm font-medium text-muted-foreground whitespace-nowrap">
-            <InterfaceText source={"Release date:"} />
+            <InterfaceText source={"interface.release_date_fe8488ec"} />
           </span>
           <div className="flex items-center gap-2">
             <label htmlFor="date-from" className="text-sm text-muted-foreground">
-              <InterfaceText source={"From"} />
+              <InterfaceText source={"interface.from_18743595"} />
             </label>
             <Input
               id="date-from"
@@ -509,7 +512,7 @@ export default function SearchPage() {
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor="date-to" className="text-sm text-muted-foreground">
-              <InterfaceText source={"To"} />
+              <InterfaceText source={"interface.to_41f59644"} />
             </label>
             <Input
               id="date-to"
@@ -531,7 +534,7 @@ export default function SearchPage() {
               }}
               data-testid="button-clear-dates"
             >
-              <InterfaceText source={"Clear"} />
+              <InterfaceText source={"interface.clear_04a57fc2"} />
             </Button>
           )}
         </div>
@@ -542,14 +545,12 @@ export default function SearchPage() {
         <Card className="mb-6" data-testid="card-search-error">
           <CardHeader>
             <CardTitle className="text-destructive" data-testid="text-search-error-title">
-              <InterfaceText source={"Search Error"} />
+              <InterfaceText source={"interface.search_error_070efeb3"} />
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p data-testid="text-search-error-message">
-              <InterfaceText
-                source={"Failed to search indexers. Please check your configuration."}
-              />
+              <InterfaceText source={"interface.failed_to_search_indexers_please_c_6f3faf70"} />
             </p>
           </CardContent>
         </Card>
@@ -564,13 +565,15 @@ export default function SearchPage() {
               })}
               {!!(dateFrom || dateTo) && filteredAndSortedItems.length !== allItems.length && (
                 <span className="text-muted-foreground font-normal text-sm ms-2">
-                  ({filteredAndSortedItems.length} <InterfaceText source={"shown with filter)"} />
+                  ({filteredAndSortedItems.length}{" "}
+                  <InterfaceText source={"interface.shown_with_filter_ef00e2d7"} />
                 </span>
               )}
             </h2>
             {!!indexerErrors && indexerErrors.length > 0 && (
               <Badge variant="destructive" data-testid="badge-indexer-errors">
-                {indexerErrors.length} <InterfaceText source={"indexer error(s)"} />
+                {indexerErrors.length}{" "}
+                <InterfaceText source={"interface.indexer_error_s_d4280d7e"} />
               </Badge>
             )}
           </div>
@@ -582,7 +585,7 @@ export default function SearchPage() {
                   className="text-sm text-destructive"
                   data-testid="text-indexer-errors-title"
                 >
-                  <InterfaceText source={"Indexer Errors"} />
+                  <InterfaceText source={"interface.indexer_errors_2a202d97"} />
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -613,7 +616,7 @@ export default function SearchPage() {
               data-testid="banner-library-matches"
             >
               <span className="text-xs font-medium text-muted-foreground">
-                <InterfaceText source={"In your library:"} />
+                <InterfaceText source={"interface.in_your_library_bdf34248"} />
               </span>
               {libraryGames.map((game) => (
                 <div
@@ -634,6 +637,12 @@ export default function SearchPage() {
                         title: String(game.title ?? ""),
                       }
                     )}
+                    data-i18n-aria-label={formatInterfaceMessage(
+                      "interface.remove_title_from_library_1a8c679c",
+                      {
+                        title: String(game.title ?? ""),
+                      }
+                    )}
                     data-testid={`button-remove-game-${game.id}`}
                   >
                     <Trash2 className="h-3 w-3" />
@@ -646,10 +655,10 @@ export default function SearchPage() {
           <div className="border rounded-md divide-y overflow-hidden">
             <div className="bg-muted/50 p-2 text-xs font-medium flex justify-between items-center px-4">
               <div>
-                <InterfaceText source={"Release Name"} />
+                <InterfaceText source={"interface.release_name_68ad8e41"} />
               </div>
               <div className="w-[40px] text-end">
-                <InterfaceText source={"Action"} />
+                <InterfaceText source={"interface.action_0a77a91f"} />
               </div>
             </div>
             {filteredAndSortedItems.length > 0 ? (
@@ -665,7 +674,11 @@ export default function SearchPage() {
                     >
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <div className="font-medium truncate flex-1" title={download.title}>
+                          <div
+                            className="font-medium truncate flex-1"
+                            title={download.title}
+                            data-i18n-title={download.title}
+                          >
                             {download.title}
                           </div>
                           <div className="text-[10px] text-muted-foreground/70 bg-muted px-1.5 py-0.5 rounded uppercase font-bold">
@@ -677,12 +690,12 @@ export default function SearchPage() {
                             {isUsenet ? (
                               <>
                                 <Newspaper className="h-3 w-3 me-1" />
-                                <InterfaceText source={"USENET"} />
+                                <InterfaceText source={"interface.usenet_301f2fbf"} />
                               </>
                             ) : (
                               <>
                                 <Download className="h-3 w-3 me-1" />
-                                <InterfaceText source={"TORRENT"} />
+                                <InterfaceText source={"interface.torrent_c9da8ee5"} />
                               </>
                             )}
                           </Badge>
@@ -696,7 +709,7 @@ export default function SearchPage() {
                                     data-testid={`badge-ai-legitimacy-warning-${index}`}
                                   >
                                     <AlertTriangle className="h-3 w-3" />
-                                    <InterfaceText source={"Check size"} />
+                                    <InterfaceText source={"interface.check_size_071e13dc"} />
                                   </Badge>
                                 </TooltipTrigger>
                                 <TooltipContent>
@@ -725,7 +738,7 @@ export default function SearchPage() {
                                 <>
                                   <span className="text-primary font-medium">{download.grabs}</span>
                                   <span>
-                                    <InterfaceText source={"grabs"} />
+                                    <InterfaceText source={"interface.grabs_b24adba4"} />
                                   </span>
                                   {download.age !== undefined && <span>•</span>}
                                 </>
@@ -750,14 +763,18 @@ export default function SearchPage() {
                                 {download.leechers ?? 0}
                               </span>
                               <span>
-                                <InterfaceText source={"peers"} />
+                                <InterfaceText source={"interface.peers_0326f84e"} />
                               </span>
                             </div>
                           )}
                           {!!download.description && (
                             <>
                               <span>•</span>
-                              <span className="truncate max-w-[300px]" title={download.description}>
+                              <span
+                                className="truncate max-w-[300px]"
+                                title={download.description}
+                                data-i18n-title={download.description}
+                              >
                                 {download.description}
                               </span>
                             </>
@@ -779,6 +796,12 @@ export default function SearchPage() {
                                 className="h-8 w-8"
                                 data-testid={`button-download-${index}`}
                                 aria-label={formatInterfaceMessage(
+                                  "interface.start_download_for_title_8ab69bd2",
+                                  {
+                                    title: String(download.title ?? ""),
+                                  }
+                                )}
+                                data-i18n-aria-label={formatInterfaceMessage(
                                   "interface.start_download_for_title_8ab69bd2",
                                   {
                                     title: String(download.title ?? ""),
@@ -807,7 +830,7 @@ export default function SearchPage() {
             ) : (
               <div className="p-8 text-center text-muted-foreground" data-testid="card-no-results">
                 <p className="font-medium text-foreground">
-                  <InterfaceText source={"No Results Found"} />
+                  <InterfaceText source={"interface.no_results_found_c67faff8"} />
                 </p>
                 <p className="text-sm mt-1">
                   {dateFrom || dateTo ? (
@@ -849,12 +872,10 @@ export default function SearchPage() {
         <Card data-testid="card-start-searching">
           <CardHeader>
             <CardTitle data-testid="text-start-searching-title">
-              <InterfaceText source={"Start Searching"} />
+              <InterfaceText source={"interface.start_searching_a1718a9f"} />
             </CardTitle>
             <CardDescription data-testid="text-start-searching-description">
-              <InterfaceText
-                source={"Enter a game title above to search across your configured indexers."}
-              />
+              <InterfaceText source={"interface.enter_a_game_title_above_to_search_708dc202"} />
             </CardDescription>
           </CardHeader>
         </Card>
@@ -865,10 +886,10 @@ export default function SearchPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              <InterfaceText source={"Start Download"} />
+              <InterfaceText source={"interface.start_download_6361b161"} />
             </DialogTitle>
             <DialogDescription>
-              <InterfaceText source={"Configure download settings for:"} />{" "}
+              <InterfaceText source={"interface.configure_download_settings_for_f79bfa8d"} />{" "}
               {selectedDownload?.title}
             </DialogDescription>
           </DialogHeader>
@@ -880,14 +901,14 @@ export default function SearchPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <InterfaceText source={"Downloader"} />
+                      <InterfaceText source={"interface.downloader_2ca21a32"} />
                     </FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger data-testid="select-downloader">
                           <SelectValue
                             placeholder="Select downloader"
-                            data-i18n-placeholder={"Select downloader"}
+                            data-i18n-placeholder={"interface.select_downloader_c88f5680"}
                           />
                         </SelectTrigger>
                       </FormControl>
@@ -913,14 +934,14 @@ export default function SearchPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <InterfaceText source={"Category (Optional)"} />
+                      <InterfaceText source={"interface.category_optional_62084aac"} />
                     </FormLabel>
                     <FormControl>
                       <Input
                         placeholder="games"
                         {...field}
                         data-testid="input-download-category"
-                        data-i18n-placeholder={"games"}
+                        data-i18n-placeholder={"interface.games_ce3e2b9c"}
                       />
                     </FormControl>
                     <FormMessage />
@@ -933,12 +954,12 @@ export default function SearchPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <InterfaceText source={"Download Path (Optional)"} />
+                      <InterfaceText source={"interface.download_path_optional_b80c57e3"} />
                     </FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Use default path"
-                        data-i18n-placeholder={"Use default path"}
+                        data-i18n-placeholder={"interface.use_default_path_14eafa44"}
                         {...field}
                         data-testid="input-download-path"
                       />
@@ -953,7 +974,7 @@ export default function SearchPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <InterfaceText source={"Priority (1-10)"} />
+                      <InterfaceText source={"interface.priority_1_10_40c5ba75"} />
                     </FormLabel>
                     <FormControl>
                       <Input
@@ -976,7 +997,7 @@ export default function SearchPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        <InterfaceText source={"Archive Password (Optional)"} />
+                        <InterfaceText source={"interface.archive_password_optional_24812f75"} />
                       </FormLabel>
                       <FormControl>
                         <Input
@@ -984,14 +1005,12 @@ export default function SearchPage() {
                           placeholder="e.g. 404"
                           {...field}
                           data-testid="input-download-password"
-                          data-i18n-placeholder={"e.g. 404"}
+                          data-i18n-placeholder={"interface.e_g_404_c875c07b"}
                         />
                       </FormControl>
                       <FormDescription className="text-xs">
                         <InterfaceText
-                          source={
-                            "Some usenet releases ship as password-protected archives. SABnzbd and NZBGet will use this to unpack automatically."
-                          }
+                          source={"interface.some_usenet_releases_ship_as_passw_7bcebd2a"}
                         />
                       </FormDescription>
                       <FormMessage />
@@ -1006,7 +1025,7 @@ export default function SearchPage() {
                   onClick={() => setIsDownloadDialogOpen(false)}
                   data-testid="button-cancel-download"
                 >
-                  <InterfaceText source={"Cancel"} />
+                  <InterfaceText source={"interface.cancel_35afca3b"} />
                 </Button>
                 <Button
                   type="submit"

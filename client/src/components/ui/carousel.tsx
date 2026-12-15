@@ -199,7 +199,7 @@ const CarouselPrevious = React.forwardRef<HTMLButtonElement, React.ComponentProp
       >
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
         <span className="sr-only">
-          <InterfaceText source={"Previous slide"} />
+          <InterfaceText source={"interface.previous_slide_8200edbd"} />
         </span>
       </Button>
     );
@@ -229,7 +229,7 @@ const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
       >
         <ArrowRight className="h-4 w-4 rtl:rotate-180" />
         <span className="sr-only">
-          <InterfaceText source={"Next slide"} />
+          <InterfaceText source={"interface.next_slide_bbe77cfd"} />
         </span>
       </Button>
     );

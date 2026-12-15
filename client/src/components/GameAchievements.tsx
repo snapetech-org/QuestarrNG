@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -82,14 +83,20 @@ export default function GameAchievements({ gameId }: GameAchievementsProps) {
   }, [achievements, filter]);
 
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">Loading achievements…</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        <InterfaceText source={"interface.loading_achievements_2475f385"} />
+      </p>
+    );
   }
   if (isError) {
     return (
       <div className="flex items-center gap-3 text-sm text-muted-foreground">
-        <span>Could not load the achievements.</span>
+        <span>
+          <InterfaceText source={"interface.could_not_load_the_achievements_87841318"} />
+        </span>
         <Button variant="outline" size="sm" onClick={() => refetch()}>
-          Retry
+          <InterfaceText source={"interface.retry_8036af59"} />
         </Button>
       </div>
     );
@@ -101,14 +108,18 @@ export default function GameAchievements({ gameId }: GameAchievementsProps) {
         {REASON_TEXT[data.reason]}{" "}
         {needsSettings && (
           <Link href="/settings" className="text-primary underline-offset-4 hover:underline">
-            Open Settings
+            <InterfaceText source={"interface.open_settings_45de88b6"} />
           </Link>
         )}
       </p>
     );
   }
   if (achievements.length === 0) {
-    return <p className="text-sm text-muted-foreground">This game has no Steam achievements.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        <InterfaceText source={"interface.this_game_has_no_steam_achieveme_5f709256"} />
+      </p>
+    );
   }
 
   const percent = Math.round((unlockedCount / achievements.length) * 100);
@@ -121,12 +132,16 @@ export default function GameAchievements({ gameId }: GameAchievementsProps) {
             <span className="font-medium">
               {unlockedCount}/{achievements.length}
             </span>{" "}
-            <span className="text-muted-foreground">unlocked ({percent}%)</span>
+            <span className="text-muted-foreground">
+              <InterfaceText source={"interface.unlocked_752212d4"} />
+              {percent}%)
+            </span>
           </p>
           <Progress
             value={percent}
             className="h-2 bg-muted"
             aria-label={`${unlockedCount} of ${achievements.length} achievements unlocked`}
+            data-i18n-aria-label={`${unlockedCount} of ${achievements.length} achievements unlocked`}
           />
         </div>
         <ToggleGroup
@@ -134,11 +149,17 @@ export default function GameAchievements({ gameId }: GameAchievementsProps) {
           value={filter}
           onValueChange={(value) => value && setFilter(value as Filter)}
           aria-label="Filter achievements"
+          data-i18n-aria-label={"interface.filter_achievements_c557c061"}
           variant="outline"
           size="sm"
         >
           {FILTERS.map(({ value, label }) => (
-            <ToggleGroupItem key={value} value={value} aria-label={`Show ${label.toLowerCase()}`}>
+            <ToggleGroupItem
+              key={value}
+              value={value}
+              aria-label={`Show ${label.toLowerCase()}`}
+              data-i18n-aria-label={`Show ${label.toLowerCase()}`}
+            >
               {label}
             </ToggleGroupItem>
           ))}
@@ -146,7 +167,9 @@ export default function GameAchievements({ gameId }: GameAchievementsProps) {
       </div>
 
       {visible.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No {filter} achievements.</p>
+        <p className="text-sm text-muted-foreground">
+          No {filter} <InterfaceText source={"interface.achievements_cec0574d"} />
+        </p>
       ) : (
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {visible.map((achievement) => {
@@ -161,6 +184,7 @@ export default function GameAchievements({ gameId }: GameAchievementsProps) {
                       <img
                         src={achievement.achieved ? achievement.icon : achievement.iconGray}
                         alt=""
+                        data-i18n-alt={""}
                         aria-hidden="true"
                         loading="lazy"
                         className="h-10 w-10 shrink-0 rounded"
@@ -174,7 +198,11 @@ export default function GameAchievements({ gameId }: GameAchievementsProps) {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{achievement.displayName}</p>
                       <p className="line-clamp-2 text-xs text-muted-foreground">
-                        {secret ? "Hidden achievement" : achievement.description}
+                        {secret ? (
+                          <InterfaceText source={"interface.hidden_achievement_de1320e6"} />
+                        ) : (
+                          achievement.description
+                        )}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {statusLabel(achievement.achieved, unlockedOn)}

@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -82,6 +83,7 @@ export function XrelStatusBadge({
     <Badge
       variant="outline"
       title={title}
+      data-i18n-title={title}
       className={cn("h-5 px-1.5 text-[10px]", badge.className, className)}
     >
       {badge.label}
@@ -105,6 +107,7 @@ export default function ReleaseScoreBadge({
         <button
           type="button"
           aria-label={`Score ${score}, ${accepted ? "accepted" : "rejected"}. Show breakdown`}
+          data-i18n-aria-label={`Score ${score}, ${accepted ? "accepted" : "rejected"}. Show breakdown`}
           className={cn("rounded-full focus-visible:ring-2 focus-visible:ring-ring", className)}
           onClick={(event) => event.stopPropagation()}
         >
@@ -117,7 +120,12 @@ export default function ReleaseScoreBadge({
                 : "border-destructive/50 text-destructive"
             )}
           >
-            {accepted ? "Score" : "Rejected"} {score}
+            {accepted ? (
+              <InterfaceText source={"interface.score_77eb0235"} />
+            ) : (
+              <InterfaceText source={"interface.rejected_f050c067"} />
+            )}{" "}
+            {score}
           </Badge>
         </button>
       </PopoverTrigger>
@@ -127,7 +135,11 @@ export default function ReleaseScoreBadge({
           <span className="font-mono">{score}</span>
         </div>
         {rejections.length > 0 && (
-          <ul className="space-y-0.5 text-destructive" aria-label="Rejections">
+          <ul
+            className="space-y-0.5 text-destructive"
+            aria-label="Rejections"
+            data-i18n-aria-label={"interface.rejections_a1f03f61"}
+          >
             {rejections.map((rejection) => (
               <li key={`${rejection.code}:${rejection.detail ?? ""}`}>
                 {REJECTION_LABELS[rejection.code]}
@@ -137,7 +149,11 @@ export default function ReleaseScoreBadge({
           </ul>
         )}
         {lines.length > 0 ? (
-          <ul className="space-y-0.5" aria-label="Score lines">
+          <ul
+            className="space-y-0.5"
+            aria-label="Score lines"
+            data-i18n-aria-label={"interface.score_lines_4d3c29fa"}
+          >
             {lines.map((line) => (
               <li key={line.ruleId} className="flex justify-between gap-2">
                 <span className="text-muted-foreground">{line.label}</span>
@@ -153,7 +169,9 @@ export default function ReleaseScoreBadge({
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">No rule matched this release.</p>
+          <p className="text-muted-foreground">
+            <InterfaceText source={"interface.no_rule_matched_this_release_b1d9b81d"} />
+          </p>
         )}
       </PopoverContent>
     </Popover>

@@ -33,12 +33,20 @@ export default function LinuxCompatBadges({ game }: Readonly<{ game: Game }>) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["/api/games"] });
-      toast({ title: translateInterfaceLabel("Linux compatibility updated", language) });
+      toast({
+        title: translateInterfaceLabel("interface.linux_compatibility_updated_b848b946", language),
+      });
     },
     onError: () =>
       toast({
-        title: translateInterfaceLabel("Could not check compatibility", language),
-        description: translateInterfaceLabel("ProtonDB or Steam could not be reached.", language),
+        title: translateInterfaceLabel(
+          "interface.could_not_check_compatibility_a85253eb",
+          language
+        ),
+        description: translateInterfaceLabel(
+          "interface.protondb_or_steam_could_not_be_r_0e1c5377",
+          language
+        ),
         variant: "destructive",
       }),
   });
@@ -64,13 +72,34 @@ export default function LinuxCompatBadges({ game }: Readonly<{ game: Game }>) {
           size="icon"
           className="h-6 w-6"
           aria-label={translateInterfaceLabel(
-            "Check Linux compatibility on ProtonDB and Steam",
+            "interface.check_linux_compatibility_on_pro_3dae6525",
+            language
+          )}
+          data-i18n-aria-label={translateInterfaceLabel(
+            "interface.check_linux_compatibility_on_pro_3dae6525",
             language
           )}
           title={
             game.linuxCompatCheckedAt
-              ? translateInterfaceLabel("Re-check ProtonDB and Steam Deck compatibility", language)
-              : translateInterfaceLabel("Check ProtonDB and Steam Deck compatibility", language)
+              ? translateInterfaceLabel(
+                  "interface.re_check_protondb_and_steam_deck_493b04d9",
+                  language
+                )
+              : translateInterfaceLabel(
+                  "interface.check_protondb_and_steam_deck_co_81953ae7",
+                  language
+                )
+          }
+          data-i18n-title={
+            game.linuxCompatCheckedAt
+              ? translateInterfaceLabel(
+                  "interface.re_check_protondb_and_steam_deck_493b04d9",
+                  language
+                )
+              : translateInterfaceLabel(
+                  "interface.check_protondb_and_steam_deck_co_81953ae7",
+                  language
+                )
           }
           disabled={refresh.isPending}
           onClick={() => refresh.mutate()}

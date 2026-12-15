@@ -304,11 +304,13 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
       data-sidebar="rail"
       data-slot="sidebar-rail"
       aria-label={t("interface.toggle_sidebar_1824bc01")}
+      data-i18n-aria-label={t("interface.toggle_sidebar_1824bc01")}
       lang={languageFor("interface.toggle_sidebar_1824bc01")}
       dir={directionFor("interface.toggle_sidebar_1824bc01")}
       tabIndex={-1}
       onClick={toggleSidebar}
       title={t("interface.toggle_sidebar_1824bc01")}
+      data-i18n-title={t("interface.toggle_sidebar_1824bc01")}
       className={cn(
         "hover:after:bg-sidebar-border absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 rtl:translate-x-1/2 transition-all ease-linear group-data-[side=left]:-end-4 rtl:group-data-[side=left]:-start-4 rtl:group-data-[side=left]:end-auto group-data-[side=right]:start-0 rtl:group-data-[side=right]:start-auto rtl:group-data-[side=right]:end-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] sm:flex",
         "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize",

@@ -74,12 +74,10 @@ export default function DiscoverSettingsModal({
           <div className="flex flex-col space-y-1">
             <div className="flex items-center gap-2 text-sm font-medium">
               <CheckCircle2 className="w-4 h-4 text-green-500" />
-              <InterfaceText source={"Hide Owned Games"} />
+              <InterfaceText source={"interface.hide_owned_games_f9184573"} />
             </div>
             <span className="text-xs text-muted-foreground">
-              <InterfaceText
-                source={'Do not show games already in your "Owned" or "Completed" library.'}
-              />
+              <InterfaceText source={"interface.do_not_show_games_already_in_your_79575601"} />
             </span>
           </div>
           <Switch checked={hideOwned} onCheckedChange={onHideOwnedChange} />
@@ -89,10 +87,10 @@ export default function DiscoverSettingsModal({
           <div className="flex flex-col space-y-1">
             <div className="flex items-center gap-2 text-sm font-medium">
               <BookMarked className="w-4 h-4 text-primary" />
-              <InterfaceText source={"Hide Wanted Games"} />
+              <InterfaceText source={"interface.hide_wanted_games_0d46a143"} />
             </div>
             <span className="text-xs text-muted-foreground">
-              <InterfaceText source={"Do not show games already in your watchlist."} />
+              <InterfaceText source={"interface.do_not_show_games_already_in_your_15184b66"} />
             </span>
           </div>
           <Switch checked={hideWanted} onCheckedChange={onHideWantedChange} />
@@ -103,14 +101,14 @@ export default function DiscoverSettingsModal({
       <div className="flex flex-col flex-1 overflow-hidden min-h-0 mt-4">
         <h3 className="font-semibold mb-2 flex items-center gap-2 flex-shrink-0">
           <Eye className="h-4 w-4" />
-          <InterfaceText source={"Hidden Games ("} />
+          <InterfaceText source={"interface.hidden_games_60ca9ff6"} />
           {hiddenGames.length})
         </h3>
 
         <ScrollArea className="flex-1 border rounded-md p-2">
           {hiddenGames.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
-              <InterfaceText source={"No manually hidden games."} />
+              <InterfaceText source={"interface.no_manually_hidden_games_669dc230"} />
             </div>
           ) : (
             <div className="space-y-2">
@@ -123,6 +121,7 @@ export default function DiscoverSettingsModal({
                     <img
                       src={coverSrc(game.coverUrl)}
                       alt={game.title}
+                      data-i18n-alt={game.title}
                       className="w-10 h-14 object-cover rounded"
                     />
                     <span className="font-medium truncate text-sm">{game.title}</span>
@@ -134,9 +133,9 @@ export default function DiscoverSettingsModal({
                     disabled={unhideMutation.isPending}
                   >
                     {unhideMutation.isPending && unhideMutation.variables === game.id ? (
-                      <InterfaceText source={"Unhiding..."} />
+                      <InterfaceText source={"interface.unhiding_30531d81"} />
                     ) : (
-                      <InterfaceText source={"Unhide"} />
+                      <InterfaceText source={"interface.unhide_864b2c8a"} />
                     )}
                   </Button>
                 </div>
@@ -154,10 +153,10 @@ export default function DiscoverSettingsModal({
         <DrawerContent className="h-[80vh] flex flex-col">
           <DrawerHeader className="pt-2 pb-0 px-4 flex-shrink-0">
             <DrawerTitle>
-              <InterfaceText source={"Discovery Settings"} />
+              <InterfaceText source={"interface.discovery_settings_d4132182"} />
             </DrawerTitle>
             <DrawerDescription className="sr-only">
-              <InterfaceText source={"Customize your discovery experience."} />
+              <InterfaceText source={"interface.customize_your_discovery_experienc_d7093477"} />
             </DrawerDescription>
           </DrawerHeader>
           {innerContent}
@@ -171,10 +170,10 @@ export default function DiscoverSettingsModal({
       <DialogContent className="sm:max-w-[500px] max-h-[80vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>
-            <InterfaceText source={"Discovery Settings"} />
+            <InterfaceText source={"interface.discovery_settings_d4132182"} />
           </DialogTitle>
           <DialogDescription>
-            <InterfaceText source={"Customize your discovery experience."} />
+            <InterfaceText source={"interface.customize_your_discovery_experienc_d7093477"} />
           </DialogDescription>
         </DialogHeader>
         {innerContent}

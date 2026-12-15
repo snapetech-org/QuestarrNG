@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useCallback, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Copy, Plus, Send, Trash2, Webhook } from "lucide-react";
@@ -60,22 +61,37 @@ function DeliveryLog({ id }: { id: string }) {
     queryFn: () => apiRequest("GET", `/api/webhooks/${id}/deliveries`).then((r) => r.json()),
   });
 
-  if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (isLoading)
+    return (
+      <p className="text-sm text-muted-foreground">
+        <InterfaceText source={"interface.loading_2e7e4ae3"} />
+      </p>
+    );
   if (isError) {
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm text-red-400" role="alert">
-        <span>Could not load deliveries.</span>
+        <span>
+          <InterfaceText source={"interface.could_not_load_deliveries_7e752517"} />
+        </span>
         <Button variant="outline" size="sm" onClick={() => refetch()}>
-          Retry
+          <InterfaceText source={"interface.retry_8036af59"} />
         </Button>
       </div>
     );
   }
   if (!data || data.length === 0) {
-    return <p className="text-sm text-muted-foreground">No delivery attempts yet.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        <InterfaceText source={"interface.no_delivery_attempts_yet_b0aa3c28"} />
+      </p>
+    );
   }
   return (
-    <ul className="space-y-1 text-sm" aria-label="Recent delivery attempts">
+    <ul
+      className="space-y-1 text-sm"
+      aria-label="Recent delivery attempts"
+      data-i18n-aria-label={"interface.recent_delivery_attempts_43b40af0"}
+    >
       {data.map((d) => {
         const ok = d.statusCode !== null && d.statusCode >= 200 && d.statusCode < 300;
         return (
@@ -131,6 +147,7 @@ function WebhookRow({
           checked={sub.enabled}
           onCheckedChange={(checked) => onToggle(sub, checked)}
           aria-label={`${sub.enabled ? "Disable" : "Enable"} webhook ${sub.name}`}
+          data-i18n-aria-label={`${sub.enabled ? "Disable" : "Enable"} webhook ${sub.name}`}
         />
       </div>
       <div className="flex flex-wrap gap-1">
@@ -149,7 +166,11 @@ function WebhookRow({
           disabled={testing}
         >
           <Send className="me-2 h-4 w-4" />
-          {testing ? "Sending…" : "Send test"}
+          {testing ? (
+            <InterfaceText source={"interface.sending_967aa5dd"} />
+          ) : (
+            <InterfaceText source={"interface.send_test_2347771d"} />
+          )}
         </Button>
         <Button
           variant="outline"
@@ -157,15 +178,18 @@ function WebhookRow({
           className="min-h-11 sm:min-h-9"
           onClick={() => onDelete(sub)}
           aria-label={`Delete webhook ${sub.name}`}
+          data-i18n-aria-label={`Delete webhook ${sub.name}`}
         >
           <Trash2 className="me-2 h-4 w-4" />
-          Delete
+
+          <InterfaceText source={"interface.delete_5797ea6a"} />
         </Button>
       </div>
       <Collapsible>
         <CollapsibleTrigger className="group flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:min-h-0">
           <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
-          Recent deliveries
+
+          <InterfaceText source={"interface.recent_deliveries_72cd7b02"} />
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-2">
           <DeliveryLog id={sub.id} />
@@ -306,34 +330,44 @@ export default function WebhookSubscriptionsCard() {
           <div className="flex items-center space-x-3">
             <Webhook className="h-5 w-5 text-muted-foreground" />
             <CardTitle as="h2" className="text-lg">
-              Outbound Webhooks
+              <InterfaceText source={"interface.outbound_webhooks_5e830399"} />
             </CardTitle>
           </div>
           <Button size="sm" className="min-h-11 sm:min-h-9" onClick={() => setDialogOpen(true)}>
             <Plus className="me-2 h-4 w-4" />
-            Add webhook
+
+            <InterfaceText source={"interface.add_webhook_50da0ff5"} />
           </Button>
         </div>
         <CardDescription>
-          Send signed JSON events to your own automation (n8n, Home Assistant, scripts). Each
-          request carries an <code>X-Questarr-Signature</code> header: an HMAC-SHA256 of{" "}
-          <code>timestamp.body</code> with the webhook secret. Failed deliveries are retried up to
-          three times.
+          <InterfaceText source={"interface.send_signed_json_events_to_your__d28a66e5"} />{" "}
+          <code>
+            <InterfaceText source={"interface.x_questarr_signature_5789f8a8"} />
+          </code>{" "}
+          <InterfaceText source={"interface.header_an_hmac_sha256_of_c6d2a9e9"} />{" "}
+          <code>
+            <InterfaceText source={"interface.timestamp_body_0b65562f"} />
+          </code>{" "}
+          <InterfaceText source={"interface.with_the_webhook_secret_failed_d_0aea2c8b"} />
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {isLoading ? (
-          <p className="text-sm text-muted-foreground">Loading…</p>
+          <p className="text-sm text-muted-foreground">
+            <InterfaceText source={"interface.loading_2e7e4ae3"} />
+          </p>
         ) : isError ? (
           <div className="flex flex-wrap items-center gap-2 text-sm text-red-400" role="alert">
-            <span>Could not load webhooks.</span>
+            <span>
+              <InterfaceText source={"interface.could_not_load_webhooks_8a79e429"} />
+            </span>
             <Button variant="outline" size="sm" onClick={() => refetch()}>
-              Retry
+              <InterfaceText source={"interface.retry_8036af59"} />
             </Button>
           </div>
         ) : subscriptions.length === 0 ? (
           <p className="text-sm text-muted-foreground" data-testid="webhooks-empty">
-            No webhooks yet.
+            <InterfaceText source={"interface.no_webhooks_yet_a219df98"} />
           </p>
         ) : (
           subscriptions.map((sub) => (
@@ -352,35 +386,44 @@ export default function WebhookSubscriptionsCard() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Add webhook</DialogTitle>
+            <DialogTitle>
+              <InterfaceText source={"interface.add_webhook_50da0ff5"} />
+            </DialogTitle>
             <DialogDescription>
-              Questarr will POST the selected events to this URL. The signing secret is generated
-              for you and shown once.
+              <InterfaceText source={"interface.questarr_will_post_the_selected__a74e2df1"} />
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="webhook-name">Name</Label>
+              <Label htmlFor="webhook-name">
+                <InterfaceText source={"interface.name_0fe07306"} />
+              </Label>
               <Input
                 id="webhook-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="n8n"
+                data-i18n-placeholder={"n8n"}
                 maxLength={100}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="webhook-url">URL</Label>
+              <Label htmlFor="webhook-url">
+                <InterfaceText source={"interface.url_7569633e"} />
+              </Label>
               <Input
                 id="webhook-url"
                 type="url"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://automation.example.com/hooks/questarr"
+                data-i18n-placeholder={"interface.https_automation_example_com_hoo_6a384783"}
               />
             </div>
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">Events</legend>
+              <legend className="text-sm font-medium">
+                <InterfaceText source={"interface.events_003420a4"} />
+              </legend>
               {availableEvents.map((event) => (
                 <div key={event} className="flex min-h-11 items-center gap-2 sm:min-h-0">
                   <Checkbox
@@ -395,13 +438,17 @@ export default function WebhookSubscriptionsCard() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              Cancel
+              <InterfaceText source={"interface.cancel_35afca3b"} />
             </Button>
             <Button
               onClick={() => createMutation.mutate()}
               disabled={!canSave || createMutation.isPending}
             >
-              {createMutation.isPending ? "Saving…" : "Add webhook"}
+              {createMutation.isPending ? (
+                <InterfaceText source={"interface.saving_74119e7f"} />
+              ) : (
+                <InterfaceText source={"interface.add_webhook_50da0ff5"} />
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -413,9 +460,11 @@ export default function WebhookSubscriptionsCard() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Webhook created</DialogTitle>
+            <DialogTitle>
+              <InterfaceText source={"interface.webhook_created_1bca0506"} />
+            </DialogTitle>
             <DialogDescription>
-              Copy the signing secret now. It is not shown again.
+              <InterfaceText source={"interface.copy_the_signing_secret_now_it_i_b7a5440d"} />
             </DialogDescription>
           </DialogHeader>
           <div className="flex items-center gap-2">
@@ -423,14 +472,22 @@ export default function WebhookSubscriptionsCard() {
               readOnly
               value={createdSecret ?? ""}
               aria-label="Webhook signing secret"
+              data-i18n-aria-label={"interface.webhook_signing_secret_09f0b0bb"}
               className="font-mono"
             />
-            <Button variant="outline" onClick={handleCopy} aria-label="Copy signing secret">
+            <Button
+              variant="outline"
+              onClick={handleCopy}
+              aria-label="Copy signing secret"
+              data-i18n-aria-label={"interface.copy_signing_secret_3a21db4d"}
+            >
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             </Button>
           </div>
           <DialogFooter>
-            <Button onClick={() => setCreatedSecret(null)}>Done</Button>
+            <Button onClick={() => setCreatedSecret(null)}>
+              <InterfaceText source={"interface.done_8dd31791"} />
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

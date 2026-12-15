@@ -49,6 +49,23 @@ export const compareDates = (
   return 0;
 };
 
+const compareRecentlyReleased = (
+  dateA: Date | string | null | undefined,
+  dateB: Date | string | null | undefined,
+  now: number
+): number => {
+  const rank = missingRank(dateA, dateB);
+  if (rank !== null) return rank;
+
+  const timeA = new Date(toComparableDateString(dateA!)).getTime();
+  const timeB = new Date(toComparableDateString(dateB!)).getTime();
+  const upcomingA = timeA > now;
+  const upcomingB = timeB > now;
+  if (upcomingA !== upcomingB) return upcomingA ? 1 : -1;
+  if (upcomingA) return timeA - timeB;
+  return timeB - timeA;
+};
+
 const compareNumbers = (
   a: number | null | undefined,
   b: number | null | undefined,
@@ -69,13 +86,14 @@ export function sortLibraryGames(
   const sorted = [...gameList];
   const titleCollator =
     sortBy === "title-asc" ? getInterfaceCollator(interfaceLanguage) : undefined;
+  const now = Date.now();
 
   return sorted.sort((a, b) => {
     switch (sortBy) {
       case "added-desc":
         return compareDates(a.addedAt, b.addedAt, false);
       case "released-desc":
-        return compareDates(a.releaseDate, b.releaseDate, false);
+        return compareRecentlyReleased(a.releaseDate, b.releaseDate, now);
       case "released-asc":
         return compareDates(a.releaseDate, b.releaseDate, true);
       case "downloadable-desc":

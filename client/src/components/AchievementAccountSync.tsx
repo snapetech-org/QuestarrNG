@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiRequest } from "@/lib/queryClient";
@@ -165,6 +166,7 @@ export function AchievementAccountSync({
             type="password"
             autoComplete="off"
             placeholder={status?.available ? "Saved (leave empty to keep it)" : ""}
+            data-i18n-placeholder={status?.available ? "Saved (leave empty to keep it)" : ""}
             value={secret}
             onChange={(event) => {
               clearErrors();
@@ -174,7 +176,11 @@ export function AchievementAccountSync({
         </div>
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Button type="submit" disabled={!canSave || saveAccount.isPending}>
-            {saveAccount.isPending ? "Checking…" : "Save account"}
+            {saveAccount.isPending ? (
+              <InterfaceText source={"interface.checking_732bdad5"} />
+            ) : (
+              <InterfaceText source={"interface.save_account_bd026e07"} />
+            )}
           </Button>
           {status?.available && (
             <Button
@@ -186,7 +192,7 @@ export function AchievementAccountSync({
                 removeAccount.mutate();
               }}
             >
-              Remove account
+              <InterfaceText source={"interface.remove_account_32a48242"} />
             </Button>
           )}
         </div>
@@ -194,7 +200,8 @@ export function AchievementAccountSync({
 
       {!usernameLabel && status?.available && status.username && (
         <p className="text-sm text-muted-foreground">
-          Connected account: <span className="font-medium">{status.username}</span>
+          <InterfaceText source={"interface.connected_account_d61e1a4f"} />{" "}
+          <span className="font-medium">{status.username}</span>
         </p>
       )}
 
@@ -214,18 +221,26 @@ export function AchievementAccountSync({
 
       {status?.enabled && (
         <div className="space-y-2 rounded-md border bg-muted/30 p-4">
-          <output className="block text-sm" aria-label={`${label} sync status`}>
-            {status.lastSyncAt
-              ? `Last sync ${formatWhen(status.lastSyncAt)}: ${status.lastGamesSynced} game${
-                  status.lastGamesSynced === 1 ? "" : "s"
-                } matched, ${
-                  status.lastNewUnlocks === 0
-                    ? "no new unlocks"
-                    : `${status.lastNewUnlocks} new unlock${status.lastNewUnlocks === 1 ? "" : "s"}`
-                }.`
-              : "Not synced yet. The first sync records your current progress."}
+          <output
+            className="block text-sm"
+            aria-label={`${label} sync status`}
+            data-i18n-aria-label={`${label} sync status`}
+          >
+            {status.lastSyncAt ? (
+              `Last sync ${formatWhen(status.lastSyncAt)}: ${status.lastGamesSynced} game${
+                status.lastGamesSynced === 1 ? "" : "s"
+              } matched, ${
+                status.lastNewUnlocks === 0
+                  ? "no new unlocks"
+                  : `${status.lastNewUnlocks} new unlock${status.lastNewUnlocks === 1 ? "" : "s"}`
+              }.`
+            ) : (
+              <InterfaceText source={"interface.not_synced_yet_the_first_sync_re_ba78854b"} />
+            )}
           </output>
-          <p className="text-xs text-muted-foreground">Runs automatically every 12 hours.</p>
+          <p className="text-xs text-muted-foreground">
+            <InterfaceText source={"interface.runs_automatically_every_12_hour_456180e7"} />
+          </p>
           {status.lastError && (
             <p role="alert" className="text-sm text-destructive">
               {status.lastError}
@@ -239,7 +254,11 @@ export function AchievementAccountSync({
               syncNow.mutate();
             }}
           >
-            {syncNow.isPending ? "Syncing…" : "Sync now"}
+            {syncNow.isPending ? (
+              <InterfaceText source={"interface.syncing_431a9560"} />
+            ) : (
+              <InterfaceText source={"interface.sync_now_a34dd8fe"} />
+            )}
           </Button>
         </div>
       )}
@@ -247,10 +266,11 @@ export function AchievementAccountSync({
       {statusError && !status && (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-destructive">
-            Could not load the {label} status.
+            <InterfaceText source={"interface.could_not_load_the_f9984b4e"} /> {label}{" "}
+            <InterfaceText source={"interface.status_05cd84d3"} />
           </p>
           <Button variant="outline" onClick={() => void refetch()}>
-            Retry
+            <InterfaceText source={"interface.retry_8036af59"} />
           </Button>
         </div>
       )}

@@ -45,7 +45,7 @@ export default function ReleaseNameBlacklistSettings({
       successDescription="Your blacklisted release name terms have been saved."
       saveLabel="Save Blacklist"
       onReset={() => setTerms([])}
-      data-i18n-title={"Release Name Blacklist"}
+      data-i18n-title={"interface.release_name_blacklist_6bf0e0f6"}
     />
   );
 }

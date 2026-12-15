@@ -145,19 +145,15 @@ export default function SendErrorReportDialog({
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-yellow-500" />
-                <InterfaceText source={"Report no longer available"} />
+                <InterfaceText source={"interface.report_no_longer_available_0a0acebc"} />
               </DialogTitle>
               <DialogDescription>
-                <InterfaceText
-                  source={
-                    "This diagnostic report has expired or was already sent. You can still send fresh logs from the Logs page at any time."
-                  }
-                />
+                <InterfaceText source={"interface.this_diagnostic_report_has_expired_91aabda2"} />
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                <InterfaceText source={"Close"} />
+                <InterfaceText source={"interface.close_cd86acc3"} />
               </Button>
             </DialogFooter>
           </>
@@ -168,7 +164,7 @@ export default function SendErrorReportDialog({
           <>
             <DialogHeader>
               <DialogTitle className="text-destructive">
-                <InterfaceText source={"Couldn't load report"} />
+                <InterfaceText source={"interface.couldn_t_load_report_f19f0c81"} />
               </DialogTitle>
               <DialogDescription>
                 <ApiErrorDescription
@@ -179,10 +175,10 @@ export default function SendErrorReportDialog({
             </DialogHeader>
             <DialogFooter>
               <Button variant="outline" onClick={() => refetchMeta()}>
-                <InterfaceText source={"Try again"} />
+                <InterfaceText source={"interface.try_again_213e90fa"} />
               </Button>
               <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                <InterfaceText source={"Close"} />
+                <InterfaceText source={"interface.close_cd86acc3"} />
               </Button>
             </DialogFooter>
           </>
@@ -193,10 +189,10 @@ export default function SendErrorReportDialog({
           <>
             <DialogHeader>
               <DialogTitle>
-                <InterfaceText source={"Loading report…"} />
+                <InterfaceText source={"interface.loading_report_cbca9fe7"} />
               </DialogTitle>
               <DialogDescription className="sr-only">
-                <InterfaceText source={"Fetching report details"} />
+                <InterfaceText source={"interface.fetching_report_details_2356b693"} />
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col items-center gap-4 py-8">
@@ -211,20 +207,16 @@ export default function SendErrorReportDialog({
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <Send className="h-5 w-5" />
-                <InterfaceText source={"An error occurred"} />
+                <InterfaceText source={"interface.an_error_occurred_3c3ac06b"} />
               </DialogTitle>
               <DialogDescription className="sr-only">
-                <InterfaceText source={"Review what will be shared before confirming"} />
+                <InterfaceText source={"interface.review_what_will_be_shared_before_6cd657c8"} />
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-1 text-sm">
               <p className="text-muted-foreground">
-                <InterfaceText
-                  source={
-                    "Questarr detected an unexpected error. Sending a diagnostic report helps the maintainer fix it. Please review what will be shared:"
-                  }
-                />
+                <InterfaceText source={"interface.questarr_detected_an_unexpected_er_5b4f16e5"} />
               </p>
 
               <ul className="space-y-2 text-zinc-300">
@@ -232,13 +224,11 @@ export default function SendErrorReportDialog({
                   <span className="mt-0.5 text-blue-400">•</span>
                   <span>
                     <strong>
-                      <InterfaceText source={"Log content"} />
+                      <InterfaceText source={"interface.log_content_5eadd164"} />
                     </strong>{" "}
-                    <InterfaceText source={"— the"} /> {meta.lineCount}{" "}
+                    <InterfaceText source={"interface.the_001c5f98"} /> {meta.lineCount}{" "}
                     <InterfaceText
-                      source={
-                        "most recent server log lines around the error, with emails, IP addresses, and UUIDs replaced by placeholders."
-                      }
+                      source={"interface.most_recent_server_log_lines_aroun_be67035b"}
                     />
                   </span>
                 </li>
@@ -246,7 +236,7 @@ export default function SendErrorReportDialog({
                   <span className="mt-0.5 text-blue-400">•</span>
                   <span>
                     <strong>
-                      <InterfaceText source={"App version"} />
+                      <InterfaceText source={"interface.app_version_08303038"} />
                     </strong>{" "}
                     — {meta.appVersion}
                   </span>
@@ -255,7 +245,7 @@ export default function SendErrorReportDialog({
                   <span className="mt-0.5 text-blue-400">•</span>
                   <span>
                     <strong>
-                      <InterfaceText source={"Timestamp"} />
+                      <InterfaceText source={"interface.timestamp_29ade1c3"} />
                     </strong>{" "}
                     — {meta.timestamp}
                   </span>
@@ -265,26 +255,22 @@ export default function SendErrorReportDialog({
               <div className="flex items-start gap-2 rounded-lg border border-yellow-800/40 bg-yellow-950/30 p-3 text-yellow-300">
                 <ShieldAlert className="mt-0.5 h-4 w-4 flex-shrink-0" />
                 <p className="text-xs leading-relaxed">
-                  <InterfaceText source={"Reports are stored as an issue in a"} />{" "}
+                  <InterfaceText source={"interface.reports_are_stored_as_an_issue_in_5f23e7db"} />{" "}
                   <strong>
-                    <InterfaceText source={"private"} />
+                    <InterfaceText source={"interface.private_62cb0d0c"} />
                   </strong>{" "}
-                  <InterfaceText
-                    source={
-                      "GitHub repository visible only to the Questarr maintainer, marked as an automated telemetry report so it's clearly distinguished from a manually submitted one. You will receive an issue number as your support code."
-                    }
-                  />
+                  <InterfaceText source={"interface.github_repository_visible_only_to_6beca8d3"} />
                 </p>
               </div>
             </div>
 
             <DialogFooter>
               <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                <InterfaceText source={"Dismiss"} />
+                <InterfaceText source={"interface.dismiss_265915f3"} />
               </Button>
               <Button onClick={handleSend}>
                 <Send className="me-2 h-4 w-4" />
-                <InterfaceText source={"Send report"} />
+                <InterfaceText source={"interface.send_report_40710893"} />
               </Button>
             </DialogFooter>
           </>
@@ -295,16 +281,16 @@ export default function SendErrorReportDialog({
           <>
             <DialogHeader>
               <DialogTitle>
-                <InterfaceText source={"Sending report…"} />
+                <InterfaceText source={"interface.sending_report_80416689"} />
               </DialogTitle>
               <DialogDescription className="sr-only">
-                <InterfaceText source={"Upload in progress"} />
+                <InterfaceText source={"interface.upload_in_progress_f8cba67a"} />
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col items-center gap-4 py-8">
               <Loader2 className="h-10 w-10 animate-spin text-primary" />
               <p className="text-sm text-muted-foreground">
-                <InterfaceText source={"Uploading diagnostic report…"} />
+                <InterfaceText source={"interface.uploading_diagnostic_report_42a6f60b"} />
               </p>
             </div>
           </>
@@ -315,16 +301,16 @@ export default function SendErrorReportDialog({
           <>
             <DialogHeader>
               <DialogTitle>
-                <InterfaceText source={"Report sent"} />
+                <InterfaceText source={"interface.report_sent_b572f793"} />
               </DialogTitle>
               <DialogDescription className="sr-only">
-                <InterfaceText source={"Support code ready"} />
+                <InterfaceText source={"interface.support_code_ready_c72da6d6"} />
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-2">
               <p className="text-sm text-muted-foreground">
-                <InterfaceText source={"Give this code to support:"} />
+                <InterfaceText source={"interface.give_this_code_to_support_cc791e45"} />
               </p>
 
               <div className="flex items-center gap-3 rounded-xl border border-border bg-zinc-900 px-4 py-3">
@@ -333,7 +319,7 @@ export default function SendErrorReportDialog({
                   aria-label={formatInterfaceMessage("interface.support_code_code_a1b3e83c", {
                     code: String(result.code ?? ""),
                   })}
-                  data-i18n-aria-label={"Support code: {code}"}
+                  data-i18n-aria-label={"interface.support_code_code_a1b3e83c"}
                   data-i18n-aria-label-values={JSON.stringify({ code: String(result.code ?? "") })}
                 >
                   {result.code}
@@ -343,7 +329,7 @@ export default function SendErrorReportDialog({
                   size="sm"
                   onClick={handleCopyCode}
                   aria-label="Copy support code"
-                  data-i18n-aria-label={"Copy support code"}
+                  data-i18n-aria-label={"interface.copy_support_code_73faae20"}
                 >
                   <Copy className="h-4 w-4" />
                 </Button>
@@ -356,13 +342,13 @@ export default function SendErrorReportDialog({
                 onClick={() => handleOpenChange(false)}
                 className="sm:me-auto"
               >
-                <InterfaceText source={"Close"} />
+                <InterfaceText source={"interface.close_cd86acc3"} />
               </Button>
               {issueUrl && (
                 <Button asChild>
                   <a href={issueUrl} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="me-2 h-4 w-4" />
-                    <InterfaceText source={"Create GitHub issue"} />
+                    <InterfaceText source={"interface.create_github_issue_45ec6e6f"} />
                   </a>
                 </Button>
               )}
@@ -375,10 +361,10 @@ export default function SendErrorReportDialog({
           <>
             <DialogHeader>
               <DialogTitle className="text-destructive">
-                <InterfaceText source={"Send failed"} />
+                <InterfaceText source={"interface.send_failed_9e8824cc"} />
               </DialogTitle>
               <DialogDescription className="sr-only">
-                <InterfaceText source={"Error details"} />
+                <InterfaceText source={"interface.error_details_d9f1dd53"} />
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-3 py-2">
@@ -388,10 +374,10 @@ export default function SendErrorReportDialog({
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={reset}>
-                <InterfaceText source={"Try again"} />
+                <InterfaceText source={"interface.try_again_213e90fa"} />
               </Button>
               <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                <InterfaceText source={"Close"} />
+                <InterfaceText source={"interface.close_cd86acc3"} />
               </Button>
             </DialogFooter>
           </>

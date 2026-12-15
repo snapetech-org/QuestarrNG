@@ -34,7 +34,10 @@ export function Toaster() {
               {localizedDescription && <ToastDescription>{localizedDescription}</ToastDescription>}
             </div>
             {action}
-            <ToastClose aria-label={tId("interface.dismiss_265915f3")} />
+            <ToastClose
+              aria-label={tId("interface.dismiss_265915f3")}
+              data-i18n-aria-label={tId("interface.dismiss_265915f3")}
+            />
           </Toast>
         );
       })}

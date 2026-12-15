@@ -43,7 +43,7 @@ export function SteamApiKeySettings() {
     <section className="space-y-2 border-b pb-4">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor="steam-api-key">
-          <InterfaceText source={"Steam Web API key"} />
+          <InterfaceText source={"interface.steam_web_api_key_aa9f725e"} />
         </Label>
         <span className="text-xs text-muted-foreground">
           <InterfaceText source={sourceLabel} />
@@ -61,7 +61,7 @@ export function SteamApiKeySettings() {
           onClick={() => save.mutate(apiKey.trim())}
           disabled={save.isPending || !apiKey.trim()}
         >
-          <InterfaceText source={"Save key"} />
+          <InterfaceText source={"interface.save_key_65b81707"} />
         </Button>
         {data?.source === "database" && (
           <Button
@@ -69,23 +69,24 @@ export function SteamApiKeySettings() {
             onClick={() => save.mutate("")}
             disabled={save.isPending}
             aria-label="Remove the saved key"
+            data-i18n-aria-label={"interface.remove_the_saved_key_5c6e6c06"}
           >
-            <InterfaceText source={"Remove key"} />
+            <InterfaceText source={"interface.remove_key_8be4effe"} />
           </Button>
         )}
       </div>
       <p className="text-xs text-muted-foreground">
-        <InterfaceText source={"Get a key from"} />{" "}
+        <InterfaceText source={"interface.get_a_key_from_6e2ea2e1"} />{" "}
         <a
           className="underline"
           href="https://steamcommunity.com/dev/apikey"
           target="_blank"
           rel="noreferrer"
         >
-          steamcommunity.com
+          <InterfaceText source={"interface.steamcommunity_com_9e44ad2f"} />
         </a>
         {". "}
-        <InterfaceText source={"Keys are encrypted in QuestarrNG and never shown after saving."} />
+        <InterfaceText source={"interface.keys_are_encrypted_in_questarrng_181b9668"} />
       </p>
     </section>
   );

@@ -20,7 +20,9 @@ vi.mock("../auth.js", () => ({
 vi.mock("../middleware.js", () => ({
   sensitiveEndpointLimiter: (_req: Request, _res: Response, next: NextFunction) => next(),
 }));
-vi.mock("../config.js", () => ({ config: { steam: fixtures.steam } }));
+vi.mock("../config.js", () => ({
+  config: { database: { dialect: "sqlite", url: ":memory:" }, steam: fixtures.steam },
+}));
 vi.mock("../socket.js", () => ({ notifyUser: fixtures.notify }));
 vi.mock("../steam.js", () => ({
   steamService: {

@@ -12,6 +12,7 @@ const Pagination = ({ className, ...props }: React.ComponentProps<"nav">) => {
     <nav
       role="navigation"
       aria-label={t("interface.pagination_79fe6ce9")}
+      data-i18n-aria-label={t("interface.pagination_79fe6ce9")}
       lang={languageFor("interface.pagination_79fe6ce9")}
       dir={directionFor("interface.pagination_79fe6ce9")}
       className={cn("mx-auto flex w-full justify-center", className)}
@@ -61,6 +62,7 @@ const PaginationPrevious = ({
   return (
     <PaginationLink
       aria-label={t("interface.previous_page_b3aa23a3")}
+      data-i18n-aria-label={t("interface.previous_page_b3aa23a3")}
       lang={languageFor("interface.previous_page_b3aa23a3")}
       dir={directionFor("interface.previous_page_b3aa23a3")}
       size="default"
@@ -84,6 +86,7 @@ const PaginationNext = ({ className, ...props }: React.ComponentProps<typeof Pag
   return (
     <PaginationLink
       aria-label={t("interface.next_page_6f88c1e3")}
+      data-i18n-aria-label={t("interface.next_page_6f88c1e3")}
       lang={languageFor("interface.next_page_6f88c1e3")}
       dir={directionFor("interface.next_page_6f88c1e3")}
       size="default"
@@ -110,7 +113,7 @@ const PaginationEllipsis = ({ className, ...props }: React.ComponentProps<"span"
   >
     <MoreHorizontal className="h-4 w-4" />
     <span className="sr-only">
-      <InterfaceText source={"More pages"} />
+      <InterfaceText source={"interface.more_pages_3067a408"} />
     </span>
   </span>
 );

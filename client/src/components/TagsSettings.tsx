@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Tag as TagIcon, Trash2 } from "lucide-react";
@@ -103,10 +104,11 @@ export function TagsSettings() {
       <CardHeader>
         <CardTitle as="h2" className="flex items-center gap-2 text-lg">
           <TagIcon className="h-5 w-5" />
-          Tags
+
+          <InterfaceText source={"interface.tags_76bda0c0"} />
         </CardTitle>
         <CardDescription>
-          Your own labels for games. Add them from a game's page and filter the library by tag.
+          <InterfaceText source={"interface.your_own_labels_for_games_add_th_da4f7340"} />
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -118,18 +120,23 @@ export function TagsSettings() {
           }}
         >
           <div className="flex-1 space-y-1">
-            <Label htmlFor="new-tag-name">New tag</Label>
+            <Label htmlFor="new-tag-name">
+              <InterfaceText source={"interface.new_tag_d0a550a1"} />
+            </Label>
             <Input
               id="new-tag-name"
               value={newTag.name}
               maxLength={100}
               placeholder="Tag name"
+              data-i18n-placeholder={"interface.tag_name_e96325c2"}
               aria-invalid={newNameTaken}
               onChange={(event) => setNewTag({ ...newTag, name: event.target.value })}
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="new-tag-color">Color</Label>
+            <Label htmlFor="new-tag-color">
+              <InterfaceText source={"interface.color_e5b43cf8"} />
+            </Label>
             <Input
               id="new-tag-color"
               type="color"
@@ -144,27 +151,34 @@ export function TagsSettings() {
             disabled={!tagsLoaded || !newTag.name.trim() || newNameTaken || create.isPending}
           >
             <Plus className="me-1 h-4 w-4" />
-            Add tag
+
+            <InterfaceText source={"interface.add_tag_21091074"} />
           </Button>
         </form>
         {!tagsLoaded && (
           <p className="text-sm text-muted-foreground">
-            Your tags are not loaded yet, so new ones cannot be created.{" "}
+            <InterfaceText source={"interface.your_tags_are_not_loaded_yet_so__f60aa64a"} />{" "}
             <button type="button" className="underline" onClick={() => void refetch()}>
-              Retry
+              <InterfaceText source={"interface.retry_8036af59"} />
             </button>
           </p>
         )}
         {newNameTaken && (
           <p role="alert" className="text-sm text-destructive">
-            You already have a tag with this name.
+            <InterfaceText source={"interface.you_already_have_a_tag_with_this_2ace0e1e"} />
           </p>
         )}
 
         {tags.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No tags yet.</p>
+          <p className="text-sm text-muted-foreground">
+            <InterfaceText source={"interface.no_tags_yet_d87b31a1"} />
+          </p>
         ) : (
-          <ul className="divide-y rounded-md border" aria-label="Your tags">
+          <ul
+            className="divide-y rounded-md border"
+            aria-label="Your tags"
+            data-i18n-aria-label={"interface.your_tags_eed9b037"}
+          >
             {tags.map((tag) => (
               <li key={tag.id} className="flex flex-wrap items-center gap-2 p-3">
                 {editingId === tag.id ? (
@@ -179,6 +193,7 @@ export function TagsSettings() {
                   >
                     <Input
                       aria-label={`Name of tag ${tag.name}`}
+                      data-i18n-aria-label={`Name of tag ${tag.name}`}
                       value={draft.name}
                       maxLength={100}
                       className="min-w-[10rem] flex-1"
@@ -186,6 +201,7 @@ export function TagsSettings() {
                     />
                     <Input
                       aria-label={`Color of tag ${tag.name}`}
+                      data-i18n-aria-label={`Color of tag ${tag.name}`}
                       type="color"
                       value={draft.color}
                       className="h-10 w-16 p-1"
@@ -198,7 +214,7 @@ export function TagsSettings() {
                         !draft.name.trim() || duplicate(draft.name, tag.id) || update.isPending
                       }
                     >
-                      Save
+                      <InterfaceText source={"interface.save_4d2d5d68"} />
                     </Button>
                     <Button
                       type="button"
@@ -206,7 +222,7 @@ export function TagsSettings() {
                       variant="ghost"
                       onClick={() => setEditingId(null)}
                     >
-                      Cancel
+                      <InterfaceText source={"interface.cancel_35afca3b"} />
                     </Button>
                   </form>
                 ) : (
@@ -227,6 +243,7 @@ export function TagsSettings() {
                       variant="ghost"
                       className="h-10 w-10"
                       aria-label={`Edit tag ${tag.name}`}
+                      data-i18n-aria-label={`Edit tag ${tag.name}`}
                       onClick={() => startEditing(tag)}
                     >
                       <Pencil className="h-4 w-4" />
@@ -237,6 +254,7 @@ export function TagsSettings() {
                       variant="ghost"
                       className="h-10 w-10"
                       aria-label={`Delete tag ${tag.name}`}
+                      data-i18n-aria-label={`Delete tag ${tag.name}`}
                       onClick={() => setToDelete(tag)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -252,15 +270,20 @@ export function TagsSettings() {
       <AlertDialog open={toDelete !== null} onOpenChange={(open) => !open && setToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete the tag “{toDelete?.name}”?</AlertDialogTitle>
+            <AlertDialogTitle>
+              <InterfaceText source={"interface.delete_the_tag_ea02b209"} />
+              {toDelete?.name}”?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              It is removed from every game that has it. The games themselves are not changed.
+              <InterfaceText source={"interface.it_is_removed_from_every_game_th_50bccbd6"} />
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>
+              <InterfaceText source={"interface.cancel_35afca3b"} />
+            </AlertDialogCancel>
             <AlertDialogAction onClick={() => toDelete && remove.mutate(toDelete.id)}>
-              Delete tag
+              <InterfaceText source={"interface.delete_tag_5b3fe0de"} />
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

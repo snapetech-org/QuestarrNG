@@ -67,6 +67,9 @@ export default function FileCategorySelect({ gameId, file }: FileCategorySelectP
         aria-label={formatInterfaceMessage("interface.category_for_name_ffbdc0b7", {
           name: String(file.name ?? ""),
         })}
+        data-i18n-aria-label={formatInterfaceMessage("interface.category_for_name_ffbdc0b7", {
+          name: String(file.name ?? ""),
+        })}
         data-testid={`select-file-category-${file.name}`}
       >
         <SelectValue />

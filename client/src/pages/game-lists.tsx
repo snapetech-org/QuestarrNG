@@ -391,6 +391,7 @@ export default function GameListsPage() {
                           <img
                             src={game.coverUrl}
                             alt=""
+                            data-i18n-alt={""}
                             className="h-14 w-11 rounded object-cover"
                             loading="lazy"
                           />
@@ -582,7 +583,12 @@ export default function GameListsPage() {
                         <InterfaceRichText source={source} values={values} />
                       </span>
                       {game.coverUrl ? (
-                        <img src={game.coverUrl} alt="" className="h-12 w-9 rounded object-cover" />
+                        <img
+                          src={game.coverUrl}
+                          alt=""
+                          data-i18n-alt={""}
+                          className="h-12 w-9 rounded object-cover"
+                        />
                       ) : (
                         <div className="flex h-12 w-9 items-center justify-center rounded bg-muted">
                           <Archive className="h-4 w-4 text-muted-foreground" aria-hidden="true" />

@@ -998,6 +998,8 @@ export async function checkDownloadStatus() {
 }
 
 async function runDownloadStatusCheck() {
+  await recoverFailedUsenetDownloads();
+
   const downloadingDownloads = await storage.getDownloadingGameDownloads();
 
   if (downloadingDownloads.length === 0) {
@@ -1126,6 +1128,7 @@ async function runDownloadStatusCheck() {
               if (!hasActiveSibling) {
                 if (
                   failedGame &&
+                  failedGame.status !== "owned" &&
                   failedGame.status !== "wanted" &&
                   !isUserCuratedGameStatus(failedGame.status)
                 ) {
@@ -1596,6 +1599,7 @@ async function runDownloadStatusCheck() {
           const willResetGame =
             !hasActiveSibling &&
             !!game &&
+            game.status !== "owned" &&
             game.status !== "wanted" &&
             !isUserCuratedGameStatus(game.status);
 
@@ -1648,6 +1652,54 @@ async function runDownloadStatusCheck() {
         downloadMissCount.delete(dl.id);
       }
     }
+  }
+}
+
+async function recoverFailedUsenetDownloads(): Promise<void> {
+  if (typeof storage.getRecentFailedUsenetDownloads !== "function") return;
+
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  let failedDownloads: Awaited<ReturnType<typeof storage.getRecentFailedUsenetDownloads>>;
+  try {
+    failedDownloads = await storage.getRecentFailedUsenetDownloads(since);
+  } catch (error) {
+    igdbLogger.warn({ error }, "Could not load recent failed Usenet downloads for reconciliation");
+    return;
+  }
+  const downloaderLookupFailed = new Set<string>();
+
+  for (const download of failedDownloads) {
+    if (downloaderLookupFailed.has(download.downloaderId)) continue;
+
+    const downloader = await storage.getDownloader(download.downloaderId);
+    if (!downloader) continue;
+
+    let status: Awaited<ReturnType<typeof DownloaderManager.getDownloadStatus>>;
+    try {
+      status = await DownloaderManager.getDownloadStatus(downloader, download.downloadHash, {
+        throwOnError: true,
+      });
+    } catch (error) {
+      downloaderLookupFailed.add(download.downloaderId);
+      igdbLogger.warn(
+        { error, downloaderId: download.downloaderId },
+        "Could not reconcile recent failed Usenet downloads; skipping this downloader"
+      );
+      continue;
+    }
+
+    if (!status || !["downloading", "unpacking", "repairing"].includes(status.status)) continue;
+
+    await storage.updateGameDownloadStatus(download.id, "downloading", null);
+    const game = await storage.getGame(download.gameId);
+    if (game && game.status !== "owned" && !isUserCuratedGameStatus(game.status)) {
+      await storage.updateGameStatus(
+        download.gameId,
+        { status: "downloading" },
+        { preserveCurated: true }
+      );
+    }
+    notifyUser("downloadUpdate", download.gameId, game?.userId);
   }
 }
 
@@ -2503,6 +2555,7 @@ export async function checkSteamWishlist() {
     }
   } catch (error) {
     igdbLogger.error({ error }, "Failed scheduled Steam Wishlist auto-sync check");
+    throw error;
   } finally {
     steamWishlistCheckInProgress = false;
   }

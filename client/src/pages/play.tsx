@@ -186,9 +186,7 @@ export default function PlayPage() {
         ref={canvasRef}
         className="h-full w-full touch-none"
         aria-label="Infiltration game. Click a tile to move, click the console to hack it, right-click to throw a distraction, Ctrl to crouch."
-        data-i18n-aria-label={
-          "Infiltration game. Click a tile to move, click the console to hack it, right-click to throw a distraction, Ctrl to crouch."
-        }
+        data-i18n-aria-label={"interface.infiltration_game_click_a_tile_to_57ec1751"}
       />
 
       {/* In-game HUD, always mounted so refs update imperatively without re-render */}
@@ -196,9 +194,9 @@ export default function PlayPage() {
         <div className="flex items-center gap-2 self-start">
           <div className="rounded-md border border-white/10 bg-black/60 px-4 py-2 text-sm text-white/80">
             <span className="text-emerald-400">
-              <InterfaceText source={"Objective"} />
+              <InterfaceText source={"interface.objective_42da0bd8"} />
             </span>{" "}
-            &mdash; <InterfaceText source={objectiveText(objective)} />
+            <InterfaceText source={"&mdash;"} /> <InterfaceText source={objectiveText(objective)} />
           </div>
           {objective.needsKeycard && (
             <div
@@ -209,9 +207,9 @@ export default function PlayPage() {
               }
             >
               {objective.hasKeycard ? (
-                <InterfaceText source={"Keycard acquired"} />
+                <InterfaceText source={"interface.keycard_acquired_9b94cf1e"} />
               ) : (
-                <InterfaceText source={"Keycard"} />
+                <InterfaceText source={"interface.keycard_32eb3c82"} />
               )}
             </div>
           )}
@@ -236,16 +234,16 @@ export default function PlayPage() {
           <div
             className="flex items-center gap-3 rounded-md border border-white/10 bg-black/60 px-4 py-2 text-xs text-white/70"
             aria-label="Stealth status"
-            data-i18n-aria-label={"Stealth status"}
+            data-i18n-aria-label={"interface.stealth_status_7d68b31e"}
           >
             <span ref={stanceRef}>
-              <InterfaceText source={"Standing"} />
+              <InterfaceText source={"interface.standing_5a062a15"} />
             </span>
             <span ref={exposureRef} className="text-white/40">
-              <InterfaceText source={"In the open"} />
+              <InterfaceText source={"interface.in_the_open_8c9562c7"} />
             </span>
             <span className="flex items-center gap-2">
-              <InterfaceText source={"Detection"} />
+              <InterfaceText source={"interface.detection_61ecb2cc"} />
               <span
                 ref={detectionBarRef}
                 role="progressbar"
@@ -254,7 +252,7 @@ export default function PlayPage() {
                 aria-valuemax={100}
                 aria-valuenow={0}
                 className="block h-1.5 w-24 overflow-hidden rounded-full bg-white/20"
-                data-i18n-aria-label={"Guard detection"}
+                data-i18n-aria-label={"interface.guard_detection_16e97615"}
               >
                 <span ref={detectionFillRef} className="block h-full w-0 bg-emerald-400" />
               </span>
@@ -276,9 +274,9 @@ export default function PlayPage() {
             size="sm"
             aria-label="Pause the infiltration"
             onClick={handlePause}
-            data-i18n-aria-label={"Pause the infiltration"}
+            data-i18n-aria-label={"interface.pause_the_infiltration_87834e3b"}
           >
-            <InterfaceText source={"Pause"} />
+            <InterfaceText source={"interface.pause_44f9bf2d"} />
           </Button>
         </div>
       )}
@@ -290,7 +288,7 @@ export default function PlayPage() {
         >
           <div className="max-w-md space-y-4 rounded-lg border border-white/10 bg-black/60 p-8 text-center">
             <h1 id="play-briefing-title" className="text-2xl font-bold">
-              <InterfaceText source={"Ghost the Terminal"} />
+              <InterfaceText source={"interface.ghost_the_terminal_5b3b1d25"} />
             </h1>
             <p className="text-sm text-white/70">
               <InterfaceText source={BRIEFING_TEXT} />
@@ -309,10 +307,10 @@ export default function PlayPage() {
             </dl>
             <div className="flex justify-center gap-2 pt-2">
               <Button onClick={handleStart}>
-                <InterfaceText source={"Begin infiltration"} />
+                <InterfaceText source={"interface.begin_infiltration_3dabf887"} />
               </Button>
               <Button variant="outline" onClick={handleExit}>
-                <InterfaceText source={"Exit to Questarr"} />
+                <InterfaceText source={"interface.exit_to_questarr_75ef9e6b"} />
               </Button>
             </div>
           </div>
@@ -326,17 +324,17 @@ export default function PlayPage() {
         >
           <div className="max-w-md space-y-4 rounded-lg border border-emerald-400/30 bg-black/60 p-8 text-center">
             <h1 id="play-win-title" className="text-2xl font-bold text-emerald-400">
-              <InterfaceText source={"Terminal hacked"} />
+              <InterfaceText source={"interface.terminal_hacked_d7f8ba47"} />
             </h1>
             <p className="text-sm text-white/70">
               <InterfaceText source="interface.ghost_mode_is_now_unlocked_find_it_4a364fe7" />
             </p>
             <div className="flex justify-center gap-2 pt-2">
               <Button onClick={handlePlayAgain}>
-                <InterfaceText source={"Play again (new layout)"} />
+                <InterfaceText source={"interface.play_again_new_layout_c57ad266"} />
               </Button>
               <Button variant="outline" onClick={handleExit}>
-                <InterfaceText source={"Exit to Questarr"} />
+                <InterfaceText source={"interface.exit_to_questarr_75ef9e6b"} />
               </Button>
             </div>
           </div>

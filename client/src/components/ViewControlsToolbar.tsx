@@ -65,6 +65,7 @@ export default function ViewControlsToolbar({
         <ToggleGroupItem
           value="grid"
           aria-label={t("interface.grid_view_6a1dec06")}
+          data-i18n-aria-label={t("interface.grid_view_6a1dec06")}
           lang={languageFor("interface.grid_view_6a1dec06")}
           dir={directionFor("interface.grid_view_6a1dec06")}
         >
@@ -73,6 +74,7 @@ export default function ViewControlsToolbar({
         <ToggleGroupItem
           value="list"
           aria-label={t("interface.list_view_23b8e256")}
+          data-i18n-aria-label={t("interface.list_view_23b8e256")}
           lang={languageFor("interface.list_view_23b8e256")}
           dir={directionFor("interface.list_view_23b8e256")}
         >

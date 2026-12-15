@@ -13,7 +13,7 @@ describe("Trivy workflow action policy", () => {
 
     expect(job["runs-on"]).toBe("ubuntu-24.04");
     expect(setup.uses).toBe("aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514");
-    expect(setup.with.version).toBe("latest");
+    expect(setup.with.version).toBe("v0.77.0");
     expect(setup.with.token).toBe("${{ github.token }}");
   });
 });

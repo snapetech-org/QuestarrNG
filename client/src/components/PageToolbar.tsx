@@ -93,8 +93,10 @@ export default function PageToolbar({
               value={search ?? ""}
               onChange={(e) => onSearchChange?.(e.target.value)}
               placeholder={t(searchPlaceholder)}
+              data-i18n-placeholder={t(searchPlaceholder)}
               className="h-10 ps-9 pe-8 text-sm sm:h-8"
               aria-label={t(searchPlaceholder)}
+              data-i18n-aria-label={t(searchPlaceholder)}
               lang={search ? "und" : (searchLang ?? languageFor(searchPlaceholder))}
               dir={inputSearchDir}
             />
@@ -106,6 +108,7 @@ export default function PageToolbar({
                 className="absolute end-1 top-1/2 h-8 w-8 -translate-y-1/2 p-0 hover:bg-transparent sm:h-6 sm:w-6 no-default-hover-elevate no-default-active-elevate"
                 onClick={() => onSearchChange?.("")}
                 aria-label={t(searchClearLabel)}
+                data-i18n-aria-label={t(searchClearLabel)}
                 lang={searchClearLang ?? languageFor(searchClearLabel)}
                 dir={searchClearDir ?? directionFor(searchClearLabel)}
               >
@@ -149,6 +152,7 @@ export default function PageToolbar({
                 <SelectTrigger
                   className="h-8 w-full text-sm md:w-[160px]"
                   aria-label={t(sortAriaLabel)}
+                  data-i18n-aria-label={t(sortAriaLabel)}
                   lang={languageFor(sortAriaLabel)}
                   dir={directionFor(sortAriaLabel)}
                 >

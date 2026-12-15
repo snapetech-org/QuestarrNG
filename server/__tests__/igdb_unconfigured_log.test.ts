@@ -10,6 +10,7 @@ vi.mock("../config.js", () => ({
   config: {
     igdb: { clientId: undefined, clientSecret: undefined, isConfigured: false },
     server: { isTest: true },
+    database: { dialect: "sqlite", url: ":memory:" },
   },
 }));
 vi.mock("../storage.js", () => ({
@@ -25,7 +26,9 @@ describe("IGDB search without credentials", () => {
     for (let i = 0; i < 5; i++) {
       expect(await igdbClient.searchGames("zelda")).toEqual([]);
     }
-    expect(logger.warn).toHaveBeenCalledTimes(1);
-    expect(logger.warn.mock.calls[0]?.[0]).toMatch(/Settings > Connections/);
+    const configurationWarnings = logger.warn.mock.calls.filter(([message]) =>
+      String(message).includes("IGDB credentials not configured")
+    );
+    expect(configurationWarnings).toHaveLength(1);
   });
 });

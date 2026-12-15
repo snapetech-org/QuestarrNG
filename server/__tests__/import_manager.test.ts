@@ -596,7 +596,8 @@ describe("ImportManager", () => {
     expect(archiveService.extract).toHaveBeenCalledWith(
       "/data/PC/Archive Game/file.zip",
       "/data/PC/Archive Game",
-      undefined
+      undefined,
+      expect.any(Function)
     );
   });
 
@@ -743,7 +744,8 @@ describe("ImportManager", () => {
     expect(archiveService.extract).toHaveBeenCalledWith(
       "/data/PC/Archive Game/file.zip",
       "/data/PC/Archive Game",
-      undefined
+      undefined,
+      expect.any(Function)
     );
     expect(storage.updateGameDownloadStatus).toHaveBeenCalled();
   });
@@ -1007,7 +1009,8 @@ describe("ImportManager", () => {
     expect(archiveService.extract).toHaveBeenCalledWith(
       "/safe/root/PC/My Game/game.zip",
       "/safe/root/PC/My Game",
-      undefined
+      undefined,
+      expect.any(Function)
     );
 
     execSpy.mockRestore();
@@ -1179,7 +1182,8 @@ describe("ImportManager", () => {
     expect(archiveService.extract).toHaveBeenCalledWith(
       "/data/PC/Archive Game/file.rar",
       "/data/PC/Archive Game",
-      "hunter2"
+      "hunter2",
+      expect.any(Function)
     );
   });
 
@@ -1200,7 +1204,8 @@ describe("ImportManager", () => {
     expect(archiveService.extract).toHaveBeenCalledWith(
       "/safe/root/PC/My Game/game.rar",
       "/safe/root/PC/My Game",
-      "hunter2"
+      "hunter2",
+      expect.any(Function)
     );
   });
 
@@ -1352,7 +1357,7 @@ describe("ImportManager", () => {
       expect.anything(),
       expect.anything(),
       "PC",
-      undefined
+      { downloadTitle: "" }
     );
 
     planSpy.mockRestore();
@@ -1409,7 +1414,7 @@ describe("ImportManager", () => {
         expect.anything(),
         expect.anything(),
         "Wii U",
-        undefined
+        { downloadTitle: title }
       );
 
       planSpy.mockRestore();

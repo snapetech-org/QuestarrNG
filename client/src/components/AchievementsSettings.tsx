@@ -8,7 +8,11 @@ import { XboxAchievementsSync } from "@/components/XboxAchievementsSync";
 
 const SOURCES = [
   { id: "steam", label: "Steam", Content: SteamAchievementsSync },
-  { id: "retroachievements", label: "RetroAchievements", Content: RetroAchievementsSync },
+  {
+    id: "retroachievements",
+    label: "RetroAchievements",
+    Content: RetroAchievementsSync,
+  },
   { id: "playstation", label: "PlayStation", Content: PsnAchievementsSync },
   { id: "xbox", label: "Xbox", Content: XboxAchievementsSync },
 ] as const;
@@ -20,10 +24,15 @@ export function AchievementsSettings() {
       id="achievements-config"
       icon={Trophy}
       title="Achievements"
+      data-i18n-title={"interface.achievements_51a391d1"}
       description="Keep the achievement and trophy progress of your games up to date, one source per tab."
     >
       <Tabs defaultValue="steam" className="space-y-4">
-        <TabsList className="h-auto flex-wrap justify-start" aria-label="Achievement sources">
+        <TabsList
+          className="h-auto flex-wrap justify-start"
+          aria-label="Achievement sources"
+          data-i18n-aria-label={"interface.achievement_sources_6a249eea"}
+        >
           {SOURCES.map(({ id, label }) => (
             <TabsTrigger key={id} value={id}>
               {label}

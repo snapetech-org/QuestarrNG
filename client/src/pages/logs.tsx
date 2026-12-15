@@ -253,6 +253,11 @@ const LogLineRow = memo(function LogLineRow({
         { message: line.msg },
         language
       )}
+      data-i18n-aria-label={formatInterfaceMessage(
+        "interface.inspect_log_message_991b5716",
+        { message: line.msg },
+        language
+      )}
       lang={languageFor("interface.inspect_log_message_991b5716")}
       dir={directionFor("interface.inspect_log_message_991b5716")}
     >
@@ -265,10 +270,22 @@ const LogLineRow = memo(function LogLineRow({
       <span className="truncate text-zinc-400" lang="und" dir="auto">
         {line.module ?? "-"}
       </span>
-      <span className="truncate text-zinc-100" title={line.msg} lang="und" dir="auto">
+      <span
+        className="truncate text-zinc-100"
+        title={line.msg}
+        data-i18n-title={line.msg}
+        lang="und"
+        dir="auto"
+      >
         {line.msg}
       </span>
-      <span className="truncate text-zinc-400" title={summaryText} lang="und" dir="auto">
+      <span
+        className="truncate text-zinc-400"
+        title={summaryText}
+        data-i18n-title={summaryText}
+        lang="und"
+        dir="auto"
+      >
         {summaryText}
       </span>
     </button>
@@ -299,6 +316,11 @@ const LogLineCard = memo(function LogLineCard({
       onClick={() => onSelect(line)}
       data-testid="log-line-row"
       aria-label={formatInterfaceMessage(
+        "interface.inspect_log_message_991b5716",
+        { message: line.msg },
+        language
+      )}
+      data-i18n-aria-label={formatInterfaceMessage(
         "interface.inspect_log_message_991b5716",
         { message: line.msg },
         language
@@ -454,6 +476,7 @@ function LogInspector({
                   size="sm"
                   onClick={() => onCopy(line.raw, "Raw log line copied")}
                   aria-label={t("interface.copy_raw_log_line_16ea97d6")}
+                  data-i18n-aria-label={t("interface.copy_raw_log_line_16ea97d6")}
                   lang={languageFor("interface.copy_raw_log_line_16ea97d6")}
                   dir={directionFor("interface.copy_raw_log_line_16ea97d6")}
                 >
@@ -472,6 +495,7 @@ function LogInspector({
                     onCopy(JSON.stringify(line.payload, null, 2), "Parsed payload copied")
                   }
                   aria-label={t("interface.copy_parsed_payload_12cb9427")}
+                  data-i18n-aria-label={t("interface.copy_parsed_payload_12cb9427")}
                   lang={languageFor("interface.copy_parsed_payload_12cb9427")}
                   dir={directionFor("interface.copy_parsed_payload_12cb9427")}
                 >
@@ -768,12 +792,12 @@ export default function LogsPage() {
       void copyToClipboard(text).then((succeeded) => {
         if (succeeded) {
           toast({
-            title: "interface.copied_8dc21305",
+            title: "Copied",
             description: (currentLanguage) => localizedText(description, values, currentLanguage),
           });
         } else {
           toast({
-            title: "interface.copy_failed_aad6c2a1",
+            title: "Copy failed",
             description: (currentLanguage) =>
               localizedText("interface.clipboard_access_denied_c311c408", {}, currentLanguage),
             variant: "destructive",
@@ -840,6 +864,7 @@ export default function LogsPage() {
               });
             }}
             aria-label={t(autoScroll ? "Pause auto-scroll" : "Resume auto-scroll")}
+            data-i18n-aria-label={t(autoScroll ? "Pause auto-scroll" : "Resume auto-scroll")}
             lang={languageFor(autoScroll ? "Pause auto-scroll" : "Resume auto-scroll")}
             dir={directionFor(autoScroll ? "Pause auto-scroll" : "Resume auto-scroll")}
           >
@@ -871,6 +896,7 @@ export default function LogsPage() {
             onClick={handleCopy}
             disabled={filteredLines.length === 0}
             aria-label={t("interface.copy_log_lines_2ec889e1")}
+            data-i18n-aria-label={t("interface.copy_log_lines_2ec889e1")}
             lang={languageFor("interface.copy_log_lines_2ec889e1")}
             dir={directionFor("interface.copy_log_lines_2ec889e1")}
           >
@@ -888,6 +914,7 @@ export default function LogsPage() {
             onClick={handleClear}
             disabled={lines.length === 0}
             aria-label={t("interface.clear_log_lines_be68a65f")}
+            data-i18n-aria-label={t("interface.clear_log_lines_be68a65f")}
             lang={languageFor("interface.clear_log_lines_be68a65f")}
             dir={directionFor("interface.clear_log_lines_be68a65f")}
           >
@@ -905,6 +932,7 @@ export default function LogsPage() {
             onClick={() => setSendLogsOpen(true)}
             disabled={filteredLines.length === 0}
             aria-label={t("interface.send_logs_to_support_755fbd30")}
+            data-i18n-aria-label={t("interface.send_logs_to_support_755fbd30")}
             lang={languageFor("interface.send_logs_to_support_755fbd30")}
             dir={directionFor("interface.send_logs_to_support_755fbd30")}
           >
@@ -924,10 +952,14 @@ export default function LogsPage() {
           <SelectTrigger
             className="w-full sm:w-36"
             aria-label={t("interface.filter_by_log_level_71023c08")}
+            data-i18n-aria-label={t("interface.filter_by_log_level_71023c08")}
             lang={languageFor("interface.filter_by_log_level_71023c08")}
             dir={directionFor("interface.filter_by_log_level_71023c08")}
           >
-            <SelectValue placeholder={t("interface.level_4155597d")} />
+            <SelectValue
+              placeholder={t("interface.level_4155597d")}
+              data-i18n-placeholder={t("interface.level_4155597d")}
+            />
           </SelectTrigger>
           <SelectContent>
             <SelectItem
@@ -979,10 +1011,14 @@ export default function LogsPage() {
           <SelectTrigger
             className="w-full sm:w-40"
             aria-label={t("interface.filter_by_module_1ff8bbc4")}
+            data-i18n-aria-label={t("interface.filter_by_module_1ff8bbc4")}
             lang={languageFor("interface.filter_by_module_1ff8bbc4")}
             dir={directionFor("interface.filter_by_module_1ff8bbc4")}
           >
-            <SelectValue placeholder={t("interface.module_c4fc60bd")} />
+            <SelectValue
+              placeholder={t("interface.module_c4fc60bd")}
+              data-i18n-placeholder={t("interface.module_c4fc60bd")}
+            />
           </SelectTrigger>
           <SelectContent>
             <SelectItem
@@ -1006,10 +1042,12 @@ export default function LogsPage() {
             value={filterText}
             onChange={(event) => setFilterText(event.target.value)}
             placeholder={t("interface.search_message_or_any_json_field_3c9cb905")}
+            data-i18n-placeholder={t("interface.search_message_or_any_json_field_3c9cb905")}
             lang={languageFor("interface.search_message_or_any_json_field_3c9cb905")}
             dir={directionFor("interface.search_message_or_any_json_field_3c9cb905")}
             className="ps-9"
             aria-label={t("interface.search_log_lines_a9ee0b38")}
+            data-i18n-aria-label={t("interface.search_log_lines_a9ee0b38")}
           />
         </div>
       </div>
@@ -1025,6 +1063,7 @@ export default function LogsPage() {
           onScroll={handleScroll}
           role="log"
           aria-label={t("interface.server_log_output_160abbb9")}
+          data-i18n-aria-label={t("interface.server_log_output_160abbb9")}
           lang={languageFor("interface.server_log_output_160abbb9")}
           dir={directionFor("interface.server_log_output_160abbb9")}
           aria-live="polite"

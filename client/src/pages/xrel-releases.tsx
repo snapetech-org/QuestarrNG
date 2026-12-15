@@ -121,14 +121,10 @@ export default function XrelReleasesPage() {
       <div className="flex flex-wrap items-start justify-between gap-4 mb-4 md:mb-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            <InterfaceText source={"xREL.to Releases"} />
+            <InterfaceText source={"navigation.xrel_releases"} />
           </h1>
           <p className="text-muted-foreground text-sm mt-0.5">
-            <InterfaceText
-              source={
-                "Latest game releases listed on xREL.to (scene/P2P). No download links — for reference only."
-              }
-            />
+            <InterfaceText source={"interface.latest_game_releases_listed_on_xre_a41d4cde"} />
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0 pt-1">
@@ -138,7 +134,7 @@ export default function XrelReleasesPage() {
             onClick={() => refetch()}
             disabled={isFetching}
             aria-label="Refresh"
-            data-i18n-aria-label={"Refresh"}
+            data-i18n-aria-label={"interface.refresh_0815aad4"}
           >
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
           </Button>
@@ -148,17 +144,17 @@ export default function XrelReleasesPage() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">
-            <InterfaceText source={"Latest game releases"} />
+            <InterfaceText source={"interface.latest_game_releases_3f11744a"} />
           </CardTitle>
           <CardDescription>
-            <InterfaceText source={"Filtered to games only (master_game). Data from"} />{" "}
+            <InterfaceText source={"interface.filtered_to_games_only_master_game_929b86c8"} />{" "}
             <a
               href="https://www.xrel.to"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary hover:underline"
             >
-              xREL.to
+              <InterfaceText source={"xREL.to"} />
             </a>
             .
           </CardDescription>
@@ -167,20 +163,16 @@ export default function XrelReleasesPage() {
           {isLoading ? (
             <div className="flex items-center justify-center py-12 text-muted-foreground">
               <RefreshCw className="h-8 w-8 animate-spin me-2" />
-              <InterfaceText source={"Loading…"} />
+              <InterfaceText source={"interface.loading_2e7e4ae3"} />
             </div>
           ) : !isFetching && list.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-muted-foreground">
-                <InterfaceText source={"No game releases found on this page."} />
+                <InterfaceText source={"interface.no_game_releases_found_on_this_pag_11190156"} />
               </p>
               {hasNextPage && (
                 <p className="text-xs text-muted-foreground mt-2">
-                  <InterfaceText
-                    source={
-                      "Note: Results are filtered to games only, so some pages may appear empty."
-                    }
-                  />
+                  <InterfaceText source={"interface.note_results_are_filtered_to_games_cd1a77b1"} />
                 </p>
               )}
             </div>
@@ -195,6 +187,7 @@ export default function XrelReleasesPage() {
                         <div
                           className="font-medium text-sm truncate leading-snug"
                           title={rel.dirname}
+                          data-i18n-title={rel.dirname}
                         >
                           {rel.dirname}
                         </div>
@@ -215,14 +208,14 @@ export default function XrelReleasesPage() {
                             value: String(rel.ext_info?.title ?? rel.dirname ?? ""),
                           }
                         )}
-                        data-i18n-aria-label={"View {value} on xREL"}
+                        data-i18n-aria-label={"interface.view_value_on_xrel_ecfcd495"}
                         data-i18n-aria-label-values={JSON.stringify({
                           value: String(rel.ext_info?.title ?? rel.dirname ?? ""),
                         })}
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         <span className="hidden sm:inline">
-                          <InterfaceText source={"View"} />
+                          <InterfaceText source={"interface.view_5e4baa18"} />
                         </span>
                       </a>
                     </div>
@@ -250,8 +243,14 @@ export default function XrelReleasesPage() {
                             title={formatInterfaceMessage("interface.nuked_reason_26eed06a", {
                               reason: String(rel.nukeReason ?? ""),
                             })}
+                            data-i18n-title={formatInterfaceMessage(
+                              "interface.nuked_reason_26eed06a",
+                              {
+                                reason: String(rel.nukeReason ?? ""),
+                              }
+                            )}
                           >
-                            <InterfaceText source={"Nuked"} />
+                            <InterfaceText source={"interface.nuked_c05c1ecc"} />
                           </Badge>
                           {/* Also shown as visible text, not just the hover title above --
                               touch/mobile users can't reliably reach a native tooltip. */}
@@ -287,6 +286,12 @@ export default function XrelReleasesPage() {
                               value: String(rel.matchCandidate?.title ?? ""),
                             }
                           )}
+                          data-i18n-title={formatInterfaceMessage(
+                            "interface.add_value_to_wanted_list_791eb955",
+                            {
+                              value: String(rel.matchCandidate?.title ?? ""),
+                            }
+                          )}
                         >
                           {addGameMutation.isPending &&
                           addGameMutation.variables === rel.matchCandidate?.title ? (
@@ -294,7 +299,7 @@ export default function XrelReleasesPage() {
                           ) : (
                             <Plus className="h-3 w-3" />
                           )}
-                          <InterfaceText source={"Add"} />
+                          <InterfaceText source={"interface.add_9dc3aa14"} />
                         </Button>
                       ) : null}
                     </div>
@@ -309,17 +314,17 @@ export default function XrelReleasesPage() {
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                   >
-                    <InterfaceText source={"Previous"} />
+                    <InterfaceText source={"interface.previous_ead1fb48"} />
                   </Button>
                   <span className="text-sm text-muted-foreground">
                     {totalPages === undefined ? (
                       <InterfaceText
-                        source={"Page {page}"}
+                        source={"interface.page_page_68b30817"}
                         values={{ page: pagination?.current_page ?? page }}
                       />
                     ) : (
                       <InterfaceText
-                        source={"Page {page} of {total}"}
+                        source={"interface.page_page_of_total_68752e9c"}
                         values={{ page: pagination?.current_page ?? page, total: totalPages }}
                       />
                     )}
@@ -330,7 +335,7 @@ export default function XrelReleasesPage() {
                     disabled={!hasNextPage}
                     onClick={() => setPage((p) => p + 1)}
                   >
-                    <InterfaceText source={"Next"} />
+                    <InterfaceText source={"interface.next_dce2da08"} />
                   </Button>
                 </div>
               )}

@@ -246,14 +246,10 @@ export default function ClaimBatchModal({ open, onOpenChange }: ClaimBatchModalP
       <DialogContent className="max-w-3xl max-h-[85vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>
-            <InterfaceText source={"Scan Unlinked Downloads"} />
+            <InterfaceText source={"interface.scan_unlinked_downloads_46053edb"} />
           </DialogTitle>
           <DialogDescription>
-            <InterfaceText
-              source={
-                "Downloads not yet tracked by Questarr, grouped by game. Select a game for each to link them."
-              }
-            />
+            <InterfaceText source={"interface.downloads_not_yet_tracked_by_quest_89a25310"} />
           </DialogDescription>
         </DialogHeader>
 
@@ -261,21 +257,21 @@ export default function ClaimBatchModal({ open, onOpenChange }: ClaimBatchModalP
           {isLoading && (
             <div className="flex items-center justify-center py-12 gap-2 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
-              <InterfaceText source={"Scanning downloads…"} />
+              <InterfaceText source={"interface.scanning_downloads_b24fc117"} />
             </div>
           )}
 
           {error && (
             <div className="flex items-center gap-2 text-destructive py-8 justify-center">
               <AlertCircle className="h-5 w-5" />
-              <InterfaceText source={"Failed to scan downloads"} />
+              <InterfaceText source={"interface.failed_to_scan_downloads_c9896273"} />
             </div>
           )}
 
           {data && data.groups.length === 0 && (
             <div className="flex items-center gap-2 text-muted-foreground py-8 justify-center">
               <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-              <InterfaceText source={"All downloads are already linked to games"} />
+              <InterfaceText source={"interface.all_downloads_are_already_linked_t_b083cdfe"} />
             </div>
           )}
 
@@ -296,7 +292,8 @@ export default function ClaimBatchModal({ open, onOpenChange }: ClaimBatchModalP
 
         {progress && (
           <p className="text-sm text-muted-foreground text-center">
-            <InterfaceText source={"Claiming"} /> {progress.done} / {progress.total}…
+            <InterfaceText source={"interface.claiming_50f8e629"} /> {progress.done} /{" "}
+            {progress.total}…
           </p>
         )}
 
@@ -309,7 +306,7 @@ export default function ClaimBatchModal({ open, onOpenChange }: ClaimBatchModalP
           </span>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              <InterfaceText source={"Cancel"} />
+              <InterfaceText source={"interface.cancel_35afca3b"} />
             </Button>
             <Button
               onClick={() => claimAllMutation.mutate()}
@@ -317,10 +314,10 @@ export default function ClaimBatchModal({ open, onOpenChange }: ClaimBatchModalP
             >
               <Link2 className="h-4 w-4 me-2" />
               {claimAllMutation.isPending ? (
-                <InterfaceText source={"Claiming…"} />
+                <InterfaceText source={"interface.claiming_869fc99d"} />
               ) : (
                 <InterfaceText
-                  source={"Claim {count}"}
+                  source={"interface.claim_count_2ee3d94c"}
                   values={{ count: String(pendingCount ?? "") }}
                 />
               )}
@@ -376,7 +373,7 @@ function GroupRow({
           onCheckedChange={(v) => onUpdate({ skip: !v })}
           aria-label="Include this group"
           className="mt-0.5"
-          data-i18n-aria-label={"Include this group"}
+          data-i18n-aria-label={"interface.include_this_group_6a29c96a"}
         />
 
         <div className="flex-1 min-w-0">
@@ -404,9 +401,9 @@ function GroupRow({
               <span className="text-sm font-medium truncate">{state.selectedGame.title}</span>
               <Badge variant="secondary" className="text-xs shrink-0">
                 {state.selectedGame.source === "library" ? (
-                  <InterfaceText source={"Library"} />
+                  <InterfaceText source={"navigation.library"} />
                 ) : (
-                  <InterfaceText source={"IGDB"} />
+                  <InterfaceText source={"interface.igdb_4fd0803f"} />
                 )}
               </Badge>
               <Button
@@ -418,7 +415,7 @@ function GroupRow({
                   setIgdbDebouncedQuery("");
                 }}
               >
-                <InterfaceText source={"Change"} />
+                <InterfaceText source={"interface.change_a1de2fdd"} />
                 <ChevronDown className="h-3 w-3 ms-1" />
               </Button>
             </div>
@@ -426,7 +423,7 @@ function GroupRow({
             <div className="flex items-center gap-2">
               <AlertCircle className="h-4 w-4 text-yellow-500 shrink-0" />
               <span className="text-sm text-muted-foreground">
-                <InterfaceText source={"No library match found"} />
+                <InterfaceText source={"interface.no_library_match_found_00cb11c0"} />
               </span>
               <Button
                 variant="outline"
@@ -440,7 +437,7 @@ function GroupRow({
                 }
               >
                 <Search className="h-3 w-3 me-1" />
-                <InterfaceText source={"Search IGDB"} />
+                <InterfaceText source={"interface.search_igdb_18312f35"} />
               </Button>
             </div>
           )}
@@ -456,19 +453,17 @@ function GroupRow({
                   value={state.igdbQuery}
                   onChange={(e) => onUpdate({ igdbQuery: e.target.value })}
                   autoFocus
-                  data-i18n-placeholder={"Search IGDB…"}
+                  data-i18n-placeholder={"interface.search_igdb_283abae9"}
                 />
               </div>
               <div className="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
                 <div className="space-y-1">
                   <p className="text-sm font-medium">
-                    <InterfaceText source={"Show undated games first"} />
+                    <InterfaceText source={"interface.show_undated_games_first_cf4b82d4"} />
                   </p>
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={
-                        "Include titles without a release date and place them before dated results."
-                      }
+                      source={"interface.include_titles_without_a_release_d_c3584b75"}
                     />
                   </p>
                 </div>
@@ -481,13 +476,13 @@ function GroupRow({
                 <div className="space-y-1">
                   {searchingIgdb ? (
                     <p className="text-xs text-muted-foreground py-1 px-1">
-                      <InterfaceText source={"Searching…"} />
+                      <InterfaceText source={"interface.searching_2713de23"} />
                     </p>
                   ) : igdbResults.length === 0 &&
                     igdbDebouncedQuery.trim().length > 2 &&
                     !searchingIgdb ? (
                     <p className="text-sm text-muted-foreground py-1 px-1">
-                      <InterfaceText source={"No results found"} />
+                      <InterfaceText source={"interface.no_results_found_a3156678"} />
                     </p>
                   ) : (
                     igdbResults.map((g) => (
@@ -510,6 +505,7 @@ function GroupRow({
                           <img
                             src={g.coverUrl}
                             alt={g.title}
+                            data-i18n-alt={g.title}
                             className="h-8 w-6 object-cover rounded shrink-0"
                           />
                         ) : (

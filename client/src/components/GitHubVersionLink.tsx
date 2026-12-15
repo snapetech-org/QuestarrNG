@@ -26,13 +26,13 @@ export function GitHubVersionLink({ className }: Readonly<GitHubVersionLinkProps
       <FaGithub size={14} />
       <span>
         <bdi dir="ltr">
-          <InterfaceText source={"QuestarrNG v"} dir="ltr" />
+          <InterfaceText source={"interface.questarrng_v_8ef70439"} dir="ltr" />
           {pkg.version}
         </bdi>
       </span>
       {hasNewerVersion && (
         <bdi dir="ltr" className="text-emerald-500/70">
-          <InterfaceText source={"v"} dir="ltr" />
+          <InterfaceText source={"interface.v_f30c40c9"} dir="ltr" />
           {latestVersion} <FaArrowUp className="inline" size={10} />
         </bdi>
       )}

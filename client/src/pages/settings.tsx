@@ -139,11 +139,23 @@ const NOTIFICATION_EVENT_ROWS: { key: NotificationEvent; label: string; group: s
   { key: "downloadFailed", label: "Download Aborted", group: "downloads" },
   { key: "autoDownload", label: "Auto-Download Started", group: "downloads" },
   { key: "gameAvailable", label: "Game Found on Indexer", group: "downloads" },
-  { key: "multipleResults", label: "Multiple Releases Found", group: "downloads" },
-  { key: "gameUpdates", label: "Game Updates and New Packs/Add-ons", group: "downloads" },
+  {
+    key: "multipleResults",
+    label: "Multiple Releases Found",
+    group: "downloads",
+  },
+  {
+    key: "gameUpdates",
+    label: "Game Updates and New Packs/Add-ons",
+    group: "downloads",
+  },
   { key: "xrelRelease", label: "Scene/P2P Release (xREL)", group: "integrations" },
   { key: "steamSync", label: "Steam Wishlist Synced", group: "integrations" },
-  { key: "libraryIntegrity", label: "Library Integrity Problems", group: "system" },
+  {
+    key: "libraryIntegrity",
+    label: "Library Integrity Problems",
+    group: "system",
+  },
   { key: "errorDetected", label: "Error Detected", group: "system" },
 ];
 
@@ -425,7 +437,10 @@ export default function SettingsPage() {
       toast({ description: "Release removed from blacklist" });
     },
     onError: () => {
-      toast({ variant: "destructive", description: "Failed to remove from blacklist" });
+      toast({
+        variant: "destructive",
+        description: "Failed to remove from blacklist",
+      });
     },
   });
 
@@ -668,7 +683,10 @@ export default function SettingsPage() {
       });
     },
     onError: () => {
-      toast({ title: "Failed to update downloader debug logging", variant: "destructive" });
+      toast({
+        title: "Failed to update downloader debug logging",
+        variant: "destructive",
+      });
     },
   });
 
@@ -722,7 +740,10 @@ export default function SettingsPage() {
       toast({ title: "Apprise settings saved" });
     },
     onError: () => {
-      toast({ title: "Failed to save Apprise settings", variant: "destructive" });
+      toast({
+        title: "Failed to save Apprise settings",
+        variant: "destructive",
+      });
     },
   });
 
@@ -742,7 +763,7 @@ export default function SettingsPage() {
     },
     onError: (err: Error) => {
       toast({
-        title: "service.apprise_test_failed",
+        title: "Apprise test failed",
         description: <ApiErrorDescription error={err} fallbackSource="Unknown error" />,
         variant: "destructive",
       });
@@ -781,7 +802,10 @@ export default function SettingsPage() {
       toast({ title: "Nexus Mods API key saved" });
     },
     onError: () => {
-      toast({ title: "Failed to save Nexus Mods API key", variant: "destructive" });
+      toast({
+        title: "Failed to save Nexus Mods API key",
+        variant: "destructive",
+      });
     },
   });
 
@@ -810,7 +834,10 @@ export default function SettingsPage() {
       toast({ title: "TypeSafe settings saved" });
     },
     onError: () => {
-      toast({ title: "Failed to save TypeSafe settings", variant: "destructive" });
+      toast({
+        title: "Failed to save TypeSafe settings",
+        variant: "destructive",
+      });
     },
   });
 
@@ -827,7 +854,10 @@ export default function SettingsPage() {
       toast({ title: "TypeSafe integration disabled" });
     },
     onError: () => {
-      toast({ title: "Failed to disable TypeSafe integration", variant: "destructive" });
+      toast({
+        title: "Failed to disable TypeSafe integration",
+        variant: "destructive",
+      });
     },
   });
 
@@ -1398,7 +1428,7 @@ export default function SettingsPage() {
         <div className="flex items-center space-x-2">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <span>
-            <InterfaceText source={"Loading configuration..."} />
+            <InterfaceText source={"interface.loading_configuration_2e73472d"} />
           </span>
         </div>
       </div>
@@ -1411,10 +1441,10 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>
-              <InterfaceText source={"Error Loading Configuration"} />
+              <InterfaceText source={"interface.error_loading_configuration_c678e56f"} />
             </CardTitle>
             <CardDescription>
-              <InterfaceText source={"Failed to load configuration. Please try again later."} />
+              <InterfaceText source={"interface.failed_to_load_configuration_pleas_232207fc"} />
             </CardDescription>
           </CardHeader>
         </Card>
@@ -1426,7 +1456,7 @@ export default function SettingsPage() {
     <SettingsFilterCard
       icon={EyeOff}
       title="Content Filtering"
-      data-i18n-title={"Content Filtering"}
+      data-i18n-title={"interface.content_filtering_9b867948"}
       description="Control which games appear in your library and discovery results"
       onSave={handleSaveContentFilter}
       savePending={updateSettingsMutation.isPending}
@@ -1472,7 +1502,7 @@ export default function SettingsPage() {
     <SettingsFilterCard
       icon={Filter}
       title="Library Filtering"
-      data-i18n-title={"Library Filtering"}
+      data-i18n-title={"interface.library_filtering_b74ceb7e"}
       description="Choose which games are hidden by default in your library"
       onSave={handleSaveLibraryFilters}
       savePending={updateSettingsMutation.isPending}
@@ -1501,7 +1531,7 @@ export default function SettingsPage() {
             )}
           </h1>
           <Button variant="outline" size="sm" onClick={() => navigate(routePaths.setupWizard)}>
-            <InterfaceText source={"Run the setup wizard"} />
+            <InterfaceText source={"interface.run_the_setup_wizard_e204e887"} />
           </Button>
         </div>
         <p className="text-muted-foreground text-sm mt-0.5">
@@ -1520,23 +1550,17 @@ export default function SettingsPage() {
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>
-              <InterfaceText source={"Settings unavailable"} />
+              <InterfaceText source={"interface.settings_unavailable_cd654772"} />
             </AlertTitle>
             <AlertDescription>
-              <InterfaceText
-                source={
-                  "QuestarrNG applies database migrations automatically at startup. Restart the current service or container to retry. For source installations, run"
-                }
-              />{" "}
-              <code className="px-1 py-0.5 bg-muted rounded">npm run db:migrate</code>{" "}
-              <InterfaceText
-                source={
-                  "from the project directory. If this persists, check the server logs and database connection."
-                }
-              />
+              <InterfaceText source={"interface.questarrng_applies_database_migrat_ca44c223"} />{" "}
+              <code className="px-1 py-0.5 bg-muted rounded">
+                <InterfaceText source={"interface.npm_run_db_migrate_a20eced0"} />
+              </code>{" "}
+              <InterfaceText source={"interface.from_the_project_directory_if_this_9f52b7e7"} />
               <div className="mt-3">
                 <Button variant="outline" size="sm" onClick={() => void refetchSettings()}>
-                  <InterfaceText source={"Try again"} />
+                  <InterfaceText source={"interface.try_again_213e90fa"} />
                 </Button>
               </div>
             </AlertDescription>
@@ -1647,7 +1671,10 @@ export default function SettingsPage() {
                       onValueChange={(value) => handleThemeChange(value as Theme)}
                     >
                       <SelectTrigger id="theme-select" className="w-full sm:w-64">
-                        <SelectValue placeholder={t("interface.select_a_theme_96ebfc5f")}>
+                        <SelectValue
+                          placeholder={t("interface.select_a_theme_96ebfc5f")}
+                          data-i18n-placeholder={t("interface.select_a_theme_96ebfc5f")}
+                        >
                           <span
                             lang={languageFor(THEME_CONFIGS[effectiveTheme].name)}
                             dir={directionFor(THEME_CONFIGS[effectiveTheme].name)}
@@ -1761,7 +1788,10 @@ export default function SettingsPage() {
                 </Label>
                 <Select value={regionalFormat} onValueChange={setRegionalPreference}>
                   <SelectTrigger id="regional-format" className="w-full sm:w-80">
-                    <SelectValue placeholder={t("interface.use_browser_settings_3ed7f671")}>
+                    <SelectValue
+                      placeholder={t("interface.use_browser_settings_3ed7f671")}
+                      data-i18n-placeholder={t("interface.use_browser_settings_3ed7f671")}
+                    >
                       {selectedRegionalFormatOption
                         ? renderRegionalFormatLabel(selectedRegionalFormatOption)
                         : null}
@@ -1794,13 +1824,11 @@ export default function SettingsPage() {
                 <div className="flex items-center space-x-3">
                   <Search className="h-5 w-5 text-muted-foreground" />
                   <CardTitle className="text-lg">
-                    <InterfaceText source={"Auto-Search & Download"} />
+                    <InterfaceText source={"interface.auto_search_download_c4876675"} />
                   </CardTitle>
                 </div>
                 <CardDescription>
-                  <InterfaceText
-                    source={"Automatically search for and download releases for wanted games"}
-                  />
+                  <InterfaceText source={"interface.automatically_search_for_and_downl_99b054ff"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -1809,10 +1837,12 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
                       <Label htmlFor="auto-search" className="text-sm font-medium">
-                        <InterfaceText source={"Enable Auto-Search"} />
+                        <InterfaceText source={"interface.enable_auto_search_f8dd27e4"} />
                       </Label>
                       <p className="text-xs text-muted-foreground">
-                        <InterfaceText source={"Periodically search indexers for wanted games"} />
+                        <InterfaceText
+                          source={"interface.periodically_search_indexers_for_w_e1414b87"}
+                        />
                       </p>
                     </div>
                     <Switch
@@ -1826,7 +1856,7 @@ export default function SettingsPage() {
                   {autoSearchEnabled && (
                     <div className="space-y-2 ps-4 border-s-2">
                       <Label htmlFor="search-interval" className="text-sm font-medium">
-                        <InterfaceText source={"Search Interval (hours)"} />
+                        <InterfaceText source={"interface.search_interval_hours_f861e0a8"} />
                       </Label>
                       <Input
                         id="search-interval"
@@ -1841,7 +1871,7 @@ export default function SettingsPage() {
                       />
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={"How often to search for new releases (1-168 hours)"}
+                          source={"interface.how_often_to_search_for_new_releas_c8e6b9e4"}
                         />
                       </p>
                     </div>
@@ -1852,11 +1882,11 @@ export default function SettingsPage() {
                     <div className="flex items-center justify-between ps-4 border-s-2">
                       <div className="space-y-0.5">
                         <Label htmlFor="auto-search-unreleased" className="text-sm font-medium">
-                          <InterfaceText source={"Search Unreleased Games"} />
+                          <InterfaceText source={"interface.search_unreleased_games_d867b734"} />
                         </Label>
                         <p className="text-xs text-muted-foreground">
                           <InterfaceText
-                            source={"Include unreleased (upcoming/delayed) games in search"}
+                            source={"interface.include_unreleased_upcoming_delaye_b8e84e2f"}
                           />
                         </p>
                       </div>
@@ -1873,10 +1903,10 @@ export default function SettingsPage() {
                     <div className="flex flex-col gap-2 ps-4 border-s-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                       <div className="space-y-0.5">
                         <Label htmlFor="upgrade-policy-default" className="text-sm font-medium">
-                          <InterfaceText source="Updates for Owned Games" />
+                          <InterfaceText source="interface.updates_for_owned_games_aa5802ec" />
                         </Label>
                         <p className="text-xs text-muted-foreground">
-                          <InterfaceText source="Default for newer versions and repacks. Each game can override it. Download automatically only takes a release whose name proves a newer version than the installed one, and needs a scoring profile." />
+                          <InterfaceText source="interface.default_for_newer_versions_and_r_877810c9" />
                         </p>
                       </div>
                       <Select
@@ -1891,10 +1921,10 @@ export default function SettingsPage() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="notify">
-                            <InterfaceText source="Notify me" />
+                            <InterfaceText source="interface.notify_me_33a8c85a" />
                           </SelectItem>
                           <SelectItem value="auto">
-                            <InterfaceText source="Download automatically" />
+                            <InterfaceText source="interface.download_automatically_e34deb24" />
                           </SelectItem>
                           <SelectItem value="off">
                             <InterfaceText source="interface.off_0dc6b4aa" />
@@ -1909,11 +1939,13 @@ export default function SettingsPage() {
                     <div className="flex items-center justify-between ps-4 border-s-2">
                       <div className="space-y-0.5">
                         <Label htmlFor="auto-download" className="text-sm font-medium">
-                          <InterfaceText source={"Auto-Download Single Releases"} />
+                          <InterfaceText
+                            source={"interface.auto_download_single_releases_82c7548f"}
+                          />
                         </Label>
                         <p className="text-xs text-muted-foreground">
                           <InterfaceText
-                            source={"Automatically download when only one release is found"}
+                            source={"interface.automatically_download_when_only_o_fafb8c8f"}
                           />
                         </p>
                       </div>
@@ -1929,13 +1961,11 @@ export default function SettingsPage() {
                 {/* Preferred Platform */}
                 <div className="space-y-2 pt-4 border-t">
                   <Label htmlFor="preferred-platform" className="text-sm font-medium">
-                    <InterfaceText source={"Preferred Platform"} />
+                    <InterfaceText source={"interface.preferred_platform_346a3f41"} />
                   </Label>
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={
-                        "Pre-filter results to this platform in the download dialog and auto-search. PC also matches releases with no explicit platform tag."
-                      }
+                      source={"interface.pre_filter_results_to_this_platfor_ba76b71f"}
                     />
                   </p>
                   <Select
@@ -1945,12 +1975,12 @@ export default function SettingsPage() {
                     <SelectTrigger id="preferred-platform" className="w-full sm:w-48">
                       <SelectValue
                         placeholder="No preference"
-                        data-i18n-placeholder={"No preference"}
+                        data-i18n-placeholder={"interface.no_preference_a0a7792f"}
                       />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="__none__">
-                        <InterfaceText source={"No preference"} />
+                        <InterfaceText source={"interface.no_preference_a0a7792f"} />
                       </SelectItem>
                       {CANONICAL_PLATFORMS.map((p) => (
                         <SelectItem key={p} value={p}>
@@ -1963,10 +1993,10 @@ export default function SettingsPage() {
 
                 <div className="space-y-2 pt-4 border-t">
                   <Label htmlFor="linux-auto-search-policy" className="text-sm font-medium">
-                    <InterfaceText source="Linux compatibility" />
+                    <InterfaceText source="interface.linux_compatibility_e0638f4d" />
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    <InterfaceText source="Skip wanted games that are not playable on Linux during auto-search. Games with no platform data are never skipped. Proton-playable means ProtonDB Platinum or Gold, or Steam Deck Verified or Playable." />
+                    <InterfaceText source="interface.skip_wanted_games_that_are_not_p_1ec243ce" />
                   </p>
                   <Select
                     value={linuxAutoSearchPolicy}
@@ -1996,12 +2026,12 @@ export default function SettingsPage() {
                     {updateSettingsMutation.isPending ? (
                       <>
                         <RefreshCw className="h-4 w-4 animate-spin" />
-                        <InterfaceText source={"Saving..."} />
+                        <InterfaceText source={"interface.saving_1ee0c88f"} />
                       </>
                     ) : (
                       <>
                         <Download className="h-4 w-4" />
-                        <InterfaceText source={"Save Auto-Search"} />
+                        <InterfaceText source={"interface.save_auto_search_621dff66"} />
                       </>
                     )}
                   </Button>
@@ -2031,33 +2061,31 @@ export default function SettingsPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Ban className="h-5 w-5" />
-                  <InterfaceText source={"Blacklisted Releases"} />
+                  <InterfaceText source={"interface.blacklisted_releases_a7ac765d"} />
                 </CardTitle>
                 <CardDescription>
-                  <InterfaceText
-                    source={
-                      "Releases hidden from search results. They will not appear in game download searches or be auto-downloaded."
-                    }
-                  />
+                  <InterfaceText source={"interface.releases_hidden_from_search_result_583964af"} />
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {blacklistLoading ? (
                   <div className="text-sm text-muted-foreground">
-                    <InterfaceText source={"Loading..."} />
+                    <InterfaceText source={"interface.loading_17b11033"} />
                   </div>
                 ) : blacklistError ? (
                   <div className="flex items-center gap-3 text-sm text-destructive">
                     <span>
-                      <InterfaceText source={"Could not load blacklisted releases."} />
+                      <InterfaceText
+                        source={"interface.could_not_load_blacklisted_release_0bc68193"}
+                      />
                     </span>
                     <Button variant="outline" size="sm" onClick={() => refetchBlacklist()}>
-                      <InterfaceText source={"Retry"} />
+                      <InterfaceText source={"interface.retry_8036af59"} />
                     </Button>
                   </div>
                 ) : !Array.isArray(blacklistEntries) || blacklistEntries.length === 0 ? (
                   <div className="text-sm text-muted-foreground">
-                    <InterfaceText source={"No blacklisted releases."} />
+                    <InterfaceText source={"interface.no_blacklisted_releases_adc5cc70"} />
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -2092,6 +2120,10 @@ export default function SettingsPage() {
                                   "interface.remove_title_from_blacklist_36f68958",
                                   { title: String(entry.releaseTitle ?? "") }
                                 )}
+                                data-i18n-aria-label={formatInterfaceMessage(
+                                  "interface.remove_title_from_blacklist_36f68958",
+                                  { title: String(entry.releaseTitle ?? "") }
+                                )}
                                 onClick={() =>
                                   removeBlacklistMutation.mutate({
                                     gameId: entry.gameId,
@@ -2121,7 +2153,7 @@ export default function SettingsPage() {
                   <div className="flex items-center space-x-3">
                     <Bell className="h-5 w-5 text-muted-foreground" />
                     <CardTitle className="text-lg">
-                      <InterfaceText source={"Apprise Push Notifications"} />
+                      <InterfaceText source={"interface.apprise_push_notifications_bba1393f"} />
                     </CardTitle>
                   </div>
                   {appriseSettings?.configured ? (
@@ -2129,11 +2161,11 @@ export default function SettingsPage() {
                       variant="default"
                       className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
                     >
-                      <InterfaceText source={"Connected"} />
+                      <InterfaceText source={"interface.connected_7bf69370"} />
                     </Badge>
                   ) : (
                     <Badge variant="outline">
-                      <InterfaceText source={"Not configured"} />
+                      <InterfaceText source={"interface.not_configured_1164a60e"} />
                     </Badge>
                   )}
                 </div>
@@ -2144,7 +2176,7 @@ export default function SettingsPage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="apprise-mode">
-                    <InterfaceText source={"Mode"} />
+                    <InterfaceText source={"interface.mode_534e7732"} />
                   </Label>
                   <Select
                     value={appriseMode}
@@ -2155,32 +2187,30 @@ export default function SettingsPage() {
                     <SelectTrigger id="apprise-mode" className="w-full sm:w-56">
                       <SelectValue
                         placeholder="Select mode"
-                        data-i18n-placeholder={"Select mode"}
+                        data-i18n-placeholder={"interface.select_mode_28e36bb0"}
                       />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="api">
-                        <InterfaceText source={"API"} />
+                        <InterfaceText source={"interface.api_7aa6f0e7"} />
                       </SelectItem>
                       <SelectItem value="cli">
-                        <InterfaceText source={"CLI"} />
+                        <InterfaceText source={"interface.cli_506a54a9"} />
                       </SelectItem>
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={
-                        "API mode sends notifications to a remote Apprise server. CLI mode runs the local"
-                      }
+                      source={"interface.api_mode_sends_notifications_to_a_2b629ab9"}
                     />{" "}
                     <code className="px-1">apprise</code>{" "}
-                    <InterfaceText source={"command inside QuestarrNG."} />
+                    <InterfaceText source={"interface.command_inside_questarrng_20a164aa"} />
                   </p>
                 </div>
                 {appriseMode === "api" && (
                   <div className="space-y-2">
                     <Label htmlFor="apprise-api-url">
-                      <InterfaceText source={"API URL"} />{" "}
+                      <InterfaceText source={"interface.api_url_f74361be"} />{" "}
                       <span className="text-destructive">*</span>
                     </Label>
                     <Input
@@ -2188,6 +2218,7 @@ export default function SettingsPage() {
                       dir="ltr"
                       type="text"
                       placeholder="http://apprise:8000"
+                      data-i18n-placeholder={"http://apprise:8000"}
                       value={appriseApiUrl}
                       onChange={(e) => setAppriseApiUrl(e.target.value)}
                     />
@@ -2196,9 +2227,9 @@ export default function SettingsPage() {
                 {appriseMode === "api" && (
                   <div className="space-y-2">
                     <Label htmlFor="apprise-key">
-                      <InterfaceText source={"Config Key"} />{" "}
+                      <InterfaceText source={"interface.config_key_052fb78c"} />{" "}
                       <span className="text-xs text-muted-foreground font-normal">
-                        <InterfaceText source={"(optional)"} />
+                        <InterfaceText source={"interface.optional_182d8232"} />
                       </span>
                     </Label>
                     <Input
@@ -2208,13 +2239,11 @@ export default function SettingsPage() {
                       placeholder="my-config-key"
                       value={appriseKey}
                       onChange={(e) => setAppriseKey(e.target.value)}
-                      data-i18n-placeholder={"my-config-key"}
+                      data-i18n-placeholder={"interface.my_config_key_f7e6ee42"}
                     />
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "Persistent mode: a config key pre-configured in your Apprise API server."
-                        }
+                        source={"interface.persistent_mode_a_config_key_pre_c_74521930"}
                       />
                     </p>
                   </div>
@@ -2223,9 +2252,9 @@ export default function SettingsPage() {
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="apprise-username">
-                        <InterfaceText source={"Username"} />{" "}
+                        <InterfaceText source={"interface.username_1c08d4d9"} />{" "}
                         <span className="text-xs text-muted-foreground font-normal">
-                          <InterfaceText source={"(optional)"} />
+                          <InterfaceText source={"interface.optional_182d8232"} />
                         </span>
                       </Label>
                       <Input
@@ -2238,9 +2267,9 @@ export default function SettingsPage() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="apprise-password">
-                        <InterfaceText source={"Password"} />{" "}
+                        <InterfaceText source={"interface.password_2cc30838"} />{" "}
                         <span className="text-xs text-muted-foreground font-normal">
-                          <InterfaceText source={"(optional)"} />
+                          <InterfaceText source={"interface.optional_182d8232"} />
                         </span>
                       </Label>
                       <Input
@@ -2253,16 +2282,17 @@ export default function SettingsPage() {
                     </div>
                     <p className="text-xs text-muted-foreground sm:col-span-2">
                       <InterfaceText
-                        source={"Only needed when your Apprise API server requires a login:"}
+                        source={"interface.only_needed_when_your_apprise_api_85738f38"}
                       />{" "}
-                      <code className="px-1">APPRISE_AUTH_REQUIRED=yes</code>.
+                      <code className="px-1">
+                        <InterfaceText source={"interface.apprise_auth_required_yes_d7d37032"} />
+                      </code>
+                      .
                     </p>
                     {(appriseUsername.trim() || apprisePassword) && isHttpUrl(appriseApiUrl) && (
                       <p className="text-xs text-amber-700 in-[.dark]:text-amber-500 sm:col-span-2">
                         <InterfaceText
-                          source={
-                            "This API URL uses http://, so the login is sent unencrypted. Use https:// unless Apprise runs on a network you trust."
-                          }
+                          source={"interface.this_api_url_uses_http_so_the_logi_75641c9c"}
                         />
                       </p>
                     )}
@@ -2270,12 +2300,12 @@ export default function SettingsPage() {
                 )}
                 <div className="space-y-2">
                   <Label htmlFor="apprise-urls">
-                    <InterfaceText source={"Notification URLs"} />{" "}
+                    <InterfaceText source={"interface.notification_urls_0b2b92f8"} />{" "}
                     <span className="text-xs text-muted-foreground font-normal">
                       {appriseMode === "cli" ? (
-                        <InterfaceText source={"(required)"} />
+                        <InterfaceText source={"interface.required_2e184401"} />
                       ) : (
-                        <InterfaceText source={"(optional)"} />
+                        <InterfaceText source={"interface.optional_182d8232"} />
                       )}
                     </span>
                   </Label>
@@ -2283,20 +2313,23 @@ export default function SettingsPage() {
                     id="apprise-urls"
                     dir="ltr"
                     placeholder={"discord://webhook/...\npushover://token@user/"}
+                    data-i18n-placeholder={"discord://webhook/...\npushover://token@user/"}
                     value={appriseUrls}
                     onChange={(e) => setAppriseUrls(e.target.value)}
                     className="font-mono text-sm"
                     rows={4}
                   />
                   <p className="text-xs text-muted-foreground">
-                    <InterfaceText source={"One Apprise URL per line. Build URLs at"} />{" "}
+                    <InterfaceText
+                      source={"interface.one_apprise_url_per_line_build_url_948da4b4"}
+                    />{" "}
                     <a
                       href="https://appriseit.com/url-builder"
                       target="_blank"
                       rel="noreferrer"
                       className="text-primary underline underline-offset-2"
                     >
-                      appriseit.com/url-builder
+                      <InterfaceText source={"appriseit.com/url-builder"} />
                     </a>
                     .
                   </p>
@@ -2320,9 +2353,9 @@ export default function SettingsPage() {
                     disabled={appriseSaveDisabled}
                   >
                     {updateAppriseMutation.isPending ? (
-                      <InterfaceText source={"Saving..."} />
+                      <InterfaceText source={"interface.saving_1ee0c88f"} />
                     ) : (
-                      <InterfaceText source={"Save"} />
+                      <InterfaceText source={"interface.save_4d2d5d68"} />
                     )}
                   </Button>
                   <Button
@@ -2331,9 +2364,9 @@ export default function SettingsPage() {
                     disabled={testAppriseMutation.isPending || !appriseSettings?.configured}
                   >
                     {testAppriseMutation.isPending ? (
-                      <InterfaceText source={"Sending..."} />
+                      <InterfaceText source={"interface.sending_09d26e8d"} />
                     ) : (
-                      <InterfaceText source={"Send Test Notification"} />
+                      <InterfaceText source={"interface.send_test_notification_36fbe4d8"} />
                     )}
                   </Button>
                 </div>
@@ -2344,12 +2377,10 @@ export default function SettingsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">
-                  <InterfaceText source={"Notification Preferences"} />
+                  <InterfaceText source={"interface.notification_preferences_11868ae0"} />
                 </CardTitle>
                 <CardDescription>
-                  <InterfaceText
-                    source={"Control which events create notifications and where they are sent."}
-                  />
+                  <InterfaceText source={"interface.control_which_events_create_notifi_716d0d76"} />
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -2373,13 +2404,13 @@ export default function SettingsPage() {
                     <thead>
                       <tr className="border-b">
                         <th className="text-start text-sm font-medium text-muted-foreground pb-3 pe-2 sm:pe-4">
-                          <InterfaceText source={"Event"} />
+                          <InterfaceText source={"interface.event_d02b533f"} />
                         </th>
                         <th className="text-center text-sm font-medium text-muted-foreground pb-3 px-3 sm:px-6 w-14 sm:w-24">
-                          <InterfaceText source={"In-App"} />
+                          <InterfaceText source={"interface.in_app_b86ce8b8"} />
                         </th>
                         <th className="text-center text-sm font-medium text-muted-foreground pb-3 ps-3 sm:ps-6 w-14 sm:w-24">
-                          <InterfaceText source={"Apprise"} />
+                          <InterfaceText source={"interface.apprise_edd07871"} />
                         </th>
                       </tr>
                     </thead>
@@ -2397,6 +2428,12 @@ export default function SettingsPage() {
                             <td className="py-3 px-3 sm:px-6 text-center">
                               <Switch
                                 aria-label={formatInterfaceMessage(
+                                  "interface.in_app_label_3479d69a",
+                                  {
+                                    label: t(label),
+                                  }
+                                )}
+                                data-i18n-aria-label={formatInterfaceMessage(
                                   "interface.in_app_label_3479d69a",
                                   {
                                     label: t(label),
@@ -2428,6 +2465,12 @@ export default function SettingsPage() {
                                       label: t(label),
                                     }
                                   )}
+                                  data-i18n-aria-label={formatInterfaceMessage(
+                                    "interface.apprise_label_c780bd91",
+                                    {
+                                      label: t(label),
+                                    }
+                                  )}
                                   checked={notifPrefs[key].apprise}
                                   onCheckedChange={(checked) =>
                                     handleNotifPrefChange(key, "apprise", checked)
@@ -2445,19 +2488,19 @@ export default function SettingsPage() {
                 <div className="mt-6 space-y-4 border-t pt-4">
                   <div>
                     <h3 className="text-sm font-medium">
-                      <InterfaceText source={"Game updates and new packs/add-ons"} />
+                      <InterfaceText
+                        source={"interface.game_updates_and_new_packs_add_ons_b8e09d9f"}
+                      />
                     </h3>
                     <p className="text-sm text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "Choose whether shelved and completed games send these notifications. Applies to both In-App and Apprise. Games are still checked for available content."
-                        }
+                        source={"interface.choose_whether_shelved_and_complet_a4e89ead"}
                       />
                     </p>
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <Label htmlFor="notify-updates-shelved">
-                      <InterfaceText source={"Notify for shelved games"} />
+                      <InterfaceText source={"interface.notify_for_shelved_games_e4f94bc1"} />
                     </Label>
                     <Switch
                       id="notify-updates-shelved"
@@ -2469,7 +2512,7 @@ export default function SettingsPage() {
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <Label htmlFor="notify-updates-completed">
-                      <InterfaceText source={"Notify for completed games"} />
+                      <InterfaceText source={"interface.notify_for_completed_games_b03943d1"} />
                     </Label>
                     <Switch
                       id="notify-updates-completed"
@@ -2494,11 +2537,11 @@ export default function SettingsPage() {
                 <div className="flex items-center space-x-3">
                   <Gamepad2 className="h-5 w-5 text-muted-foreground" />
                   <CardTitle className="text-lg">
-                    <InterfaceText source={"Steam Integration"} />
+                    <InterfaceText source={"interface.steam_integration_a203ef31"} />
                   </CardTitle>
                 </div>
                 <CardDescription>
-                  <InterfaceText source={"Sync your Steam Wishlist with QuestarrNG."} />
+                  <InterfaceText source={"interface.sync_your_steam_wishlist_with_ques_01ad32b4"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -2506,12 +2549,13 @@ export default function SettingsPage() {
                 <div className="flex flex-col space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="steam-id">
-                      <InterfaceText source={"Steam ID (64-bit)"} />
+                      <InterfaceText source={"interface.steam_id_64_bit_8d9fc0cf"} />
                     </Label>
                     <div className="flex gap-2">
                       <Input
                         id="steam-id"
                         placeholder="76561198..."
+                        data-i18n-placeholder={"76561198..."}
                         value={steamIdInput}
                         onChange={(e) => setSteamIdInput(e.target.value)}
                       />
@@ -2520,15 +2564,15 @@ export default function SettingsPage() {
                         disabled={updateSteamIdMutation.isPending}
                       >
                         {updateSteamIdMutation.isPending ? (
-                          <InterfaceText source={"Saving..."} />
+                          <InterfaceText source={"interface.saving_1ee0c88f"} />
                         ) : (
-                          <InterfaceText source={"Save ID"} />
+                          <InterfaceText source={"interface.save_id_cc835a85"} />
                         )}
                       </Button>
                     </div>
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={"Enter your SteamID64 to sync your wishlist. You can find it on"}
+                        source={"interface.enter_your_steamid64_to_sync_your_3ec224b1"}
                       />{" "}
                       <a
                         href="https://steamid.io"
@@ -2536,7 +2580,7 @@ export default function SettingsPage() {
                         rel="noreferrer"
                         className="underline"
                       >
-                        steamid.io
+                        <InterfaceText source={"steamid.io"} />
                       </a>
                     </p>
                   </div>
@@ -2544,11 +2588,11 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between pt-4 border-t">
                     <div className="space-y-0.5">
                       <Label htmlFor="steam-sync-enabled" className="text-sm font-medium">
-                        <InterfaceText source={"Auto-Sync Wishlist"} />
+                        <InterfaceText source={"interface.auto_sync_wishlist_0ca589e5"} />
                       </Label>
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={"Periodically import new games from your Steam Wishlist"}
+                          source={"interface.periodically_import_new_games_from_a19f2184"}
                         />
                       </p>
                     </div>
@@ -2562,7 +2606,7 @@ export default function SettingsPage() {
                   {steamSyncEnabled && (
                     <div className="space-y-2 ps-4 border-s-2">
                       <Label htmlFor="steam-sync-interval" className="text-sm font-medium">
-                        <InterfaceText source={"Sync Interval (hours)"} />
+                        <InterfaceText source={"interface.sync_interval_hours_58ef5e61"} />
                       </Label>
                       <Input
                         id="steam-sync-interval"
@@ -2579,9 +2623,7 @@ export default function SettingsPage() {
                       />
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={
-                            "How often to check your Steam Wishlist for new games (1-168 hours)"
-                          }
+                          source={"interface.how_often_to_check_your_steam_wish_9ed34c61"}
                         />
                       </p>
                     </div>
@@ -2596,12 +2638,12 @@ export default function SettingsPage() {
                       {updateSettingsMutation.isPending ? (
                         <>
                           <RefreshCw className="h-4 w-4 animate-spin" />
-                          <InterfaceText source={"Saving..."} />
+                          <InterfaceText source={"interface.saving_1ee0c88f"} />
                         </>
                       ) : (
                         <>
                           <RefreshCw className="h-4 w-4" />
-                          <InterfaceText source={"Save Sync Settings"} />
+                          <InterfaceText source={"interface.save_sync_settings_e411f1f4"} />
                         </>
                       )}
                     </Button>
@@ -2622,7 +2664,7 @@ export default function SettingsPage() {
                   <div className="flex items-center space-x-3">
                     <NexusModsIcon className="h-5 w-5 text-amber-500" />
                     <CardTitle className="text-lg">
-                      <InterfaceText source={"Nexus Mods"} />
+                      <InterfaceText source={"interface.nexus_mods_e6fcabbd"} />
                     </CardTitle>
                   </div>
                   {nexusmodsSettings?.configured ? (
@@ -2630,29 +2672,25 @@ export default function SettingsPage() {
                       variant={nexusmodsSettings.source === "database" ? "default" : "secondary"}
                     >
                       {nexusmodsSettings.source === "database" ? (
-                        <InterfaceText source={"Database (Active)"} />
+                        <InterfaceText source={"interface.database_active_db205d79"} />
                       ) : (
-                        <InterfaceText source={"Environment Variable"} />
+                        <InterfaceText source={"interface.environment_variable_4d013c7a"} />
                       )}
                     </Badge>
                   ) : (
                     <Badge variant="outline">
-                      <InterfaceText source={"Not Configured"} />
+                      <InterfaceText source={"interface.not_configured_1e3ec8ee"} />
                     </Badge>
                   )}
                 </div>
                 <CardDescription>
-                  <InterfaceText
-                    source={
-                      "Display trending mods and verify if your games have a Nexus Mods section."
-                    }
-                  />
+                  <InterfaceText source={"interface.display_trending_mods_and_verify_i_57074f98"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="nexus-api-key">
-                    <InterfaceText source={"Personal API Key"} />
+                    <InterfaceText source={"interface.personal_api_key_11685eee"} />
                   </Label>
                   <div className="relative">
                     <Input
@@ -2691,22 +2729,22 @@ export default function SettingsPage() {
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    <InterfaceText source={"Get your personal API key on the"} />{" "}
+                    <InterfaceText source={"interface.get_your_personal_api_key_on_the_af959ae9"} />{" "}
                     <a
                       href="https://www.nexusmods.com/users/myaccount?tab=api"
                       target="_blank"
                       rel="noreferrer"
                       className="underline"
                     >
-                      <InterfaceText source={"Nexus Mods account page"} />
+                      <InterfaceText source={"interface.nexus_mods_account_page_3ee8780d"} />
                     </a>
-                    <InterfaceText source={". Rate limits: 500 req/hour, 20,000 req/day."} />
+                    <InterfaceText
+                      source={"interface.rate_limits_500_req_hour_20_000_re_4daa9116"}
+                    />
                     {nexusmodsSettings?.source === "env" && (
                       <span className="block mt-1">
                         <InterfaceText
-                          source={
-                            "The {key} environment variable is set. Saving a key here will override it."
-                          }
+                          source={"interface.the_key_environment_variable_is_se_ea4b0641"}
                           values={{ key: "NEXUSMODS_API_KEY" }}
                         />
                       </span>
@@ -2722,12 +2760,12 @@ export default function SettingsPage() {
                     {updateNexusMutation.isPending ? (
                       <>
                         <RefreshCw className="h-4 w-4 animate-spin" />
-                        <InterfaceText source={"Saving..."} />
+                        <InterfaceText source={"interface.saving_1ee0c88f"} />
                       </>
                     ) : (
                       <>
                         <Key className="h-4 w-4" />
-                        <InterfaceText source={"Save API Key"} />
+                        <InterfaceText source={"interface.save_api_key_8249adc7"} />
                       </>
                     )}
                   </Button>
@@ -2742,41 +2780,33 @@ export default function SettingsPage() {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Sparkles className="h-5 w-5 shrink-0 text-blue-500" />
                     <CardTitle className="text-lg">
-                      <InterfaceText source={"AI Release Analysis (TypeSafe)"} />
+                      <InterfaceText source={"interface.ai_release_analysis_typesafe_c8e3c82c"} />
                     </CardTitle>
                     <Badge
                       variant="outline"
                       className="gap-1 border-amber-600/50 text-amber-700 in-[.dark]:border-amber-500/50 in-[.dark]:text-amber-500"
                       title="Experimental feature: behavior and results may change between releases"
-                      data-i18n-title={
-                        "Experimental feature: behavior and results may change between releases"
-                      }
+                      data-i18n-title={"interface.experimental_feature_behavior_and_c81027bd"}
                     >
                       <FlaskConical className="h-3 w-3" aria-hidden="true" />
-                      <InterfaceText source={"Experimental"} />
+                      <InterfaceText source={"interface.experimental_de49995f"} />
                     </Badge>
                   </div>
                   {typesafeSettings?.configured ? (
                     <Badge variant="default">
-                      <InterfaceText source={"Enabled"} />
+                      <InterfaceText source={"interface.enabled_9c86e43e"} />
                     </Badge>
                   ) : (
                     <Badge variant="outline">
-                      <InterfaceText source={"Not Configured"} />
+                      <InterfaceText source={"interface.not_configured_1e3ec8ee"} />
                     </Badge>
                   )}
                 </div>
                 <CardDescription>
-                  <InterfaceText
-                    source={
-                      "Optional. Uses TypeSafe's Jev model to classify release types (full game, DLC, update, repack...) and flag suspiciously small files in search results. Entirely optional and off by default — QuestarrNG works normally without it. Bring your own API key and endpoint (TypeSafe, OpenRouter, a self-hosted proxy, etc.)."
-                    }
-                  />{" "}
+                  <InterfaceText source={"interface.optional_uses_typesafe_s_jev_model_19744054"} />{" "}
                   <span className="mt-2 block text-amber-700 in-[.dark]:text-amber-500">
                     <InterfaceText
-                      source={
-                        "Experimental: Jev classifications can be wrong, and how they are used may change between releases. Check flagged results before relying on them."
-                      }
+                      source={"interface.experimental_jev_classifications_c_0385974c"}
                     />
                   </span>
                 </CardDescription>
@@ -2784,22 +2814,25 @@ export default function SettingsPage() {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="typesafe-api-url">
-                    <InterfaceText source={"API URL"} />
+                    <InterfaceText source={"interface.api_url_f74361be"} />
                   </Label>
                   <Input
                     id="typesafe-api-url"
                     type="text"
                     placeholder="https://api.typesafe.ai/v1/systemone"
+                    data-i18n-placeholder={"https://api.typesafe.ai/v1/systemone"}
                     value={typesafeApiUrl}
                     onChange={(e) => setTypesafeApiUrl(e.target.value)}
                   />
                   <p className="text-xs text-muted-foreground">
-                    <InterfaceText source={"Leave blank to use TypeSafe's default endpoint."} />
+                    <InterfaceText
+                      source={"interface.leave_blank_to_use_typesafe_s_defa_5525c7b7"}
+                    />
                   </p>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="typesafe-api-key">
-                    <InterfaceText source={"API Key"} />
+                    <InterfaceText source={"interface.api_key_4ef4c78c"} />
                   </Label>
                   <div className="relative">
                     <Input
@@ -2840,7 +2873,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="typesafe-model">
-                    <InterfaceText source={"Model"} />
+                    <InterfaceText source={"interface.model_8285e8fa"} />
                   </Label>
                   <Input
                     id="typesafe-model"
@@ -2848,17 +2881,22 @@ export default function SettingsPage() {
                     placeholder="jev-latest"
                     value={typesafeModel}
                     onChange={(e) => setTypesafeModel(e.target.value)}
-                    data-i18n-placeholder={"jev-latest"}
+                    data-i18n-placeholder={"interface.jev_latest_66cdcb76"}
                   />
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={
-                        "Leave blank for TypeSafe's default model. Routing through OpenRouter? Set the API URL to"
-                      }
+                      source={"interface.leave_blank_for_typesafe_s_default_f020a6c2"}
                     />{" "}
-                    <code className="text-[10px]">https://openrouter.ai/api/alpha/decisions</code>{" "}
-                    <InterfaceText source={"and the model to"} />{" "}
-                    <code className="text-[10px]">typesafe/jev-1.13</code>.
+                    <code className="text-[10px]">
+                      <InterfaceText
+                        source={"interface.https_openrouter_ai_api_alpha_de_503d8c71"}
+                      />
+                    </code>{" "}
+                    <InterfaceText source={"interface.and_the_model_to_be8efa69"} />{" "}
+                    <code className="text-[10px]">
+                      <InterfaceText source={"interface.typesafe_jev_1_13_2540a9ba"} />
+                    </code>
+                    .
                   </p>
                 </div>
                 <div className="flex justify-end gap-2 pt-2 border-t">
@@ -2870,7 +2908,7 @@ export default function SettingsPage() {
                       className="gap-2"
                     >
                       <Trash2 className="h-4 w-4" />
-                      <InterfaceText source={"Disable"} />
+                      <InterfaceText source={"interface.disable_fe508d03"} />
                     </Button>
                   )}
                   <Button
@@ -2884,12 +2922,12 @@ export default function SettingsPage() {
                     {updateTypesafeMutation.isPending ? (
                       <>
                         <RefreshCw className="h-4 w-4 motion-safe:animate-spin" />
-                        <InterfaceText source={"Saving..."} />
+                        <InterfaceText source={"interface.saving_1ee0c88f"} />
                       </>
                     ) : (
                       <>
                         <Key className="h-4 w-4" />
-                        <InterfaceText source={"Save API Key"} />
+                        <InterfaceText source={"interface.save_api_key_8249adc7"} />
                       </>
                     )}
                   </Button>
@@ -2983,40 +3021,38 @@ export default function SettingsPage() {
                   <div className="flex items-center space-x-3">
                     <Key className="h-5 w-5 text-muted-foreground" />
                     <CardTitle className="text-lg">
-                      <InterfaceText source={"IGDB API"} />
+                      <InterfaceText source={"interface.igdb_api_f1a9398f"} />
                     </CardTitle>
                     <IgdbHelpPopover />
                   </div>
                 </div>
                 <CardDescription>
-                  <InterfaceText source={"Twitch/IGDB API integration for game metadata."} />
+                  <InterfaceText source={"interface.twitch_igdb_api_integration_for_ga_8cc71aab"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex flex-col space-y-2 pb-4 border-b">
                   <div className="flex justify-between items-center">
                     <span className="text-sm font-medium">
-                      <InterfaceText source={"Status"} />
+                      <InterfaceText source={"interface.status_005ef20f"} />
                     </span>
                     {config?.igdb.configured ? (
                       <Badge variant={config.igdb.source === "database" ? "default" : "secondary"}>
                         {config.igdb.source === "database" ? (
-                          <InterfaceText source={"Database (Active)"} />
+                          <InterfaceText source={"interface.database_active_db205d79"} />
                         ) : (
-                          <InterfaceText source={"Environment Variable"} />
+                          <InterfaceText source={"interface.environment_variable_4d013c7a"} />
                         )}
                       </Badge>
                     ) : (
                       <Badge variant="destructive">
-                        <InterfaceText source={"Not Configured"} />
+                        <InterfaceText source={"interface.not_configured_1e3ec8ee"} />
                       </Badge>
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={
-                        "Credentials configured here will override environment variables (IGDB_CLIENT_ID, IGDB_CLIENT_SECRET)."
-                      }
+                      source={"interface.credentials_configured_here_will_o_aa117045"}
                     />
                   </p>
                 </div>
@@ -3024,20 +3060,20 @@ export default function SettingsPage() {
                 <div className="space-y-4 pt-2">
                   <div className="space-y-2">
                     <Label htmlFor="igdb-client-id">
-                      <InterfaceText source={"Client ID"} />
+                      <InterfaceText source={"interface.client_id_96a12137"} />
                     </Label>
                     <Input
                       id="igdb-client-id"
                       placeholder="Enter your IGDB Client ID"
                       value={igdbClientId}
                       onChange={(e) => setIgdbClientId(e.target.value)}
-                      data-i18n-placeholder={"Enter your IGDB Client ID"}
+                      data-i18n-placeholder={"interface.enter_your_igdb_client_id_16fe6cb2"}
                     />
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="igdb-client-secret">
-                      <InterfaceText source={"Client Secret"} />
+                      <InterfaceText source={"interface.client_secret_603b406a"} />
                     </Label>
                     <div className="relative">
                       <Input
@@ -3087,7 +3123,9 @@ export default function SettingsPage() {
                 {/* Rate limit (formerly a standalone "Advanced" card) */}
                 <div className="space-y-3 pt-4 border-t">
                   <Label htmlFor="igdb-rate-limit" className="text-sm font-medium">
-                    <InterfaceText source={"IGDB API Rate Limit (requests/second)"} />
+                    <InterfaceText
+                      source={"interface.igdb_api_rate_limit_requests_secon_e4b6912a"}
+                    />
                   </Label>
                   <Input
                     id="igdb-rate-limit"
@@ -3106,20 +3144,22 @@ export default function SettingsPage() {
                   <div className="text-xs text-muted-foreground space-y-1">
                     <p>
                       <strong>
-                        <InterfaceText source={"IGDB allows 4 requests per second."} />
+                        <InterfaceText
+                          source={"interface.igdb_allows_4_requests_per_second_870ed676"}
+                        />
                       </strong>{" "}
-                      <InterfaceText source={"Default is 3 to be conservative."} />
+                      <InterfaceText
+                        source={"interface.default_is_3_to_be_conservative_44697800"}
+                      />
                     </p>
                     <p>
                       <InterfaceText
-                        source={
-                          "Only increase if you experience slow loading times and are confident your usage won't exceed the limit."
-                        }
+                        source={"interface.only_increase_if_you_experience_sl_b93f27d4"}
                       />
                     </p>
                     <p className="text-amber-500">
                       <InterfaceText
-                        source={"⚠️ Setting too high may result in API blacklisting."}
+                        source={"interface.setting_too_high_may_result_in_api_1884d986"}
                       />
                     </p>
                   </div>
@@ -3136,12 +3176,12 @@ export default function SettingsPage() {
                     {updateIgdbMutation.isPending || updateAdvancedSettingsMutation.isPending ? (
                       <span role="status" className="flex items-center gap-2">
                         <RefreshCw className="h-4 w-4 motion-safe:animate-spin" />
-                        <InterfaceText source={"Saving..."} />
+                        <InterfaceText source={"interface.saving_1ee0c88f"} />
                       </span>
                     ) : (
                       <>
                         <Key className="h-4 w-4" />
-                        <InterfaceText source={"Save"} />
+                        <InterfaceText source={"interface.save_4d2d5d68"} />
                       </>
                     )}
                   </Button>
@@ -3154,62 +3194,58 @@ export default function SettingsPage() {
               <CardHeader>
                 <div className="flex items-center space-x-3">
                   <Newspaper className="h-5 w-5 text-muted-foreground" />
-                  <CardTitle className="text-lg">xREL.to</CardTitle>
+                  <CardTitle className="text-lg">
+                    <InterfaceText source={"xREL.to"} />
+                  </CardTitle>
                 </div>
                 <CardDescription>
-                  <InterfaceText
-                    source={
-                      "Alert when a wanted game appears on xREL.to (scene/P2P release list). API base URL and search options for the auto-check."
-                    }
-                  />
+                  <InterfaceText source={"interface.alert_when_a_wanted_game_appears_o_a4cfd2e6"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="xrel-api-base" className="text-sm font-medium">
-                      <InterfaceText source={"API base URL"} />
+                      <InterfaceText source={"interface.api_base_url_9b11feb9"} />
                     </Label>
                     <Select value={xrelApiBase} onValueChange={setXrelApiBase}>
                       <SelectTrigger id="xrel-api-base" className="w-full font-mono text-sm">
                         <SelectValue
                           placeholder="Select API base URL"
-                          data-i18n-placeholder={"Select API base URL"}
+                          data-i18n-placeholder={"interface.select_api_base_url_a0859c7f"}
                         />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="https://xrel-api.nfos.to">
                           <span lang="und" dir="auto">
-                            https://xrel-api.nfos.to
+                            <InterfaceText source={"https://xrel-api.nfos.to"} />
                           </span>{" "}
                           (
-                          <InterfaceText source={"Mirror — recommended"} />)
+                          <InterfaceText source={"interface.mirror_recommended_feedc4c9"} />)
                         </SelectItem>
                         <SelectItem value="https://api.xrel.to">
                           <span lang="und" dir="auto">
-                            https://api.xrel.to
+                            <InterfaceText source={"https://api.xrel.to"} />
                           </span>{" "}
                           (
-                          <InterfaceText source={"Official — often blocked"} />)
+                          <InterfaceText source={"interface.official_often_blocked_3df52efc"} />)
                         </SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "Use the mirror if your IP is blocked by Cloudflare on the official API."
-                        }
+                        source={"interface.use_the_mirror_if_your_ip_is_block_a4f8c682"}
                       />
                     </p>
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
                       <Label htmlFor="xrel-scene" className="text-sm font-medium">
-                        <InterfaceText source={"Include scene releases"} />
+                        <InterfaceText source={"interface.include_scene_releases_5240977b"} />
                       </Label>
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={"Search scene releases when checking for wanted games on xREL.to"}
+                          source={"interface.search_scene_releases_when_checkin_c56fadfd"}
                         />
                       </p>
                     </div>
@@ -3222,11 +3258,11 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between">
                     <div className="space-y-0.5">
                       <Label htmlFor="xrel-p2p" className="text-sm font-medium">
-                        <InterfaceText source={"Include P2P releases"} />
+                        <InterfaceText source={"interface.include_p2p_releases_7af16935"} />
                       </Label>
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={"Search P2P releases when checking for wanted games on xREL.to"}
+                          source={"interface.search_p2p_releases_when_checking_fc4f71a3"}
                         />
                       </p>
                     </div>
@@ -3246,12 +3282,12 @@ export default function SettingsPage() {
                     {saveXrelMutation.isPending ? (
                       <>
                         <RefreshCw className="h-4 w-4 animate-spin" />
-                        <InterfaceText source={"Saving..."} />
+                        <InterfaceText source={"interface.saving_1ee0c88f"} />
                       </>
                     ) : (
                       <>
                         <Newspaper className="h-4 w-4" />
-                        <InterfaceText source={"Save xREL.to options"} />
+                        <InterfaceText source={"interface.save_xrel_to_options_df03ede4"} />
                       </>
                     )}
                   </Button>
@@ -3269,10 +3305,10 @@ export default function SettingsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">
-                  <InterfaceText source={"Support QuestarrNG"} />
+                  <InterfaceText source={"interface.support_questarrng_8c08fa7e"} />
                 </CardTitle>
                 <CardDescription>
-                  <InterfaceText source={"Help maintain this fork."} />
+                  <InterfaceText source={"interface.help_maintain_this_fork_803fbbbb"} />
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -3282,7 +3318,7 @@ export default function SettingsPage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <InterfaceText source={"Support on Ko-fi"} />
+                  <InterfaceText source={"interface.support_on_ko_fi_087c1029"} />
                 </a>
               </CardContent>
             </Card>
@@ -3292,11 +3328,11 @@ export default function SettingsPage() {
                 <div className="flex items-center space-x-3">
                   <Server className="h-5 w-5 text-muted-foreground" />
                   <CardTitle className="text-lg">
-                    <InterfaceText source={"Maintenance"} />
+                    <InterfaceText source={"interface.maintenance_78166b20"} />
                   </CardTitle>
                 </div>
                 <CardDescription>
-                  <InterfaceText source={"Application maintenance and data management tasks"} />
+                  <InterfaceText source={"interface.application_maintenance_and_data_m_0b4352e2"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -3304,13 +3340,11 @@ export default function SettingsPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-sm font-medium">
-                        <InterfaceText source={"Clear Downloads Cache"} />
+                        <InterfaceText source={"interface.clear_downloads_cache_aa621d65"} />
                       </p>
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={
-                            "Clear cached torrent/NZB search results so the next search fetches fresh data from all configured indexers."
-                          }
+                          source={"interface.clear_cached_torrent_nzb_search_re_42f576aa"}
                         />
                       </p>
                     </div>
@@ -3328,7 +3362,7 @@ export default function SettingsPage() {
                       className="gap-2 w-full sm:w-auto shrink-0"
                     >
                       <RefreshCw className="h-4 w-4" />
-                      <InterfaceText source={"Clear Cache"} />
+                      <InterfaceText source={"interface.clear_cache_64d352e4"} />
                     </Button>
                   </div>
                 </div>
@@ -3336,13 +3370,11 @@ export default function SettingsPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-sm font-medium">
-                        <InterfaceText source={"Refresh Metadata"} />
+                        <InterfaceText source={"interface.refresh_metadata_daf38259"} />
                       </p>
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={
-                            "Fill missing game details from IGDB. Existing metadata is preserved unless you enable overwrite."
-                          }
+                          source={"interface.fill_missing_game_details_from_igdb__21c3c8df"}
                         />
                       </p>
                       <div className="mt-2 flex items-center gap-2">
@@ -3352,7 +3384,7 @@ export default function SettingsPage() {
                           onCheckedChange={setOverwriteExistingMetadata}
                         />
                         <Label htmlFor="overwrite-existing-game-metadata" className="text-xs">
-                          <InterfaceText source={"Replace existing metadata"} />
+                          <InterfaceText source={"interface.replace_existing_metadata_c5d447c5"} />
                         </Label>
                       </div>
                     </div>
@@ -3368,7 +3400,7 @@ export default function SettingsPage() {
                       ) : (
                         <RefreshCw className="h-4 w-4" />
                       )}
-                      <InterfaceText source={"Refresh All"} />
+                      <InterfaceText source={"interface.refresh_all_bc21cf07"} />
                     </Button>
                   </div>
                 </div>
@@ -3376,13 +3408,11 @@ export default function SettingsPage() {
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <p className="text-sm font-medium">
-                        <InterfaceText source={"Check Library Health"} />
+                        <InterfaceText source={"interface.check_library_health_3d7ddab6"} />
                       </p>
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={
-                            "Find games whose library files have gone missing, and library folders that no longer match any game."
-                          }
+                          source={"interface.find_games_whose_library_files_hav_b5640cf7"}
                         />
                       </p>
                     </div>
@@ -3398,7 +3428,7 @@ export default function SettingsPage() {
                       ) : (
                         <RefreshCw className="h-4 w-4" />
                       )}
-                      <InterfaceText source={"Check Library"} />
+                      <InterfaceText source={"interface.check_library_6ceac5f0"} />
                     </Button>
                   </div>
                   {libraryHealthResult &&
@@ -3408,7 +3438,7 @@ export default function SettingsPage() {
                         {libraryHealthResult.drifted.length > 0 && (
                           <div>
                             <p className="font-medium text-amber-500">
-                              <InterfaceText source={"Drifted ("} />
+                              <InterfaceText source={"interface.drifted_a0f50be5"} />
                               {libraryHealthResult.drifted.length})
                             </p>
                             <ul className="mt-1 space-y-1 text-muted-foreground">
@@ -3423,7 +3453,7 @@ export default function SettingsPage() {
                         {libraryHealthResult.orphaned.length > 0 && (
                           <div>
                             <p className="font-medium text-amber-500">
-                              <InterfaceText source={"Orphaned ("} />
+                              <InterfaceText source={"interface.orphaned_d769ea62"} />
                               {libraryHealthResult.orphaned.length})
                             </p>
                             <ul className="mt-1 space-y-1 text-muted-foreground">
@@ -3445,28 +3475,24 @@ export default function SettingsPage() {
                 <div className="flex items-center space-x-3">
                   <Radio className="h-5 w-5 text-muted-foreground" />
                   <CardTitle className="text-lg">
-                    <InterfaceText source={"Telemetry"} />
+                    <InterfaceText source={"interface.telemetry_6796a220"} />
                   </CardTitle>
                 </div>
                 <CardDescription>
-                  <InterfaceText
-                    source={
-                      "Help improve QuestarrNG by automatically sharing diagnostic data when something goes wrong"
-                    }
-                  />
+                  <InterfaceText source={"interface.help_improve_questarrng_by_automat_8a3e786a"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5 pe-4">
                     <Label htmlFor="telemetry-enabled" className="text-sm font-medium">
-                      <InterfaceText source={"Automatically send error reports"} />
+                      <InterfaceText
+                        source={"interface.automatically_send_error_reports_9fb91725"}
+                      />
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "Off by default. When QuestarrNG detects an unexpected server error, it will normally ask you first (see the 'Error Detected' notification below). Turn this on to skip that prompt and send a scrubbed diagnostic report automatically instead — no personal data, IP addresses, or file paths are included. Reports help the maintainer catch bugs users don't otherwise report. You can still send a one-off report manually from the Logs page at any time, whatever this setting is."
-                        }
+                        source={"interface.off_by_default_when_questarrng_det_3f062622"}
                       />
                     </p>
                   </div>
@@ -3485,12 +3511,12 @@ export default function SettingsPage() {
                     {updateSettingsMutation.isPending ? (
                       <>
                         <RefreshCw className="h-4 w-4 animate-spin" />
-                        <InterfaceText source={"Saving..."} />
+                        <InterfaceText source={"interface.saving_1ee0c88f"} />
                       </>
                     ) : (
                       <>
                         <Radio className="h-4 w-4" />
-                        <InterfaceText source={"Save Telemetry"} />
+                        <InterfaceText source={"interface.save_telemetry_5d5b3467"} />
                       </>
                     )}
                   </Button>
@@ -3504,36 +3530,28 @@ export default function SettingsPage() {
                 <div className="flex items-center space-x-3">
                   <Server className="h-5 w-5 text-muted-foreground" />
                   <CardTitle className="text-lg">
-                    <InterfaceText source={"Downloader Debug Logging"} />
+                    <InterfaceText source={"interface.downloader_debug_logging_6a06188c"} />
                   </CardTitle>
                 </div>
                 <CardDescription>
-                  <InterfaceText
-                    source={
-                      "Log downloader response status, headers, and body (up to 10KB) from download clients (qBittorrent, Transmission, rTorrent, Deluge, Synology Download Station, sabnzbd, nzbget) at debug level. Response headers and bodies can contain sensitive data - enable this only while debugging and review logs carefully. Useful when diagnosing why a download isn't being added or tracked correctly - leave this off otherwise, as it can be noisy."
-                    }
-                  />
+                  <InterfaceText source={"interface.log_downloader_response_status_hea_23f65347"} />
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
                     <Label htmlFor="downloader-debug-logging" className="text-sm font-medium">
-                      <InterfaceText source={"Log full downloader responses"} />
+                      <InterfaceText source={"interface.log_full_downloader_responses_90b9d895"} />
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "Applies immediately and affects all configured downloaders. View the results on the Logs page."
-                        }
+                        source={"interface.applies_immediately_and_affects_al_131c1b17"}
                       />
                     </p>
                     {isDownloaderDebugLoggingError && (
                       <p className="text-xs text-destructive">
                         <InterfaceText
-                          source={
-                            "Failed to load the current setting. Refresh the page to try again."
-                          }
+                          source={"interface.failed_to_load_the_current_setting_7d40132e"}
                         />
                       </p>
                     )}
@@ -3563,15 +3581,11 @@ export default function SettingsPage() {
                 <div className="flex items-center space-x-3">
                   <Lock className="h-5 w-5 text-muted-foreground" />
                   <CardTitle className="text-lg">
-                    <InterfaceText source={"SSL/HTTPS Configuration"} />
+                    <InterfaceText source={"interface.ssl_https_configuration_47a8cb29"} />
                   </CardTitle>
                 </div>
                 <CardDescription>
-                  <InterfaceText
-                    source={
-                      "Configure secure access to QuestarrNG. Requires server restart to apply changes."
-                    }
-                  />
+                  <InterfaceText source={"interface.configure_secure_access_to_questar_bb27de21"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -3580,10 +3594,10 @@ export default function SettingsPage() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-0.5">
                         <Label htmlFor="ssl-enabled" className="text-sm font-medium">
-                          <InterfaceText source={"Enable SSL"} />
+                          <InterfaceText source={"interface.enable_ssl_6b9b55bc"} />
                         </Label>
                         <p className="text-xs text-muted-foreground">
-                          <InterfaceText source={"Turn on HTTPS support"} />
+                          <InterfaceText source={"interface.turn_on_https_support_cf51c935"} />
                         </p>
                       </div>
                       <Switch
@@ -3597,7 +3611,7 @@ export default function SettingsPage() {
                       <>
                         <div className="space-y-2">
                           <Label htmlFor="ssl-port">
-                            <InterfaceText source={"SSL Port"} />
+                            <InterfaceText source={"interface.ssl_port_b0c2ea40"} />
                           </Label>
                           <Input
                             id="ssl-port"
@@ -3608,16 +3622,14 @@ export default function SettingsPage() {
                           />
                           <p className="text-xs text-muted-foreground">
                             <InterfaceText
-                              source={
-                                "Configured via SSL_PORT environment variable (e.g., in docker-compose.yml) - Default: 9898"
-                              }
+                              source={"interface.configured_via_ssl_port_environmen_23330d57"}
                             />
                           </p>
                         </div>
 
                         <div className="space-y-2">
                           <Label htmlFor="cert-path">
-                            <InterfaceText source={"Certificate Path (.crt/.pem)"} />
+                            <InterfaceText source={"interface.certificate_path_crt_pem_6076795a"} />
                           </Label>
                           <div className="flex gap-2">
                             <Input
@@ -3625,9 +3637,10 @@ export default function SettingsPage() {
                               value={sslCertPath}
                               onChange={(e) => setSslCertPath(e.target.value)}
                               placeholder="/path/to/server.crt"
+                              data-i18n-placeholder={"/path/to/server.crt"}
                             />
                             <Button variant="outline" onClick={() => setIsCertBrowserOpen(true)}>
-                              <InterfaceText source={"Browse"} />
+                              <InterfaceText source={"navigation.browse"} />
                             </Button>
                           </div>
                           <PathBrowser
@@ -3637,13 +3650,13 @@ export default function SettingsPage() {
                             initialPath={sslCertPath}
                             title="Select Certificate File"
                             extensions={[".crt", ".pem", ".cer"]}
-                            data-i18n-title={"Select Certificate File"}
+                            data-i18n-title={"interface.select_certificate_file_0c3b6284"}
                           />
                         </div>
 
                         <div className="space-y-2">
                           <Label htmlFor="key-path">
-                            <InterfaceText source={"Private Key Path (.key)"} />
+                            <InterfaceText source={"interface.private_key_path_key_462cd8d6"} />
                           </Label>
                           <div className="flex gap-2">
                             <Input
@@ -3651,9 +3664,10 @@ export default function SettingsPage() {
                               value={sslKeyPath}
                               onChange={(e) => setSslKeyPath(e.target.value)}
                               placeholder="/path/to/server.key"
+                              data-i18n-placeholder={"/path/to/server.key"}
                             />
                             <Button variant="outline" onClick={() => setIsKeyBrowserOpen(true)}>
-                              <InterfaceText source={"Browse"} />
+                              <InterfaceText source={"navigation.browse"} />
                             </Button>
                           </div>
                           <PathBrowser
@@ -3663,7 +3677,7 @@ export default function SettingsPage() {
                             initialPath={sslKeyPath}
                             title="Select Private Key File"
                             extensions={[".key", ".pem"]}
-                            data-i18n-title={"Select Private Key File"}
+                            data-i18n-title={"interface.select_private_key_file_b443e8e9"}
                           />
                         </div>
 
@@ -3671,10 +3685,12 @@ export default function SettingsPage() {
                           <div className="flex items-center justify-between">
                             <div className="space-y-0.5">
                               <Label htmlFor="ssl-redirect">
-                                <InterfaceText source={"Force HTTPS"} />
+                                <InterfaceText source={"interface.force_https_658cb10d"} />
                               </Label>
                               <p className="text-xs text-muted-foreground">
-                                <InterfaceText source={"Redirect all HTTP traffic to HTTPS"} />
+                                <InterfaceText
+                                  source={"interface.redirect_all_http_traffic_to_https_457a4b19"}
+                                />
                               </p>
                             </div>
                             <Switch
@@ -3688,13 +3704,13 @@ export default function SettingsPage() {
                             <Alert className="border-orange-500/50 bg-orange-500/10">
                               <AlertCircle className="h-4 w-4 text-orange-500" />
                               <AlertTitle>
-                                <InterfaceText source={"HTTP Port Will Be Disabled"} />
+                                <InterfaceText
+                                  source={"interface.http_port_will_be_disabled_64019f87"}
+                                />
                               </AlertTitle>
                               <AlertDescription>
                                 <InterfaceText
-                                  source={
-                                    "When HTTPS redirect is enabled, the HTTP port will be disabled on the next server restart. Make sure you can access the server via HTTPS before restarting to avoid losing access."
-                                  }
+                                  source={"interface.when_https_redirect_is_enabled_the_32befb82"}
                                 />
                               </AlertDescription>
                             </Alert>
@@ -3703,7 +3719,7 @@ export default function SettingsPage() {
 
                         <div className="pt-4 border-t">
                           <h4 className="text-sm font-medium mb-4">
-                            <InterfaceText source={"Certificate Status"} />
+                            <InterfaceText source={"interface.certificate_status_4c867c32"} />
                           </h4>
 
                           {certInfo ? (
@@ -3716,9 +3732,13 @@ export default function SettingsPage() {
                                 )}
                                 <span className="font-semibold">
                                   {certInfo.selfSigned ? (
-                                    <InterfaceText source={"Self-Signed Certificate"} />
+                                    <InterfaceText
+                                      source={"interface.self_signed_certificate_9ab26329"}
+                                    />
                                   ) : (
-                                    <InterfaceText source={"Valid Certificate"} />
+                                    <InterfaceText
+                                      source={"interface.valid_certificate_b06fc822"}
+                                    />
                                   )}
                                 </span>
                               </div>
@@ -3726,25 +3746,25 @@ export default function SettingsPage() {
                               <div className="grid gap-1 text-sm text-muted-foreground">
                                 <div className="flex justify-between">
                                   <span>
-                                    <InterfaceText source={"Issued To:"} />
+                                    <InterfaceText source={"interface.issued_to_fe5a22d5"} />
                                   </span>
                                   <span className="font-mono text-xs">
                                     {certInfo.subject ? (
                                       certInfo.subject.split(",")[0]
                                     ) : (
-                                      <InterfaceText source={"Unknown"} />
+                                      <InterfaceText source={"interface.unknown_cc200e59"} />
                                     )}
                                   </span>
                                 </div>
                                 <div className="flex justify-between">
                                   <span>
-                                    <InterfaceText source={"Issued By:"} />
+                                    <InterfaceText source={"interface.issued_by_365db831"} />
                                   </span>
                                   <span className="font-mono text-xs">
                                     {certInfo.issuer ? (
                                       certInfo.issuer.split(",")[0]
                                     ) : (
-                                      <InterfaceText source={"Unknown"} />
+                                      <InterfaceText source={"interface.unknown_cc200e59"} />
                                     )}
                                   </span>
                                 </div>
@@ -3752,7 +3772,7 @@ export default function SettingsPage() {
                                   <div className="flex items-center gap-1">
                                     <Calendar className="h-3 w-3" />
                                     <span>
-                                      <InterfaceText source={"Valid Until:"} />
+                                      <InterfaceText source={"interface.valid_until_93da469d"} />
                                     </span>
                                   </div>
                                   <span>
@@ -3761,7 +3781,7 @@ export default function SettingsPage() {
                                         getRegionalLocale()
                                       )
                                     ) : (
-                                      <InterfaceText source={"Unknown"} />
+                                      <InterfaceText source={"interface.unknown_cc200e59"} />
                                     )}
                                   </span>
                                 </div>
@@ -3769,7 +3789,9 @@ export default function SettingsPage() {
                             </div>
                           ) : (
                             <p className="text-sm text-muted-foreground mb-4">
-                              <InterfaceText source={"No valid certificate information found."} />
+                              <InterfaceText
+                                source={"interface.no_valid_certificate_information_f_bfbc179d"}
+                              />
                             </p>
                           )}
 
@@ -3778,9 +3800,7 @@ export default function SettingsPage() {
                               <div>
                                 <p className="text-xs text-muted-foreground mb-2">
                                   <InterfaceText
-                                    source={
-                                      "You are using a self-signed certificate. You can renew it if it's expired or about to expire."
-                                    }
+                                    source={"interface.you_are_using_a_self_signed_certif_5b0da1ed"}
                                   />
                                 </p>
                                 <Button
@@ -3789,9 +3809,11 @@ export default function SettingsPage() {
                                   disabled={generateCertMutation.isPending}
                                 >
                                   {generateCertMutation.isPending ? (
-                                    <InterfaceText source={"Renewing..."} />
+                                    <InterfaceText source={"interface.renewing_851b7c90"} />
                                   ) : (
-                                    <InterfaceText source={"Renew Self-Signed Certificate"} />
+                                    <InterfaceText
+                                      source={"interface.renew_self_signed_certificate_63c365e8"}
+                                    />
                                   )}
                                 </Button>
                               </div>
@@ -3799,18 +3821,14 @@ export default function SettingsPage() {
                               <div>
                                 <p className="text-xs text-muted-foreground mb-2">
                                   <InterfaceText
-                                    source={
-                                      "Generate a self-signed certificate if you don't have one."
-                                    }
+                                    source={"interface.generate_a_self_signed_certificate_0cfb613b"}
                                   />
                                   <br />
                                   <span className="text-amber-500 font-semibold">
-                                    <InterfaceText source={"Warning:"} />
+                                    <InterfaceText source={"interface.warning_8019d0ef"} />
                                   </span>{" "}
                                   <InterfaceText
-                                    source={
-                                      "Browsers will show a security warning for self-signed certificates."
-                                    }
+                                    source={"interface.browsers_will_show_a_security_warn_97a22b08"}
                                   />
                                 </p>
                                 <Button
@@ -3822,16 +3840,18 @@ export default function SettingsPage() {
                                   }
                                 >
                                   {generateCertMutation.isPending ? (
-                                    <InterfaceText source={"Generating..."} />
+                                    <InterfaceText source={"interface.generating_a5bfb869"} />
                                   ) : (
-                                    <InterfaceText source={"Generate Self-Signed Certificate"} />
+                                    <InterfaceText
+                                      source={"interface.generate_self_signed_certificate_e87bee34"}
+                                    />
                                   )}
                                 </Button>
                                 {!!certInfo && !certInfo.selfSigned && (
                                   <p className="text-xs text-muted-foreground mt-1">
                                     <InterfaceText
                                       source={
-                                        "Certificate generation disabled because a non-self-signed certificate is detected."
+                                        "interface.certificate_generation_disabled_be_3f9d057b"
                                       }
                                     />
                                   </p>
@@ -3843,12 +3863,14 @@ export default function SettingsPage() {
 
                         <div className="pt-4 border-t space-y-4">
                           <h4 className="text-sm font-medium">
-                            <InterfaceText source={"Upload Certificate"} />
+                            <InterfaceText source={"interface.upload_certificate_310113eb"} />
                           </h4>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
                               <Label htmlFor="cert-upload">
-                                <InterfaceText source={"Certificate File (.crt/.pem)"} />
+                                <InterfaceText
+                                  source={"interface.certificate_file_crt_pem_aca73157"}
+                                />
                               </Label>
                               <div className="flex items-center gap-2">
                                 <Input
@@ -3867,14 +3889,18 @@ export default function SettingsPage() {
                                   {selectedCert ? (
                                     selectedCert.name
                                   ) : (
-                                    <InterfaceText source={"Select Certificate File"} />
+                                    <InterfaceText
+                                      source={"interface.select_certificate_file_0c3b6284"}
+                                    />
                                   )}
                                 </Label>
                               </div>
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="key-upload">
-                                <InterfaceText source={"Private Key File (.key/.pem)"} />
+                                <InterfaceText
+                                  source={"interface.private_key_file_key_pem_b78112f6"}
+                                />
                               </Label>
                               <div className="flex items-center gap-2">
                                 <Input
@@ -3893,7 +3919,9 @@ export default function SettingsPage() {
                                   {selectedKey ? (
                                     selectedKey.name
                                   ) : (
-                                    <InterfaceText source={"Select Private Key File"} />
+                                    <InterfaceText
+                                      source={"interface.select_private_key_file_b443e8e9"}
+                                    />
                                   )}
                                 </Label>
                               </div>
@@ -3905,9 +3933,9 @@ export default function SettingsPage() {
                             disabled={!selectedCert || !selectedKey || uploadCertMutation.isPending}
                           >
                             {uploadCertMutation.isPending ? (
-                              <InterfaceText source={"Uploading..."} />
+                              <InterfaceText source={"interface.uploading_dfcc9e32"} />
                             ) : (
-                              <InterfaceText source={"Upload Certificate & Key"} />
+                              <InterfaceText source={"interface.upload_certificate_key_24997156"} />
                             )}
                           </Button>
                         </div>
@@ -3917,9 +3945,9 @@ export default function SettingsPage() {
                     <div className="flex justify-end pt-4 border-t">
                       <Button onClick={handleSaveSsl} disabled={updateSslMutation.isPending}>
                         {updateSslMutation.isPending ? (
-                          <InterfaceText source={"Saving..."} />
+                          <InterfaceText source={"interface.saving_1ee0c88f"} />
                         ) : (
-                          <InterfaceText source={"Save SSL Settings"} />
+                          <InterfaceText source={"interface.save_ssl_settings_5059ba7f"} />
                         )}
                       </Button>
                     </div>

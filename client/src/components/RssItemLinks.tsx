@@ -46,10 +46,12 @@ export default function RssItemLinks({ item }: { item: RssFeedItem }) {
         aria-disabled={reason !== undefined}
         aria-describedby={reason ? reasonId : undefined}
         title={reason}
+        data-i18n-title={reason}
         onClick={() => {
           if (!reason) setOpen(true);
         }}
         aria-label={`Send ${links.length} download links for ${item.title} to your debrid service`}
+        data-i18n-aria-label={`Send ${links.length} download links for ${item.title} to your debrid service`}
         data-testid={`button-rss-links-${item.id}`}
       >
         <Download className="h-4 w-4" aria-hidden="true" />

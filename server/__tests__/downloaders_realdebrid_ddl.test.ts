@@ -15,6 +15,9 @@ vi.mock("../ssrf.js", () => ({
   isSafeUrl: vi.fn().mockResolvedValue(true),
   safeFetch: (...args: unknown[]) => safeFetchMock(...args),
 }));
+vi.mock("../downloaders/realdebrid-auth.js", () => ({
+  getRealDebridAccessToken: vi.fn().mockResolvedValue("private-token"),
+}));
 
 const jobs = new Map<string, DdlJob>();
 const untracked = new Set<string>();
@@ -37,8 +40,8 @@ vi.mock("../storage.js", () => ({
   },
 }));
 
-const { RealDebridClient, STAGING_MARKER, isDdlJobId } =
-  await import("../downloaders/realdebrid.js");
+const { RealDebridClient, isDdlJobId } = await import("../downloaders/realdebrid.js");
+const { STAGING_MARKER } = await import("../downloaders/debrid-staging.js");
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });

@@ -134,9 +134,10 @@ export function PathBrowser({
             onChange={(e) => setCurrentPath(e.target.value)}
             className="flex-1 font-mono text-sm"
             placeholder="/path/to/directory"
+            data-i18n-placeholder={"/path/to/directory"}
           />
           <Button type="submit" variant="secondary" size="sm">
-            <InterfaceText source={"Go"} />
+            <InterfaceText source={"interface.go_41d0c56b"} />
           </Button>
         </form>
 
@@ -150,10 +151,10 @@ export function PathBrowser({
               <div className="text-destructive p-8 text-center flex flex-col items-center gap-2">
                 <ShieldAlert className="h-8 w-8" />
                 <p>
-                  <InterfaceText source={"Failed to access directory."} />
+                  <InterfaceText source={"interface.failed_to_access_directory_8c646530"} />
                 </p>
                 <Button variant="outline" size="sm" onClick={() => setCurrentPath("/")}>
-                  <InterfaceText source={"Go to Root"} />
+                  <InterfaceText source={"interface.go_to_root_4ebc54c8"} />
                 </Button>
               </div>
             ) : (
@@ -193,7 +194,7 @@ export function PathBrowser({
                 ))}
                 {filteredFiles?.length === 0 && (
                   <div className="text-muted-foreground text-sm p-8 text-center italic">
-                    <InterfaceText source={"No files found"} />
+                    <InterfaceText source={"interface.no_files_found_49de8d15"} />
                   </div>
                 )}
               </div>
@@ -208,10 +209,10 @@ export function PathBrowser({
             </div>
             <div className="gap-2 flex">
               <Button type="button" variant="outline" onClick={onClose}>
-                <InterfaceText source={"Cancel"} />
+                <InterfaceText source={"interface.cancel_35afca3b"} />
               </Button>
               <Button type="button" onClick={handleConfirm} disabled={!selectedPath}>
-                <InterfaceText source={"Select"} />
+                <InterfaceText source={"interface.select_3e892b4d"} />
               </Button>
             </div>
           </div>

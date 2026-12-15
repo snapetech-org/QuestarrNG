@@ -32,6 +32,7 @@ export default function GameFilterPills({
             className="h-7 gap-1.5 text-xs"
             onClick={() => setShowSearchResultsOnly(!showSearchResultsOnly)}
             aria-label={t("interface.show_games_with_search_results_onl_5166ca5d")}
+            data-i18n-aria-label={t("interface.show_games_with_search_results_onl_5166ca5d")}
             lang={languageFor("interface.show_games_with_search_results_onl_5166ca5d")}
             dir={directionFor("interface.show_games_with_search_results_onl_5166ca5d")}
           >
@@ -61,6 +62,9 @@ export default function GameFilterPills({
             className="h-7 gap-1.5 text-xs"
             onClick={() => setShowDownloadsOnly((v) => !v)}
             aria-label={t(showDownloadsOnly ? "Show all games" : "Show games with downloads only")}
+            data-i18n-aria-label={t(
+              showDownloadsOnly ? "Show all games" : "Show games with downloads only"
+            )}
             lang={languageFor(
               showDownloadsOnly ? "Show all games" : "Show games with downloads only"
             )}
@@ -95,6 +99,9 @@ export default function GameFilterPills({
               className="h-7 gap-1.5 text-xs"
               onClick={() => setShowUpdateAvailableOnly((v) => !v)}
               aria-label={t(
+                showUpdateAvailableOnly ? "Show all games" : "Show games with update downloads only"
+              )}
+              data-i18n-aria-label={t(
                 showUpdateAvailableOnly ? "Show all games" : "Show games with update downloads only"
               )}
               lang={languageFor(

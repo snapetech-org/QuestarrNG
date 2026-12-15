@@ -93,13 +93,13 @@ export default function RssSettings() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
           <Settings className="h-4 w-4" />
-          <InterfaceText source={"Manage Feeds"} />
+          <InterfaceText source={"interface.manage_feeds_c7f8827b"} />
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle>
-            <InterfaceText source={"RSS Feed Management"} />
+            <InterfaceText source={"interface.rss_feed_management_e21e8900"} />
           </DialogTitle>
         </DialogHeader>
 
@@ -107,23 +107,24 @@ export default function RssSettings() {
           <div className="grid grid-cols-12 gap-4 items-end border-b pb-4">
             <div className="col-span-4 space-y-2">
               <Label>
-                <InterfaceText source={"Feed Name"} />
+                <InterfaceText source={"interface.feed_name_b25ab3dc"} />
               </Label>
               <Input
                 value={newFeedName}
                 onChange={(e) => setNewFeedName(e.target.value)}
                 placeholder="e.g. My Custom Feed"
-                data-i18n-placeholder={"e.g. My Custom Feed"}
+                data-i18n-placeholder={"interface.e_g_my_custom_feed_af9f4ef2"}
               />
             </div>
             <div className="col-span-6 space-y-2">
               <Label>
-                <InterfaceText source={"Feed URL"} />
+                <InterfaceText source={"interface.feed_url_5b9895b8"} />
               </Label>
               <Input
                 value={newFeedUrl}
                 onChange={(e) => setNewFeedUrl(e.target.value)}
                 placeholder="https://..."
+                data-i18n-placeholder={"https://..."}
               />
             </div>
             <div className="col-span-2">
@@ -133,7 +134,7 @@ export default function RssSettings() {
                 disabled={!newFeedName || !newFeedUrl}
               >
                 <Plus className="h-4 w-4 me-2" />
-                <InterfaceText source={"Add"} />
+                <InterfaceText source={"interface.add_9dc3aa14"} />
               </Button>
             </div>
           </div>
@@ -142,19 +143,19 @@ export default function RssSettings() {
             <TableHeader>
               <TableRow>
                 <TableHead>
-                  <InterfaceText source={"Status"} />
+                  <InterfaceText source={"interface.status_005ef20f"} />
                 </TableHead>
                 <TableHead>
-                  <InterfaceText source={"Name"} />
+                  <InterfaceText source={"interface.name_0fe07306"} />
                 </TableHead>
                 <TableHead>
-                  <InterfaceText source={"Type"} />
+                  <InterfaceText source={"interface.type_d155d06d"} />
                 </TableHead>
                 <TableHead>
-                  <InterfaceText source={"Enabled"} />
+                  <InterfaceText source={"interface.enabled_9c86e43e"} />
                 </TableHead>
                 <TableHead className="text-end">
-                  <InterfaceText source={"Actions"} />
+                  <InterfaceText source={"interface.actions_e65fb504"} />
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -195,6 +196,7 @@ export default function RssSettings() {
                   <TableCell>
                     <Switch
                       aria-label={`Enable feed ${feed.name}`}
+                      data-i18n-aria-label={`Enable feed ${feed.name}`}
                       checked={feed.enabled}
                       onCheckedChange={(c) =>
                         toggleFeedMutation.mutate({ id: feed.id, enabled: c })
@@ -210,6 +212,12 @@ export default function RssSettings() {
                       aria-label={formatInterfaceMessage("interface.delete_feed_name_4e8a42a7", {
                         name: String(feed.name ?? ""),
                       })}
+                      data-i18n-aria-label={formatInterfaceMessage(
+                        "interface.delete_feed_name_4e8a42a7",
+                        {
+                          name: String(feed.name ?? ""),
+                        }
+                      )}
                       disabled={deleteFeedMutation.isPending}
                     >
                       <Trash className="h-4 w-4" aria-hidden="true" />
@@ -220,7 +228,9 @@ export default function RssSettings() {
               {feeds?.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-muted-foreground">
-                    <InterfaceText source={"No RSS feeds configured. Add one above!"} />
+                    <InterfaceText
+                      source={"interface.no_rss_feeds_configured_add_one_ab_a99af602"}
+                    />
                   </TableCell>
                 </TableRow>
               )}

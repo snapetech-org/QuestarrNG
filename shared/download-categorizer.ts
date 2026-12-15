@@ -59,6 +59,14 @@ function categorizeByTitle(title: string): CategorizedDownload {
   const category: DownloadCategory = "main";
   let confidence = 0.5; // Default confidence for main game
 
+  // Switch content IDs encode their role in the final four hex digits. Keep
+  // this ahead of word-based rules: a DLC called "Bonus Pack" is still DLC,
+  // and an update file may not contain the word "update" in its filename.
+  const switchTitleId = title.match(/\b0100[0-9a-f]{12}\b/i)?.[0];
+  const switchContentType = switchTitleId?.slice(-4).toLowerCase();
+  if (switchContentType === "4800") return { category: "update", confidence: 0.95 };
+  if (switchContentType?.startsWith("5")) return { category: "dlc", confidence: 0.95 };
+
   // Check for extras (highest priority - most specific)
   for (const pattern of EXTRA_PATTERNS) {
     if (pattern.test(title)) {

@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import React, { memo } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
@@ -20,10 +21,12 @@ const UpdateAvailableBadge = memo(({ visible, variant = "overlay" }: UpdateAvail
           <Badge
             className="absolute bottom-2 start-2 bg-sky-700 hover:bg-sky-700 text-white border-sky-800 gap-1 text-[10px] py-0 px-1.5 cursor-default no-default-hover-elevate no-default-active-elevate"
             aria-label={LABEL}
+            data-i18n-aria-label={LABEL}
             role="status"
           >
             <ArrowUpCircle className="w-2.5 h-2.5" />
-            Update
+
+            <InterfaceText source={"interface.update_6e230e94"} />
           </Badge>
         </TooltipTrigger>
         <TooltipContent>{LABEL}</TooltipContent>
@@ -37,6 +40,7 @@ const UpdateAvailableBadge = memo(({ visible, variant = "overlay" }: UpdateAvail
         <span
           className="flex items-center justify-center w-5 h-5 rounded-full bg-sky-700 text-white shrink-0 inline-flex"
           aria-label={LABEL}
+          data-i18n-aria-label={LABEL}
           role="status"
         >
           <ArrowUpCircle className="w-3 h-3" />

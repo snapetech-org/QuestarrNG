@@ -132,7 +132,12 @@ export function MultiSelect({
         </Button>
       </PopoverTrigger>
       {selectedOptions.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1" role="list" aria-label={placeholderText}>
+        <div
+          className="mt-2 flex flex-wrap gap-1"
+          role="list"
+          aria-label={placeholderText}
+          data-i18n-aria-label={placeholderText}
+        >
           {selectedOptions.map((option, index) => {
             const optionNameMarker = "__questarr_option_name__";
             const removeAccessibleNameTemplate = resolvedRemoveLabel(optionNameMarker);
@@ -208,6 +213,7 @@ export function MultiSelect({
         <Command dir={resolvedSearchDir}>
           <CommandInput
             placeholder={searchText}
+            data-i18n-placeholder={searchText}
             lang={searchValue ? "und" : resolvedSearchLang}
             dir={searchValue ? "auto" : resolvedSearchDir}
             value={searchValue}

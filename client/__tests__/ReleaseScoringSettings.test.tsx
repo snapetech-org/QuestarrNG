@@ -12,6 +12,7 @@ import ReleaseScoreBadge, {
   XrelStatusBadge,
 } from "@/components/ReleaseScoreBadge";
 import { DEFAULT_RELEASE_PROFILE } from "@shared/release-scoring";
+import type { UserSettings } from "@shared/schema";
 
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 
@@ -21,35 +22,31 @@ vi.mock("@/lib/queryClient", async (importOriginal) => ({
   apiRequest: (...args: unknown[]) => apiRequest(...args),
 }));
 
-const response = {
-  profile: DEFAULT_RELEASE_PROFILE,
-  formats: [
-    {
-      id: "f1",
-      name: "Trusted groups",
-      specs: [{ field: "group", mode: "exact", value: "CODEX" }],
-      score: 50,
-      hardReject: false,
-      enabled: true,
-    },
-  ],
-  builtInRules: [
-    { id: "repack", label: "Repack", points: 8, locked: false, rejects: false },
-    { id: "title_sequel", label: "Sequel", points: -200, locked: true, rejects: true },
-  ],
-};
+const savedFormats = [
+  {
+    id: "f1",
+    name: "Trusted groups",
+    specs: [{ field: "group" as const, mode: "exact" as const, value: "CODEX" }],
+    score: 50,
+    hardReject: false,
+    enabled: true,
+  },
+];
 
 function renderSettings(maxSizeBytes: number | null = null) {
   const client = createTestQueryClient();
-  client.setQueryData(["/api/release-scoring"], {
-    ...response,
-    profile: { ...response.profile, maxSizeBytes },
-  });
+  const settings = {
+    releaseScoringEnabled: true,
+    releaseScoringProfile: JSON.stringify({
+      profile: { ...DEFAULT_RELEASE_PROFILE, maxSizeBytes },
+      formats: savedFormats,
+    }),
+  } as UserSettings;
   return {
     client,
     ...render(
       <QueryClientProvider client={client}>
-        <ReleaseScoringSettings />
+        <ReleaseScoringSettings settings={settings} />
       </QueryClientProvider>
     ),
   };
@@ -61,150 +58,73 @@ describe("ReleaseScoringSettings", () => {
     apiRequest.mockResolvedValue({ json: async () => ({}) });
   });
 
-  it("lists the custom formats and built-in rules", () => {
+  it("lists built-in rules and saved inline custom formats", async () => {
     renderSettings();
-    expect(screen.getByText("Trusted groups")).toBeInTheDocument();
-    expect(screen.getByLabelText("Repack points")).toHaveValue(8);
-    expect(screen.getByLabelText("Enable Sequel")).toBeDisabled();
+    expect(await screen.findByDisplayValue("Trusted groups")).toBeInTheDocument();
+    const repack = screen.getByText("Repack").closest("div.grid");
+    expect(repack && within(repack).getByRole("spinbutton")).toHaveValue(8);
+    expect(screen.getAllByText("Always enforced").length).toBeGreaterThan(0);
   });
 
-  it("saves the profile with a changed rule weight", async () => {
+  it("saves profile limits and built-in rule weights through settings", async () => {
     renderSettings();
-    fireEvent.change(screen.getByLabelText("Repack points"), { target: { value: "20" } });
+    const repack = screen.getByText("Repack").closest("div.grid");
+    fireEvent.change(repack && within(repack).getByRole("spinbutton"), {
+      target: { value: "20" },
+    });
     fireEvent.change(screen.getByLabelText("Minimum score"), { target: { value: "30" } });
-    fireEvent.click(screen.getByRole("button", { name: /Save profile and rules/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Save release scoring/i }));
 
     await waitFor(() =>
-      expect(apiRequest).toHaveBeenCalledWith(
-        "PUT",
-        "/api/release-profile",
-        expect.objectContaining({
-          minScore: 30,
-          builtInOverrides: { repack: { points: 20 } },
-        })
-      )
+      expect(apiRequest).toHaveBeenCalledWith("PATCH", "/api/settings", expect.any(Object))
     );
+    const payload = apiRequest.mock.calls.at(-1)?.[2] as { releaseScoringProfile: string };
+    const saved = JSON.parse(payload.releaseScoringProfile);
+    expect(saved.profile).toMatchObject({
+      minScore: 30,
+      builtInOverrides: { repack: { points: 20 } },
+    });
   });
 
-  it("drops cached search results once the profile is saved, so scores are recomputed", async () => {
-    const { client } = renderSettings();
-    client.setQueryData(["/api/search?query=zelda&gameId=g1"], { items: [] });
-    client.setQueryData(["/api/search", "zelda"], { items: [] });
-    client.setQueryData(["/api/games"], []);
-
-    fireEvent.change(screen.getByLabelText("Repack points"), { target: { value: "0" } });
-    fireEvent.click(screen.getByRole("button", { name: /Save profile and rules/i }));
-
-    await waitFor(() =>
-      expect(client.getQueryState(["/api/search?query=zelda&gameId=g1"])?.isInvalidated).toBe(true)
-    );
-    expect(client.getQueryState(["/api/search", "zelda"])?.isInvalidated).toBe(true);
-    expect(client.getQueryState(["/api/games"])?.isInvalidated).toBe(false);
-  });
-
-  it("lets a rule weight be cleared and typed as a negative number", async () => {
-    renderSettings();
-    const input = screen.getByLabelText("Repack points") as HTMLInputElement;
-    fireEvent.change(input, { target: { value: "" } });
-    expect(input.value).toBe("");
-    fireEvent.change(input, { target: { value: "-5" } });
-    expect(input.value).toBe("-5");
-    fireEvent.click(screen.getByRole("button", { name: /Save profile and rules/i }));
-
-    await waitFor(() =>
-      expect(apiRequest).toHaveBeenCalledWith(
-        "PUT",
-        "/api/release-profile",
-        expect.objectContaining({ builtInOverrides: { repack: { points: -5 } } })
-      )
-    );
-  });
-
-  it("keeps a maximum size that is not a multiple of 0.1 GB when saving", async () => {
+  it("preserves a precise maximum size when saving another setting", async () => {
     renderSettings(1_250_000_000);
-    expect(screen.getByLabelText("Maximum size (GB)")).toHaveValue(1.25);
+    expect(screen.getByLabelText("Maximum size (GiB)")).toHaveValue(1.2);
     fireEvent.change(screen.getByLabelText("Minimum score"), { target: { value: "5" } });
-    fireEvent.click(screen.getByRole("button", { name: /Save profile and rules/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Save release scoring/i }));
 
     await waitFor(() =>
-      expect(apiRequest).toHaveBeenCalledWith(
-        "PUT",
-        "/api/release-profile",
-        expect.objectContaining({ maxSizeBytes: 1_250_000_000 })
-      )
+      expect(apiRequest).toHaveBeenCalledWith("PATCH", "/api/settings", expect.any(Object))
+    );
+    const payload = apiRequest.mock.calls.at(-1)?.[2] as { releaseScoringProfile: string };
+    expect(JSON.parse(payload.releaseScoringProfile).profile.maxSizeBytes).toBe(1_250_000_000);
+  });
+
+  it("adds and saves an inline custom format", async () => {
+    renderSettings();
+    fireEvent.click(screen.getByRole("button", { name: /Add format/i }));
+    const names = screen.getAllByLabelText("Name");
+    fireEvent.change(names[names.length - 1]!, { target: { value: "No demos" } });
+    const values = screen.getAllByLabelText("Value");
+    fireEvent.change(values[values.length - 1]!, { target: { value: "FitGirl" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save release scoring/i }));
+
+    await waitFor(() =>
+      expect(apiRequest).toHaveBeenCalledWith("PATCH", "/api/settings", expect.any(Object))
+    );
+    const payload = apiRequest.mock.calls.at(-1)?.[2] as { releaseScoringProfile: string };
+    expect(JSON.parse(payload.releaseScoringProfile).formats).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: "No demos" })])
     );
   });
 
-  it("keeps unsaved profile edits when a format refresh returns the same profile", async () => {
-    const { client } = renderSettings();
-    fireEvent.change(screen.getByLabelText("Minimum score"), { target: { value: "42" } });
-
-    act(() => {
-      client.setQueryData(["/api/release-scoring"], {
-        ...response,
-        profile: { ...response.profile },
-        formats: [...response.formats],
-      });
-    });
-
-    expect(screen.getByLabelText("Minimum score")).toHaveValue(42);
-  });
-
-  it("creates a custom format from the dialog", async () => {
+  it("blocks saving an inline custom format with an unusable regex", async () => {
     renderSettings();
     fireEvent.click(screen.getByRole("button", { name: /Add format/i }));
-    const dialog = await screen.findByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "No demos" } });
-    fireEvent.change(within(dialog).getByLabelText("Score"), { target: { value: "-100" } });
-    fireEvent.change(within(dialog).getByLabelText("Condition 1 value"), {
-      target: { value: "FitGirl" },
-    });
-    fireEvent.click(within(dialog).getByRole("button", { name: /Save format/i }));
-
-    await waitFor(() =>
-      expect(apiRequest).toHaveBeenCalledWith(
-        "POST",
-        "/api/custom-formats",
-        expect.objectContaining({
-          name: "No demos",
-          score: -100,
-          specs: [{ field: "group", mode: "exact", value: "FitGirl" }],
-        })
-      )
-    );
-  });
-
-  it("rejects an unusable regex before saving", async () => {
-    renderSettings();
-    fireEvent.click(screen.getByRole("button", { name: /Add format/i }));
-    const dialog = await screen.findByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText("Name"), { target: { value: "Bad" } });
-    fireEvent.change(within(dialog).getByLabelText("Condition 1 value"), {
-      target: { value: "(?=x)" },
-    });
-    fireEvent.click(within(dialog).getByRole("combobox", { name: /match mode/i }));
-    fireEvent.click(await screen.findByRole("option", { name: "matches regex" }));
-    expect(within(dialog).getByRole("button", { name: /Save format/i })).toBeDisabled();
-  });
-
-  it("scores a release name in the tester", async () => {
-    renderSettings();
-    fireEvent.change(screen.getByLabelText("Game title"), { target: { value: "Dishonored" } });
-    fireEvent.change(screen.getByLabelText("Release name"), {
-      target: { value: "Dishonored.2-CODEX" },
-    });
-    expect(await screen.findByLabelText(/rejected\. Show breakdown/)).toBeInTheDocument();
-  });
-
-  it("tests releases against the unsaved profile", async () => {
-    renderSettings();
-    fireEvent.change(screen.getByLabelText("Game title"), { target: { value: "Dishonored" } });
-    fireEvent.change(screen.getByLabelText("Release name"), {
-      target: { value: "Dishonored-CODEX" },
-    });
-    expect(await screen.findByLabelText(/accepted\. Show breakdown/)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Minimum score"), { target: { value: "100000" } });
-    expect(await screen.findByLabelText(/rejected\. Show breakdown/)).toBeInTheDocument();
+    const modes = screen.getAllByLabelText("Match");
+    fireEvent.change(modes[modes.length - 1]!, { target: { value: "regex" } });
+    const values = screen.getAllByLabelText("Value");
+    fireEvent.change(values[values.length - 1]!, { target: { value: "(?=x)" } });
+    expect(screen.getByRole("button", { name: /Save release scoring/i })).toBeDisabled();
   });
 });
 

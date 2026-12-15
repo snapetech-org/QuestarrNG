@@ -69,7 +69,7 @@ export default function DiscordWebhookSettings() {
           variant="outline"
           size="icon"
           aria-label="Configure Discord webhook"
-          data-i18n-aria-label={"Configure Discord webhook"}
+          data-i18n-aria-label={"interface.configure_discord_webhook_30acf93a"}
         >
           <Settings2 className="h-4 w-4" />
         </Button>
@@ -80,7 +80,7 @@ export default function DiscordWebhookSettings() {
             <div className="flex items-center gap-2">
               <Webhook className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium">
-                <InterfaceText source={"Discord Webhook"} />
+                <InterfaceText source={"interface.discord_webhook_a696b3ce"} />
               </span>
             </div>
             {discordSettings?.configured ? (
@@ -88,24 +88,20 @@ export default function DiscordWebhookSettings() {
                 variant="default"
                 className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
               >
-                <InterfaceText source={"Configured"} />
+                <InterfaceText source={"interface.configured_92d5201d"} />
               </Badge>
             ) : (
               <Badge variant="outline">
-                <InterfaceText source={"Not configured"} />
+                <InterfaceText source={"interface.not_configured_1164a60e"} />
               </Badge>
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            <InterfaceText
-              source={
-                "Set a webhook URL to enable one-click sharing of your library stats to a Discord channel."
-              }
-            />
+            <InterfaceText source={"interface.set_a_webhook_url_to_enable_one_cl_75ba5398"} />
           </p>
           <div className="space-y-2">
             <Label htmlFor="stats-discord-webhook">
-              <InterfaceText source={"Webhook URL"} />
+              <InterfaceText source={"interface.webhook_url_42dadefb"} />
             </Label>
             <div className="relative">
               <Input
@@ -138,11 +134,7 @@ export default function DiscordWebhookSettings() {
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              <InterfaceText
-                source={
-                  "Create a webhook in your Discord server under Channel Settings → Integrations."
-                }
-              />
+              <InterfaceText source={"interface.create_a_webhook_in_your_discord_s_8c8899d7"} />
             </p>
           </div>
           <div className="flex justify-end">

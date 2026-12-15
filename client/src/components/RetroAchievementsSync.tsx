@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { AchievementAccountSync, type AchievementAccountStatus } from "./AchievementAccountSync";
 
 export type RetroAchievementsStatus = AchievementAccountStatus;
@@ -15,16 +16,14 @@ export function RetroAchievementsSync() {
       saveHint="Save your username and Web API key above to use this."
       description={
         <>
-          Track the achievement progress of your retro games (emulation and ROM libraries). A game
-          is matched by its title and its console, so its platform must be set. Find your Web API
-          key in your{" "}
+          <InterfaceText source={"interface.track_the_achievement_progress_o_c1da0b6d"} />{" "}
           <a
             href="https://retroachievements.org/controlpanel.php"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary underline-offset-4 hover:underline"
           >
-            RetroAchievements settings
+            <InterfaceText source={"interface.retroachievements_settings_3cc96a8c"} />
           </a>
           .
         </>

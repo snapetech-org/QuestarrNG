@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useSearch } from "wouter";
@@ -33,10 +34,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 function TypeBadge({ type }: Readonly<{ type: "manual" | "smart" }>) {
   return type === "smart" ? (
     <Badge variant="secondary" className="gap-1">
-      <Sparkles className="h-3 w-3" aria-hidden="true" /> Smart
+      <Sparkles className="h-3 w-3" aria-hidden="true" />{" "}
+      <InterfaceText source={"interface.smart_54535972"} />
     </Badge>
   ) : (
-    <Badge variant="outline">Manual</Badge>
+    <Badge variant="outline">
+      <InterfaceText source={"interface.manual_f819f303"} />
+    </Badge>
   );
 }
 
@@ -53,6 +57,7 @@ function CoverMosaic({ urls }: Readonly<{ urls: string[] }>) {
             key={url}
             src={url}
             alt=""
+            data-i18n-alt={""}
             loading="lazy"
             className="h-full min-w-0 flex-1 object-cover"
           />
@@ -95,10 +100,12 @@ function CollectionList() {
     <div className="h-full overflow-auto p-4 md:p-6">
       <PageHeader
         title="Collections"
+        data-i18n-title={"interface.collections_9ae6a966"}
         description="Group your games by hand, or let rules keep a collection up to date."
         actions={
           <Button className="h-10 justify-center sm:h-9" onClick={() => setCreateOpen(true)}>
-            <Plus className="me-1.5 h-4 w-4" aria-hidden="true" /> New collection
+            <Plus className="me-1.5 h-4 w-4" aria-hidden="true" />{" "}
+            <InterfaceText source={"interface.new_collection_5932ab5b"} />
           </Button>
         }
       />
@@ -113,6 +120,7 @@ function CollectionList() {
         <EmptyState
           icon={Layers}
           title="No collections yet"
+          data-i18n-title={"interface.no_collections_yet_dafeb52d"}
           description="Create a collection to group games, such as “Co-op night” or every highly rated RPG."
           actionLabel="New collection"
           onAction={() => setCreateOpen(true)}
@@ -206,7 +214,8 @@ function CollectionView({ id }: Readonly<{ id: string }>) {
       href={routePaths.collections}
       className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
     >
-      <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All collections
+      <ArrowLeft className="h-4 w-4" aria-hidden="true" />{" "}
+      <InterfaceText source={"interface.all_collections_e559ccf9"} />
     </Link>
   );
 
@@ -226,6 +235,7 @@ function CollectionView({ id }: Readonly<{ id: string }>) {
         <EmptyState
           icon={Layers}
           title="Collection not found"
+          data-i18n-title={"interface.collection_not_found_950a9310"}
           description="It may have been deleted."
           actionLabel="Back to collections"
           actionLink={routePaths.collections}
@@ -241,6 +251,7 @@ function CollectionView({ id }: Readonly<{ id: string }>) {
       {backLink}
       <PageHeader
         title={collection.name}
+        data-i18n-title={collection.name}
         description={
           collection.description ??
           (isSmart ? describeRules(collection.rules) : `${collection.games.length} games`)
@@ -249,7 +260,8 @@ function CollectionView({ id }: Readonly<{ id: string }>) {
           <>
             {!isSmart && (
               <Button className="h-10 justify-center sm:h-9" onClick={() => setGamesOpen(true)}>
-                <ListPlus className="me-1.5 h-4 w-4" aria-hidden="true" /> Add games
+                <ListPlus className="me-1.5 h-4 w-4" aria-hidden="true" />{" "}
+                <InterfaceText source={"interface.add_games_4d93bb5f"} />
               </Button>
             )}
             <Button
@@ -257,14 +269,16 @@ function CollectionView({ id }: Readonly<{ id: string }>) {
               className="h-10 justify-center sm:h-9"
               onClick={() => setEditOpen(true)}
             >
-              <Pencil className="me-1.5 h-4 w-4" aria-hidden="true" /> Edit
+              <Pencil className="me-1.5 h-4 w-4" aria-hidden="true" />{" "}
+              <InterfaceText source={"interface.edit_c2c76cb1"} />
             </Button>
             <Button
               variant="outline"
               className="h-10 justify-center text-destructive sm:h-9"
               onClick={() => setDeleteOpen(true)}
             >
-              <Trash2 className="me-1.5 h-4 w-4" aria-hidden="true" /> Delete
+              <Trash2 className="me-1.5 h-4 w-4" aria-hidden="true" />{" "}
+              <InterfaceText source={"interface.delete_5797ea6a"} />
             </Button>
           </>
         }
@@ -284,6 +298,7 @@ function CollectionView({ id }: Readonly<{ id: string }>) {
         <EmptyState
           icon={Layers}
           title="No games in this collection"
+          data-i18n-title={"interface.no_games_in_this_collection_8a4add44"}
           description={
             isSmart
               ? "No game in your library matches these rules yet. Edit the collection to adjust them."
@@ -320,14 +335,21 @@ function CollectionView({ id }: Readonly<{ id: string }>) {
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete “{collection.name}”?</AlertDialogTitle>
+            <AlertDialogTitle>
+              <InterfaceText source={"interface.delete_07bc9046"} />
+              {collection.name}”?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Only the collection is removed. The games stay in your library.
+              <InterfaceText source={"interface.only_the_collection_is_removed_t_91aa5d94"} />
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => deleteMutation.mutate()}>Delete</AlertDialogAction>
+            <AlertDialogCancel>
+              <InterfaceText source={"interface.cancel_35afca3b"} />
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={() => deleteMutation.mutate()}>
+              <InterfaceText source={"interface.delete_5797ea6a"} />
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

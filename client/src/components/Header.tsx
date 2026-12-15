@@ -83,7 +83,7 @@ export default function Header({
     },
     onSuccess: (data) => {
       toast({
-        title: "interface.steam_sync_c6095686",
+        title: "Steam Sync",
         description: (language) =>
           data.addedCount != null
             ? formatInterfaceMessage(
@@ -99,7 +99,7 @@ export default function Header({
     },
     onError: (error: Error) => {
       toast({
-        title: "interface.sync_failed_f2f390af",
+        title: "Sync Failed",
         description: (
           <ApiErrorDescription
             error={error}
@@ -206,6 +206,13 @@ export default function Header({
                             space: formatBytes(info.freeSpace),
                           }
                         )}
+                        data-i18n-aria-label={formatInterfaceMessage(
+                          "interface.storage_for_downloader_space_avail_f3f38303",
+                          {
+                            downloader: info.downloaderName,
+                            space: formatBytes(info.freeSpace),
+                          }
+                        )}
                         lang={languageFor("interface.storage_for_downloader_space_avail_f3f38303")}
                         dir={directionFor("interface.storage_for_downloader_space_avail_f3f38303")}
                         onKeyDown={(e) => {
@@ -245,6 +252,7 @@ export default function Header({
                     variant="default"
                     size="sm"
                     aria-label={t("interface.add_game_75fb4616")}
+                    data-i18n-aria-label={t("interface.add_game_75fb4616")}
                     data-testid="button-add-game"
                     className="h-10 gap-2 px-3 sm:h-9"
                   >
@@ -264,6 +272,7 @@ export default function Header({
                     variant="default"
                     size="sm"
                     aria-label={t("interface.add_game_75fb4616")}
+                    data-i18n-aria-label={t("interface.add_game_75fb4616")}
                     data-testid="button-add-game"
                     className="h-10 gap-2 px-3 sm:h-9"
                   >
@@ -311,6 +320,7 @@ export default function Header({
                 onClick={handleThemeToggle}
                 data-testid="button-theme-toggle"
                 aria-label={t("interface.toggle_theme_8a1231d0")}
+                data-i18n-aria-label={t("interface.toggle_theme_8a1231d0")}
                 lang={languageFor("interface.toggle_theme_8a1231d0")}
                 dir={directionFor("interface.toggle_theme_8a1231d0")}
               >

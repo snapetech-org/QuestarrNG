@@ -111,7 +111,7 @@ describe("AuthProvider", () => {
     renderAuth(createClient());
 
     await waitFor(() => {
-      expect(setLocationMock).toHaveBeenCalledWith("/login");
+      expect(setLocationMock).toHaveBeenCalledWith("/login?next=%2F");
     });
   });
 
@@ -143,6 +143,7 @@ describe("AuthProvider", () => {
   it("returns to the notification after login even if the login page was reloaded", async () => {
     currentLocation = "/login";
     currentSearch = `?next=${encodeURIComponent("/games/game-1?tab=downloads#releases")}`;
+    window.history.replaceState({}, "", `${currentLocation}${currentSearch}`);
     mockApiRequest.mockResolvedValue(jsonResponse(200, { user: { id: "u1", username: "a" } }));
     renderAuth(createClient());
     await waitFor(() => expect(screen.getByTestId("loading")).toHaveTextContent("false"));
@@ -158,6 +159,7 @@ describe("AuthProvider", () => {
     async (path) => {
       currentLocation = path;
       currentSearch = `?next=${encodeURIComponent("/games/game-1")}`;
+      window.history.replaceState({}, "", `${currentLocation}${currentSearch}`);
       mockApiFetch.mockImplementation(async (url: string) =>
         url.includes("/api/auth/status")
           ? jsonResponse(200, { hasUsers: true })

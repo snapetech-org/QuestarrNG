@@ -24,8 +24,28 @@ export interface ArchiveEntry {
   isLink?: boolean;
 }
 
+export interface ArchiveSet {
+  /** First volume to pass to the extraction tool. */
+  primary: string;
+  /** All detected volumes, including `primary`, in lexical order. */
+  volumes: string[];
+  /** Directory containing the set, relative to the searched root. */
+  relDir: string;
+}
+
+export interface FindArchiveSetsOptions {
+  maxDepth?: number;
+  maxEntries?: number;
+  includeDiscImages?: boolean;
+}
+
 const EXEC_TIMEOUT_MS = 30 * 60_000;
-const EXEC_MAX_BUFFER = 10 * 1024 * 1024;
+// A valid 50k-entry listing can exceed 10 MiB even when the archive stays
+// inside the entry and expanded-size limits. Keep the subprocess output bounded
+// while leaving room for ordinary large game archives.
+const EXEC_MAX_BUFFER = 64 * 1024 * 1024;
+const MAX_ARCHIVE_LISTING_RECORD_BYTES = 64 * 1024;
+const MAX_ARCHIVE_LISTING_NAMES_BYTES = 16 * 1024 * 1024;
 const DEFAULT_ARCHIVE_MAX_ENTRIES = 50_000;
 const DEFAULT_ARCHIVE_MAX_EXPANDED_BYTES = 250 * 1024 ** 3;
 const MAX_ARCHIVE_PATH_DEPTH = 64;
@@ -62,6 +82,10 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 // Marks errors that retrying can never fix (missing binary, unsupported format) so the
 // integrity-test retry loop below can fail fast on them instead of burning several seconds
 // re-running a check that will deterministically fail the same way every time.
@@ -82,6 +106,16 @@ export class ArchivePasswordRequiredError extends Error {
   constructor(message: string | ServiceMessageFragment = "", options?: ErrorOptions) {
     super(typeof message === "string" ? message : message.message, options);
     if (typeof message !== "string") tagServiceMessageError(this, message);
+  }
+}
+
+/** The importer rejected extracted contents before they could merge into the library. */
+export class ArchivePreMergeRejectedError extends Error {
+  readonly preserveStaging = true;
+
+  constructor(message = "Archive contents were held before import") {
+    super(message);
+    this.name = "ArchivePreMergeRejectedError";
   }
 }
 
@@ -255,10 +289,19 @@ function makeEntry(
 // "Folder = +", while 7z archives omit Folder and mark them with a "D" attribute.
 function parseSevenZipSltListing(stdout: string): ArchiveEntry[] {
   const entries: ArchiveEntry[] = [];
+  let retainedNameBytes = 0;
   for (const block of stdout.split(/\r?\n\r?\n/)) {
     const fields = parseListingFields(block, " = ");
-    if (!fields.Path || "Type" in fields) continue;
+    if ("Type" in fields) continue;
+    if (block.length > MAX_ARCHIVE_LISTING_RECORD_BYTES) {
+      throw new NonRetryableArchiveError("Archive listing record exceeds the metadata limit");
+    }
+    if (!fields.Path) continue;
     if (!("Folder" in fields || "Attributes" in fields || "Size" in fields)) continue;
+    retainedNameBytes += Buffer.byteLength(fields.Path, "utf8");
+    if (retainedNameBytes > MAX_ARCHIVE_LISTING_NAMES_BYTES) {
+      throw new NonRetryableArchiveError("Archive listing names exceed the metadata limit");
+    }
     const attributes = fields.Attributes ?? "";
     const isDirectory = fields.Folder === "+" || attributes.startsWith("D");
     // Some formats print empty "Symbolic Link =" / "Hard Link =" fields for every
@@ -280,6 +323,7 @@ function parseSevenZipSltListing(stdout: string): ArchiveEntry[] {
 // reported as a link so preflight refuses it.
 function parseUnrarTechnicalListing(stdout: string): ArchiveEntry[] {
   const entries: ArchiveEntry[] = [];
+  let retainedNameBytes = 0;
   // UnRAR prints a header for every volume a file spans. Its `Ratio:` field marks the
   // pieces: `-->` continues in the next volume, `<->` spans both sides, `<--` ends here.
   // Only a piece split on both sides of a boundary is a continuation; a genuine
@@ -288,6 +332,13 @@ function parseUnrarTechnicalListing(stdout: string): ArchiveEntry[] {
   for (const block of stdout.split(/\r?\n\s*\r?\n/)) {
     const fields = parseListingFields(block, ": ");
     if (!fields.Name || !fields.Type) continue;
+    if (block.length > MAX_ARCHIVE_LISTING_RECORD_BYTES) {
+      throw new NonRetryableArchiveError("Archive listing record exceeds the metadata limit");
+    }
+    retainedNameBytes += Buffer.byteLength(fields.Name, "utf8");
+    if (retainedNameBytes > MAX_ARCHIVE_LISTING_NAMES_BYTES) {
+      throw new NonRetryableArchiveError("Archive listing names exceed the metadata limit");
+    }
     const isDirectory = fields.Type === "Directory";
     const entry = makeEntry(
       fields.Name,
@@ -553,6 +604,109 @@ async function measureExtractedOutput(stagingDir: string): Promise<bigint> {
 }
 
 export class ArchiveService {
+  /**
+   * Find bounded archive sets under a download directory without following symlinks.
+   * Directory entries are consumed incrementally so a large untrusted folder cannot
+   * force the process to materialize its full contents before limits are applied.
+   */
+  async findArchiveSets(
+    inputPath: string,
+    options: FindArchiveSetsOptions = {}
+  ): Promise<ArchiveSet[]> {
+    const maxDepth = Math.max(0, Math.min(options.maxDepth ?? 8, MAX_MERGE_DEPTH));
+    const maxEntries = Math.max(1, Math.min(options.maxEntries ?? 10_000, MAX_MERGE_ENTRIES));
+    const root = path.resolve(inputPath);
+    let rootStat;
+    try {
+      rootStat = await fs.lstat(root);
+    } catch {
+      return [];
+    }
+    if (rootStat.isSymbolicLink()) return [];
+
+    const files: string[] = [];
+    let visited = 0;
+    const visit = async (directory: string, depth: number): Promise<void> => {
+      if (visited >= maxEntries || depth > maxDepth) return;
+      let handle;
+      try {
+        handle = await opendir(directory);
+      } catch {
+        return;
+      }
+      for await (const entry of handle) {
+        if (++visited > maxEntries) break;
+        if (entry.isSymbolicLink()) continue;
+        const fullPath = path.join(directory, entry.name);
+        if (entry.isDirectory()) {
+          if (!entry.name.toLowerCase().startsWith(EXTRACT_STAGING_PREFIX) && depth < maxDepth) {
+            await visit(fullPath, depth + 1);
+          }
+        } else if (entry.isFile() && this.isArchive(fullPath, options)) {
+          files.push(fullPath);
+        }
+      }
+    };
+
+    if (rootStat.isFile()) {
+      if (this.isArchive(root, options)) files.push(root);
+    } else if (rootStat.isDirectory()) {
+      await visit(root, 0);
+    } else {
+      return [];
+    }
+
+    files.sort();
+    const remaining = new Set(files);
+    const sets: ArchiveSet[] = [];
+    const suffix = /^(.*?)(\.rar|\.7z|\.zip)\.(\d{3})$/i;
+    const rarPart = /^(.*?)\.r(\d{2,3})$/i;
+    for (const file of files) {
+      if (!remaining.has(file)) continue;
+      const name = path.basename(file);
+      let primary = file;
+      let volumes = [file];
+      const split = name.match(suffix);
+      const rar = name.match(rarPart);
+      if (split?.[3] === "001") {
+        const stem = split[1]! + split[2]!;
+        volumes = files
+          .filter((candidate) => {
+            const candidateName = path.basename(candidate);
+            return (
+              candidateName.toLowerCase().startsWith(`${stem}.`.toLowerCase()) &&
+              new RegExp(`^${escapeRegExp(stem)}\\.\\d{3}$`, "i").test(candidateName)
+            );
+          })
+          .sort();
+      } else if (name.toLowerCase().endsWith(".rar")) {
+        const stem = name.slice(0, -4);
+        volumes = [
+          file,
+          ...files.filter((candidate) => {
+            const part = path.basename(candidate).match(rarPart);
+            return part?.[1]?.toLowerCase() === stem.toLowerCase();
+          }),
+        ].sort();
+      } else if (rar) {
+        // A split RAR set is entered through its plain `.rar` file when present.
+        const base = path.join(path.dirname(file), `${rar[1]}.rar`);
+        if (remaining.has(base)) continue;
+        primary = file;
+        volumes = files
+          .filter((candidate) => {
+            const part = path.basename(candidate).match(rarPart);
+            return part?.[1]?.toLowerCase() === rar[1]!.toLowerCase();
+          })
+          .sort();
+      }
+      volumes = [...new Set(volumes)];
+      for (const volume of volumes) remaining.delete(volume);
+      sets.push({ primary, volumes, relDir: path.relative(root, path.dirname(primary)) });
+    }
+    return sets;
+  }
+
   // -y: assume yes on any prompt; -p<password> supplies a password when one is given,
   // otherwise -p- refuses to prompt for one (fail instead of hanging on an encrypted
   // archive); --: end of switches, so a filename starting with "-" can't be parsed as a flag.
@@ -873,14 +1027,22 @@ export class ArchiveService {
    *   {@link ArchivePasswordRequiredError} rather than the generic corruption message.
    * @returns Paths of files reported as extracted.
    */
-  async extract(filePath: string, outputDir: string, password?: string): Promise<string[]> {
-    return serializeExtraction(() => this.extractExclusive(filePath, outputDir, password));
+  async extract(
+    filePath: string,
+    outputDir: string,
+    password?: string,
+    beforeMerge?: (stagingDir: string) => Promise<void>
+  ): Promise<string[]> {
+    return serializeExtraction(() =>
+      this.extractExclusive(filePath, outputDir, password, beforeMerge)
+    );
   }
 
   private async extractExclusive(
     filePath: string,
     outputDir: string,
-    password?: string
+    password?: string,
+    beforeMerge?: (stagingDir: string) => Promise<void>
   ): Promise<string[]> {
     const tool = resolveTool(filePath);
     logger.debug({ filePath, outputDir, tool, hasPassword: !!password }, "Extracting archive");
@@ -909,6 +1071,7 @@ export class ArchiveService {
 
     let extractedFiles: string[];
     let merged = false;
+    let preserveStaging = false;
     try {
       // Recheck immediately before extraction because the archive integrity scan can
       // take a long time and other processes may have changed free space meanwhile.
@@ -919,15 +1082,19 @@ export class ArchiveService {
           : this.extractWith7zip(filePath, stagingDir, password, signal)
       );
       await measureExtractedOutput(stagingDir);
+      await beforeMerge?.(stagingDir);
       extractedFiles = await this.mergeExtracted(stagingDir, outputDir, backupDir);
       merged = true;
     } catch (err) {
+      preserveStaging = err instanceof ArchivePreMergeRejectedError && err.preserveStaging;
       logger.error({ err, filePath, tool }, "Extraction failed");
       throw err;
     } finally {
-      await fs.remove(stagingDir).catch((err: unknown) => {
-        logger.warn({ err, dir: stagingDir }, "Could not remove extraction staging directory");
-      });
+      if (!preserveStaging) {
+        await fs.remove(stagingDir).catch((err: unknown) => {
+          logger.warn({ err, dir: stagingDir }, "Could not remove extraction staging directory");
+        });
+      }
       // After a successful merge the backups are the replaced originals, no longer needed.
       // After a failed one a complete rollback leaves the directory empty; anything still
       // in it is an original file the rollback couldn't put back, so it is kept.

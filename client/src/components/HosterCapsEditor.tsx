@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useState } from "react";
 import { Plus, Trash } from "lucide-react";
 import { normalizeHosterName } from "@shared/downloader-types";
@@ -34,23 +35,26 @@ export default function HosterCapsEditor({ caps, onChange }: HosterCapsEditorPro
 
   return (
     <fieldset className="space-y-3 rounded-lg border p-3" data-testid="hoster-caps">
-      <legend className="px-1 text-sm font-medium">Daily traffic caps per hoster</legend>
+      <legend className="px-1 text-sm font-medium">
+        <InterfaceText source={"interface.daily_traffic_caps_per_hoster_36d8c2cc"} />
+      </legend>
       <p className="text-xs text-muted-foreground">
-        Optional. Questarr counts what it fetches from each hoster per day (UTC). When a cap is used
-        up, links from that hoster wait for the next day, or go to another debrid service if you
-        have one.
+        <InterfaceText source={"interface.optional_questarr_counts_what_it_29827d79"} />
       </p>
       {entries.length > 0 && (
         <ul className="space-y-2">
           {entries.map(([name, value]) => (
             <li key={name} className="flex items-center gap-2 text-sm">
               <span className="flex-1 font-mono">{name}</span>
-              <span>{value} GB/day</span>
+              <span>
+                {value} <InterfaceText source={"interface.gb_day_d2c97411"} />
+              </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 aria-label={`Remove the cap for ${name}`}
+                data-i18n-aria-label={`Remove the cap for ${name}`}
                 onClick={() => {
                   const { [name]: _removed, ...rest } = caps;
                   onChange(rest);
@@ -65,19 +69,20 @@ export default function HosterCapsEditor({ caps, onChange }: HosterCapsEditorPro
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-[10rem] flex-1 space-y-1">
           <Label htmlFor="hoster-cap-host" className="text-xs">
-            Hoster domain
+            <InterfaceText source={"interface.hoster_domain_a7dee858"} />
           </Label>
           <Input
             id="hoster-cap-host"
             value={host}
             onChange={(e) => setHost(e.target.value)}
             placeholder="rapidgator.net"
+            data-i18n-placeholder={"interface.rapidgator_net_abb65983"}
             data-testid="input-hoster-cap-host"
           />
         </div>
         <div className="w-28 space-y-1">
           <Label htmlFor="hoster-cap-gb" className="text-xs">
-            GB per day
+            <InterfaceText source={"interface.gb_per_day_137921a9"} />
           </Label>
           <Input
             id="hoster-cap-gb"
@@ -98,7 +103,8 @@ export default function HosterCapsEditor({ caps, onChange }: HosterCapsEditorPro
           data-testid="button-add-hoster-cap"
         >
           <Plus className="me-2 h-4 w-4" aria-hidden="true" />
-          Add cap
+
+          <InterfaceText source={"interface.add_cap_cbfbe83c"} />
         </Button>
       </div>
     </fieldset>

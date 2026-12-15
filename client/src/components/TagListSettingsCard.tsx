@@ -97,7 +97,7 @@ export default function TagListSettingsCard({
             className="gap-2"
           >
             <RotateCcw className="h-4 w-4" />
-            <InterfaceText source={"Reset"} />
+            <InterfaceText source={"interface.reset_0ac8a560"} />
           </Button>
           <Button
             size="sm"

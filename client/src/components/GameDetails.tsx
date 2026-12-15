@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { GameIntegrityNotice } from "@/components/GameIntegrityNotice";
 import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -260,6 +261,7 @@ function SectionNav({
   return (
     <nav
       aria-label="Game sections"
+      data-i18n-aria-label={"interface.game_sections_0a536eed"}
       className="sticky top-0 z-20 -mx-4 border-b border-border bg-background/95 px-4 backdrop-blur sm:mx-0 sm:px-0"
     >
       <ul className="flex gap-1 overflow-x-auto py-1.5 [scrollbar-width:none]">
@@ -300,15 +302,47 @@ interface SiteLinkConfig {
 }
 
 const IGDB_WEBSITE_CONFIG: Record<number, SiteLinkConfig> = {
-  1: { label: "Official Site", Icon: ExternalLink as IconComponent, colorClass: "text-blue-400" },
-  3: { label: "Wikipedia", Icon: FaWikipediaW as IconComponent, colorClass: "text-gray-300" },
-  5: { label: "Twitch", Icon: FaTwitch as IconComponent, colorClass: "text-purple-500" },
-  13: { label: "Steam", Icon: FaSteam as IconComponent, colorClass: "text-sky-400" },
-  14: { label: "Reddit", Icon: FaRedditAlien as IconComponent, colorClass: "text-orange-500" },
+  1: {
+    label: "Official Site",
+    Icon: ExternalLink as IconComponent,
+    colorClass: "text-blue-400",
+  },
+  3: {
+    label: "Wikipedia",
+    Icon: FaWikipediaW as IconComponent,
+    colorClass: "text-gray-300",
+  },
+  5: {
+    label: "Twitch",
+    Icon: FaTwitch as IconComponent,
+    colorClass: "text-purple-500",
+  },
+  13: {
+    label: "Steam",
+    Icon: FaSteam as IconComponent,
+    colorClass: "text-sky-400",
+  },
+  14: {
+    label: "Reddit",
+    Icon: FaRedditAlien as IconComponent,
+    colorClass: "text-orange-500",
+  },
   15: { label: "itch.io", Icon: SiItchdotio as IconComponent, colorClass: "text-red-400" },
-  16: { label: "Epic Games", Icon: SiEpicgames as IconComponent, colorClass: "text-gray-200" },
-  17: { label: "GOG", Icon: SiGogdotcom as IconComponent, colorClass: "text-purple-400" },
-  18: { label: "Discord", Icon: FaDiscord as IconComponent, colorClass: "text-indigo-400" },
+  16: {
+    label: "Epic Games",
+    Icon: SiEpicgames as IconComponent,
+    colorClass: "text-gray-200",
+  },
+  17: {
+    label: "GOG",
+    Icon: SiGogdotcom as IconComponent,
+    colorClass: "text-purple-400",
+  },
+  18: {
+    label: "Discord",
+    Icon: FaDiscord as IconComponent,
+    colorClass: "text-indigo-400",
+  },
 };
 
 const URL_WEBSITE_PATTERNS: Array<{ pattern: RegExp; config: SiteLinkConfig }> = [
@@ -389,7 +423,9 @@ function SourceBadge({ source }: { source: string | null | undefined }) {
     return (
       <Badge variant="outline" className="gap-1.5 text-sky-400 border-sky-400/30">
         <FaSteam size={11} />
-        <span className="hidden sm:inline">Steam Wishlist</span>
+        <span className="hidden sm:inline">
+          <InterfaceText source={"interface.steam_wishlist_fc765eee"} />
+        </span>
       </Badge>
     );
   }
@@ -397,14 +433,18 @@ function SourceBadge({ source }: { source: string | null | undefined }) {
     return (
       <Badge variant="outline" className="gap-1.5 text-purple-400 border-purple-400/30">
         <Zap className="w-3 h-3" />
-        <span className="hidden sm:inline">Via API</span>
+        <span className="hidden sm:inline">
+          <InterfaceText source={"interface.via_api_2dbbb623"} />
+        </span>
       </Badge>
     );
   }
   return (
     <Badge variant="outline" className="gap-1.5 text-muted-foreground">
       <UserRound className="w-3 h-3" />
-      <span className="hidden sm:inline">Added Manually</span>
+      <span className="hidden sm:inline">
+        <InterfaceText source={"interface.added_manually_49160e7a"} />
+      </span>
     </Badge>
   );
 }
@@ -418,19 +458,23 @@ interface CrackStatusContentProps {
 
 function CrackStatusContent({ isLoading, isError, crackTypes, testId }: CrackStatusContentProps) {
   if (isLoading) {
-    return <p className="text-sm text-muted-foreground">Checking xREL…</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        <InterfaceText source={"interface.checking_xrel_3c63245a"} />
+      </p>
+    );
   }
   if (isError) {
     return (
       <p className="text-sm text-muted-foreground" data-testid={testId}>
-        Couldn't check crack status
+        <InterfaceText source={"interface.couldn_t_check_crack_status_e3ba0169"} />
       </p>
     );
   }
   if (!crackTypes || crackTypes.length === 0) {
     return (
       <p className="text-sm text-muted-foreground" data-testid={testId}>
-        No known crack yet
+        <InterfaceText source={"interface.no_known_crack_yet_5a80e42d"} />
       </p>
     );
   }
@@ -438,7 +482,7 @@ function CrackStatusContent({ isLoading, isError, crackTypes, testId }: CrackSta
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1" data-testid={testId}>
       {crackTypes.includes("cracked") && (
         <Badge variant="secondary" className="text-xs">
-          Cracked
+          <InterfaceText source={"interface.cracked_4da0b498"} />
         </Badge>
       )}
       {crackTypes.includes("hypervisor") && (
@@ -446,7 +490,7 @@ function CrackStatusContent({ isLoading, isError, crackTypes, testId }: CrackSta
           variant="outline"
           className="text-xs border-amber-500 text-amber-500 dark:text-amber-400"
         >
-          Hypervisor Bypass
+          <InterfaceText source={"interface.hypervisor_bypass_05479b04"} />
         </Badge>
       )}
     </div>
@@ -474,6 +518,7 @@ function StarHitTarget({
       type="button"
       className={`absolute inset-0 ${isRightHalf ? "start-1/2 " : ""}w-1/2 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:rounded-sm`}
       aria-label={`Rate ${ratingValue / 2} out of 5`}
+      data-i18n-aria-label={`Rate ${ratingValue / 2} out of 5`}
       onMouseEnter={() => onHover(ratingValue)}
       onMouseLeave={() => onHover(null)}
       onClick={() => onChange(currentValue === ratingValue ? null : ratingValue)}
@@ -494,7 +539,9 @@ function StarRatingInput({
 
   return (
     <fieldset className="flex items-center gap-2 border-0 p-0 sm:gap-1">
-      <legend className="sr-only">Your rating</legend>
+      <legend className="sr-only">
+        <InterfaceText source={"interface.your_rating_5d43168f"} />
+      </legend>
       {[1, 2, 3, 4, 5].map((star) => {
         const fullValue = star * 2; // e.g. star=3 → fullValue=6
         const halfValue = star * 2 - 1; // e.g. star=3 → halfValue=5
@@ -546,7 +593,7 @@ function StarRatingInput({
             <span className="sr-only"> ({value}/10)</span>
           </>
         ) : (
-          "Not rated"
+          <InterfaceText source={"interface.not_rated_9de37148"} />
         )}
       </span>
     </fieldset>
@@ -870,7 +917,10 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/games"] });
     },
     onError: () => {
-      toast({ description: "Failed to save your rating", variant: "destructive" });
+      toast({
+        description: "Failed to save your rating",
+        variant: "destructive",
+      });
     },
   });
 
@@ -990,7 +1040,10 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
       toast({ description: "Download record removed" });
     },
     onError: () => {
-      toast({ variant: "destructive", description: "Failed to remove download record" });
+      toast({
+        variant: "destructive",
+        description: "Failed to remove download record",
+      });
     },
   });
 
@@ -1163,7 +1216,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
             data-testid="button-back"
           >
             <ChevronLeft className="h-4 w-4" />
-            Back
+
+            <InterfaceText source={"interface.back_c2954bc2"} />
           </Button>
 
           {/* ── Hero ── */}
@@ -1172,6 +1226,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <img
                 src={backdrop}
                 alt=""
+                data-i18n-alt={""}
                 aria-hidden="true"
                 className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30"
               />
@@ -1181,6 +1236,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <img
                 src={coverSrc(game.coverUrl)}
                 alt={`${game.title} cover`}
+                data-i18n-alt={`${game.title} cover`}
                 className="row-span-2 h-fit w-full rounded-lg object-cover shadow-xl sm:row-span-1"
                 style={{ aspectRatio: "3/4" }}
                 data-testid={`img-cover-${game.id}`}
@@ -1212,7 +1268,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   {game.earlyAccess && (
                     <Badge className="gap-1 border-amber-600 bg-amber-500 text-xs text-white">
                       <FlaskConical className="h-3 w-3" />
-                      Early Access
+
+                      <InterfaceText source={"interface.early_access_3a5fe28e"} />
                     </Badge>
                   )}
                   {game.rating ? (
@@ -1241,7 +1298,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                       data-testid={`badge-update-available-${game.id}`}
                     >
                       <ArrowUpCircle className="h-3 w-3" />
-                      Update available
+
+                      <InterfaceText source={"interface.update_available_676409df"} />
                     </Badge>
                   )}
                   {game.searchResultsAvailable && !game.updateSearchResultsAvailable && (
@@ -1251,7 +1309,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                       data-testid={`badge-search-results-${game.id}`}
                     >
                       <Search className="h-3 w-3" />
-                      Results available
+
+                      <InterfaceText source={"interface.results_available_d5606b5e"} />
                     </Badge>
                   )}
                   <SourceBadge source={game.source} />
@@ -1264,7 +1323,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                     data-testid="button-download-game"
                   >
                     <Download className="h-4 w-4" />
-                    Download
+
+                    <InterfaceText source={"interface.download_6964bb19"} />
                   </Button>
                   {hasDebrid && (
                     <Button
@@ -1274,7 +1334,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                       data-testid="button-add-ddl-links"
                     >
                       <Link2 className="h-4 w-4" />
-                      Add links
+
+                      <InterfaceText source={"interface.add_links_ef18fccd"} />
                     </Button>
                   )}
                   <Button
@@ -1285,7 +1346,11 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                     data-testid={`button-toggle-hidden-quick-${game.id}`}
                   >
                     {isHidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
-                    {isHiddenPending ? "Updating..." : hideLabel}
+                    {isHiddenPending ? (
+                      <InterfaceText source={"interface.updating_64d870e3"} />
+                    ) : (
+                      hideLabel
+                    )}
                   </Button>
                   {/* A Discover game that isn't in the library has nothing to remove. */}
                   {libraryGame && (
@@ -1297,7 +1362,11 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                       data-testid={`button-remove-game-quick-${game.id}`}
                     >
                       <X className="h-4 w-4" />
-                      {removeGameMutation.isPending ? "Removing..." : "Remove"}
+                      {removeGameMutation.isPending ? (
+                        <InterfaceText source={"interface.removing_27c5a214"} />
+                      ) : (
+                        <InterfaceText source={"interface.remove_21a5901d"} />
+                      )}
                     </Button>
                   )}
                 </div>
@@ -1311,7 +1380,12 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
 
           <div className="mt-8 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
             {/* ── Overview ── */}
-            <Section id="overview" title="Overview" icon={<Info className="h-5 w-5" />}>
+            <Section
+              id="overview"
+              title="Overview"
+              data-i18n-title={"interface.overview_6a494fba"}
+              icon={<Info className="h-5 w-5" />}
+            >
               <div className="space-y-6">
                 {game.summary ? (
                   <div>
@@ -1330,12 +1404,18 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                         className="mt-1 h-auto p-0 font-semibold"
                         onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
                       >
-                        {isSummaryExpanded ? "Show less" : "Read more"}
+                        {isSummaryExpanded ? (
+                          <InterfaceText source={"interface.show_less_4043bfcd"} />
+                        ) : (
+                          <InterfaceText source={"interface.read_more_e82849aa"} />
+                        )}
                       </Button>
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No description available.</p>
+                  <p className="text-sm text-muted-foreground">
+                    <InterfaceText source={"interface.no_description_available_a1d5b0af"} />
+                  </p>
                 )}
 
                 {/* Crack status (sourced from xREL) */}
@@ -1343,7 +1423,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   <div>
                     <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
                       <ShieldCheck className="h-4 w-4" />
-                      Crack Status
+
+                      <InterfaceText source={"interface.crack_status_9d161165"} />
                     </h3>
                     <CrackStatusContent
                       isLoading={xrelStatusLoading}
@@ -1361,6 +1442,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <Section
                 id="downloads"
                 title="Downloads"
+                data-i18n-title={"navigation.downloads"}
                 icon={<Download className="h-5 w-5" />}
                 count={gameDownloads.length}
               >
@@ -1368,12 +1450,17 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   {downloadsLoading ? (
                     <div className="flex items-center justify-center py-8 text-muted-foreground">
                       <Loader2 className="w-5 h-5 animate-spin me-2" />
-                      Loading downloads…
+
+                      <InterfaceText source={"interface.loading_downloads_58825058"} />
                     </div>
                   ) : gameDownloads.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-8 text-muted-foreground gap-2">
                       <HardDrive className="w-8 h-8 opacity-40" />
-                      <p className="text-sm">No downloads recorded for this game.</p>
+                      <p className="text-sm">
+                        <InterfaceText
+                          source={"interface.no_downloads_recorded_for_this_gam_4827435a"}
+                        />
+                      </p>
                     </div>
                   ) : (
                     gameDownloads.map((dl) => (
@@ -1416,7 +1503,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                                 </p>
                                 {dl.completedAt && (
                                   <p className="text-xs text-emerald-400 mt-0.5">
-                                    Done {new Date(dl.completedAt).toLocaleDateString()}
+                                    <InterfaceText source={"interface.done_8dd31791"} />{" "}
+                                    {new Date(dl.completedAt).toLocaleDateString()}
                                   </p>
                                 )}
                               </div>
@@ -1425,6 +1513,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                                 size="icon"
                                 className="h-7 w-7 text-muted-foreground hover:text-destructive"
                                 aria-label={`Remove download record ${dl.downloadTitle}`}
+                                data-i18n-aria-label={`Remove download record ${dl.downloadTitle}`}
                                 disabled={
                                   removeDownloadMutation.isPending &&
                                   removeDownloadMutation.variables === dl.id
@@ -1447,13 +1536,20 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
             <aside
               id="details"
               aria-label="Game details"
+              data-i18n-aria-label={"interface.game_details_f2277ae5"}
               className="scroll-mt-16 space-y-6 lg:col-start-2 lg:row-start-1 lg:row-span-[12] lg:self-start"
             >
-              <SideBlock title="Facts" icon={<Info className="h-4 w-4" />}>
+              <SideBlock
+                title="Facts"
+                data-i18n-title={"interface.facts_a7775444"}
+                icon={<Info className="h-4 w-4" />}
+              >
                 <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
                   {game.releaseDate && (
                     <>
-                      <dt className="text-muted-foreground">Release date</dt>
+                      <dt className="text-muted-foreground">
+                        <InterfaceText source={"interface.release_date_9a6d96de"} />
+                      </dt>
                       <dd data-testid={`text-full-release-date-${game.id}`}>
                         {new Date(game.releaseDate).toLocaleDateString(undefined, {
                           timeZone: "UTC",
@@ -1463,7 +1559,9 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   )}
                   {game.addedAt && (
                     <>
-                      <dt className="text-muted-foreground">Added</dt>
+                      <dt className="text-muted-foreground">
+                        <InterfaceText source={"interface.added_b35c3185"} />
+                      </dt>
                       <dd>{new Date(game.addedAt).toLocaleDateString()}</dd>
                     </>
                   )}
@@ -1471,7 +1569,9 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                     <>
                       <dt className="flex items-center gap-1 text-muted-foreground">
                         <Building2 className="h-3.5 w-3.5" />
-                        Developer{game.developers.length > 1 ? "s" : ""}
+
+                        <InterfaceText source={"interface.developer_34a3d9ed"} />
+                        {game.developers.length > 1 ? "s" : ""}
                       </dt>
                       <dd>{game.developers.join(", ")}</dd>
                     </>
@@ -1480,7 +1580,9 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                     <>
                       <dt className="flex items-center gap-1 text-muted-foreground">
                         <Building2 className="h-3.5 w-3.5" />
-                        Publisher{game.publishers.length > 1 ? "s" : ""}
+
+                        <InterfaceText source={"interface.publisher_0bc8ed1f"} />
+                        {game.publishers.length > 1 ? "s" : ""}
                       </dt>
                       <dd>{game.publishers.join(", ")}</dd>
                     </>
@@ -1490,7 +1592,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   <div>
                     <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                       <Tag className="h-3.5 w-3.5" />
-                      Genres
+
+                      <InterfaceText source={"interface.genres_65d70ee9"} />
                     </h4>
                     <TagList
                       items={game.genres}
@@ -1504,7 +1607,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   <div>
                     <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                       <Users className="h-3.5 w-3.5" />
-                      Game Modes
+
+                      <InterfaceText source={"interface.game_modes_291bbe93"} />
                     </h4>
                     <TagList
                       items={game.gameModes}
@@ -1518,7 +1622,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   <div>
                     <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                       <Monitor className="h-3.5 w-3.5" />
-                      Platforms
+
+                      <InterfaceText source={"interface.platforms_c06da773"} />
                     </h4>
                     <TagList
                       items={game.platforms}
@@ -1530,9 +1635,15 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                 )}
               </SideBlock>
 
-              <SideBlock title="Your game" icon={<Gamepad2 className="h-4 w-4" />}>
+              <SideBlock
+                title="Your game"
+                data-i18n-title={"interface.your_game_cf1fe014"}
+                icon={<Gamepad2 className="h-4 w-4" />}
+              >
                 <div data-testid="section-user-rating">
-                  <h4 className="font-medium text-sm text-muted-foreground mb-2">Your rating</h4>
+                  <h4 className="font-medium text-sm text-muted-foreground mb-2">
+                    <InterfaceText source={"interface.your_rating_5d43168f"} />
+                  </h4>
                   <StarRatingInput value={currentUserRating} onChange={handleUserRatingChange} />
                 </div>
                 {isLibraryGame && (
@@ -1541,7 +1652,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                       htmlFor="target-platform"
                       className="mb-1.5 block text-xs font-medium text-muted-foreground"
                     >
-                      Automatic download target
+                      <InterfaceText source={"interface.automatic_download_target_23bf8f65"} />
                     </label>
                     <Select
                       value={targetPlatformValue}
@@ -1551,12 +1662,18 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                       <SelectTrigger
                         id="target-platform"
                         aria-label="Automatic download target"
+                        data-i18n-aria-label={"interface.automatic_download_target_23bf8f65"}
                         className="w-full"
                       >
-                        <SelectValue placeholder="Use account default" />
+                        <SelectValue
+                          placeholder="Use account default"
+                          data-i18n-placeholder={"interface.use_account_default_a80d36fa"}
+                        />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="default">Use account default</SelectItem>
+                        <SelectItem value="default">
+                          <InterfaceText source={"interface.use_account_default_a80d36fa"} />
+                        </SelectItem>
                         {supportedTargetPlatformOptions.map((platform) => (
                           <SelectItem key={platform.id} value={String(platform.id)}>
                             {platform.name}
@@ -1565,7 +1682,9 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                       </SelectContent>
                     </Select>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Overrides the account platform for automatic release matching.
+                      <InterfaceText
+                        source={"interface.overrides_the_account_platform_for_4d0354db"}
+                      />
                     </p>
                     <AlertDialog
                       open={pendingPlatformMove !== null}
@@ -1575,7 +1694,9 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                     >
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Move the game's files?</AlertDialogTitle>
+                          <AlertDialogTitle>
+                            <InterfaceText source={"interface.move_the_game_s_files_3354048f"} />
+                          </AlertDialogTitle>
                           <AlertDialogDescription>
                             {pendingPlatformMove?.destinationExists
                               ? `The "${pendingPlatformMove.newFolder}" folder already contains this game, so its files cannot be moved from "${pendingPlatformMove.currentFolder}". You can still change the platform only.`
@@ -1583,12 +1704,16 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogCancel>
+                            <InterfaceText source={"interface.cancel_35afca3b"} />
+                          </AlertDialogCancel>
                           <Button variant="outline" onClick={() => confirmPlatformMove(false)}>
-                            Change platform only
+                            <InterfaceText source={"interface.change_platform_only_decb1eba"} />
                           </Button>
                           {!pendingPlatformMove?.destinationExists && (
-                            <Button onClick={() => confirmPlatformMove(true)}>Move files</Button>
+                            <Button onClick={() => confirmPlatformMove(true)}>
+                              <InterfaceText source={"interface.move_files_9c310cdb"} />
+                            </Button>
                           )}
                         </AlertDialogFooter>
                       </AlertDialogContent>
@@ -1616,7 +1741,11 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               </SideBlock>
 
               {(hasScores || hasTimeToBeat) && (
-                <SideBlock title="Scores" icon={<Star className="h-4 w-4" />}>
+                <SideBlock
+                  title="Scores"
+                  data-i18n-title={"interface.scores_0cf49432"}
+                  icon={<Star className="h-4 w-4" />}
+                >
                   {hasScores && (
                     <div className="flex flex-wrap gap-4 mb-4">
                       {game.rating ? (
@@ -1629,9 +1758,12 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                           <div>
                             <div className="flex items-center gap-1.5 text-sm font-medium">
                               <Users className="w-3.5 h-3.5" />
-                              IGDB Users
+
+                              <InterfaceText source={"interface.igdb_users_89e3204b"} />
                             </div>
-                            <p className="text-xs text-muted-foreground mt-0.5">Community score</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              <InterfaceText source={"interface.community_score_669dbd50"} />
+                            </p>
                           </div>
                         </div>
                       ) : null}
@@ -1645,9 +1777,12 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                           <div>
                             <div className="flex items-center gap-1.5 text-sm font-medium">
                               <SiMetacritic size={14} />
-                              Critics
+
+                              <InterfaceText source={"interface.critics_aa1934ca"} />
                             </div>
-                            <p className="text-xs text-muted-foreground mt-0.5">Aggregate score</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              <InterfaceText source={"interface.aggregate_score_e8abb42a"} />
+                            </p>
                           </div>
                         </div>
                       ) : null}
@@ -1661,13 +1796,17 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                     <div data-testid="section-time-to-beat">
                       <h3 className="font-semibold mb-3 flex items-center gap-2">
                         <Clock className="w-4 h-4" />
-                        Time to Beat
+
+                        <InterfaceText source={"interface.time_to_beat_687ab063"} />
                       </h3>
                       <div className="flex flex-wrap gap-4">
                         {[
                           { label: "Hastily", value: game.timeToBeatHastily },
                           { label: "Normally", value: game.timeToBeatNormally },
-                          { label: "Completely", value: game.timeToBeatCompletely },
+                          {
+                            label: "Completely",
+                            value: game.timeToBeatCompletely,
+                          },
                         ]
                           .filter(
                             (entry): entry is { label: string; value: number } =>
@@ -1681,7 +1820,9 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                               <div>
                                 <div className="text-sm font-medium">{entry.label}</div>
                                 <p className="text-xs text-muted-foreground mt-0.5">
-                                  Estimated hours (IGDB)
+                                  <InterfaceText
+                                    source={"interface.estimated_hours_igdb_54ef8b53"}
+                                  />
                                 </p>
                               </div>
                             </div>
@@ -1692,14 +1833,19 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                 </SideBlock>
               )}
 
-              <SideBlock title="Links" icon={<ExternalLink className="h-4 w-4" />}>
+              <SideBlock
+                title="Links"
+                data-i18n-title={"interface.links_9202088e"}
+                icon={<ExternalLink className="h-4 w-4" />}
+              >
                 <div className="space-y-5">
                   {/* IGDB website links */}
                   {igdbWebsites.length > 0 && (
                     <div>
                       <h3 className="font-semibold mb-3 flex items-center gap-2">
                         <ExternalLink className="w-4 h-4" />
-                        Official &amp; Store Pages
+
+                        <InterfaceText source={"interface.official_store_pages_bbd8cd9f"} />
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {igdbWebsites
@@ -1737,7 +1883,8 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   <div>
                     <h3 className="font-semibold mb-3 flex items-center gap-2">
                       <TrendingUp className="w-4 h-4" />
-                      Community Resources
+
+                      <InterfaceText source={"interface.community_resources_a495dfc3"} />
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {derivedLinks.map((link, i) => (
@@ -1765,11 +1912,15 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                               >
                                 <Button variant="outline" size="sm" className="gap-2 h-10 sm:h-9">
                                   <NexusModsIcon size={16} className="text-amber-500" />
-                                  <span className="hidden sm:inline">NexusMods</span>
+                                  <span className="hidden sm:inline">
+                                    <InterfaceText source={"interface.nexusmods_25bab58d"} />
+                                  </span>
                                 </Button>
                               </a>
                             </TooltipTrigger>
-                            <TooltipContent className="sm:hidden">NexusMods</TooltipContent>
+                            <TooltipContent className="sm:hidden">
+                              <InterfaceText source={"interface.nexusmods_25bab58d"} />
+                            </TooltipContent>
                           </Tooltip>
                         ) : !nexusGameData?.configured || nexusDomainError ? (
                           <Tooltip>
@@ -1783,11 +1934,15 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                               >
                                 <Button variant="outline" size="sm" className="gap-2 h-10 sm:h-9">
                                   <NexusModsIcon size={16} className="text-amber-500" />
-                                  <span className="hidden sm:inline">NexusMods</span>
+                                  <span className="hidden sm:inline">
+                                    <InterfaceText source={"interface.nexusmods_25bab58d"} />
+                                  </span>
                                 </Button>
                               </a>
                             </TooltipTrigger>
-                            <TooltipContent className="sm:hidden">NexusMods</TooltipContent>
+                            <TooltipContent className="sm:hidden">
+                              <InterfaceText source={"interface.nexusmods_25bab58d"} />
+                            </TooltipContent>
                           </Tooltip>
                         ) : null)}
                     </div>
@@ -1798,7 +1953,12 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
 
             {/* ── Playtime ── */}
             {isLibraryGame && (
-              <Section id="playtime" title="Playtime" icon={<Timer className="h-5 w-5" />}>
+              <Section
+                id="playtime"
+                title="Playtime"
+                data-i18n-title={"interface.playtime_9efb051a"}
+                icon={<Timer className="h-5 w-5" />}
+              >
                 <GamePlaytime
                   gameId={game.id}
                   gameTitle={game.title}
@@ -1811,14 +1971,24 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
 
             {/* ── Achievements ── */}
             {hasAchievements && (
-              <Section id="achievements" title="Achievements" icon={<Trophy className="h-5 w-5" />}>
+              <Section
+                id="achievements"
+                title="Achievements"
+                data-i18n-title={"interface.achievements_51a391d1"}
+                icon={<Trophy className="h-5 w-5" />}
+              >
                 <GameAchievements gameId={game.id} />
               </Section>
             )}
 
             {/* ── Journal ── */}
             {isLibraryGame && (
-              <Section id="journal" title="Journal" icon={<BookOpen className="h-5 w-5" />}>
+              <Section
+                id="journal"
+                title="Journal"
+                data-i18n-title={"interface.journal_2edb7f18"}
+                icon={<BookOpen className="h-5 w-5" />}
+              >
                 <GameJournalTab gameId={game.id} showScreenshots={false} />
               </Section>
             )}
@@ -1827,6 +1997,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
             <Section
               id="media"
               title="Media"
+              data-i18n-title={"interface.media_d10fcaa3"}
               icon={<Image className="h-5 w-5" />}
               count={screenshots.length + videos.length + personalScreenshots.length}
             >
@@ -1839,28 +2010,35 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                 )}
                 {isDiscoveryGame && !libraryGame && libraryLookupPending && (
                   <output className="block text-sm text-muted-foreground">
-                    Checking saved game screenshots…
+                    <InterfaceText source={"interface.checking_saved_game_screenshots_d84d4831"} />
                   </output>
                 )}
                 {isDiscoveryGame && !libraryGame && libraryLookupError && (
                   <div role="alert" className="text-sm space-y-2">
-                    <p>Could not check your saved game's screenshots.</p>
+                    <p>
+                      <InterfaceText
+                        source={"interface.could_not_check_your_saved_game__1e856c38"}
+                      />
+                    </p>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => void refetchLibraryGames()}
                       disabled={libraryLookupFetching}
                     >
-                      Retry library lookup
+                      <InterfaceText source={"interface.retry_library_lookup_9e96e8cc"} />
                     </Button>
                   </div>
                 )}
                 {videos.length > 0 && <GameVideoCarousel videos={videos} />}
                 {screenshots.length > 0 && (
-                  <section aria-label={videos.length > 0 ? "Screenshots" : undefined}>
+                  <section
+                    aria-label={videos.length > 0 ? "Screenshots" : undefined}
+                    data-i18n-aria-label={videos.length > 0 ? "Screenshots" : undefined}
+                  >
                     {videos.length > 0 && (
                       <h3 className="mb-2 text-sm font-medium text-muted-foreground">
-                        Screenshots
+                        <InterfaceText source={"interface.screenshots_9ad59e86"} />
                       </h3>
                     )}
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -1869,6 +2047,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                           key={index}
                           type="button"
                           aria-label={`Open screenshot ${index + 1}`}
+                          data-i18n-aria-label={`Open screenshot ${index + 1}`}
                           className="shadcn-card overflow-hidden cursor-pointer hover-elevate rounded-xl border bg-card border-card-border text-card-foreground shadow-sm"
                           onClick={() => setSelectedScreenshotIndex(index)}
                           data-testid={`screenshot-${index}`}
@@ -1876,6 +2055,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                           <img
                             src={screenshot}
                             alt={`${game.title} screenshot ${index + 1}`}
+                            data-i18n-alt={`${game.title} screenshot ${index + 1}`}
                             className="w-full h-24 object-cover"
                           />
                         </button>
@@ -1890,7 +2070,11 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   videos.length === 0 && (
                     <div className="flex flex-col items-center justify-center py-8 text-muted-foreground gap-2">
                       <Monitor className="w-8 h-8 opacity-40" />
-                      <p className="text-sm">No screenshots or videos available.</p>
+                      <p className="text-sm">
+                        <InterfaceText
+                          source={"interface.no_screenshots_or_videos_availab_81f8b3d7"}
+                        />
+                      </p>
                     </div>
                   )}
               </div>
@@ -1901,6 +2085,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <Section
                 id="dlc"
                 title="DLC"
+                data-i18n-title={"interface.dlc_1f26154a"}
                 icon={<Layers className="h-5 w-5" />}
                 count={game.expansions?.length ?? 0}
               >
@@ -1914,6 +2099,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                               <img
                                 src={expansion.coverUrl}
                                 alt={expansion.name}
+                                data-i18n-alt={expansion.name}
                                 className="w-full h-full object-cover"
                               />
                             ) : (
@@ -1923,7 +2109,11 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                             )}
                           </div>
                           <div className="p-2.5 space-y-1">
-                            <p className="text-sm font-medium truncate" title={expansion.name}>
+                            <p
+                              className="text-sm font-medium truncate"
+                              title={expansion.name}
+                              data-i18n-title={expansion.name}
+                            >
                               {expansion.name}
                             </p>
                             <div className="flex items-center justify-between gap-2">
@@ -1975,6 +2165,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <Section
                 id="franchise"
                 title="Same franchise"
+                data-i18n-title={"interface.same_franchise_8853a230"}
                 icon={<Library className="h-5 w-5" />}
                 count={franchiseCount}
               >
@@ -1987,6 +2178,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <Section
                 id="mods"
                 title="Trending mods on Nexus Mods"
+                data-i18n-title={"interface.trending_mods_on_nexus_mods_31263dc6"}
                 icon={<NexusModsIcon className="h-5 w-5 text-amber-500" />}
               >
                 <div className="space-y-4">
@@ -1997,7 +2189,9 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                       ))}
                     </div>
                   ) : trendingMods.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No trending mods found.</p>
+                    <p className="text-sm text-muted-foreground">
+                      <InterfaceText source={"interface.no_trending_mods_found_7b89c1be"} />
+                    </p>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {trendingMods.map((mod) => (
@@ -2016,6 +2210,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                                 <img
                                   src={mod.picture_url}
                                   alt={mod.name}
+                                  data-i18n-alt={mod.name}
                                   className="w-20 h-20 object-cover flex-shrink-0"
                                 />
                               ) : (
@@ -2061,6 +2256,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <Section
                 id="files"
                 title="Files on disk"
+                data-i18n-title={"interface.files_on_disk_e6f75312"}
                 icon={<File className="h-5 w-5" />}
                 innerRef={filesRef}
               >
@@ -2069,16 +2265,19 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   {filesLoading ? (
                     <div className="flex items-center justify-center py-8 text-muted-foreground">
                       <Loader2 className="w-5 h-5 animate-spin me-2" />
-                      Loading files…
+
+                      <InterfaceText source={"interface.loading_files_d1d73d72"} />
                     </div>
                   ) : filesError ? (
                     <div className="flex items-center justify-center py-8 text-sm text-destructive">
-                      Failed to load files.
+                      <InterfaceText source={"interface.failed_to_load_files_9722817a"} />
                     </div>
                   ) : gameFiles.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-8 text-muted-foreground gap-2">
                       <HardDrive className="w-8 h-8 opacity-40" />
-                      <p className="text-sm">No files found on disk.</p>
+                      <p className="text-sm">
+                        <InterfaceText source={"interface.no_files_found_on_disk_4cdf687f"} />
+                      </p>
                     </div>
                   ) : (
                     (() => {
@@ -2098,7 +2297,11 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                             {gameFiles.map((f) => (
                               <div key={f.path} className="flex items-center gap-2 text-sm py-2">
                                 <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                                <span className="min-w-0 flex-1 truncate" title={f.name}>
+                                <span
+                                  className="min-w-0 flex-1 truncate"
+                                  title={f.name}
+                                  data-i18n-title={f.name}
+                                >
                                   {f.name}
                                 </span>
                                 <FileCategorySelect gameId={game.id} file={f} />
@@ -2125,7 +2328,11 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                                       className="flex items-center gap-2 text-sm py-2"
                                     >
                                       <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                                      <span className="min-w-0 flex-1 truncate" title={f.name}>
+                                      <span
+                                        className="min-w-0 flex-1 truncate"
+                                        title={f.name}
+                                        data-i18n-title={f.name}
+                                      >
                                         {f.name}
                                       </span>
                                       <FileCategorySelect gameId={game.id} file={f} />
@@ -2168,6 +2375,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   className="absolute start-1 sm:start-2 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full shadow-lg"
                   onClick={showPreviousScreenshot}
                   aria-label="Previous screenshot"
+                  data-i18n-aria-label={"interface.previous_screenshot_d2fbbbec"}
                   data-testid="screenshot-lightbox-prev"
                 >
                   <ChevronLeft className="w-5 h-5" />
@@ -2176,6 +2384,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <img
                 src={screenshots[selectedScreenshotIndex]}
                 alt={`${game.title} screenshot ${selectedScreenshotIndex + 1}`}
+                data-i18n-alt={`${game.title} screenshot ${selectedScreenshotIndex + 1}`}
                 className={cn(
                   "max-w-full object-contain rounded-lg select-none",
                   isMobile ? "max-h-full" : "max-h-[70vh]"
@@ -2191,6 +2400,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   className="absolute end-1 sm:end-2 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full shadow-lg"
                   onClick={showNextScreenshot}
                   aria-label="Next screenshot"
+                  data-i18n-aria-label={"interface.next_screenshot_5ce8402c"}
                   data-testid="screenshot-lightbox-next"
                 >
                   <ChevronRight className="w-5 h-5" />
@@ -2221,9 +2431,12 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               >
                 <SheetHeader>
                   <SheetTitle>
-                    Screenshot {selectedScreenshotIndex + 1} of {screenshots.length}
+                    <InterfaceText source={"interface.screenshot_d51a9351"} />{" "}
+                    {selectedScreenshotIndex + 1} of {screenshots.length}
                   </SheetTitle>
-                  <SheetDescription className="sr-only">Full size game screenshot</SheetDescription>
+                  <SheetDescription className="sr-only">
+                    <InterfaceText source={"interface.full_size_game_screenshot_83eeba4b"} />
+                  </SheetDescription>
                 </SheetHeader>
                 {lightboxImage}
                 {lightboxCounter}
@@ -2237,10 +2450,11 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               <DialogContent className="max-w-4xl">
                 <DialogHeader>
                   <DialogTitle>
-                    Screenshot {selectedScreenshotIndex + 1} of {screenshots.length}
+                    <InterfaceText source={"interface.screenshot_d51a9351"} />{" "}
+                    {selectedScreenshotIndex + 1} of {screenshots.length}
                   </DialogTitle>
                   <DialogDescription className="sr-only">
-                    Full size game screenshot
+                    <InterfaceText source={"interface.full_size_game_screenshot_83eeba4b"} />
                   </DialogDescription>
                 </DialogHeader>
                 {lightboxImage}
@@ -2265,10 +2479,13 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
       <AlertDialog open={showRemoveConfirm} onOpenChange={setShowRemoveConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove game?</AlertDialogTitle>
+            <AlertDialogTitle>
+              <InterfaceText source={"interface.remove_game_095ea616"} />
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This will remove <strong>{game?.title}</strong> from your library. This action cannot
-              be undone.
+              <InterfaceText source={"interface.this_will_remove_bde0f4e5"} />{" "}
+              <strong>{game?.title}</strong>{" "}
+              <InterfaceText source={"interface.from_your_library_this_action_ca_3609791a"} />
             </AlertDialogDescription>
           </AlertDialogHeader>
           {(gameDownloads.some((dl) => dl.downloaderId && dl.downloadHash) ||
@@ -2282,17 +2499,19 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                   />
                   <div>
                     <div className="text-sm font-medium leading-none">
-                      Remove from download client
+                      <InterfaceText source={"interface.remove_from_download_client_2292f2b8"} />
                     </div>
                     <div className="text-xs text-muted-foreground mt-1">
-                      Removes the{" "}
+                      <InterfaceText source={"interface.removes_the_79348ac5"} />{" "}
                       {gameDownloads.some((dl) => dl.downloadType === "usenet") &&
-                      gameDownloads.some((dl) => dl.downloadType !== "usenet")
-                        ? "torrent/NZB"
-                        : gameDownloads.some((dl) => dl.downloadType === "usenet")
-                          ? ".nzb"
-                          : ".torrent"}{" "}
-                      metadata from your downloader
+                      gameDownloads.some((dl) => dl.downloadType !== "usenet") ? (
+                        "torrent/NZB"
+                      ) : gameDownloads.some((dl) => dl.downloadType === "usenet") ? (
+                        <InterfaceText source={"interface.nzb_2a0bf8d5"} />
+                      ) : (
+                        <InterfaceText source={"interface.torrent_3db828e1"} />
+                      )}{" "}
+                      <InterfaceText source={"interface.metadata_from_your_downloader_b94e05ce"} />
                     </div>
                   </div>
                 </label>
@@ -2304,17 +2523,23 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                 />
                 <div>
                   <div className="text-sm font-medium leading-none">
-                    Delete downloaded files from disk
+                    <InterfaceText
+                      source={"interface.delete_downloaded_files_from_disk_d71879bd"}
+                    />
                   </div>
                   <div className="text-xs text-muted-foreground mt-1">
-                    Permanently removes the game files
+                    <InterfaceText
+                      source={"interface.permanently_removes_the_game_files_ffd66df5"}
+                    />
                   </div>
                 </div>
               </label>
             </div>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>
+              <InterfaceText source={"interface.cancel_35afca3b"} />
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (!libraryGame) return;
@@ -2328,7 +2553,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Remove
+              <InterfaceText source={"interface.remove_21a5901d"} />
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

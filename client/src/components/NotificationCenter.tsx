@@ -214,6 +214,11 @@ export function NotificationCenter() {
                 ? formatUnreadNotificationsLabel(unreadCount, language)
                 : getNotificationLabel("Notifications", language)
             }
+            data-i18n-aria-label={
+              unreadCount > 0
+                ? formatUnreadNotificationsLabel(unreadCount, language)
+                : getNotificationLabel("Notifications", language)
+            }
           >
             <Bell className="h-5 w-5" />
             {unreadCount > 0 && (
@@ -241,6 +246,10 @@ export function NotificationCenter() {
                       lang={language}
                       dir={getNotificationTextDirection(language)}
                       aria-label={getNotificationLabel("Mark all notifications as read", language)}
+                      data-i18n-aria-label={getNotificationLabel(
+                        "Mark all notifications as read",
+                        language
+                      )}
                       onClick={() => markAllAsReadMutation.mutate()}
                       disabled={unreadCount === 0}
                     >
@@ -267,6 +276,10 @@ export function NotificationCenter() {
                       lang={language}
                       dir={getNotificationTextDirection(language)}
                       aria-label={getNotificationLabel("Clear all notifications", language)}
+                      data-i18n-aria-label={getNotificationLabel(
+                        "Clear all notifications",
+                        language
+                      )}
                       onClick={() => clearAllMutation.mutate()}
                       disabled={notifications.length === 0}
                     >

@@ -144,7 +144,7 @@ describe("CompactGameCard", () => {
     renderWithProviders(<CompactGameCard game={mockGame} onViewDetails={onViewDetails} />);
 
     // Info button is wrapped in a tooltip, but the button content is accessible via the icon mock or aria-label
-    const infoButton = screen.getByLabelText(`View details for ${mockGame.title}`);
+    const infoButton = screen.getByRole("button", { name: `View details for ${mockGame.title}` });
     fireEvent.click(infoButton);
 
     expect(onViewDetails).toHaveBeenCalledWith("1");
@@ -182,12 +182,14 @@ describe("CompactGameCard", () => {
   });
 
   it("opens game details from the info button", async () => {
-    renderWithProviders(<CompactGameCard game={mockGame} />);
+    const onViewDetails = vi.fn();
+    renderWithProviders(<CompactGameCard game={mockGame} onViewDetails={onViewDetails} />);
 
-    const infoButton = screen.getByLabelText(`View details for ${mockGame.title}`);
+    const infoButton = screen.getByRole("button", { name: `View details for ${mockGame.title}` });
     fireEvent.click(infoButton);
 
-    expect(await screen.findByTestId("text-game-title-1")).toHaveTextContent(mockGame.title);
+    expect(onViewDetails).toHaveBeenCalledWith(mockGame.id);
+    expect(screen.getByRole("link", { name: mockGame.title })).toHaveAttribute("href", "/games/1");
   });
 
   it("shows Early Access badge when earlyAccess is true", () => {

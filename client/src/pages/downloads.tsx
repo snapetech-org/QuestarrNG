@@ -446,10 +446,10 @@ export default function Downloads() {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            <InterfaceText source={"Downloads"} />
+            <InterfaceText source={"navigation.downloads"} />
           </h1>
           <p className="text-muted-foreground text-sm mt-0.5">
-            <InterfaceText source={"Monitor and manage active downloads"} />
+            <InterfaceText source={"interface.monitor_and_manage_active_download_bc75a062"} />
           </p>
         </div>
         <Button
@@ -458,11 +458,11 @@ export default function Downloads() {
           onClick={() => refetch()}
           data-testid="button-refresh"
           aria-label="Refresh downloads"
-          data-i18n-aria-label={"Refresh downloads"}
+          data-i18n-aria-label={"interface.refresh_downloads_ddf19595"}
         >
           <RefreshCw className="h-4 w-4 md:me-2" />
           <span className="hidden md:inline">
-            <InterfaceText source={"Refresh"} />
+            <InterfaceText source={"interface.refresh_0815aad4"} />
           </span>
         </Button>
       </div>
@@ -485,7 +485,7 @@ export default function Downloads() {
                     aria-label={formatInterfaceMessage("interface.filter_by_s_1aabcf5d", {
                       s: String(s ?? ""),
                     })}
-                    data-i18n-aria-label={"Filter by {s}"}
+                    data-i18n-aria-label={"interface.filter_by_s_1aabcf5d"}
                     data-i18n-aria-label-values={JSON.stringify({ s: String(s ?? "") })}
                   >
                     <span className="font-semibold">{dl.counts[s]}</span>
@@ -511,8 +511,8 @@ export default function Downloads() {
             placeholder="Filter downloads..."
             className="ps-9 h-10 md:h-8 w-full md:w-48 text-sm"
             aria-label="Filter downloads"
-            data-i18n-placeholder={"Filter downloads..."}
-            data-i18n-aria-label={"Filter downloads"}
+            data-i18n-placeholder={"interface.filter_downloads_49190b0c"}
+            data-i18n-aria-label={"interface.filter_downloads_5e20d82e"}
           />
           {searchQuery && (
             <button
@@ -520,7 +520,7 @@ export default function Downloads() {
               onClick={() => setSearchQuery("")}
               className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               aria-label="Clear search"
-              data-i18n-aria-label={"Clear search"}
+              data-i18n-aria-label={"interface.clear_search_5a13e946"}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -528,17 +528,17 @@ export default function Downloads() {
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
           <span className="hidden md:block text-xs font-medium text-muted-foreground uppercase tracking-wider shrink-0">
-            <InterfaceText source={"Status"} />
+            <InterfaceText source={"interface.status_005ef20f"} />
           </span>
           <Tabs
             value={statusFilter}
             onValueChange={(value) => setStatusFilter(value as DownloadStatusType | "all")}
             aria-label="Filter downloads by status"
-            data-i18n-aria-label={"Filter downloads by status"}
+            data-i18n-aria-label={"interface.filter_downloads_by_status_af79226b"}
           >
             <TabsList data-testid="filter-tabs">
               <TabsTrigger value="all" data-testid="filter-all">
-                <InterfaceText source={"All"} />
+                <InterfaceText source={"interface.all_75afe364"} />
               </TabsTrigger>
               <TabsTrigger
                 value="downloading"
@@ -547,10 +547,10 @@ export default function Downloads() {
               >
                 <Download className="h-3 w-3" />
                 <span className="md:hidden">
-                  <InterfaceText source={"DL"} />
+                  <InterfaceText source={"interface.dl_44ce8b8d"} />
                 </span>
                 <span className="hidden md:inline">
-                  <InterfaceText source={"Downloading"} />
+                  <InterfaceText source={"interface.downloading_8d063a47"} />
                 </span>
               </TabsTrigger>
               <TabsTrigger
@@ -560,10 +560,10 @@ export default function Downloads() {
               >
                 <ArrowUp className="h-3 w-3" />
                 <span className="md:hidden">
-                  <InterfaceText source={"Seed"} />
+                  <InterfaceText source={"interface.seed_d07208cc"} />
                 </span>
                 <span className="hidden md:inline">
-                  <InterfaceText source={"Seeding"} />
+                  <InterfaceText source={"interface.seeding_94df1b6c"} />
                 </span>
               </TabsTrigger>
               <TabsTrigger
@@ -573,10 +573,10 @@ export default function Downloads() {
               >
                 <CheckCircle2 className="h-3 w-3" />
                 <span className="md:hidden">
-                  <InterfaceText source={"Done"} />
+                  <InterfaceText source={"interface.done_8dd31791"} />
                 </span>
                 <span className="hidden md:inline">
-                  <InterfaceText source={"Completed"} />
+                  <InterfaceText source={"interface.completed_ec88aab2"} />
                 </span>
               </TabsTrigger>
               <TabsTrigger
@@ -586,7 +586,7 @@ export default function Downloads() {
               >
                 <Pause className="h-3 w-3" />
                 <span className="hidden md:inline">
-                  <InterfaceText source={"Paused"} />
+                  <InterfaceText source={"interface.paused_de281feb"} />
                 </span>
               </TabsTrigger>
               <TabsTrigger
@@ -596,7 +596,7 @@ export default function Downloads() {
               >
                 <AlertCircle className="h-3 w-3" />
                 <span className="hidden md:inline">
-                  <InterfaceText source={"Error"} />
+                  <InterfaceText source={"interface.error_f38d9cf1"} />
                 </span>
               </TabsTrigger>
             </TabsList>
@@ -606,32 +606,32 @@ export default function Downloads() {
         <div className="flex flex-wrap items-center gap-2 md:contents">
           <div className="flex items-center gap-2">
             <span className="hidden md:inline text-xs font-medium text-muted-foreground uppercase tracking-wider shrink-0">
-              <InterfaceText source={"Protocol"} />
+              <InterfaceText source={"interface.protocol_4a57ebd5"} />
             </span>
             <Tabs
               value={typeFilter}
               onValueChange={(value) => setTypeFilter(value as DownloadType | "all")}
               aria-label="Filter downloads by protocol"
-              data-i18n-aria-label={"Filter downloads by protocol"}
+              data-i18n-aria-label={"interface.filter_downloads_by_protocol_4a8ac4b1"}
             >
               <TabsList>
                 <TabsTrigger value="all">
-                  <InterfaceText source={"All"} />
+                  <InterfaceText source={"interface.all_75afe364"} />
                 </TabsTrigger>
                 <TabsTrigger value="torrent">
                   <span className="md:hidden">
-                    <InterfaceText source={"Tor"} />
+                    <InterfaceText source={"interface.tor_0b9b7702"} />
                   </span>
                   <span className="hidden md:inline">
-                    <InterfaceText source={"Torrents"} />
+                    <InterfaceText source={"interface.torrents_ada0d0e2"} />
                   </span>
                 </TabsTrigger>
                 <TabsTrigger value="usenet">
                   <span className="md:hidden">
-                    <InterfaceText source={"NZB"} />
+                    <InterfaceText source={"interface.nzb_67be7e69"} />
                   </span>
                   <span className="hidden md:inline">
-                    <InterfaceText source={"Usenet"} />
+                    <InterfaceText source={"interface.usenet_d2d3d95f"} />
                   </span>
                 </TabsTrigger>
               </TabsList>
@@ -653,7 +653,7 @@ export default function Downloads() {
             data-testid="filter-source-questarr"
           >
             <Download className="h-3 w-3" />
-            <InterfaceText source={"Questarr only"} />
+            <InterfaceText source={"interface.questarr_only_6dac39f2"} />
           </Button>
 
           <Button
@@ -662,14 +662,14 @@ export default function Downloads() {
             onClick={() => setBatchModalOpen(true)}
             className="ms-auto flex items-center gap-2"
             aria-label="Scan unlinked downloads"
-            data-i18n-aria-label={"Scan unlinked downloads"}
+            data-i18n-aria-label={"interface.scan_unlinked_downloads_a242621b"}
           >
             <ScanLine className="h-4 w-4" />
             <span className="sm:hidden">
-              <InterfaceText source={"Scan"} />
+              <InterfaceText source={"interface.scan_6d148508"} />
             </span>
             <span className="hidden sm:inline">
-              <InterfaceText source={"Scan Unlinked"} />
+              <InterfaceText source={"interface.scan_unlinked_045cf3be"} />
             </span>
           </Button>
         </div>
@@ -685,7 +685,7 @@ export default function Downloads() {
         >
           <Tag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
-            <InterfaceText source={"Category filter active —"} />{" "}
+            <InterfaceText source={"interface.category_filter_active_415789cd"} />{" "}
             {categoryBannerEntries.map(({ name, category }) => `${name}: "${category}"`).join(", ")}
           </span>
         </div>
@@ -736,6 +736,12 @@ export default function Downloads() {
                           aria-label={formatInterfaceMessage("interface.status_status_949ac3b3", {
                             status: t(getDownloadStatusSource(download.status)),
                           })}
+                          data-i18n-aria-label={formatInterfaceMessage(
+                            "interface.status_status_949ac3b3",
+                            {
+                              status: t(getDownloadStatusSource(download.status)),
+                            }
+                          )}
                         >
                           <DownloadStatusText status={download.status} />
                         </Badge>
@@ -743,9 +749,9 @@ export default function Downloads() {
                           className={`text-xs border-none ${getDownloadTypeColor(download.downloadType || "torrent")}`}
                         >
                           {download.downloadType === "usenet" ? (
-                            <InterfaceText source={"NZB"} />
+                            <InterfaceText source={"interface.nzb_67be7e69"} />
                           ) : (
-                            <InterfaceText source={"Torrent"} />
+                            <InterfaceText source={"interface.torrent_eb9280a5"} />
                           )}
                         </Badge>
                       </div>
@@ -758,6 +764,12 @@ export default function Downloads() {
                           aria-label={formatInterfaceMessage("interface.status_status_949ac3b3", {
                             status: t(getDownloadStatusSource(download.status)),
                           })}
+                          data-i18n-aria-label={formatInterfaceMessage(
+                            "interface.status_status_949ac3b3",
+                            {
+                              status: t(getDownloadStatusSource(download.status)),
+                            }
+                          )}
                         >
                           <DownloadStatusText status={download.status} />
                         </Badge>
@@ -766,6 +778,12 @@ export default function Downloads() {
                           className="capitalize"
                           data-testid={`badge-downloader-${download.id}`}
                           aria-label={formatInterfaceMessage(
+                            "interface.downloader_downloadername_c71397a8",
+                            {
+                              downloaderName: String(download.downloaderName ?? ""),
+                            }
+                          )}
+                          data-i18n-aria-label={formatInterfaceMessage(
                             "interface.downloader_downloadername_c71397a8",
                             {
                               downloaderName: String(download.downloaderName ?? ""),
@@ -782,12 +800,12 @@ export default function Downloads() {
                           {download.downloadType === "usenet" ? (
                             <>
                               <Newspaper className="h-3 w-3 me-1" />
-                              <InterfaceText source={"USENET"} />
+                              <InterfaceText source={"interface.usenet_301f2fbf"} />
                             </>
                           ) : (
                             <>
                               <Download className="h-3 w-3 me-1" />
-                              <InterfaceText source={"TORRENT"} />
+                              <InterfaceText source={"interface.torrent_c9da8ee5"} />
                             </>
                           )}
                         </Badge>
@@ -796,6 +814,13 @@ export default function Downloads() {
                             variant="outline"
                             data-testid={`badge-size-${download.id}`}
                             aria-label={formatInterfaceMessage(
+                              "interface.downloaded_size_of_size2_d3e68289",
+                              {
+                                size: String(formatBytes(download.downloaded || 0) ?? ""),
+                                size2: String(formatBytes(download.size!) ?? ""),
+                              }
+                            )}
+                            data-i18n-aria-label={formatInterfaceMessage(
                               "interface.downloaded_size_of_size2_d3e68289",
                               {
                                 size: String(formatBytes(download.downloaded || 0) ?? ""),
@@ -814,6 +839,12 @@ export default function Downloads() {
                             aria-label={formatInterfaceMessage("interface.repair_status_8bc6569c", {
                               status: t(formatRepairStatus(download.repairStatus!)),
                             })}
+                            data-i18n-aria-label={formatInterfaceMessage(
+                              "interface.repair_status_8bc6569c",
+                              {
+                                status: t(formatRepairStatus(download.repairStatus!)),
+                              }
+                            )}
                           >
                             <InterfaceText source="interface.repair_7710e6aa" />{" "}
                             <InterfaceText source={formatRepairStatus(download.repairStatus!)} />
@@ -827,6 +858,12 @@ export default function Downloads() {
                             aria-label={formatInterfaceMessage("interface.unpack_status_66433ae7", {
                               status: t(formatUnpackStatus(download.unpackStatus!)),
                             })}
+                            data-i18n-aria-label={formatInterfaceMessage(
+                              "interface.unpack_status_66433ae7",
+                              {
+                                status: t(formatUnpackStatus(download.unpackStatus!)),
+                              }
+                            )}
                           >
                             <InterfaceText source="interface.unpack_8a18984b" />{" "}
                             <InterfaceText source={formatUnpackStatus(download.unpackStatus!)} />
@@ -837,6 +874,12 @@ export default function Downloads() {
                             variant="outline"
                             data-testid={`badge-download-speed-${download.id}`}
                             aria-label={formatInterfaceMessage(
+                              "interface.download_speed_value_2c5a1835",
+                              {
+                                value: String(formatSpeed(download.downloadSpeed!) ?? ""),
+                              }
+                            )}
+                            data-i18n-aria-label={formatInterfaceMessage(
                               "interface.download_speed_value_2c5a1835",
                               {
                                 value: String(formatSpeed(download.downloadSpeed!) ?? ""),
@@ -857,6 +900,12 @@ export default function Downloads() {
                                   value: String(formatSpeed(download.uploadSpeed!) ?? ""),
                                 }
                               )}
+                              data-i18n-aria-label={formatInterfaceMessage(
+                                "interface.upload_speed_value_4f019642",
+                                {
+                                  value: String(formatSpeed(download.uploadSpeed!) ?? ""),
+                                }
+                              )}
                             >
                               ↑ {formatSpeed(download.uploadSpeed!)}
                             </Badge>
@@ -869,8 +918,13 @@ export default function Downloads() {
                               "interface.estimated_time_remaining_value_07a00335",
                               { value: String(formatETA(download.eta!) ?? "") }
                             )}
+                            data-i18n-aria-label={formatInterfaceMessage(
+                              "interface.estimated_time_remaining_value_07a00335",
+                              { value: String(formatETA(download.eta!) ?? "") }
+                            )}
                           >
-                            <InterfaceText source={"ETA:"} /> {formatETA(download.eta!)}
+                            <InterfaceText source={"interface.eta_2ffd33c7"} />{" "}
+                            {formatETA(download.eta!)}
                           </Badge>
                         )}
                         {/* Torrent-specific: Peers */}
@@ -880,6 +934,13 @@ export default function Downloads() {
                               variant="outline"
                               data-testid={`badge-peers-${download.id}`}
                               aria-label={formatInterfaceMessage(
+                                "interface.seeders_seeders_value_leechers_2f904bab",
+                                {
+                                  seeders: String(download.seeders ?? ""),
+                                  value: String((download.leechers || 0) ?? ""),
+                                }
+                              )}
+                              data-i18n-aria-label={formatInterfaceMessage(
                                 "interface.seeders_seeders_value_leechers_2f904bab",
                                 {
                                   seeders: String(download.seeders ?? ""),
@@ -900,8 +961,17 @@ export default function Downloads() {
                                 formatAge(download.age, interfaceLanguage, regionalPreference) ?? ""
                               ),
                             })}
+                            data-i18n-aria-label={formatInterfaceMessage(
+                              "interface.age_age_75686829",
+                              {
+                                age: String(
+                                  formatAge(download.age, interfaceLanguage, regionalPreference) ??
+                                    ""
+                                ),
+                              }
+                            )}
                           >
-                            <InterfaceText source={"Age:"} />{" "}
+                            <InterfaceText source={"interface.age_d0f33c72"} />{" "}
                             <span
                               lang={interfaceLanguage}
                               dir={getInterfaceLanguageDirection(interfaceLanguage)}
@@ -918,8 +988,14 @@ export default function Downloads() {
                             aria-label={formatInterfaceMessage("interface.grabs_grabs_6bfa9677", {
                               grabs: String(download.grabs ?? ""),
                             })}
+                            data-i18n-aria-label={formatInterfaceMessage(
+                              "interface.grabs_grabs_6bfa9677",
+                              {
+                                grabs: String(download.grabs ?? ""),
+                              }
+                            )}
                           >
-                            {download.grabs} <InterfaceText source={"grabs"} />
+                            {download.grabs} <InterfaceText source={"interface.grabs_b24adba4"} />
                           </Badge>
                         )}
                         {shouldShowRatioBadge(download.ratio) &&
@@ -939,8 +1015,20 @@ export default function Downloads() {
                                   ),
                                 }
                               )}
+                              data-i18n-aria-label={formatInterfaceMessage(
+                                "interface.share_ratio_value_face49ce",
+                                {
+                                  value: String(
+                                    formatRegionalNumber(
+                                      download.ratio ?? 0,
+                                      { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+                                      regionalPreference
+                                    ) ?? ""
+                                  ),
+                                }
+                              )}
                             >
-                              <InterfaceText source={"Ratio:"} />{" "}
+                              <InterfaceText source={"interface.ratio_f399df3a"} />{" "}
                               {formatRegionalNumber(
                                 download.ratio ?? 0,
                                 {
@@ -957,10 +1045,14 @@ export default function Downloads() {
                             data-testid={`badge-imported-${download.id}`}
                             aria-label="Files have been imported to your library"
                             title="Files have been imported to your library"
-                            data-i18n-aria-label={"Files have been imported to your library"}
-                            data-i18n-title={"Files have been imported to your library"}
+                            data-i18n-aria-label={
+                              "interface.files_have_been_imported_to_your_l_172a9e7f"
+                            }
+                            data-i18n-title={
+                              "interface.files_have_been_imported_to_your_l_172a9e7f"
+                            }
                           >
-                            <InterfaceText source={"Imported"} />
+                            <InterfaceText source={"interface.imported_d89d4365"} />
                           </Badge>
                         )}
                       </div>
@@ -981,6 +1073,12 @@ export default function Downloads() {
                                     value: String((download.name || "download") ?? ""),
                                   }
                                 )}
+                                data-i18n-aria-label={formatInterfaceMessage(
+                                  "interface.resume_value_bc003aeb",
+                                  {
+                                    value: String((download.name || "download") ?? ""),
+                                  }
+                                )}
                                 onClick={() => handleResume(download)}
                                 disabled={resumeMutation.isPending}
                                 data-testid={`button-resume-${download.id}`}
@@ -990,7 +1088,7 @@ export default function Downloads() {
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>
-                                <InterfaceText source={"Resume"} />
+                                <InterfaceText source={"interface.resume_454d1d8a"} />
                               </p>
                             </TooltipContent>
                           </Tooltip>
@@ -1006,6 +1104,12 @@ export default function Downloads() {
                                     value: String((download.name || "download") ?? ""),
                                   }
                                 )}
+                                data-i18n-aria-label={formatInterfaceMessage(
+                                  "interface.pause_value_f8941440",
+                                  {
+                                    value: String((download.name || "download") ?? ""),
+                                  }
+                                )}
                                 onClick={() => handlePause(download)}
                                 disabled={pauseMutation.isPending}
                                 data-testid={`button-pause-${download.id}`}
@@ -1015,7 +1119,7 @@ export default function Downloads() {
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>
-                                <InterfaceText source={"Pause"} />
+                                <InterfaceText source={"interface.pause_44f9bf2d"} />
                               </p>
                             </TooltipContent>
                           </Tooltip>
@@ -1033,6 +1137,12 @@ export default function Downloads() {
                               value: String((download.name || "download") ?? ""),
                             }
                           )}
+                          data-i18n-aria-label={formatInterfaceMessage(
+                            "interface.options_for_value_0c5a914b",
+                            {
+                              value: String((download.name || "download") ?? ""),
+                            }
+                          )}
                           data-testid={`button-menu-${download.id}`}
                         >
                           <MoreHorizontal className="h-4 w-4" />
@@ -1044,21 +1154,21 @@ export default function Downloads() {
                           data-testid={`button-details-${download.id}`}
                         >
                           <Info className="h-4 w-4 me-2" />
-                          <InterfaceText source={"View Details"} />
+                          <InterfaceText source={"interface.view_details_e2c15a0e"} />
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setClaimTarget(download)}
                           data-testid={`button-link-${download.id}`}
                         >
                           <Link2 className="h-4 w-4 me-2" />
-                          <InterfaceText source={"Link to Game"} />
+                          <InterfaceText source={"interface.link_to_game_6a308240"} />
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleRemove(download, false)}
                           data-testid={`button-remove-${download.id}`}
                         >
                           <Trash2 className="h-4 w-4 me-2" />
-                          <InterfaceText source={"Remove Download"} />
+                          <InterfaceText source={"interface.remove_download_670a40d3"} />
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleRemove(download, true)}
@@ -1066,7 +1176,7 @@ export default function Downloads() {
                           data-testid={`button-remove-files-${download.id}`}
                         >
                           <Trash2 className="h-4 w-4 me-2" />
-                          <InterfaceText source={"Remove & Delete Files"} />
+                          <InterfaceText source={"interface.remove_delete_files_152d630d"} />
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -1077,7 +1187,7 @@ export default function Downloads() {
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span data-testid={`text-progress-label-${download.id}`}>
-                      <InterfaceText source={"Progress"} />
+                      <InterfaceText source={"interface.progress_1a36a166"} />
                     </span>
                     <span data-testid={`text-progress-value-${download.id}`}>
                       {formatRegionalPercent(
@@ -1105,6 +1215,18 @@ export default function Downloads() {
                         ),
                       }
                     )}
+                    data-i18n-aria-label={formatInterfaceMessage(
+                      "interface.download_progress_progress_a0ea5a37",
+                      {
+                        progress: String(
+                          formatRegionalPercent(
+                            download.progress,
+                            { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+                            regionalPreference
+                          ) ?? ""
+                        ),
+                      }
+                    )}
                     data-testid={`progress-bar-${download.id}`}
                   />
                   {download.error && (
@@ -1112,7 +1234,7 @@ export default function Downloads() {
                       className="text-sm text-destructive mt-2"
                       data-testid={`text-error-${download.id}`}
                     >
-                      <InterfaceText source={"Error:"} />{" "}
+                      <InterfaceText source={"interface.error_32edd391"} />{" "}
                       <ServiceMessageText message={download.error} metadata={download.errorI18n} />
                     </div>
                   )}
@@ -1125,20 +1247,16 @@ export default function Downloads() {
             <CardHeader>
               <CardTitle data-testid="text-no-downloads-title">
                 {downloads.length === 0 ? (
-                  <InterfaceText source={"No Active Downloads"} />
+                  <InterfaceText source={"interface.no_active_downloads_168de581"} />
                 ) : (
-                  <InterfaceText source={"No downloads match the current filters"} />
+                  <InterfaceText source={"interface.no_downloads_match_the_current_fil_c678e7d7"} />
                 )}
               </CardTitle>
               <CardDescription data-testid="text-no-downloads-description">
                 {downloads.length === 0 ? (
-                  <InterfaceText
-                    source={
-                      "Use the Search page to find and download games from your configured indexers."
-                    }
-                  />
+                  <InterfaceText source={"interface.use_the_search_page_to_find_and_do_ca2a780b"} />
                 ) : (
-                  <InterfaceText source={"Try adjusting the filters."} />
+                  <InterfaceText source={"interface.try_adjusting_the_filters_59e26b23"} />
                 )}
               </CardDescription>
             </CardHeader>

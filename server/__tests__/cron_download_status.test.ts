@@ -599,13 +599,7 @@ describe("Cron - checkDownloadStatus", () => {
 
     await checkDownloadStatus();
 
-    expect(mockReplaceGameInstalledVersion).toHaveBeenCalledWith(
-      versioned.gameId,
-      null,
-      "v1.4.2",
-      "release",
-      false
-    );
+    expect(mockReplaceGameInstalledVersion).toHaveBeenCalledWith(versioned.gameId, null, "v1.4.2");
   });
 
   it("leaves the version to the import when post-processing is enabled", async () => {
@@ -1092,7 +1086,7 @@ describe("Cron - checkDownloadStatus", () => {
 
     const first = checkDownloadStatus();
     await checkDownloadStatus();
-    expect(mockGetDownloadingGameDownloads).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(mockGetDownloadingGameDownloads).toHaveBeenCalledTimes(1));
 
     release([]);
     await first;

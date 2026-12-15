@@ -131,14 +131,10 @@ export function GameLibraryInterchange() {
     <Card>
       <CardHeader>
         <CardTitle>
-          <InterfaceText source={"QuestarrNG library JSON"} />
+          <InterfaceText source={"interface.questarrng_library_json_110d6252"} />
         </CardTitle>
         <CardDescription>
-          <InterfaceText
-            source={
-              "Move your tracked game collection between QuestarrNG installs. The export contains game metadata and your status and rating; it does not contain files, server paths, downloads, or credentials."
-            }
-          />
+          <InterfaceText source={"interface.move_your_tracked_game_collection_be_215ab4d0"} />
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -148,12 +144,12 @@ export function GameLibraryInterchange() {
           ) : (
             <Download className="me-2 h-4 w-4" />
           )}
-          <InterfaceText source={"Export library"} />
+          <InterfaceText source={"interface.export_library_8b979f34"} />
         </Button>
 
         <div className="space-y-2">
           <label htmlFor="questarr-library-import" className="text-sm font-medium">
-            <InterfaceText source={"Import a QuestarrNG library JSON file"} />
+            <InterfaceText source={"interface.import_a_questarrng_library_json_fil_79fa1c10"} />
           </label>
           <input
             ref={fileInput}
@@ -165,18 +161,14 @@ export function GameLibraryInterchange() {
             className="block w-full text-sm file:me-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-2 file:text-sm"
           />
           <p className="text-xs text-muted-foreground">
-            <InterfaceText
-              source={
-                "Import adds new games only. Existing entries are detected by provider ID or normalized title and release date; downloads are never started."
-              }
-            />
+            <InterfaceText source={"interface.import_adds_new_games_only_existing__90fa4e6e"} />
           </p>
         </div>
 
         {isWorking && (
           <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            <InterfaceText source={"Working…"} />
+            <InterfaceText source={"interface.working_c08b976a"} />
           </p>
         )}
 
@@ -185,15 +177,17 @@ export function GameLibraryInterchange() {
             <div>
               <h3 className="font-medium">{fileName}</h3>
               <p className="text-sm text-muted-foreground">
-                <InterfaceText source={"Total entries"} />: {preview.totalCount} ·{" "}
-                <InterfaceText source={"New games to add"} />: {preview.addCount} ·{" "}
-                <InterfaceText source={"Duplicates to skip"} />: {preview.duplicateCount}
+                <InterfaceText source={"interface.total_entries_d34a593d"} />: {preview.totalCount}{" "}
+                · <InterfaceText source={"interface.new_games_to_add_c5c984d4"} />:{" "}
+                {preview.addCount} ·{" "}
+                <InterfaceText source={"interface.duplicates_to_skip_a0f1db2b"} />:{" "}
+                {preview.duplicateCount}
               </p>
             </div>
             {preview.addTitles.length > 0 && (
               <div>
                 <p className="mb-1 text-sm font-medium">
-                  <InterfaceText source={"Will add"} />
+                  <InterfaceText source={"interface.will_add_20dd8562"} />
                 </p>
                 <ul className="max-h-36 list-inside list-disc overflow-y-auto text-sm">
                   {preview.addTitles.map((title, index) => (
@@ -205,7 +199,7 @@ export function GameLibraryInterchange() {
             {preview.duplicateTitles.length > 0 && (
               <div>
                 <p className="mb-1 text-sm font-medium">
-                  <InterfaceText source={"Will skip as duplicates"} />
+                  <InterfaceText source={"interface.will_skip_as_duplicates_8ea1219a"} />
                 </p>
                 <ul className="max-h-36 list-inside list-disc overflow-y-auto text-sm text-muted-foreground">
                   {preview.duplicateTitles.map((title, index) => (
@@ -224,7 +218,7 @@ export function GameLibraryInterchange() {
               ) : (
                 <Upload className="me-2 h-4 w-4" />
               )}
-              <InterfaceText source={"Import new games"} />
+              <InterfaceText source={"interface.import_new_games_60bdb9d5"} />
             </Button>
           </div>
         )}

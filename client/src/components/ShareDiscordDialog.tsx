@@ -117,7 +117,10 @@ export default function ShareDiscordDialog({
         image: dataUrl,
         ...serviceMessage("interface.my_questarr_library_stats_6f07559d", {}),
       });
-      toast({ title: "Shared!", description: "Stats posted to Discord successfully." });
+      toast({
+        title: "Shared!",
+        description: "Stats posted to Discord successfully.",
+      });
       onOpenChange(false);
     } catch (err) {
       toast({
@@ -143,10 +146,10 @@ export default function ShareDiscordDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Share2 className="w-5 h-5" />
-            <InterfaceText source={"Share Stats"} />
+            <InterfaceText source={"interface.share_stats_1fcc9c2b"} />
           </DialogTitle>
           <DialogDescription>
-            <InterfaceText source={"Choose which stats to include in the image."} />
+            <InterfaceText source={"interface.choose_which_stats_to_include_in_t_0b42974a"} />
           </DialogDescription>
         </DialogHeader>
 
@@ -182,7 +185,7 @@ export default function ShareDiscordDialog({
               <span style={{ fontSize: 32 }}>🎮</span>
               <div>
                 <div style={{ fontSize: 18, fontWeight: 700 }}>
-                  <InterfaceText source={"Questarr Library Stats"} />
+                  <InterfaceText source={"interface.questarr_library_stats_08801410"} />
                 </div>
                 <div style={{ fontSize: 12, color: "#9ca3af" }}>
                   {displayDate.toLocaleDateString(getRegionalLocale(regionalPreference), {
@@ -247,7 +250,7 @@ export default function ShareDiscordDialog({
                     marginBottom: 8,
                   }}
                 >
-                  <InterfaceText source={"Status Breakdown"} />
+                  <InterfaceText source={"interface.status_breakdown_2dd0dd1c"} />
                 </div>
                 <div
                   style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr", gap: 8 }}
@@ -313,14 +316,23 @@ export default function ShareDiscordDialog({
                     marginBottom: 8,
                   }}
                 >
-                  <InterfaceText source={"Quick Info"} />
+                  <InterfaceText source={"interface.quick_info_c8098f68"} />
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                   {[
                     { label: "Top Genre", value: stats.topGenre?.name || null },
-                    { label: "Top Platform", value: stats.topPlatform?.name || null },
-                    { label: "Top Publisher", value: stats.topPublisher?.name || null },
-                    { label: "Unique Devs", value: String(stats.uniqueDevelopers) },
+                    {
+                      label: "Top Platform",
+                      value: stats.topPlatform?.name || null,
+                    },
+                    {
+                      label: "Top Publisher",
+                      value: stats.topPublisher?.name || null,
+                    },
+                    {
+                      label: "Unique Devs",
+                      value: String(stats.uniqueDevelopers),
+                    },
                   ].map((item) => (
                     <div
                       key={item.label}
@@ -337,7 +349,7 @@ export default function ShareDiscordDialog({
                         <InterfaceText source={item.label} />
                       </span>
                       <span style={{ fontSize: 13, fontWeight: 600 }}>
-                        {item.value ?? <InterfaceText source={"N/A"} />}
+                        {item.value ?? <InterfaceText source={"interface.n_a_79db7a01"} />}
                       </span>
                     </div>
                   ))}
@@ -354,25 +366,25 @@ export default function ShareDiscordDialog({
                 color: "#6b7280",
               }}
             >
-              <InterfaceText source={"Shared via Questarr"} />
+              <InterfaceText source={"interface.shared_via_questarr_8d35b805"} />
             </div>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
-            <InterfaceText source={"Cancel"} />
+            <InterfaceText source={"interface.cancel_35afca3b"} />
           </Button>
           <Button variant="outline" onClick={handleDownload} disabled={busy || selected.size === 0}>
             {downloading ? (
               <>
                 <Loader2 className="w-4 h-4 me-2 animate-spin" />
-                <InterfaceText source={"Downloading..."} />
+                <InterfaceText source={"interface.downloading_4240ae03"} />
               </>
             ) : (
               <>
                 <Download className="w-4 h-4 me-2" />
-                <InterfaceText source={"Download"} />
+                <InterfaceText source={"interface.download_6964bb19"} />
               </>
             )}
           </Button>
@@ -381,12 +393,12 @@ export default function ShareDiscordDialog({
               {sharing ? (
                 <>
                   <Loader2 className="w-4 h-4 me-2 animate-spin" />
-                  <InterfaceText source={"Sharing..."} />
+                  <InterfaceText source={"interface.sharing_7e58b51f"} />
                 </>
               ) : (
                 <>
                   <Share2 className="w-4 h-4 me-2" />
-                  <InterfaceText source={"Share to Discord"} />
+                  <InterfaceText source={"interface.share_to_discord_bfa374f1"} />
                 </>
               )}
             </Button>

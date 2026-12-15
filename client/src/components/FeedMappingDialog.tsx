@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
@@ -97,7 +98,11 @@ export default function FeedMappingDialog({ feed, open, onOpenChange }: FeedMapp
       queryClient.invalidateQueries({ queryKey: ["/api/rss/feeds"] });
       toast({ description: "Field mapping saved. It applies from the next refresh." });
     },
-    onError: () => toast({ description: "Failed to save the mapping", variant: "destructive" }),
+    onError: () =>
+      toast({
+        description: "Failed to save the mapping",
+        variant: "destructive",
+      }),
   });
 
   // Closing is tied to this dialog instance (a per-call callback does not run once it is gone), so
@@ -128,7 +133,11 @@ export default function FeedMappingDialog({ feed, open, onOpenChange }: FeedMapp
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {options.allowAny && <SelectItem value={ANY_FIELD}>Any text field (default)</SelectItem>}
+          {options.allowAny && (
+            <SelectItem value={ANY_FIELD}>
+              <InterfaceText source={"interface.any_text_field_default_f5343cc0"} />
+            </SelectItem>
+          )}
           {fields.map((name) => (
             <SelectItem key={name} value={name}>
               {name}
@@ -143,22 +152,24 @@ export default function FeedMappingDialog({ feed, open, onOpenChange }: FeedMapp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Map fields: {feed.name}</DialogTitle>
+          <DialogTitle>
+            <InterfaceText source={"interface.map_fields_2aac6430"} /> {feed.name}
+          </DialogTitle>
           <DialogDescription>
-            Choose which field of each feed item is the release title, the page link and, for
-            direct-download feeds, where the file-hoster links are.
+            <InterfaceText source={"interface.choose_which_field_of_each_feed__39cf141c"} />
           </DialogDescription>
         </DialogHeader>
 
         {isLoading && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Reading the feed...
+
+            <InterfaceText source={"interface.reading_the_feed_18ed89b2"} />
           </div>
         )}
         {error && (
           <p className="text-sm text-destructive" role="alert">
-            Could not read the feed. Check its URL, then try again.
+            <InterfaceText source={"interface.could_not_read_the_feed_check_it_0d040ddd"} />
           </p>
         )}
 
@@ -174,10 +185,13 @@ export default function FeedMappingDialog({ feed, open, onOpenChange }: FeedMapp
 
             <div>
               <h3 className="mb-2 text-sm font-medium">
-                Preview (first {data.items.length} items)
+                <InterfaceText source={"interface.preview_first_c0712423"} /> {data.items.length}{" "}
+                items)
               </h3>
               {data.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">The feed has no items yet.</p>
+                <p className="text-sm text-muted-foreground">
+                  <InterfaceText source={"interface.the_feed_has_no_items_yet_043b23f9"} />
+                </p>
               ) : (
                 <ul className="space-y-2" data-testid="mapping-preview">
                   {data.items.map((item, index) => {
@@ -191,7 +205,11 @@ export default function FeedMappingDialog({ feed, open, onOpenChange }: FeedMapp
                         data-testid={`mapping-preview-item-${index}`}
                       >
                         <div className={title ? "font-medium" : "text-destructive"}>
-                          {title || "No title: this item would be skipped"}
+                          {title || (
+                            <InterfaceText
+                              source={"interface.no_title_this_item_would_be_skip_d2fba531"}
+                            />
+                          )}
                         </div>
                         <div
                           className={
@@ -200,10 +218,16 @@ export default function FeedMappingDialog({ feed, open, onOpenChange }: FeedMapp
                               : "text-xs text-destructive"
                           }
                         >
-                          {link || "No link: this item would be skipped"}
+                          {link || (
+                            <InterfaceText
+                              source={"interface.no_link_this_item_would_be_skipp_220379eb"}
+                            />
+                          )}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          {links} URL{links === 1 ? "" : "s"} in the links field
+                          {links} <InterfaceText source={"interface.url_7569633e"} />
+                          {links === 1 ? "" : "s"}{" "}
+                          <InterfaceText source={"interface.in_the_links_field_c514cbd0"} />
                         </div>
                       </li>
                     );
@@ -220,10 +244,10 @@ export default function FeedMappingDialog({ feed, open, onOpenChange }: FeedMapp
             onClick={() => saveAndClose(null)}
             disabled={saveMutation.isPending}
           >
-            Reset to default
+            <InterfaceText source={"interface.reset_to_default_0db9f7dc"} />
           </Button>
           <Button onClick={save} disabled={!data || saveMutation.isPending}>
-            Save mapping
+            <InterfaceText source={"interface.save_mapping_7c90e126"} />
           </Button>
         </DialogFooter>
       </DialogContent>

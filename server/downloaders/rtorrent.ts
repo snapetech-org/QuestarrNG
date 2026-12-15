@@ -27,6 +27,7 @@ import {
   findTorrentByTagNull,
 } from "./utils.js";
 import { XMLParser } from "fast-xml-parser";
+import { serializeXmlRpcValue } from "./xmlrpc.js";
 
 function safeRTorrentDiagnosticUrl(rawUrl: string): string {
   try {
@@ -832,14 +833,7 @@ export class RTorrentClient implements DownloaderClient {
     // Build XML-RPC request
     const xmlParams = params
       .map((param) => {
-        if (Buffer.isBuffer(param)) {
-          return `<param><value><base64>${param.toString("base64")}</base64></value></param>`;
-        } else if (typeof param === "string") {
-          return `<param><value><string>${this.escapeXml(param)}</string></value></param>`;
-        } else if (typeof param === "number") {
-          return `<param><value><int>${param}</int></value></param>`;
-        }
-        return `<param><value><string>${this.escapeXml(String(param))}</string></value></param>`;
+        return `<param><value>${serializeXmlRpcValue(param)}</value></param>`;
       })
       .join("");
 

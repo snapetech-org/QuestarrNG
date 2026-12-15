@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldAlert, ShieldCheck, Loader2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -46,7 +47,11 @@ export function GameIntegrityNotice({ gameId, enabled }: Readonly<GameIntegrityN
       });
     },
     onError: (error: Error) =>
-      toast({ title: "Repair failed", description: error.message, variant: "destructive" }),
+      toast({
+        title: "Repair failed",
+        description: error.message,
+        variant: "destructive",
+      }),
   });
 
   if (!data?.status) return null;
@@ -56,8 +61,10 @@ export function GameIntegrityNotice({ gameId, enabled }: Readonly<GameIntegrityN
     return (
       <p className="mb-4 flex items-center gap-2 text-sm text-emerald-700 in-[.dark]:text-emerald-400">
         <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-        All {data.files.length} checked file{data.files.length === 1 ? "" : "s"} passed the
-        integrity check.
+        <InterfaceText source={"interface.all_75afe364"} /> {data.files.length}{" "}
+        <InterfaceText source={"interface.checked_file_83705a94"} />
+        {data.files.length === 1 ? "" : "s"}{" "}
+        <InterfaceText source={"interface.passed_the_integrity_check_bc229cb9"} />
       </p>
     );
   }
@@ -65,7 +72,10 @@ export function GameIntegrityNotice({ gameId, enabled }: Readonly<GameIntegrityN
   return (
     <Alert variant={data.needsRepair ? "destructive" : "default"} className="mb-4">
       <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-      <AlertTitle>Integrity check: {INTEGRITY_LABELS[data.status]}</AlertTitle>
+      <AlertTitle>
+        <InterfaceText source={"interface.integrity_check_1bf0ed12"} />{" "}
+        {INTEGRITY_LABELS[data.status]}
+      </AlertTitle>
       <AlertDescription>
         <ul className="mt-1 space-y-1 text-xs">
           {problems.map((file) => (
@@ -84,7 +94,8 @@ export function GameIntegrityNotice({ gameId, enabled }: Readonly<GameIntegrityN
             onClick={() => repair.mutate()}
           >
             {repair.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Search for a new copy
+
+            <InterfaceText source={"interface.search_for_a_new_copy_55957130"} />
           </Button>
         )}
       </AlertDescription>

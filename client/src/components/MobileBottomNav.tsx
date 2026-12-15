@@ -54,6 +54,7 @@ export default function MobileBottomNav({
       <nav
         className="fixed inset-x-0 bottom-0 z-20 border-t border-border/80 bg-background/95 px-2 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-8px_24px_hsl(var(--background)/0.35)] backdrop-blur-lg md:hidden"
         aria-label={t("interface.primary_navigation_6fba33cd")}
+        data-i18n-aria-label={t("interface.primary_navigation_6fba33cd")}
         lang={languageFor("interface.primary_navigation_6fba33cd")}
         dir={directionFor("interface.primary_navigation_6fba33cd")}
       >
@@ -73,6 +74,7 @@ export default function MobileBottomNav({
                 )}
                 aria-current={isActive ? "page" : undefined}
                 aria-label={navigationText(item)}
+                data-i18n-aria-label={navigationText(item)}
                 lang={navigationLanguage(item)}
                 dir={navigationDirection(item)}
               >
@@ -106,6 +108,7 @@ export default function MobileBottomNav({
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
             )}
             aria-label={t("interface.more_navigation_options_703c75c8")}
+            data-i18n-aria-label={t("interface.more_navigation_options_703c75c8")}
             lang={languageFor("interface.more_navigation_options_703c75c8")}
             dir={directionFor("interface.more_navigation_options_703c75c8")}
             aria-expanded={moreOpen}
@@ -150,6 +153,7 @@ export default function MobileBottomNav({
           <div className="space-y-4">
             <section
               aria-label={t("interface.pages_7decab7f")}
+              data-i18n-aria-label={t("interface.pages_7decab7f")}
               lang={languageFor("interface.pages_7decab7f")}
               dir={directionFor("interface.pages_7decab7f")}
             >
@@ -190,6 +194,7 @@ export default function MobileBottomNav({
 
             <section
               aria-label={t("interface.management_da9fd136")}
+              data-i18n-aria-label={t("interface.management_da9fd136")}
               lang={languageFor("interface.management_da9fd136")}
               dir={directionFor("interface.management_da9fd136")}
             >
@@ -232,6 +237,7 @@ export default function MobileBottomNav({
 
             <section
               aria-label={t("interface.activity_9e75940c")}
+              data-i18n-aria-label={t("interface.activity_9e75940c")}
               lang={languageFor("interface.activity_9e75940c")}
               dir={directionFor("interface.activity_9e75940c")}
             >

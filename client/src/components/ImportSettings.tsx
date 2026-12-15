@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +27,12 @@ import { GameLibraryInterchange } from "./GameLibraryInterchange";
 import { InterfaceText } from "@/components/InterfaceText";
 import { LocalizedCodeList } from "@/components/LocalizedCodeList";
 import { formatInterfaceMessage } from "@/lib/interface-locale";
+import {
+  NAMING_TOKENS,
+  buildNamingContext,
+  renderNameOrFallback,
+  validatePattern,
+} from "@shared/naming";
 
 const IMPORT_PIPELINE_STEP_TEXT = [
   [
@@ -120,6 +126,8 @@ export default function ImportSettings() {
   })();
   // Local State
   const [localConfig, setLocalConfig] = useState<ImportConfig | null>(null);
+  const renamePatternInput = useRef<HTMLInputElement>(null);
+  const renamePatternValidation = validatePattern(localConfig?.renamePattern ?? "");
   const [localRommConfig, setLocalRommConfig] = useState<RomMConfig | null>(null);
   const [rommBindingsText, setRommBindingsText] = useState("{}");
   const [libraryBrowserOpen, setLibraryBrowserOpen] = useState(false);
@@ -174,7 +182,10 @@ export default function ImportSettings() {
       await apiRequest("PATCH", "/api/imports/romm", data);
     },
     onSuccess: () => {
-      toast({ title: "Settings Saved", description: "RomM import configuration updated." });
+      toast({
+        title: "Settings Saved",
+        description: "RomM import configuration updated.",
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/imports/romm"] });
     },
     onError: () => {
@@ -225,25 +236,25 @@ export default function ImportSettings() {
         {/* Tabs wrap on phones and remain readable at larger widths. */}
         <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:flex sm:h-auto sm:w-auto sm:flex-wrap sm:gap-1">
           <TabsTrigger value="config">
-            <InterfaceText source={"General Config"} />
+            <InterfaceText source={"interface.general_config_2f202593"} />
           </TabsTrigger>
           <TabsTrigger value="romm">
-            <InterfaceText source={"RomM"} />
+            <InterfaceText source={"interface.romm_d42e27dc"} />
           </TabsTrigger>
           <TabsTrigger value="paths">
-            <InterfaceText source={"Path Mappings"} />
+            <InterfaceText source={"interface.path_mappings_6cbc2a75"} />
           </TabsTrigger>
           <TabsTrigger value="security">
-            <InterfaceText source={"Security & Scanning"} />
+            <InterfaceText source={"interface.security_scanning_5a204910"} />
           </TabsTrigger>
           <TabsTrigger value="discover">
-            <InterfaceText source={"Discover"} />
+            <InterfaceText source={"navigation.discover"} />
           </TabsTrigger>
           <TabsTrigger value="interchange">
-            <InterfaceText source={"Library Interchange"} />
+            <InterfaceText source={"interface.library_interchange_ca5462ae"} />
           </TabsTrigger>
           <TabsTrigger value="help">
-            <InterfaceText source={"Help"} />
+            <InterfaceText source={"interface.help_b89df01a"} />
           </TabsTrigger>
         </TabsList>
 
@@ -256,23 +267,23 @@ export default function ImportSettings() {
                   <div className="flex items-center justify-between pb-6">
                     <div className="space-y-0.5">
                       <Label htmlFor="enable-post-processing" className="text-sm font-medium">
-                        <InterfaceText source={"Enable Post-Processing"} />
+                        <InterfaceText source={"interface.enable_post_processing_22186430"} />
                       </Label>
                       <p className="text-xs text-muted-foreground">
-                        <InterfaceText source={"Master switch for the import engine."} />
+                        <InterfaceText
+                          source={"interface.master_switch_for_the_import_engin_fe54870a"}
+                        />
                       </p>
                       {localConfig.enablePostProcessing && (
                         <p className="text-xs text-muted-foreground mt-1">
                           <InterfaceText
-                            source={
-                              "If your download client runs on a different machine or volume than Questarr, configure"
-                            }
+                            source={"interface.if_your_download_client_runs_on_a_e8af44b5"}
                           />{" "}
                           <span className="font-medium text-foreground">
-                            <InterfaceText source={"Path Mappings"} />
+                            <InterfaceText source={"interface.path_mappings_6cbc2a75"} />
                           </span>{" "}
                           <InterfaceText
-                            source={"so Questarr can resolve the remote paths correctly."}
+                            source={"interface.so_questarr_can_resolve_the_remote_6e3f96c6"}
                           />
                         </p>
                       )}
@@ -297,19 +308,17 @@ export default function ImportSettings() {
 
                     {/* ── Processing ── */}
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                      <InterfaceText source={"Processing"} />
+                      <InterfaceText source={"interface.processing_34c199e6"} />
                     </p>
                     <div className="space-y-4 mb-6">
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
                           <Label>
-                            <InterfaceText source={"Auto-Unpack Archives"} />
+                            <InterfaceText source={"interface.auto_unpack_archives_0b62099a"} />
                           </Label>
                           <p className="text-xs text-muted-foreground">
                             <InterfaceText
-                              source={
-                                "Automatically extract zip, rar, and 7z archives before importing."
-                              }
+                              source={"interface.automatically_extract_zip_rar_and_1c1745b0"}
                             />
                           </p>
                         </div>
@@ -321,11 +330,11 @@ export default function ImportSettings() {
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
                           <Label>
-                            <InterfaceText source={"Overwrite Existing Files"} />
+                            <InterfaceText source={"interface.overwrite_existing_files_5d129070"} />
                           </Label>
                           <p className="text-xs text-muted-foreground">
                             <InterfaceText
-                              source={"Replace files already present at the destination."}
+                              source={"interface.replace_files_already_present_at_t_40a1515b"}
                             />
                           </p>
                         </div>
@@ -339,11 +348,13 @@ export default function ImportSettings() {
                       <div className="flex items-center justify-between gap-4">
                         <div className="space-y-0.5">
                           <Label htmlFor="addon-subfolders">
-                            <InterfaceText source={"Updates and DLC in subfolders"} />
+                            <InterfaceText
+                              source={"interface.updates_and_dlc_in_subfolders_45e331cb"}
+                            />
                           </Label>
                           <p className="text-xs text-muted-foreground">
                             <InterfaceText
-                              source={"Keep updates and add-ons in their own subfolders."}
+                              source={"interface.keep_updates_and_add_ons_in_thei_dfa8b0f1"}
                             />
                           </p>
                         </div>
@@ -358,7 +369,7 @@ export default function ImportSettings() {
                       <div className="space-y-1.5">
                         <Label htmlFor="upgradeReplaceMode">
                           <InterfaceText
-                            source={"When an imported upgrade replaces an existing version"}
+                            source={"interface.when_an_imported_upgrade_replace_46c92719"}
                           />
                         </Label>
                         <Select
@@ -375,16 +386,27 @@ export default function ImportSettings() {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="off">
-                              <InterfaceText source={"Keep it"} />
+                              <InterfaceText source={"interface.keep_it_a987c2f5"} />
                             </SelectItem>
                             <SelectItem value="archive">
-                              <InterfaceText source={"Move it to .questarr-replaced"} />
+                              <InterfaceText
+                                source={"interface.move_it_to_questarr_replaced_e9ddfa54"}
+                              />
                             </SelectItem>
                             <SelectItem value="delete">
-                              <InterfaceText source={"Delete it"} />
+                              <InterfaceText source={"interface.delete_it_0dd03453"} />
                             </SelectItem>
                           </SelectContent>
                         </Select>
+                        <p className="text-xs text-muted-foreground">
+                          {localConfig.upgradeReplaceMode === "off" ? (
+                            <InterfaceText source="interface.the_incoming_copy_waits_for_your_4ccfdaba" />
+                          ) : localConfig.upgradeReplaceMode === "archive" ? (
+                            <InterfaceText source="interface.the_previous_version_moves_to_qu_9478fbea" />
+                          ) : (
+                            <InterfaceText source="interface.this_cannot_be_undone_the_previo_8c316b73" />
+                          )}
+                        </p>
                       </div>
                     </div>
 
@@ -392,16 +414,17 @@ export default function ImportSettings() {
 
                     {/* ── Library ── */}
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                      <InterfaceText source={"Library"} />
+                      <InterfaceText source={"navigation.library"} />
                     </p>
                     <div className="space-y-4 mb-6">
                       <div className="space-y-1.5">
                         <Label>
-                          <InterfaceText source={"Library Root"} />
+                          <InterfaceText source={"interface.library_root_cf631108"} />
                         </Label>
                         <div className="flex gap-2">
                           <Input
                             placeholder="/data/library"
+                            data-i18n-placeholder={"/data/library"}
                             value={localConfig.libraryRoot}
                             onChange={(e) =>
                               setLocalConfig({ ...localConfig, libraryRoot: e.target.value })
@@ -414,18 +437,22 @@ export default function ImportSettings() {
                             size="icon"
                             onClick={() => setLibraryBrowserOpen(true)}
                             aria-label="Browse for library root folder"
-                            data-i18n-aria-label={"Browse for library root folder"}
+                            data-i18n-aria-label={
+                              "interface.browse_for_library_root_folder_c340395f"
+                            }
                           >
                             <FolderOpen className="h-4 w-4" />
                           </Button>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          <InterfaceText source={"Where files are placed after import."} />
+                          <InterfaceText
+                            source={"interface.where_files_are_placed_after_impor_ea670161"}
+                          />
                         </p>
                       </div>
                       <div className="space-y-1.5">
                         <Label>
-                          <InterfaceText source={"Transfer Mode"} />
+                          <InterfaceText source={"interface.transfer_mode_e53bc979"} />
                         </Label>
                         <Select
                           value={localConfig.transferMode}
@@ -441,34 +468,32 @@ export default function ImportSettings() {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="hardlink">
-                              <InterfaceText source={"Hardlink"} />
+                              <InterfaceText source={"interface.hardlink_ffb8718c"} />
                             </SelectItem>
                             <SelectItem value="copy">
-                              <InterfaceText source={"Copy"} />
+                              <InterfaceText source={"interface.copy_658f3664"} />
                             </SelectItem>
                             <SelectItem value="move">
-                              <InterfaceText source={"Move"} />
+                              <InterfaceText source={"interface.move_7f2c2a34"} />
                             </SelectItem>
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-muted-foreground">
                           <InterfaceText
-                            source={"Hardlink keeps torrents seeding while importing."}
+                            source={"interface.hardlink_keeps_torrents_seeding_wh_893f630a"}
                           />
                         </p>
                         {localConfig.transferMode === "hardlink" &&
                           hardlinkCapability?.generic.supportedForAll === true && (
                             <p className="text-xs text-emerald-500">
-                              <InterfaceText source={"Hardlink supported."} />
+                              <InterfaceText source={"interface.hardlink_supported_dd69536c"} />
                             </p>
                           )}
                         {localConfig.transferMode === "hardlink" &&
                           hardlinkCapability?.generic.supportedForAll === false && (
                             <p className="text-xs text-amber-500">
                               <InterfaceText
-                                source={
-                                  "Hardlink not available on this setup — will fall back to copy."
-                                }
+                                source={"interface.hardlink_not_available_on_this_set_2b61a180"}
                               />
                             </p>
                           )}
@@ -476,9 +501,7 @@ export default function ImportSettings() {
                           hardlinkCapability?.generic.supportedForAll === null && (
                             <p className="text-xs text-muted-foreground">
                               <InterfaceText
-                                source={
-                                  "Hardlink check unavailable: configure at least one downloader path first."
-                                }
+                                source={"interface.hardlink_check_unavailable_configu_3c5cea26"}
                               />
                             </p>
                           )}
@@ -486,13 +509,13 @@ export default function ImportSettings() {
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
                           <Label>
-                            <InterfaceText source={"Auto-delete source after import"} />
+                            <InterfaceText
+                              source={"interface.auto_delete_source_after_import_8169ac6a"}
+                            />
                           </Label>
                           <p className="text-xs text-muted-foreground">
                             <InterfaceText
-                              source={
-                                "After a successful copy or move import, remove the download from the client and delete source files."
-                              }
+                              source={"interface.after_a_successful_copy_or_move_im_668042bd"}
                             />
                           </p>
                         </div>
@@ -506,19 +529,17 @@ export default function ImportSettings() {
                       <div className="flex items-center justify-between">
                         <div className="space-y-0.5">
                           <Label htmlFor="sort-extras">
-                            <InterfaceText source={"Sort add-on files into subfolders"} />
+                            <InterfaceText
+                              source={"interface.sort_add_on_files_into_subfolders_62386462"}
+                            />
                           </Label>
                           <p className="text-xs text-muted-foreground">
                             <InterfaceText
-                              source={
-                                "For directory imports, place detected DLC, updates, and extras in"
-                              }
+                              source={"interface.for_directory_imports_place_detect_2a0f3d16"}
                             />{" "}
                             <LocalizedCodeList values={["dlc/", "update/", "extra/"]} />{" "}
                             <InterfaceText
-                              source={
-                                "subfolders inside the game folder. Single-file imports keep their existing layout."
-                              }
+                              source={"interface.subfolders_inside_the_game_folder_51a5a9d2"}
                             />
                           </p>
                         </div>
@@ -536,20 +557,18 @@ export default function ImportSettings() {
 
                     {/* ── Platform Filter ── */}
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                      <InterfaceText source={"Platform Filter"} />
+                      <InterfaceText source={"interface.platform_filter_0fc47450"} />
                     </p>
                     <div className="mb-6">
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={"Imports are restricted to the platforms chosen in the"}
+                          source={"interface.imports_are_restricted_to_the_plat_817ac30c"}
                         />{" "}
                         <span className="font-medium text-foreground">
-                          <InterfaceText source={"Platforms"} />
+                          <InterfaceText source={"interface.platforms_c06da773"} />
                         </span>{" "}
                         <InterfaceText
-                          source={
-                            "settings tab. Leave that list empty to make all platforms eligible."
-                          }
+                          source={"interface.settings_tab_leave_that_list_empty_8b95ecfd"}
                         />
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -561,21 +580,86 @@ export default function ImportSettings() {
 
                     {/* ── Naming ── */}
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                      <InterfaceText source={"Naming"} />
+                      <InterfaceText source={"interface.naming_f0bf7731"} />
                     </p>
                     <div className="space-y-1.5">
-                      <Label>
-                        <InterfaceText source={"Rename Pattern"} />
+                      <Label htmlFor="rename-pattern">
+                        <InterfaceText source={"interface.naming_pattern_482881eb"} />
                       </Label>
                       <Input
+                        id="rename-pattern"
+                        ref={renamePatternInput}
                         value={localConfig.renamePattern}
                         onChange={(e) =>
                           setLocalConfig({ ...localConfig, renamePattern: e.target.value })
                         }
                       />
+                      <div
+                        className="flex flex-wrap gap-1"
+                        aria-label="Naming tokens"
+                        data-i18n-aria-label={"interface.naming_tokens_6f155809"}
+                      >
+                        {NAMING_TOKENS.map((token) => (
+                          <Button
+                            key={token}
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            aria-label={`Insert {${token}}`}
+                            data-i18n-aria-label={`Insert {${token}}`}
+                            onClick={() => {
+                              const input = renamePatternInput.current;
+                              const pattern = localConfig.renamePattern;
+                              const start = input?.selectionStart ?? pattern.length;
+                              const end = input?.selectionEnd ?? start;
+                              const insertion = `{${token}}`;
+                              setLocalConfig({
+                                ...localConfig,
+                                renamePattern:
+                                  pattern.slice(0, start) + insertion + pattern.slice(end),
+                              });
+                              requestAnimationFrame(() => {
+                                input?.focus();
+                                input?.setSelectionRange(
+                                  start + insertion.length,
+                                  start + insertion.length
+                                );
+                              });
+                            }}
+                          >
+                            {`{${token}}`}
+                          </Button>
+                        ))}
+                      </div>
+                      {renamePatternValidation.errors.length > 0 && (
+                        <div className="space-y-1 text-sm text-destructive" role="alert">
+                          {renamePatternValidation.errors.map((error) => (
+                            <p key={error}>{error}</p>
+                          ))}
+                        </div>
+                      )}
+                      <p
+                        className="text-xs text-muted-foreground"
+                        data-testid="naming-instant-preview"
+                      >
+                        {renderNameOrFallback(
+                          localConfig.renamePattern,
+                          buildNamingContext(
+                            {
+                              title: "The Example Quest",
+                              releaseDate: "2021-01-01",
+                            },
+                            "GROUP",
+                            "v1.0-GROUP"
+                          )
+                        )}
+                      </p>
                       <p className="text-xs text-muted-foreground">
-                        <InterfaceText source={"Available tokens:"} /> {"{Title}"}, {"{Region}"},{" "}
-                        {"{Platform}"}, {"{Year}"}
+                        <InterfaceText source={"interface.available_tokens_4d0f33b0"} />{" "}
+                        {<InterfaceText source={"{Title}"} />},{" "}
+                        {<InterfaceText source={"{Region}"} />},{" "}
+                        {<InterfaceText source={"{Platform}"} />},{" "}
+                        {<InterfaceText source={"{Year}"} />}
                       </p>
                     </div>
                   </div>
@@ -585,12 +669,12 @@ export default function ImportSettings() {
               <div className="flex justify-end">
                 <Button
                   onClick={() => localConfig && updateConfigMutation.mutate(localConfig)}
-                  disabled={updateConfigMutation.isPending}
+                  disabled={updateConfigMutation.isPending || !renamePatternValidation.ok}
                 >
                   {updateConfigMutation.isPending && (
                     <Loader2 className="me-2 h-4 w-4 animate-spin" />
                   )}
-                  <InterfaceText source={"Save Changes"} />
+                  <InterfaceText source={"interface.save_changes_174a0119"} />
                 </Button>
               </div>
             </>
@@ -604,13 +688,11 @@ export default function ImportSettings() {
                 <div className="flex items-center justify-between">
                   <div className="space-y-1">
                     <Label>
-                      <InterfaceText source={"Route ROM imports to RomM"} />
+                      <InterfaceText source={"interface.route_rom_imports_to_romm_a0a2b6a0"} />
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "Games with a configured RomM platform slug are imported into this library."
-                        }
+                        source={"interface.games_with_a_configured_romm_platf_6785c6af"}
                       />
                     </p>
                   </div>
@@ -623,7 +705,7 @@ export default function ImportSettings() {
                 </div>
                 <div className="space-y-1.5">
                   <Label>
-                    <InterfaceText source={"RomM ROM library root"} />
+                    <InterfaceText source={"interface.romm_rom_library_root_2622260b"} />
                   </Label>
                   <Input
                     value={localRommConfig.libraryRoot}
@@ -631,19 +713,18 @@ export default function ImportSettings() {
                       setLocalRommConfig({ ...localRommConfig, libraryRoot: event.target.value })
                     }
                     placeholder="/romm/library/roms"
+                    data-i18n-placeholder={"/romm/library/roms"}
                   />
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={
-                        "Use the path as mounted inside Questarr. Platform folders are created below it."
-                      }
+                      source={"interface.use_the_path_as_mounted_inside_que_a3ae0209"}
                     />
                   </p>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
                     <Label>
-                      <InterfaceText source={"Platform folders"} />
+                      <InterfaceText source={"interface.platform_folders_0db7df8f"} />
                     </Label>
                     <Select
                       value={localRommConfig.platformRoutingMode}
@@ -659,17 +740,17 @@ export default function ImportSettings() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="slug-subfolder">
-                          <InterfaceText source={"RomM platform slug"} />
+                          <InterfaceText source={"interface.romm_platform_slug_4d8714de"} />
                         </SelectItem>
                         <SelectItem value="binding-map">
-                          <InterfaceText source={"Custom folder bindings"} />
+                          <InterfaceText source={"interface.custom_folder_bindings_c4c6f148"} />
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1.5">
                     <Label>
-                      <InterfaceText source={"Transfer mode"} />
+                      <InterfaceText source={"interface.transfer_mode_67e27e99"} />
                     </Label>
                     <Select
                       value={localRommConfig.moveMode}
@@ -685,23 +766,23 @@ export default function ImportSettings() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="move">
-                          <InterfaceText source={"Move"} />
+                          <InterfaceText source={"interface.move_7f2c2a34"} />
                         </SelectItem>
                         <SelectItem value="copy">
-                          <InterfaceText source={"Copy"} />
+                          <InterfaceText source={"interface.copy_658f3664"} />
                         </SelectItem>
                         <SelectItem value="hardlink">
-                          <InterfaceText source={"Hardlink"} />
+                          <InterfaceText source={"interface.hardlink_ffb8718c"} />
                         </SelectItem>
                         <SelectItem value="symlink">
-                          <InterfaceText source={"Symlink"} />
+                          <InterfaceText source={"interface.symlink_9b0a04f4"} />
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1.5">
                     <Label>
-                      <InterfaceText source={"Existing game policy"} />
+                      <InterfaceText source={"interface.existing_game_policy_e24b427c"} />
                     </Label>
                     <Select
                       value={localRommConfig.conflictPolicy}
@@ -717,23 +798,23 @@ export default function ImportSettings() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="rename">
-                          <InterfaceText source={"Keep both with a new name"} />
+                          <InterfaceText source={"interface.keep_both_with_a_new_name_f75b51f7"} />
                         </SelectItem>
                         <SelectItem value="skip">
-                          <InterfaceText source={"Skip"} />
+                          <InterfaceText source={"interface.skip_c197c7e2"} />
                         </SelectItem>
                         <SelectItem value="overwrite">
-                          <InterfaceText source={"Replace existing"} />
+                          <InterfaceText source={"interface.replace_existing_60d134c0"} />
                         </SelectItem>
                         <SelectItem value="fail">
-                          <InterfaceText source={"Ask for review"} />
+                          <InterfaceText source={"interface.ask_for_review_8a2a38cf"} />
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1.5">
                     <Label>
-                      <InterfaceText source={"Single ROM placement"} />
+                      <InterfaceText source={"interface.single_rom_placement_0ca4f2bc"} />
                     </Label>
                     <Select
                       value={localRommConfig.singleFilePlacement}
@@ -749,17 +830,17 @@ export default function ImportSettings() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="root">
-                          <InterfaceText source={"In the platform folder"} />
+                          <InterfaceText source={"interface.in_the_platform_folder_5755a2d8"} />
                         </SelectItem>
                         <SelectItem value="subfolder">
-                          <InterfaceText source={"In a game folder"} />
+                          <InterfaceText source={"interface.in_a_game_folder_2f3586f7"} />
                         </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-1.5">
                     <Label>
-                      <InterfaceText source={"Unmapped platform behavior"} />
+                      <InterfaceText source={"interface.unmapped_platform_behavior_5bab48f2"} />
                     </Label>
                     <Select
                       value={localRommConfig.bindingMissingBehavior}
@@ -775,10 +856,10 @@ export default function ImportSettings() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="fallback">
-                          <InterfaceText source={"Use the platform slug"} />
+                          <InterfaceText source={"interface.use_the_platform_slug_0a176c91"} />
                         </SelectItem>
                         <SelectItem value="error">
-                          <InterfaceText source={"Require a custom binding"} />
+                          <InterfaceText source={"interface.require_a_custom_binding_8cba8087"} />
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -787,7 +868,7 @@ export default function ImportSettings() {
                 {localRommConfig.platformRoutingMode === "binding-map" && (
                   <div className="space-y-1.5">
                     <Label>
-                      <InterfaceText source={"Platform folder bindings (JSON)"} />
+                      <InterfaceText source={"interface.platform_folder_bindings_json_5e4de255"} />
                     </Label>
                     <textarea
                       className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm"
@@ -815,13 +896,11 @@ export default function ImportSettings() {
                         }
                       }}
                       aria-label="RomM platform folder bindings"
-                      data-i18n-aria-label={"RomM platform folder bindings"}
+                      data-i18n-aria-label={"interface.romm_platform_folder_bindings_98d237a1"}
                     />
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "Keys are RomM platform slugs; values are relative folders under the library root."
-                        }
+                        source={"interface.keys_are_romm_platform_slugs_value_1954c3a5"}
                       />
                     </p>
                   </div>
@@ -829,13 +908,11 @@ export default function ImportSettings() {
                 <div className="space-y-3">
                   <div>
                     <Label>
-                      <InterfaceText source={"Platform slug mappings"} />
+                      <InterfaceText source={"interface.platform_slug_mappings_8f8209d4"} />
                     </Label>
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "Set each IGDB platform's ROMarr/RomM folder slug. Blank slugs keep that system in the PC library."
-                        }
+                        source={"interface.set_each_igdb_platform_s_romarr_ro_cf0cb310"}
                       />
                     </p>
                   </div>
@@ -846,7 +923,7 @@ export default function ImportSettings() {
                       disabled={initializePlatformMappingsMutation.isPending}
                       onClick={() => initializePlatformMappingsMutation.mutate()}
                     >
-                      <InterfaceText source={"Load default platform mappings"} />
+                      <InterfaceText source={"interface.load_default_platform_mappings_30ebb582"} />
                     </Button>
                   ) : (
                     <div className="max-h-64 space-y-2 overflow-y-auto rounded-md border p-3">
@@ -860,13 +937,17 @@ export default function ImportSettings() {
                               (platform) => platform.id === mapping.igdbPlatformId
                             )?.name ?? (
                               <InterfaceText
-                                source={"IGDB platform {igdbPlatformId}"}
+                                source={"interface.igdb_platform_igdbplatformid_107b1a4a"}
                                 values={{ igdbPlatformId: String(mapping.igdbPlatformId ?? "") }}
                               />
                             )}
                           </span>
                           <Input
                             aria-label={formatInterfaceMessage(
+                              "interface.romm_slug_for_platform_igdbplatfor_657a40cd",
+                              { igdbPlatformId: String(mapping.igdbPlatformId ?? "") }
+                            )}
+                            data-i18n-aria-label={formatInterfaceMessage(
                               "interface.romm_slug_for_platform_igdbplatfor_657a40cd",
                               { igdbPlatformId: String(mapping.igdbPlatformId ?? "") }
                             )}
@@ -882,7 +963,7 @@ export default function ImportSettings() {
                                 });
                               }
                             }}
-                            data-i18n-placeholder={"e.g. ps2"}
+                            data-i18n-placeholder={"interface.e_g_ps2_c7c4bde6"}
                           />
                         </div>
                       ))}
@@ -896,9 +977,9 @@ export default function ImportSettings() {
                     onClick={() => updateRommConfigMutation.mutate(localRommConfig)}
                   >
                     {updateRommConfigMutation.isPending ? (
-                      <InterfaceText source={"Saving…"} />
+                      <InterfaceText source={"interface.saving_74119e7f"} />
                     ) : (
-                      <InterfaceText source={"Save RomM settings"} />
+                      <InterfaceText source={"interface.save_romm_settings_1e9683b2"} />
                     )}
                   </Button>
                 </div>
@@ -925,14 +1006,10 @@ export default function ImportSettings() {
               {/* ── How it works ── */}
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                  <InterfaceText source={"How the import pipeline works"} />
+                  <InterfaceText source={"interface.how_the_import_pipeline_works_adb89eb1"} />
                 </p>
                 <p className="text-muted-foreground mb-3">
-                  <InterfaceText
-                    source={
-                      "When a download finishes, Questarr automatically runs through the following steps — no manual action needed unless a step requires your input."
-                    }
-                  />
+                  <InterfaceText source={"interface.when_a_download_finishes_questarr_ac7cc33d"} />
                 </p>
                 <ol className="space-y-2 text-muted-foreground">
                   {IMPORT_PIPELINE_STEP_TEXT.map(([title, desc], i) => (
@@ -956,7 +1033,7 @@ export default function ImportSettings() {
               {/* ── Transfer modes ── */}
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                  <InterfaceText source={"Transfer modes"} />
+                  <InterfaceText source={"interface.transfer_modes_738dca5e"} />
                 </p>
                 <div className="space-y-3">
                   {[
@@ -999,7 +1076,7 @@ export default function ImportSettings() {
                       </p>
                       <p className="text-xs text-muted-foreground ps-6">
                         <span className="font-medium text-foreground">
-                          <InterfaceText source={"When to use:"} />{" "}
+                          <InterfaceText source={"interface.when_to_use_824e95bd"} />{" "}
                         </span>
                         <InterfaceText source={when} />
                       </p>
@@ -1013,7 +1090,7 @@ export default function ImportSettings() {
               {/* ── General Config settings ── */}
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                  <InterfaceText source={"General Config settings"} />
+                  <InterfaceText source={"interface.general_config_settings_b9d44f94"} />
                 </p>
                 <div className="space-y-3">
                   {[
@@ -1059,44 +1136,42 @@ export default function ImportSettings() {
               {/* ── Path Mappings ── */}
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                  <InterfaceText source={"Path Mappings"} />
+                  <InterfaceText source={"interface.path_mappings_6cbc2a75"} />
                 </p>
                 <p className="text-muted-foreground mb-2">
-                  <InterfaceText
-                    source={
-                      "Path mappings translate paths between what your download client reports and what Questarr can access on its own filesystem."
-                    }
-                  />
+                  <InterfaceText source={"interface.path_mappings_translate_paths_betw_de0176f4"} />
                 </p>
                 <div className="space-y-2">
                   <div>
                     <p className="font-medium text-foreground">
-                      <InterfaceText source={"When you need this"} />
+                      <InterfaceText source={"interface.when_you_need_this_9b525f2a"} />
                     </p>
                     <p className="text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "If Questarr and your download client are in different Docker containers (or on different machines), the same physical folder appears under different paths in each. For example, the download client might report"
-                        }
+                        source={"interface.if_questarr_and_your_download_clie_78dd4a43"}
                       />{" "}
-                      <code className="text-xs bg-muted rounded px-1">/downloads/Game.iso</code>{" "}
-                      <InterfaceText source={"while Questarr mounts that folder at"} />{" "}
-                      <code className="text-xs bg-muted rounded px-1">/data/torrents/Game.iso</code>
-                      <InterfaceText source={". Add a mapping with Remote path"} />{" "}
+                      <code className="text-xs bg-muted rounded px-1">
+                        <InterfaceText source={"interface.downloads_game_iso_0b52c659"} />
+                      </code>{" "}
+                      <InterfaceText
+                        source={"interface.while_questarr_mounts_that_folder_ca4e9ac9"}
+                      />{" "}
+                      <code className="text-xs bg-muted rounded px-1">
+                        <InterfaceText source={"interface.data_torrents_game_iso_2d7e8fa4"} />
+                      </code>
+                      <InterfaceText source={"interface.add_a_mapping_with_remote_path_cc89d7ac"} />{" "}
                       <code className="text-xs bg-muted rounded px-1">/downloads</code>{" "}
-                      <InterfaceText source={"→ Local path"} />{" "}
+                      <InterfaceText source={"interface.local_path_687498f9"} />{" "}
                       <code className="text-xs bg-muted rounded px-1">/data/torrents</code>.
                     </p>
                   </div>
                   <div>
                     <p className="font-medium text-foreground">
-                      <InterfaceText source={"When you do not need this"} />
+                      <InterfaceText source={"interface.when_you_do_not_need_this_16e02c06"} />
                     </p>
                     <p className="text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "If everything runs on the same host (or in a single container with shared mounts), paths are already consistent and no mapping is required."
-                        }
+                        source={"interface.if_everything_runs_on_the_same_hos_9f3eda7c"}
                       />
                     </p>
                   </div>
@@ -1108,7 +1183,7 @@ export default function ImportSettings() {
               {/* ── Common setups ── */}
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-                  <InterfaceText source={"Common setup examples"} />
+                  <InterfaceText source={"interface.common_setup_examples_bd19b258"} />
                 </p>
                 <div className="space-y-4">
                   {[
@@ -1166,7 +1241,7 @@ export default function ImportSettings() {
           root="/"
           title="Select Library Root"
           initialPath="/"
-          data-i18n-title={"Select Library Root"}
+          data-i18n-title={"interface.select_library_root_d6cc147a"}
         />
       )}
     </div>

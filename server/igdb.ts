@@ -378,6 +378,7 @@ interface CacheEntry<T> {
 class IGDBClient {
   private accessToken: string | null = null;
   private tokenExpiry: number = 0;
+  private unconfiguredWarningLogged = false;
   // ⚡ Bolt: Use a Map for in-memory caching to store API responses and reduce redundant calls.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private cache = new Map<string, CacheEntry<any>>();
@@ -860,7 +861,10 @@ class IGDBClient {
   ): Promise<IGDBGame[]> {
     if (!(await this.ensureConfigured())) {
       if (options.strict) throw new Error("IGDB is not configured");
-      igdbLogger.warn("IGDB credentials not configured, skipping search");
+      if (!this.unconfiguredWarningLogged) {
+        this.unconfiguredWarningLogged = true;
+        igdbLogger.warn("IGDB credentials not configured, skipping search");
+      }
       return [];
     }
 

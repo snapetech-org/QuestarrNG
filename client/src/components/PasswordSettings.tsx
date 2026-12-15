@@ -61,18 +61,18 @@ export default function PasswordSettings() {
         <div className="flex items-center space-x-3">
           <Lock className="h-5 w-5 text-muted-foreground" />
           <CardTitle className="text-lg">
-            <InterfaceText source={"Change Password"} />
+            <InterfaceText source={"interface.change_password_81c9aa8e"} />
           </CardTitle>
         </div>
         <CardDescription>
-          <InterfaceText source={"Update your account password"} />
+          <InterfaceText source={"interface.update_your_account_password_473e2b45"} />
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="currentPassword">
-              <InterfaceText source={"Current Password"} />
+              <InterfaceText source={"interface.current_password_3f24a0d3"} />
             </Label>
             <div className="relative">
               <Input
@@ -112,7 +112,7 @@ export default function PasswordSettings() {
 
           <div className="space-y-2">
             <Label htmlFor="newPassword">
-              <InterfaceText source={"New Password"} />
+              <InterfaceText source={"interface.new_password_a331afd2"} />
             </Label>
             <div className="relative">
               <Input
@@ -153,7 +153,7 @@ export default function PasswordSettings() {
 
           <div className="space-y-2">
             <Label htmlFor="confirmPassword">
-              <InterfaceText source={"Confirm New Password"} />
+              <InterfaceText source={"interface.confirm_new_password_7a80272a"} />
             </Label>
             <div className="relative">
               <Input
@@ -196,12 +196,12 @@ export default function PasswordSettings() {
               {updatePasswordMutation.isPending ? (
                 <>
                   <RefreshCw className="h-4 w-4 animate-spin" />
-                  <InterfaceText source={"Updating..."} />
+                  <InterfaceText source={"interface.updating_64d870e3"} />
                 </>
               ) : (
                 <>
                   <Key className="h-4 w-4" />
-                  <InterfaceText source={"Update Password"} />
+                  <InterfaceText source={"interface.update_password_ad705ecd"} />
                 </>
               )}
             </Button>

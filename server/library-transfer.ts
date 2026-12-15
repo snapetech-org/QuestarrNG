@@ -181,13 +181,24 @@ async function resolveTransfer(gameId: string, userId: string): Promise<Resolved
     game,
     config.importPlatformIds
   );
-  const plan = await strategy.planImport(
-    source,
-    game,
-    libraryRoot,
-    { ...config, overwriteExisting: false },
-    platformDir
-  );
+  let plan: Awaited<ReturnType<PCImportStrategy["planImport"]>>;
+  try {
+    plan = await strategy.planImport(
+      source,
+      game,
+      libraryRoot,
+      { ...config, overwriteExisting: false },
+      platformDir
+    );
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "Computed destination escapes the configured library root"
+    ) {
+      throw new LibraryTransferError(error.message, 409);
+    }
+    throw error;
+  }
   // A platform folder inside the library can itself be a symlink into the source.
   if (overlaps(await canonicalize(plan.proposedPath), await canonicalize(source))) {
     throw new LibraryTransferError("The library destination overlaps the game's folder", 409);

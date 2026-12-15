@@ -82,7 +82,12 @@ vi.mock("../logger.js", () => ({
 vi.mock("../steam.js", () => ({
   steamService: { getOwnedGameAppIds: mocks.getSteamOwnership },
 }));
-vi.mock("../config.js", () => ({ config: { steam: { apiKey: "steam-test-key" } } }));
+vi.mock("../config.js", () => ({
+  config: {
+    database: { dialect: "sqlite", url: ":memory:" },
+    steam: { apiKey: "steam-test-key" },
+  },
+}));
 vi.mock("../content-filter.js", () => ({
   getContentFilterFlags: async () => ({ hideAdultContent: false }),
   excludeFilteredContent: (

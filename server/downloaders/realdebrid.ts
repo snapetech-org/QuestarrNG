@@ -33,6 +33,7 @@ import {
   trackedDownloadIds,
   stagingJobs,
   jobKey,
+  resolveStagedPaths,
   type StagingJob,
 } from "./debrid-staging.js";
 import {
@@ -239,13 +240,25 @@ export class RealDebridClient implements DownloaderClient {
           filename?: string;
           filesize?: number;
           supported?: number;
-        }>("/unrestrict/check", { method: "POST", form: new URLSearchParams({ link }) });
+        }>("/unrestrict/check", {
+          method: "POST",
+          form: new URLSearchParams({ link }),
+          rateLimitRetries: 2,
+        });
+        const supported = info.supported !== 0;
         results.push({
           link,
-          supported: info.supported !== 0,
+          supported,
           host: info.host,
           filename: info.filename,
           filesize: info.filesize,
+          ...(!supported
+            ? {
+                error: serviceMessage("service.realdebrid_provider_error", {
+                  error: "Link is not supported",
+                }).message,
+              }
+            : {}),
         });
       } catch (error) {
         results.push({ link, supported: false, error: getErrorMessage(error) });
@@ -269,20 +282,38 @@ export class RealDebridClient implements DownloaderClient {
 
   private async request<T>(
     endpoint: string,
-    options: { method?: string; form?: URLSearchParams; timeoutMs?: number } = {}
+    options: {
+      method?: string;
+      form?: URLSearchParams;
+      timeoutMs?: number;
+      /** Retry only explicitly idempotent provider checks after HTTP 429. */
+      rateLimitRetries?: number;
+    } = {}
   ): Promise<T> {
     const token = await getRealDebridAccessToken(this.downloader);
-    const response = await safeFetch(`${REAL_DEBRID_API_URL}${endpoint}`, {
-      method: options.method ?? "GET",
-      headers: {
-        authorization: `Bearer ${token}`,
-        ...(options.form ? { "content-type": "application/x-www-form-urlencoded" } : {}),
-      },
-      ...(options.form ? { body: options.form.toString() } : {}),
-      timeoutMs: options.timeoutMs ?? 15000,
-      requireHttps: true,
-    });
+    let response: Response;
+    for (let attempt = 0; ; attempt++) {
+      response = await safeFetch(`${REAL_DEBRID_API_URL}${endpoint}`, {
+        method: options.method ?? "GET",
+        headers: {
+          authorization: `Bearer ${token}`,
+          ...(options.form ? { "content-type": "application/x-www-form-urlencoded" } : {}),
+        },
+        ...(options.form ? { body: options.form.toString() } : {}),
+        timeoutMs: options.timeoutMs ?? 15000,
+        requireHttps: true,
+      });
+      if (response.status !== 429 || attempt >= (options.rateLimitRetries ?? 0)) break;
+      const retryAfter = Number(response.headers.get("retry-after"));
+      const delayMs = Number.isFinite(retryAfter)
+        ? Math.min(5_000, Math.max(100, retryAfter * 1000))
+        : 250 * 2 ** attempt;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
     if (!response.ok) {
+      if (response.status === 404) {
+        throw new Error("Real-Debrid HTTP 404");
+      }
       let reason = serviceMessage("service.realdebrid_request_failed", {});
       try {
         const payload = (await response.json()) as { error?: unknown; error_code?: unknown };
@@ -303,7 +334,7 @@ export class RealDebridClient implements DownloaderClient {
     try {
       return await this.request<RealDebridTorrent>(`/torrents/info/${encodeURIComponent(id)}`);
     } catch (error) {
-      if (error instanceof Error && /not found|unknown ressource/i.test(error.message)) {
+      if (error instanceof Error && /not found|unknown ressource|\b404\b/i.test(error.message)) {
         return null;
       }
       throw error;
@@ -517,6 +548,9 @@ export class RealDebridClient implements DownloaderClient {
       const ddl = await storage.getDdlJob(id);
       return ddl ? this.ddlStatus(ddl, await this.isTracked(id)) : null;
     }
+    // A caller-supplied ID must not make Questarr inspect or stage somebody else's
+    // cloud torrent. The list path also filters to this exact local ownership set.
+    if (!(await this.isTracked(id))) return null;
     const key = taskKey(this.downloader.id, id);
     const task = stagingTasks.get(key);
     if (task) {
@@ -866,11 +900,15 @@ export class RealDebridClient implements DownloaderClient {
     task.total = files.reduce((sum, file) => sum + Math.max(0, Number(file.bytes) || 0), 0);
     task.files = [];
     task.downloaded = 0;
+    const relativePaths = resolveStagedPaths(
+      files.map((file) => this.safeTorrentRelativePath(file.path)),
+      "Real-Debrid"
+    );
     for (let index = 0; index < files.length; index++) {
       const file = files[index]!;
       const link = links[index];
       if (!link) throw new ServiceMessageError("service.realdebrid_file_link_list_incomplete", {});
-      const relativeName = this.safeTorrentRelativePath(file.path);
+      const relativeName = relativePaths[index]!.join(path.sep);
       const destination = path.resolve(stagingRealPath, relativeName);
       if (!isContained(destination, stagingRealPath)) {
         throw new ServiceMessageError("service.realdebrid_file_path_escaped", {});

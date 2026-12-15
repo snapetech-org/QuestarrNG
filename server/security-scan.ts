@@ -142,12 +142,28 @@ export async function readClamAvSettings(storage: SystemConfigReader): Promise<C
 }
 
 /** Streaming SHA-256 of a single file's contents, without loading it into memory. */
-export async function computeFileSha256(filePath: string): Promise<string> {
+export async function computeFileSha256(
+  filePath: string,
+  onProgress?: (bytesRead: number, totalBytes: number | null) => void
+): Promise<string> {
+  const totalBytes = await fs
+    .stat(filePath)
+    .then((stat) => stat.size)
+    .catch(() => null);
   return new Promise((resolve, reject) => {
     const hash = crypto.createHash("sha256");
     const stream = fs.createReadStream(filePath);
+    let bytesRead = 0;
+    stream.on("data", (chunk: Buffer) => {
+      hash.update(chunk);
+      bytesRead += chunk.length;
+      try {
+        onProgress?.(bytesRead, totalBytes);
+      } catch {
+        // Progress reporting is observational and must not fail the hash.
+      }
+    });
     stream.on("error", reject);
-    stream.on("data", (chunk) => hash.update(chunk));
     stream.on("end", () => resolve(hash.digest("hex")));
   });
 }

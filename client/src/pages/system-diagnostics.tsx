@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMemo } from "react";
 import { useMutation } from "@tanstack/react-query";
 import {
@@ -76,7 +77,9 @@ function CheckRow({ check }: Readonly<{ check: SetupCheck }>) {
       <p className="mt-1 break-words text-sm text-muted-foreground">{check.message}</p>
       {check.fix && (
         <p className="mt-2 break-words text-sm">
-          <span className="font-medium">How to fix: </span>
+          <span className="font-medium">
+            <InterfaceText source={"interface.how_to_fix_fa2dc709"} />{" "}
+          </span>
           {check.fix}
         </p>
       )}
@@ -126,6 +129,7 @@ export default function SystemDiagnosticsPage() {
       <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
         <PageHeader
           title="Diagnostics"
+          data-i18n-title={"interface.diagnostics_e9a81397"}
           description="Checks your setup (paths, hardlinks, indexers, download clients, tools) and explains how to fix what is wrong. Nothing is changed."
           actions={
             <>
@@ -136,7 +140,8 @@ export default function SystemDiagnosticsPage() {
                   onClick={copyReport}
                 >
                   <Clipboard className="me-2 h-4 w-4" aria-hidden="true" />
-                  Copy report
+
+                  <InterfaceText source={"interface.copy_report_739cae1e"} />
                 </Button>
               )}
               <Button
@@ -149,7 +154,11 @@ export default function SystemDiagnosticsPage() {
                 ) : (
                   <Play className="me-2 h-4 w-4" aria-hidden="true" />
                 )}
-                {report ? "Run again" : "Run checks"}
+                {report ? (
+                  <InterfaceText source={"interface.run_again_7e879b86"} />
+                ) : (
+                  <InterfaceText source={"interface.run_checks_213ded47"} />
+                )}
               </Button>
             </>
           }
@@ -158,21 +167,25 @@ export default function SystemDiagnosticsPage() {
         {!report && !run.isPending && (
           <div className="flex h-48 flex-col items-center justify-center text-center text-muted-foreground">
             <Stethoscope className="mb-3 h-10 w-10 opacity-30" aria-hidden="true" />
-            <p className="text-sm">Run the checks to see what needs attention.</p>
+            <p className="text-sm">
+              <InterfaceText source={"interface.run_the_checks_to_see_what_needs_268401ad"} />
+            </p>
           </div>
         )}
         {run.isPending && !report && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Checking indexers and download clients…
+
+            <InterfaceText source={"interface.checking_indexers_and_download_c_2a2e8ec8"} />
           </p>
         )}
 
         {report && (
           <div aria-live="polite">
             <p className="mb-4 text-sm text-muted-foreground" data-testid="setup-check-summary">
-              {report.summary.fail} failed · {report.summary.warn} warnings · {report.summary.pass}{" "}
-              passed
+              {report.summary.fail} <InterfaceText source={"interface.failed_67f49511"} />{" "}
+              {report.summary.warn} <InterfaceText source={"interface.warnings_6c2bb5f1"} />{" "}
+              {report.summary.pass} passed
             </p>
             <div className="flex flex-col gap-6">
               {groups.map(({ group, checks }) => (

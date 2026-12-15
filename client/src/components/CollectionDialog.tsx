@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { GAME_STATUSES, type CollectionRules } from "@shared/schema";
@@ -221,9 +222,15 @@ export default function CollectionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit collection" : "New collection"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? (
+              <InterfaceText source={"interface.edit_collection_818cc05b"} />
+            ) : (
+              <InterfaceText source={"interface.new_collection_5932ab5b"} />
+            )}
+          </DialogTitle>
           <DialogDescription>
-            Group games yourself, or let Questarr fill the collection from rules.
+            <InterfaceText source={"interface.group_games_yourself_or_let_ques_aa847208"} />
           </DialogDescription>
         </DialogHeader>
 
@@ -235,19 +242,24 @@ export default function CollectionDialog({
           }}
         >
           <div className="space-y-2">
-            <Label htmlFor="collection-name">Name</Label>
+            <Label htmlFor="collection-name">
+              <InterfaceText source={"interface.name_0fe07306"} />
+            </Label>
             <Input
               id="collection-name"
               value={name}
               maxLength={100}
               onChange={(e) => setName(e.target.value)}
               placeholder="Cozy games, Co-op night…"
+              data-i18n-placeholder={"interface.cozy_games_co_op_night_4f734763"}
               autoFocus
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="collection-description">Description (optional)</Label>
+            <Label htmlFor="collection-description">
+              <InterfaceText source={"interface.description_optional_31e71764"} />
+            </Label>
             <Textarea
               id="collection-description"
               value={description}
@@ -258,7 +270,9 @@ export default function CollectionDialog({
           </div>
 
           <div className="space-y-2">
-            <Label id="collection-type-label">Type</Label>
+            <Label id="collection-type-label">
+              <InterfaceText source={"interface.type_d155d06d"} />
+            </Label>
             <RadioGroup
               aria-labelledby="collection-type-label"
               value={type}
@@ -271,9 +285,11 @@ export default function CollectionDialog({
               >
                 <RadioGroupItem id="collection-type-manual" value="manual" className="mt-0.5" />
                 <span>
-                  <span className="block font-medium">Manual</span>
+                  <span className="block font-medium">
+                    <InterfaceText source={"interface.manual_f819f303"} />
+                  </span>
                   <span className="block text-xs font-normal text-muted-foreground">
-                    You pick the games.
+                    <InterfaceText source={"interface.you_pick_the_games_85cc7f29"} />
                   </span>
                 </span>
               </Label>
@@ -283,9 +299,11 @@ export default function CollectionDialog({
               >
                 <RadioGroupItem id="collection-type-smart" value="smart" className="mt-0.5" />
                 <span>
-                  <span className="block font-medium">Smart</span>
+                  <span className="block font-medium">
+                    <InterfaceText source={"interface.smart_54535972"} />
+                  </span>
                   <span className="block text-xs font-normal text-muted-foreground">
-                    Games that match rules, kept up to date.
+                    <InterfaceText source={"interface.games_that_match_rules_kept_up_t_2eddfdd7"} />
                   </span>
                 </span>
               </Label>
@@ -294,55 +312,75 @@ export default function CollectionDialog({
 
           {type === "smart" && (
             <fieldset className="space-y-3 rounded-md border p-3">
-              <legend className="px-1 text-sm font-medium">Rules</legend>
+              <legend className="px-1 text-sm font-medium">
+                <InterfaceText source={"interface.rules_428b2d80"} />
+              </legend>
               <p className="text-xs text-muted-foreground">
-                A game must match every rule you set. Within a list, any one value is enough.
+                <InterfaceText source={"interface.a_game_must_match_every_rule_you_d4ea1e1b"} />
               </p>
 
               <div className="space-y-1.5">
-                <Label>Status</Label>
+                <Label>
+                  <InterfaceText source={"interface.status_005ef20f"} />
+                </Label>
                 <MultiSelect
                   aria-label="Status rule"
+                  data-i18n-aria-label={"interface.status_rule_b3ff819b"}
                   options={GAME_STATUSES.map((s) => ({ label: getStatusLabel(s), value: s }))}
                   selected={statuses}
                   onChange={setStatuses}
                   placeholder="Any status"
+                  data-i18n-placeholder={"interface.any_status_23a88581"}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Genre</Label>
+                <Label>
+                  <InterfaceText source={"interface.genre_1c27eb60"} />
+                </Label>
                 <MultiSelect
                   aria-label="Genre rule"
+                  data-i18n-aria-label={"interface.genre_rule_ccbb57de"}
                   options={genreOptions}
                   selected={genres}
                   onChange={setGenres}
                   placeholder="Any genre"
+                  data-i18n-placeholder={"interface.any_genre_b8b06582"}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Game Mode</Label>
+                <Label>
+                  <InterfaceText source={"interface.game_mode_d2ff6f72"} />
+                </Label>
                 <MultiSelect
                   aria-label="Game mode rule"
+                  data-i18n-aria-label={"interface.game_mode_rule_001b0330"}
                   options={gameModeOptions}
                   selected={gameModes}
                   onChange={setGameModes}
                   placeholder="Any game mode"
+                  data-i18n-placeholder={"interface.any_game_mode_b7ad1660"}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Platform</Label>
+                <Label>
+                  <InterfaceText source={"interface.platform_7bf2eed2"} />
+                </Label>
                 <MultiSelect
                   aria-label="Platform rule"
+                  data-i18n-aria-label={"interface.platform_rule_3aa080b0"}
                   options={platformOptions}
                   selected={platforms}
                   onChange={setPlatforms}
                   placeholder="Any platform"
+                  data-i18n-placeholder={"interface.any_platform_9287faa8"}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="collection-min-rating">Min. IGDB rating (0-10)</Label>
+                  <Label htmlFor="collection-min-rating">
+                    <InterfaceText source={"interface.min_igdb_rating_0_10_69a7ddb9"} />
+                  </Label>
                   <Input
                     id="collection-min-rating"
                     type="number"
@@ -355,7 +393,9 @@ export default function CollectionDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="collection-min-user-rating">Min. my rating (0.5-10)</Label>
+                  <Label htmlFor="collection-min-user-rating">
+                    <InterfaceText source={"interface.min_my_rating_0_5_10_cd3f3b18"} />
+                  </Label>
                   <Input
                     id="collection-min-user-rating"
                     type="number"
@@ -368,7 +408,9 @@ export default function CollectionDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="collection-year-from">Released from (year)</Label>
+                  <Label htmlFor="collection-year-from">
+                    <InterfaceText source={"interface.released_from_year_cb218f26"} />
+                  </Label>
                   <Input
                     id="collection-year-from"
                     type="number"
@@ -380,7 +422,9 @@ export default function CollectionDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="collection-year-to">Released until (year)</Label>
+                  <Label htmlFor="collection-year-to">
+                    <InterfaceText source={"interface.released_until_year_437dbeda"} />
+                  </Label>
                   <Input
                     id="collection-year-to"
                     type="number"
@@ -394,7 +438,9 @@ export default function CollectionDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="collection-title-contains">Title contains</Label>
+                <Label htmlFor="collection-title-contains">
+                  <InterfaceText source={"interface.title_contains_fc5c1572"} />
+                </Label>
                 <Input
                   id="collection-title-contains"
                   value={titleContains}
@@ -404,18 +450,20 @@ export default function CollectionDialog({
               </div>
 
               <p className="text-sm text-muted-foreground" aria-live="polite">
-                {reversedYears
-                  ? "“Released until” cannot be before “Released from”."
-                  : gamesError
-                    ? "Could not load your library to count matches."
-                    : gamesLoading
-                      ? "Counting matches…"
-                      : hasRules
-                        ? `${matchCount} ${matchCount === 1 ? "game matches" : "games match"} right now.`
-                        : "Set at least one rule."}
+                {reversedYears ? (
+                  <InterfaceText source={"interface.released_until_cannot_be_before__8003985c"} />
+                ) : gamesError ? (
+                  <InterfaceText source={"interface.could_not_load_your_library_to_c_93f10660"} />
+                ) : gamesLoading ? (
+                  <InterfaceText source={"interface.counting_matches_40ec4f2d"} />
+                ) : hasRules ? (
+                  `${matchCount} ${matchCount === 1 ? "game matches" : "games match"} right now.`
+                ) : (
+                  <InterfaceText source={"interface.set_at_least_one_rule_3612689d"} />
+                )}
                 {gamesError && (
                   <Button type="button" size="sm" variant="link" onClick={retry}>
-                    Retry
+                    <InterfaceText source={"interface.retry_8036af59"} />
                   </Button>
                 )}
               </p>
@@ -424,10 +472,14 @@ export default function CollectionDialog({
 
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              <InterfaceText source={"interface.cancel_35afca3b"} />
             </Button>
             <Button type="submit" disabled={!canSave}>
-              {isEdit ? "Save" : "Create"}
+              {isEdit ? (
+                <InterfaceText source={"interface.save_4d2d5d68"} />
+              ) : (
+                <InterfaceText source={"interface.create_990de47d"} />
+              )}
             </Button>
           </DialogFooter>
         </form>

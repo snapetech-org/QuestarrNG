@@ -19,6 +19,9 @@ const CLIENT_SOURCE_ROOT = resolve(process.cwd(), "client/src");
 // These are provider/protocol names rather than interface copy, so they stay in
 // their original form in every locale.
 const INTENTIONALLY_UNTRANSLATED_SOURCE_KEYS = new Set([
+  "Hades II\nCeleste",
+  "Hades II Celeste",
+  "=== ERROR SUMMARY ===\nNo errors found in the selected logs.",
   "RAWG",
   "Torznab",
   "HTTP",

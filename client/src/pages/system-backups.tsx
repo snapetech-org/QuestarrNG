@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -205,7 +206,11 @@ export default function SystemBackupsPage() {
     },
     onError: (error: Error) => {
       setRestoreTarget(null);
-      toast({ title: "Restore failed", description: error.message, variant: "destructive" });
+      toast({
+        title: "Restore failed",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -246,6 +251,7 @@ export default function SystemBackupsPage() {
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
         <PageHeader
           title="Backups"
+          data-i18n-title={"interface.backups_2bddaf64"}
           description="Save your library and settings, and restore them on this or another install."
           actions={
             <>
@@ -255,6 +261,7 @@ export default function SystemBackupsPage() {
                 accept=".zip,application/zip"
                 className="sr-only"
                 aria-label="Backup file to restore"
+                data-i18n-aria-label={"interface.backup_file_to_restore_47b688f2"}
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) setRestoreTarget({ kind: "upload", file });
@@ -267,7 +274,8 @@ export default function SystemBackupsPage() {
                 onClick={() => fileInput.current?.click()}
               >
                 <Upload className="me-2 h-4 w-4" aria-hidden="true" />
-                Restore from file
+
+                <InterfaceText source={"interface.restore_from_file_937fb22b"} />
               </Button>
               <Button
                 className="h-11 justify-center sm:h-9"
@@ -279,7 +287,11 @@ export default function SystemBackupsPage() {
                 ) : (
                   <DatabaseBackup className="me-2 h-4 w-4" aria-hidden="true" />
                 )}
-                {running ? "Backing up…" : "Back up now"}
+                {running ? (
+                  <InterfaceText source={"interface.backing_up_fb75a003"} />
+                ) : (
+                  <InterfaceText source={"interface.back_up_now_cfa863b3"} />
+                )}
               </Button>
             </>
           }
@@ -287,9 +299,11 @@ export default function SystemBackupsPage() {
 
         {isError && !data && (
           <div className="mb-4 flex items-center gap-3 text-sm text-destructive">
-            <span>Could not load the backups.</span>
+            <span>
+              <InterfaceText source={"interface.could_not_load_the_backups_f8b68529"} />
+            </span>
             <Button variant="outline" size="sm" onClick={() => refetch()}>
-              Retry
+              <InterfaceText source={"interface.retry_8036af59"} />
             </Button>
           </div>
         )}
@@ -297,11 +311,15 @@ export default function SystemBackupsPage() {
         {restoreDone && (
           <Alert className="mb-4 border-emerald-700/50" role="status">
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <AlertTitle>Restore ready</AlertTitle>
+            <AlertTitle>
+              <InterfaceText source={"interface.restore_ready_1fbcbd8a"} />
+            </AlertTitle>
             <AlertDescription>
-              {restoreDone.restarting
-                ? "Questarr is restarting to apply the backup. If it does not come back in a minute, start it again."
-                : "Restart Questarr to apply the backup. Nothing changes until you do."}
+              {restoreDone.restarting ? (
+                <InterfaceText source={"interface.questarr_is_restarting_to_apply__82761a71"} />
+              ) : (
+                <InterfaceText source={"interface.restart_questarr_to_apply_the_ba_7056e2e3"} />
+              )}
             </AlertDescription>
           </Alert>
         )}
@@ -313,7 +331,11 @@ export default function SystemBackupsPage() {
             role="status"
           >
             <AlertTitle>
-              {data.lastRestore.ok ? "Backup restored" : "The last restore failed"}
+              {data.lastRestore.ok ? (
+                <InterfaceText source={"interface.backup_restored_0f8fcec7"} />
+              ) : (
+                <InterfaceText source={"interface.the_last_restore_failed_8cd702e3"} />
+              )}
             </AlertTitle>
             <AlertDescription className="break-words">
               {new Date(data.lastRestore.at).toLocaleString()}
@@ -328,7 +350,7 @@ export default function SystemBackupsPage() {
                   await queryClient.invalidateQueries({ queryKey: QUERY_KEY });
                 }}
               >
-                Dismiss
+                <InterfaceText source={"interface.dismiss_265915f3"} />
               </button>
             </AlertDescription>
           </Alert>
@@ -337,30 +359,42 @@ export default function SystemBackupsPage() {
         {data?.state.lastError && (
           <Alert variant="destructive" className="mb-4">
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-            <AlertTitle>The last backup failed</AlertTitle>
+            <AlertTitle>
+              <InterfaceText source={"interface.the_last_backup_failed_61ca1e07"} />
+            </AlertTitle>
             <AlertDescription className="break-words">{data.state.lastError}</AlertDescription>
           </Alert>
         )}
 
         <Alert className="mb-4 border-amber-700/50">
           <AlertTriangle className="h-4 w-4 text-amber-400" aria-hidden="true" />
-          <AlertTitle>Keep backups private</AlertTitle>
+          <AlertTitle>
+            <InterfaceText source={"interface.keep_backups_private_358bff54"} />
+          </AlertTitle>
           <AlertDescription>
-            A backup holds your password hashes and sign-in secrets, which is as good as full access
-            to Questarr. Store it somewhere only you can reach.
+            <InterfaceText source={"interface.a_backup_holds_your_password_has_f6ec14b5"} />
             {env?.encryptionKeySource === "env" && (
               <>
                 {" "}
-                Your credential encryption key comes from the{" "}
-                <code>CREDENTIALS_ENCRYPTION_KEY</code> environment variable and is{" "}
-                <strong>not</strong> in the backup: keep it, or restored indexer and downloader
-                passwords will not decrypt.
+                <InterfaceText
+                  source={"interface.your_credential_encryption_key_c_b6665299"}
+                />{" "}
+                <code>
+                  <InterfaceText source={"interface.credentials_encryption_key_d7abb0d7"} />
+                </code>{" "}
+                <InterfaceText source={"interface.environment_variable_and_is_9ed1ed45"} />{" "}
+                <strong>not</strong>{" "}
+                <InterfaceText source={"interface.in_the_backup_keep_it_or_restore_4c173e5d"} />
               </>
             )}
             {env?.jwtSecretSource === "env" && (
               <>
                 {" "}
-                Your <code>JWT_SECRET</code> is also set in the environment and is not included.
+                <InterfaceText source={"interface.your_67d07dca"} />{" "}
+                <code>
+                  <InterfaceText source={"interface.jwt_secret_861144d3"} />
+                </code>{" "}
+                <InterfaceText source={"interface.is_also_set_in_the_environment_a_6e238daf"} />
               </>
             )}
           </AlertDescription>
@@ -371,11 +405,13 @@ export default function SystemBackupsPage() {
           className="mb-6 rounded-lg border border-[#374151]/40 bg-card p-4"
         >
           <h2 id="backup-settings-heading" className="mb-3 text-base font-semibold">
-            Schedule
+            <InterfaceText source={"interface.schedule_a3f9baec"} />
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="backup-interval">Back up every (days)</Label>
+              <Label htmlFor="backup-interval">
+                <InterfaceText source={"interface.back_up_every_days_f02c17de"} />
+              </Label>
               <Input
                 id="backup-interval"
                 inputMode="numeric"
@@ -383,10 +419,14 @@ export default function SystemBackupsPage() {
                 value={interval}
                 onChange={(e) => setIntervalDays(e.target.value)}
               />
-              <p className="text-xs text-muted-foreground">0 turns scheduled backups off.</p>
+              <p className="text-xs text-muted-foreground">
+                <InterfaceText source={"interface.text_0_turns_scheduled_backups_off_7b969080"} />
+              </p>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="backup-retention">Keep scheduled backups (days)</Label>
+              <Label htmlFor="backup-retention">
+                <InterfaceText source={"interface.keep_scheduled_backups_days_0d6aa5d6"} />
+              </Label>
               <Input
                 id="backup-retention"
                 inputMode="numeric"
@@ -395,7 +435,7 @@ export default function SystemBackupsPage() {
                 onChange={(e) => setRetention(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Manual and before-restore backups are never deleted automatically.
+                <InterfaceText source={"interface.manual_and_before_restore_backup_ff160cc9"} />
               </p>
             </div>
             <div className="flex items-start gap-3 pt-6">
@@ -404,11 +444,12 @@ export default function SystemBackupsPage() {
                 checked={screenshots}
                 onCheckedChange={setScreenshots}
                 aria-label="Include journal screenshots"
+                data-i18n-aria-label={"interface.include_journal_screenshots_e43491bd"}
               />
               <Label htmlFor="backup-screenshots" className="leading-snug">
-                Include journal screenshots
+                <InterfaceText source={"interface.include_journal_screenshots_e43491bd"} />
                 <span className="block text-xs font-normal text-muted-foreground">
-                  Can make backups much larger.
+                  <InterfaceText source={"interface.can_make_backups_much_larger_c82e82a4"} />
                 </span>
               </Label>
             </div>
@@ -424,18 +465,26 @@ export default function SystemBackupsPage() {
               })
             }
           >
-            Save schedule
+            <InterfaceText source={"interface.save_schedule_d728c705"} />
           </Button>
         </section>
 
-        <h2 className="mb-3 text-base font-semibold">Saved backups</h2>
+        <h2 className="mb-3 text-base font-semibold">
+          <InterfaceText source={"interface.saved_backups_89561c33"} />
+        </h2>
         {backups.length === 0 ? (
           <div className="flex h-40 flex-col items-center justify-center text-slate-500">
             <Archive className="mb-3 h-10 w-10 opacity-30" aria-hidden="true" />
-            <p className="text-sm">No backup yet</p>
+            <p className="text-sm">
+              <InterfaceText source={"interface.no_backup_yet_28e7a3e2"} />
+            </p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-3" aria-label="Saved backups">
+          <ul
+            className="flex flex-col gap-3"
+            aria-label="Saved backups"
+            data-i18n-aria-label={"interface.saved_backups_89561c33"}
+          >
             {backups.map((b) => (
               <li
                 key={b.name}
@@ -448,14 +497,16 @@ export default function SystemBackupsPage() {
                     <Badge variant="outline">{KIND_LABEL[b.kind]}</Badge>
                     {!b.manifest && (
                       <Badge className="border-red-700/50 bg-red-900/40 text-red-400">
-                        Unreadable
+                        <InterfaceText source={"interface.unreadable_da1e78d6"} />
                       </Badge>
                     )}
                   </div>
                   <p className="mt-1 break-all text-xs text-muted-foreground">
                     {formatSize(b.size)}
                     {b.manifest && ` · Questarr ${b.manifest.appVersion}`}
-                    {b.manifest?.includesScreenshots && " · with screenshots"}
+                    {b.manifest?.includesScreenshots && (
+                      <InterfaceText source={"interface.with_screenshots_ee5773c7"} />
+                    )}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -464,9 +515,11 @@ export default function SystemBackupsPage() {
                     className="h-11 flex-1 sm:h-9 sm:flex-none"
                     onClick={() => downloadBackup(b)}
                     aria-label={`Download backup from ${formatDate(b.createdAt)}`}
+                    data-i18n-aria-label={`Download backup from ${formatDate(b.createdAt)}`}
                   >
                     <Download className="me-1.5 h-4 w-4" aria-hidden="true" />
-                    Download
+
+                    <InterfaceText source={"interface.download_6964bb19"} />
                   </Button>
                   <Button
                     variant="secondary"
@@ -474,15 +527,18 @@ export default function SystemBackupsPage() {
                     disabled={!b.manifest}
                     onClick={() => setRestoreTarget({ kind: "stored", backup: b })}
                     aria-label={`Restore backup from ${formatDate(b.createdAt)}`}
+                    data-i18n-aria-label={`Restore backup from ${formatDate(b.createdAt)}`}
                   >
                     <RotateCcw className="me-1.5 h-4 w-4" aria-hidden="true" />
-                    Restore
+
+                    <InterfaceText source={"interface.restore_0ff87f71"} />
                   </Button>
                   <Button
                     variant="outline"
                     className="h-11 w-11 p-0 sm:h-9 sm:w-9"
                     onClick={() => setDeleteTarget(b)}
                     aria-label={`Delete backup from ${formatDate(b.createdAt)}`}
+                    data-i18n-aria-label={`Delete backup from ${formatDate(b.createdAt)}`}
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -498,16 +554,20 @@ export default function SystemBackupsPage() {
         >
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Restore this backup?</AlertDialogTitle>
+              <AlertDialogTitle>
+                <InterfaceText source={"interface.restore_this_backup_3094d354"} />
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                Everything in your library and settings is replaced by the backup, and sign-ins may
-                stop working. A backup of the current state is saved first, and the restore is
-                applied when Questarr restarts.
-                {env && !env.restartsAutomatically && " You will need to restart it yourself."}
+                <InterfaceText source={"interface.everything_in_your_library_and_s_294342fe"} />
+                {env && !env.restartsAutomatically && (
+                  <InterfaceText source={"interface.you_will_need_to_restart_it_your_65800966"} />
+                )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel disabled={restore.isPending}>Cancel</AlertDialogCancel>
+              <AlertDialogCancel disabled={restore.isPending}>
+                <InterfaceText source={"interface.cancel_35afca3b"} />
+              </AlertDialogCancel>
               <AlertDialogAction
                 disabled={restore.isPending}
                 onClick={(e) => {
@@ -515,7 +575,11 @@ export default function SystemBackupsPage() {
                   if (restoreTarget) restore.mutate(restoreTarget);
                 }}
               >
-                {restore.isPending ? "Checking the backup…" : "Restore"}
+                {restore.isPending ? (
+                  <InterfaceText source={"interface.checking_the_backup_6db5eb36"} />
+                ) : (
+                  <InterfaceText source={"interface.restore_0ff87f71"} />
+                )}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -524,20 +588,24 @@ export default function SystemBackupsPage() {
         <AlertDialog open={deleteTarget !== null} onOpenChange={(o) => !o && setDeleteTarget(null)}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete this backup?</AlertDialogTitle>
+              <AlertDialogTitle>
+                <InterfaceText source={"interface.delete_this_backup_1e86ec91"} />
+              </AlertDialogTitle>
               <AlertDialogDescription>
-                The file is removed from the server and cannot be recovered.
+                <InterfaceText source={"interface.the_file_is_removed_from_the_ser_32461fd6"} />
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>
+                <InterfaceText source={"interface.cancel_35afca3b"} />
+              </AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => {
                   if (deleteTarget) deleteBackup.mutate(deleteTarget.name);
                   setDeleteTarget(null);
                 }}
               >
-                Delete
+                <InterfaceText source={"interface.delete_5797ea6a"} />
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

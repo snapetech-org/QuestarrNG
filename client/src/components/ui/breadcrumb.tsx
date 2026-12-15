@@ -11,7 +11,12 @@ const Breadcrumb = React.forwardRef<
     separator?: React.ReactNode;
   }
 >(({ ...props }, ref) => (
-  <nav ref={ref} aria-label="breadcrumb" {...props} data-i18n-aria-label={"breadcrumb"} />
+  <nav
+    ref={ref}
+    aria-label="breadcrumb"
+    {...props}
+    data-i18n-aria-label={"interface.breadcrumb_d43fa44c"}
+  />
 ));
 Breadcrumb.displayName = "Breadcrumb";
 
@@ -89,7 +94,7 @@ const BreadcrumbEllipsis = ({ className, ...props }: React.ComponentProps<"span"
   >
     <MoreHorizontal className="h-4 w-4" />
     <span className="sr-only">
-      <InterfaceText source={"More"} />
+      <InterfaceText source={"navigation.more"} />
     </span>
   </span>
 );

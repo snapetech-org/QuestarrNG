@@ -29,6 +29,7 @@ import {
 
 const UNCONFIRMED_ADD_RESULT = serviceMessage("service.download_unconfirmed", {});
 const QB_HASH_RESOLUTION_TIMEOUT_MS = 15_000;
+const qbControlApiByDownloader = new Map<string, "modern" | "legacy">();
 
 interface QBittorrentTorrent {
   hash: string;
@@ -1156,13 +1157,7 @@ export class QBittorrentClient implements DownloaderClient {
   async pauseDownload(id: string): Promise<{ success: boolean; message: string }> {
     try {
       await this.authenticate();
-
-      const formData = new URLSearchParams();
-      formData.append("hashes", id);
-
-      await this.makeRequest("POST", "/api/v2/torrents/pause", formData.toString(), {
-        "Content-Type": "application/x-www-form-urlencoded",
-      });
+      await this.setDownloadRunning(id, false);
 
       return { success: true, ...serviceMessage("service.download_paused", {}) };
     } catch (error) {
@@ -1176,13 +1171,7 @@ export class QBittorrentClient implements DownloaderClient {
   async resumeDownload(id: string): Promise<{ success: boolean; message: string }> {
     try {
       await this.authenticate();
-
-      const formData = new URLSearchParams();
-      formData.append("hashes", id);
-
-      await this.makeRequest("POST", "/api/v2/torrents/resume", formData.toString(), {
-        "Content-Type": "application/x-www-form-urlencoded",
-      });
+      await this.setDownloadRunning(id, true);
 
       return { success: true, ...serviceMessage("service.download_resumed", {}) };
     } catch (error) {
@@ -1190,6 +1179,29 @@ export class QBittorrentClient implements DownloaderClient {
         success: false,
         ...serviceMessage("service.download_resume_failed", { error: serviceErrorValue(error) }),
       };
+    }
+  }
+
+  private async setDownloadRunning(id: string, running: boolean): Promise<void> {
+    const modernPath = running ? "/api/v2/torrents/start" : "/api/v2/torrents/stop";
+    const legacyPath = running ? "/api/v2/torrents/resume" : "/api/v2/torrents/pause";
+    const knownApi = qbControlApiByDownloader.get(this.downloader.id);
+    const firstPath = knownApi === "legacy" ? legacyPath : modernPath;
+    const formData = new URLSearchParams({ hashes: id }).toString();
+    const headers = { "Content-Type": "application/x-www-form-urlencoded" };
+
+    try {
+      await this.makeRequest("POST", firstPath, formData, headers);
+      qbControlApiByDownloader.set(this.downloader.id, knownApi === "legacy" ? "legacy" : "modern");
+    } catch (error) {
+      const isLegacyEndpointMissing =
+        knownApi !== "legacy" &&
+        error instanceof Error &&
+        /^(?:HTTP\s*)?404\b|endpoint does not exist/i.test(error.message);
+      if (!isLegacyEndpointMissing) throw error;
+
+      await this.makeRequest("POST", legacyPath, formData, headers);
+      qbControlApiByDownloader.set(this.downloader.id, "legacy");
     }
   }
 

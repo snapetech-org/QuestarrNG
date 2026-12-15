@@ -393,7 +393,12 @@ export class SABnzbdClient implements DownloaderClient {
         return await this.getFromHistory(id, options);
       }
 
-      const progress = parseFloat(item.percentage) || 0;
+      // A job still present in the queue has not completed post-processing,
+      // even when SABnzbd reports its download payload at 100%.
+      const reportedProgress = Number.parseFloat(item.percentage);
+      const progress = Number.isFinite(reportedProgress)
+        ? Math.min(99, Math.max(0, reportedProgress))
+        : 0;
       const totalMB = parseFloat(item.mb) || 0;
       const leftMB = parseFloat(item.mbleft) || 0;
       const downloadedMB = totalMB - leftMB;
@@ -420,12 +425,17 @@ export class SABnzbdClient implements DownloaderClient {
         case "paused":
           status = "paused";
           break;
+        case "verifying":
+        case "checking":
+        case "quickcheck":
         case "repairing":
           status = "repairing";
           repairStatus = "repairing";
           break;
         case "extracting":
         case "unpacking":
+        case "moving":
+        case "running":
           status = "unpacking";
           unpackStatus = "unpacking";
           break;

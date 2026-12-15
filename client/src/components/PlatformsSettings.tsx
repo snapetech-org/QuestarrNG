@@ -67,7 +67,10 @@ export default function PlatformsSettings() {
       await apiRequest("PATCH", "/api/settings", { importPlatformIds });
     },
     onSuccess: () => {
-      toast({ title: "Settings Saved", description: "Platform preferences updated." });
+      toast({
+        title: "Settings Saved",
+        description: "Platform preferences updated.",
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
     },
     onError: () => {
@@ -101,15 +104,11 @@ export default function PlatformsSettings() {
         <div className="flex items-center space-x-3">
           <Gamepad2 className="h-5 w-5 text-muted-foreground" />
           <CardTitle className="text-lg">
-            <InterfaceText source={"Platforms"} />
+            <InterfaceText source={"interface.platforms_c06da773"} />
           </CardTitle>
         </div>
         <CardDescription>
-          <InterfaceText
-            source={
-              "Choose the platforms you use. Only these appear in platform filters across the app, and only these are eligible for import. Leave everything unchecked to show all platforms."
-            }
-          />
+          <InterfaceText source={"interface.choose_the_platforms_you_use_only_43848e7d"} />
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -121,12 +120,12 @@ export default function PlatformsSettings() {
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={!settings || updateSettingsMutation.isPending}>
             {updateSettingsMutation.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-            <InterfaceText source={"Save Changes"} />
+            <InterfaceText source={"interface.save_changes_174a0119"} />
           </Button>
         </div>
         {platformsLoading && (
           <p className="text-xs text-muted-foreground">
-            <InterfaceText source={"Loading platform list..."} />
+            <InterfaceText source={"interface.loading_platform_list_12ea57e0"} />
           </p>
         )}
       </CardContent>

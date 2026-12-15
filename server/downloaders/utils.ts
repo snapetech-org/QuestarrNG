@@ -11,7 +11,72 @@ export const DOWNLOAD_CLIENT_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36";
 
 export function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return error instanceof Error ? error.message : "Unknown error";
+}
+
+export type DownloaderAction = "pause" | "resume" | "remove";
+
+const DOWNLOADER_ACTION_LABELS: Record<DownloaderAction, { done: string; failed: string }> = {
+  pause: { done: "Download paused successfully", failed: "Failed to pause download" },
+  resume: { done: "Download resumed successfully", failed: "Failed to resume download" },
+  remove: { done: "Download removed successfully", failed: "Failed to remove download" },
+};
+
+export async function runDownloaderAction(
+  action: DownloaderAction,
+  run: () => void | Promise<void>
+): Promise<{ success: true; message: string } | { success: false; message: string }> {
+  const labels = DOWNLOADER_ACTION_LABELS[action];
+  try {
+    await run();
+    return { success: true, message: labels.done };
+  } catch (error) {
+    const detail = getErrorMessage(error);
+    return { success: false, message: `${labels.failed}: ${detail}` };
+  }
+}
+
+export function normalizePeerCount(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+}
+
+export function maxTrackerSwarmCounts(trackers: Array<{ seeders?: unknown; leechers?: unknown }>): {
+  seeders: number | undefined;
+  leechers: number | undefined;
+} {
+  const seeders = trackers.map((tracker) => normalizePeerCount(tracker.seeders)).filter(isNumber);
+  const leechers = trackers.map((tracker) => normalizePeerCount(tracker.leechers)).filter(isNumber);
+  return {
+    seeders: seeders.length ? Math.max(...seeders) : undefined,
+    leechers: leechers.length ? Math.max(...leechers) : undefined,
+  };
+}
+
+function isNumber(value: number | undefined): value is number {
+  return value !== undefined;
+}
+
+export function buildDownloaderBaseUrl(
+  downloader: { url: string; useSsl: boolean; port: number | null; urlPath: string | null },
+  options: { applyUrlPath?: boolean } = {}
+): string {
+  const raw = downloader.url.trim().replace(/\/+$/, "");
+  const withScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(raw)
+    ? raw
+    : `${downloader.useSsl ? "https" : "http"}://${raw}`;
+  try {
+    const parsed = new URL(withScheme);
+    if (downloader.port !== null) parsed.port = String(downloader.port);
+    parsed.pathname =
+      options.applyUrlPath && downloader.urlPath
+        ? `/${downloader.urlPath.replace(/^\/+|\/+$/g, "")}`
+        : "";
+    parsed.search = "";
+    parsed.hash = "";
+    return parsed.toString().replace(/\/$/, "");
+  } catch {
+    return withScheme.replace(/\/+$/, "");
+  }
 }
 
 export function escapeXml(value: string): string {

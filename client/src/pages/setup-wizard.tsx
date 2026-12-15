@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -72,7 +73,11 @@ export default function SetupWizardPage() {
       navigate("/");
     },
     onError: (error: Error) =>
-      toast({ title: "Could not finish", description: error.message, variant: "destructive" }),
+      toast({
+        title: "Could not finish",
+        description: error.message,
+        variant: "destructive",
+      }),
   });
 
   // The summary reads configuration saved by cards that do not report back to the wizard
@@ -86,11 +91,15 @@ export default function SetupWizardPage() {
   if (wizardState.isError) {
     return (
       <div className="mx-auto max-w-2xl space-y-3 p-6" role="alert">
-        <p className="text-sm">The setup wizard could not be loaded.</p>
+        <p className="text-sm">
+          <InterfaceText source={"interface.the_setup_wizard_could_not_be_lo_77ec7010"} />
+        </p>
         <div className="flex gap-2">
-          <Button onClick={() => void wizardState.refetch()}>Retry</Button>
+          <Button onClick={() => void wizardState.refetch()}>
+            <InterfaceText source={"interface.retry_8036af59"} />
+          </Button>
           <Button variant="ghost" onClick={() => navigate("/")}>
-            Leave the wizard
+            <InterfaceText source={"interface.leave_the_wizard_ed0a8046"} />
           </Button>
         </div>
       </div>
@@ -100,7 +109,7 @@ export default function SetupWizardPage() {
   if (!loaded || !step) {
     return (
       <div className="p-6 text-sm text-muted-foreground" role="status">
-        Loading…
+        <InterfaceText source={"interface.loading_2e7e4ae3"} />
       </div>
     );
   }
@@ -115,14 +124,17 @@ export default function SetupWizardPage() {
         <header className="space-y-3">
           <div className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-primary" aria-hidden="true" />
-            <h1 className="text-xl font-semibold">Setup wizard</h1>
+            <h1 className="text-xl font-semibold">
+              <InterfaceText source={"interface.setup_wizard_852babdd"} />
+            </h1>
           </div>
           <p className="text-sm text-muted-foreground" data-testid="wizard-progress-label">
-            Step {safeIndex + 1} of {steps.length}
+            <InterfaceText source={"interface.step_4771f92f"} /> {safeIndex + 1} of {steps.length}
           </p>
           <Progress
             value={((safeIndex + 1) / steps.length) * 100}
             aria-label="Setup wizard progress"
+            data-i18n-aria-label={"interface.setup_wizard_progress_9d5155b8"}
           />
         </header>
 
@@ -158,7 +170,11 @@ export default function SetupWizardPage() {
           </CardContent>
         </Card>
 
-        <nav aria-label="Wizard navigation" className="flex items-center justify-between gap-3">
+        <nav
+          aria-label="Wizard navigation"
+          data-i18n-aria-label={"interface.wizard_navigation_e6a2f394"}
+          className="flex items-center justify-between gap-3"
+        >
           <Button
             variant="ghost"
             onClick={() => setIndex(Math.max(0, safeIndex - 1))}
@@ -166,22 +182,28 @@ export default function SetupWizardPage() {
             className="gap-1"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Back
+
+            <InterfaceText source={"interface.back_c2954bc2"} />
           </Button>
           <div className="flex items-center gap-2">
             {!isLast && (
               <Button variant="ghost" onClick={() => finish.mutate()} disabled={finish.isPending}>
-                Skip wizard
+                <InterfaceText source={"interface.skip_wizard_eb8535e1"} />
               </Button>
             )}
             {isLast ? (
               <Button onClick={() => finish.mutate()} disabled={finish.isPending} className="gap-1">
                 <Check className="h-4 w-4" aria-hidden="true" />
-                Finish
+
+                <InterfaceText source={"interface.finish_9f29eeb2"} />
               </Button>
             ) : (
               <Button onClick={() => setIndex(safeIndex + 1)} className="gap-1">
-                {step.id === "questions" ? "Start" : "Next"}
+                {step.id === "questions" ? (
+                  <InterfaceText source={"interface.start_0ae8097f"} />
+                ) : (
+                  <InterfaceText source={"interface.next_dce2da08"} />
+                )}
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             )}
@@ -200,8 +222,7 @@ function SummaryList({
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
-        You can come back to this wizard any time from Settings &gt; General, and every setting
-        stays available in Settings.
+        <InterfaceText source={"interface.you_can_come_back_to_this_wizard_58a4ba80"} />
       </p>
       <ul className="divide-y rounded-md border">
         {rows.map((row) => (
@@ -210,7 +231,9 @@ function SummaryList({
             {row.id in configured ? (
               <ConfiguredBadge configured={Boolean(configured[row.id])} />
             ) : (
-              <span className="text-xs text-muted-foreground">Visited</span>
+              <span className="text-xs text-muted-foreground">
+                <InterfaceText source={"interface.visited_038f2fed"} />
+              </span>
             )}
           </li>
         ))}

@@ -12,6 +12,10 @@ import { newznabClient } from "./newznab.js";
 import { searchLogger } from "./logger.js";
 import { parseReleaseMetadata } from "../shared/title-utils.js";
 import { typesafeClient, type ReleaseType } from "./typesafe.js";
+import { config } from "./config.js";
+import { releasePipeline } from "./classification/index.js";
+import { isFitGirlSearchEnabled, searchFitGirl } from "./fitgirl.js";
+import { buildSearchCacheKey, getCachedSearch, setCachedSearch } from "./search-cache.js";
 import {
   evaluateReleases,
   type CustomFormat,
@@ -61,6 +65,7 @@ export interface AggregatedSearchOptions {
   category?: string[] | undefined;
   limit?: number;
   offset?: number;
+  cache?: boolean;
 }
 
 export interface AggregatedSearchResults {
@@ -75,8 +80,24 @@ export async function searchAllIndexers(
   options: AggregatedSearchOptions
 ): Promise<AggregatedSearchResults> {
   const enabledIndexers = await storage.getEnabledIndexers();
+  const fitGirlEligible =
+    isFitGirlSearchEnabled() &&
+    (!options.category?.length ||
+      options.category.some((category) => ["4000", "4050"].includes(category)));
+  const cacheKey = options.cache
+    ? buildSearchCacheKey({
+        query: options.query,
+        category: options.category,
+        limit: options.limit,
+        offset: options.offset,
+        indexers: enabledIndexers,
+        extraSources: fitGirlEligible ? ["fitgirl"] : [],
+      })
+    : null;
+  const cached = cacheKey ? getCachedSearch(cacheKey) : undefined;
+  if (cached) return cached;
 
-  if (enabledIndexers.length === 0) {
+  if (enabledIndexers.length === 0 && !fitGirlEligible) {
     const fragment = serviceMessage("service.no_indexers_configured", {});
     return {
       items: [],
@@ -188,11 +209,21 @@ export async function searchAllIndexers(
     );
   }
   const results = await Promise.all(promises);
+  const fitGirlResults = fitGirlEligible ? await searchFitGirl(options.query) : [];
 
   const combinedItems: SearchItem[] = [];
   const combinedErrors: string[] = [];
   const combinedErrorI18n: Array<ServiceMessageDescriptor | null> = [];
   let totalCount = 0;
+
+  if (fitGirlResults) {
+    combinedItems.push(...fitGirlResults);
+    totalCount += fitGirlResults.length;
+  } else if (fitGirlEligible) {
+    const message = "FitGirl Repacks: could not be reached";
+    combinedErrors.push(message);
+    combinedErrorI18n.push(null);
+  }
 
   for (const result of results) {
     if (result.type === "catalog") {
@@ -234,9 +265,10 @@ export async function searchAllIndexers(
           indexerUrl: item.indexerUrl,
           category: item.category ? item.category.split(",") : [],
           guid: item.guid || item.link,
-          downloadType: "torrent" as const,
+          downloadType: item.downloadType ?? ("torrent" as const),
           seeders: item.seeders,
           leechers: item.leechers,
+          grabs: item.grabs,
           downloadVolumeFactor: item.downloadVolumeFactor,
           uploadVolumeFactor: item.uploadVolumeFactor,
           group: parseReleaseMetadata(item.title).group,
@@ -303,13 +335,15 @@ export async function searchAllIndexers(
     return dateB - dateA;
   });
 
-  return {
+  const result = {
     items: prioritizedItems,
     total: totalCount,
     offset: options.offset || 0,
     errors: combinedErrors,
     ...(combinedErrorI18n.length ? { errorI18n: combinedErrorI18n } : {}),
   };
+  if (cacheKey) setCachedSearch(cacheKey, result);
+  return result;
 }
 
 /** Scores one search batch and retains rejected items so manual search can explain the result. */
@@ -404,4 +438,52 @@ export async function enrichWithAiAnalysis(items: SearchItem[]): Promise<SearchI
     searchLogger.warn({ error }, "AI enrichment failed, returning unmodified search results");
     return items;
   }
+}
+
+/** Classify candidate releases with the deterministic/local/cloud pipeline. */
+export async function classifySearchResults(
+  items: SearchItem[],
+  platform: string | null,
+  gameTitle: string | undefined
+): Promise<SearchItem[]> {
+  if (items.length === 0 || config.classification.mode === "cloud") return items;
+  const limit = config.classification.mode === "local" ? items.length : AI_ENRICHMENT_MAX_ITEMS;
+  return Promise.all(
+    items.map(async (item, index) => {
+      if (index >= limit) return item;
+      try {
+        const result = await releasePipeline.classify({
+          title: item.title,
+          ...(gameTitle ? { gameTitle } : {}),
+          ...(platform ? { platform } : {}),
+          ...(typeof item.size === "number" ? { sizeBytes: item.size } : {}),
+        });
+        const legitimacyScore = (result as typeof result & { legitimacyScore?: number })
+          .legitimacyScore;
+        const matchedFlag = result.flags?.find((flag) =>
+          ["repack", "demo", "soundtrack", "crack_only", "other_artifact"].includes(flag)
+        );
+        const flagType: ReleaseType | undefined =
+          matchedFlag === "other_artifact" ? "other" : (matchedFlag as ReleaseType | undefined);
+        const releaseType: ReleaseType | undefined =
+          flagType ??
+          (result.class === "full_game"
+            ? "full_game"
+            : result.class === "patch"
+              ? "update"
+              : result.class === "expansion" || result.class === "dlc"
+                ? "dlc"
+                : undefined);
+        if (!releaseType) return item;
+        return {
+          ...item,
+          aiReleaseType: releaseType,
+          aiReleaseTypeConfidence: result.confidence === null ? 1 : result.confidence,
+          ...(typeof legitimacyScore === "number" ? { aiLegitimacyScore: legitimacyScore } : {}),
+        };
+      } catch {
+        return item;
+      }
+    })
+  );
 }

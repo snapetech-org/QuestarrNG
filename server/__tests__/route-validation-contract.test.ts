@@ -30,6 +30,7 @@ const zodBodySanitizers = new Set([
   "sanitizeLibraryScanData",
   "sanitizeUnmatchedMatchData",
   "sanitizeUnmatchedSearchData",
+  "sanitizeUnmatchedIgnoreData",
   "gameFileBodyValidation",
 ]);
 
@@ -52,6 +53,30 @@ function hasRequestBodyAccess(callback: ts.ArrowFunction | ts.FunctionExpression
 
   ts.forEachChild(callback.body, visit);
   return usesBody;
+}
+
+function hasInlineZodValidation(callback: ts.ArrowFunction | ts.FunctionExpression): boolean {
+  let validated = false;
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === "safeParse" &&
+      node.arguments.some(
+        (argument) =>
+          ts.isPropertyAccessExpression(argument) &&
+          argument.name.text === "body" &&
+          ts.isIdentifier(argument.expression) &&
+          ts.isIdentifier(callback.parameters[0]?.name) &&
+          argument.expression.text === callback.parameters[0].name.text
+      )
+    ) {
+      validated = true;
+    }
+    ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(callback.body, visit);
+  return validated;
 }
 
 function hasZodBodyValidation(node: ts.Expression): boolean {
@@ -85,7 +110,9 @@ describe("mutation request body validation contract", () => {
               ts.isArrowFunction(argument) || ts.isFunctionExpression(argument)
           );
           const consumesBody = callbacks.some(hasRequestBodyAccess);
-          const hasValidation = node.arguments.slice(1).some(hasZodBodyValidation);
+          const hasValidation =
+            node.arguments.slice(1).some(hasZodBodyValidation) ||
+            callbacks.some(hasInlineZodValidation);
 
           if (consumesBody && !hasValidation) {
             const line =

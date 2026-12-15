@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,11 @@ export function SyncedStatusNote({ gameId, status, syncSource }: SyncedStatusNot
       void queryClient.invalidateQueries({ queryKey: PLAYNITE_SYNC_KEY });
       toast({ description: "Status kept. Syncs will not change it." });
     },
-    onError: () => toast({ description: "Could not keep this status", variant: "destructive" }),
+    onError: () =>
+      toast({
+        description: "Could not keep this status",
+        variant: "destructive",
+      }),
   });
 
   if (!syncSource) return null;
@@ -42,7 +47,9 @@ export function SyncedStatusNote({ gameId, status, syncSource }: SyncedStatusNot
   return (
     <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
       <RefreshCw className="h-3 w-3" aria-hidden="true" />
-      <span data-testid={`text-status-source-${gameId}`}>Synced from {store}</span>
+      <span data-testid={`text-status-source-${gameId}`}>
+        <InterfaceText source={"interface.synced_from_a51d9989"} /> {store}
+      </span>
       {canKeep && (
         <Button
           type="button"
@@ -52,8 +59,9 @@ export function SyncedStatusNote({ gameId, status, syncSource }: SyncedStatusNot
           disabled={keep.isPending}
           onClick={() => keep.mutate()}
           aria-label={`Keep this status instead of the one synced from ${store}`}
+          data-i18n-aria-label={`Keep this status instead of the one synced from ${store}`}
         >
-          Keep mine
+          <InterfaceText source={"interface.keep_mine_64e232e3"} />
         </Button>
       )}
     </span>

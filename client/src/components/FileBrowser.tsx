@@ -128,7 +128,7 @@ export function FileBrowser({
       <div className="p-1 space-y-1">
         {data?.items.length === 0 && (
           <div className="text-center text-sm text-muted-foreground py-4">
-            <InterfaceText source={"Empty directory"} />
+            <InterfaceText source={"interface.empty_directory_0fab5909"} />
           </div>
         )}
         {data?.items.map((item) =>
@@ -179,7 +179,7 @@ export function FileBrowser({
             <InterfaceText source={title} />
           </DialogTitle>
           <DialogDescription>
-            <InterfaceText source={"Navigate and select a directory"} />
+            <InterfaceText source={"interface.navigate_and_select_a_directory_474e8011"} />
           </DialogDescription>
         </DialogHeader>
 
@@ -188,6 +188,7 @@ export function FileBrowser({
           <div
             className="text-sm font-mono truncate flex-1"
             title={currentPath}
+            data-i18n-title={currentPath}
             dir="ltr"
             lang="und"
           >
@@ -201,7 +202,7 @@ export function FileBrowser({
             aria-label="Navigate up"
             disabled={!data?.parent || currentPath === "/"}
             onClick={handleUp}
-            data-i18n-aria-label={"Navigate up"}
+            data-i18n-aria-label={"interface.navigate_up_f1f093af"}
           >
             <CornerLeftUp className="h-4 w-4" />
           </Button>
@@ -211,7 +212,7 @@ export function FileBrowser({
 
         <div className="flex justify-end pt-4 gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            <InterfaceText source={"Cancel"} />
+            <InterfaceText source={"interface.cancel_35afca3b"} />
           </Button>
           <Button
             onClick={() => {
@@ -223,7 +224,7 @@ export function FileBrowser({
               onOpenChange(false);
             }}
           >
-            <InterfaceText source={"Select Current"} />
+            <InterfaceText source={"interface.select_current_9e0cec68"} />
           </Button>
         </div>
       </DialogContent>

@@ -63,11 +63,17 @@ export function ItchLibraryImport() {
               type="password"
               autoComplete="off"
               disabled={saveKey.isPending}
-              aria-label={t("itch.io API key")}
+              aria-label={t("interface.itch_io_api_key_53e20ef4")}
+              data-i18n-aria-label={t("interface.itch_io_api_key_53e20ef4")}
               placeholder={
                 configured
-                  ? t("API key saved — enter a new one to replace it")
-                  : t("itch.io API key")
+                  ? t("interface.api_key_saved_enter_a_new_one_to_400b18ca")
+                  : t("interface.itch_io_api_key_53e20ef4")
+              }
+              data-i18n-placeholder={
+                configured
+                  ? t("interface.api_key_saved_enter_a_new_one_to_400b18ca")
+                  : t("interface.itch_io_api_key_53e20ef4")
               }
               value={keyInput}
               onChange={(event) => {
@@ -81,9 +87,9 @@ export function ItchLibraryImport() {
               disabled={!keyInput.trim() || saveKey.isPending}
             >
               {saveKey.isPending ? (
-                <InterfaceText source="Checking…" />
+                <InterfaceText source="interface.checking_732bdad5" />
               ) : (
-                <InterfaceText source="Save key" />
+                <InterfaceText source="interface.save_key_65b81707" />
               )}
             </Button>
             {configured && (
@@ -93,13 +99,13 @@ export function ItchLibraryImport() {
                 disabled={saveKey.isPending}
                 onClick={() => saveKey.mutate("")}
               >
-                <InterfaceText source="Remove key" />
+                <InterfaceText source="interface.remove_key_8be4effe" />
               </Button>
             )}
           </form>
           {statusFailed && (
             <p role="alert" className="text-sm text-destructive">
-              <InterfaceText source="Could not load the itch.io key status." />{" "}
+              <InterfaceText source="interface.could_not_load_the_itch_io_key_s_b47ff599" />{" "}
               <button type="button" className="underline" onClick={() => status.refetch()}>
                 <InterfaceText source="interface.retry_8036af59" />
               </button>
@@ -109,7 +115,7 @@ export function ItchLibraryImport() {
             <p role="alert" className="text-sm text-destructive">
               {saveKey.error instanceof ApiError
                 ? saveKey.error.message
-                : t("Could not save the itch.io API key. Try again.")}
+                : t("interface.could_not_save_the_itch_io_api_k_7269ca33")}
             </p>
           )}
         </>

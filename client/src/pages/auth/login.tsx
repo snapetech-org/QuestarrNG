@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useForm } from "react-hook-form";
@@ -80,6 +81,7 @@ export default function LoginPage() {
           <img
             src={withBasePath("/Questarr_Logo-nobg.png")}
             alt={t("interface.questarrng_logo_c8b19c6a")}
+            data-i18n-alt={t("interface.questarrng_logo_c8b19c6a")}
             lang={languageFor("interface.questarrng_logo_c8b19c6a")}
             dir={directionFor("interface.questarrng_logo_c8b19c6a")}
             className="h-16 w-auto mb-2"
@@ -118,6 +120,7 @@ export default function LoginPage() {
                         <Input
                           className="ps-9"
                           placeholder={t("interface.enter_your_username_50b9f4ac")}
+                          data-i18n-placeholder={t("interface.enter_your_username_50b9f4ac")}
                           lang={languageFor("interface.enter_your_username_50b9f4ac")}
                           dir="auto"
                           {...field}
@@ -150,6 +153,7 @@ export default function LoginPage() {
                           className="ps-9"
                           autoComplete="current-password"
                           placeholder={t("interface.enter_your_password_7b5830fd")}
+                          data-i18n-placeholder={t("interface.enter_your_password_7b5830fd")}
                           lang={languageFor("interface.enter_your_password_7b5830fd")}
                           dir={directionFor("interface.enter_your_password_7b5830fd")}
                           {...field}
@@ -203,6 +207,9 @@ export default function LoginPage() {
                   aria-label={formatInterfaceMessage("auth.provider_setup_guide_label", {
                     provider: t(oidcPresentation.labelKey),
                   })}
+                  data-i18n-aria-label={formatInterfaceMessage("auth.provider_setup_guide_label", {
+                    provider: t(oidcPresentation.labelKey),
+                  })}
                 >
                   <span
                     lang={languageFor("interface.provider_setup_guide_9f61fa39")}
@@ -222,7 +229,7 @@ export default function LoginPage() {
               rel="noopener noreferrer"
               className="underline underline-offset-4 hover:text-foreground"
             >
-              Forgot your password?
+              <InterfaceText source={"interface.forgot_your_password_cb816dfb"} />
             </a>
           </p>
         </CardContent>

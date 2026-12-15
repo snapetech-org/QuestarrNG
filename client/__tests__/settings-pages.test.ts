@@ -32,7 +32,7 @@ describe("settings pages", () => {
   });
 
   it("lists every section under Settings in the navigation and the route table", () => {
-    const settings = managementNavigation.find((item) => item.url === "/settings");
+    const settings = managementNavigation.find((item) => item.url === "/settings/general");
     expect(settings?.children?.map((child) => child.url)).toEqual(
       SETTINGS_PAGES.map((page) => settingsPagePath(page.slug))
     );

@@ -9,7 +9,10 @@ const mockServerConfig = vi.hoisted(() => ({
 }));
 
 vi.mock("../config.js", () => ({
-  config: { server: mockServerConfig },
+  config: {
+    database: { dialect: "sqlite", url: ":memory:" },
+    server: mockServerConfig,
+  },
 }));
 
 vi.mock("../storage.js", () => ({ storage: {} }));

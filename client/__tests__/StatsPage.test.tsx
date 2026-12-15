@@ -57,7 +57,21 @@ vi.mock("@/components/ShareDiscordDialog", () => ({
   default: () => null,
 }));
 
+// Play-time analytics have their own focused component suite; keep these page
+// tests scoped to the library statistics and avoid coupling them to its API shape.
+vi.mock("@/components/PlayTimeStats", () => ({
+  default: () => null,
+}));
+vi.mock("@/components/BacklogBurndown", () => ({
+  default: () => null,
+}));
+
 vi.mock("recharts", () => ({
+  BarChart: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  CartesianGrid: () => null,
+  XAxis: () => null,
+  YAxis: () => null,
+  Bar: () => null,
   PieChart: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="pie-chart">{children}</div>
   ),

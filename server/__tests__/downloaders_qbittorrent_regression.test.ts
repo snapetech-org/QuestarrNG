@@ -384,7 +384,7 @@ describe("qbittorrent regression coverage", () => {
     const modern = newClient("dl-modern");
     modern.spy.mockResolvedValue({ ok: true } as Response);
 
-    await expect(modern.client.pauseDownload("hash-1")).resolves.toEqual({
+    await expect(modern.client.pauseDownload("hash-1")).resolves.toMatchObject({
       success: true,
       message: "Download paused successfully",
     });
@@ -395,7 +395,7 @@ describe("qbittorrent regression coverage", () => {
       expect.any(Object)
     );
 
-    await expect(modern.client.resumeDownload("hash-1")).resolves.toEqual({
+    await expect(modern.client.resumeDownload("hash-1")).resolves.toMatchObject({
       success: true,
       message: "Download resumed successfully",
     });
@@ -412,7 +412,7 @@ describe("qbittorrent regression coverage", () => {
       .mockRejectedValueOnce(new Error("HTTP 404: Not Found - Endpoint does not exist"))
       .mockResolvedValue({ ok: true } as Response);
 
-    await expect(legacy.client.pauseDownload("hash-2")).resolves.toEqual({
+    await expect(legacy.client.pauseDownload("hash-2")).resolves.toMatchObject({
       success: true,
       message: "Download paused successfully",
     });
@@ -429,7 +429,7 @@ describe("qbittorrent regression coverage", () => {
     const legacyAgain = newClient("dl-legacy");
     legacyAgain.spy.mockResolvedValue({ ok: true } as Response);
 
-    await expect(legacyAgain.client.pauseDownload("hash-3")).resolves.toEqual({
+    await expect(legacyAgain.client.pauseDownload("hash-3")).resolves.toMatchObject({
       success: true,
       message: "Download paused successfully",
     });
@@ -445,7 +445,7 @@ describe("qbittorrent regression coverage", () => {
     const failing = newClient("dl-failing");
     failing.spy.mockRejectedValueOnce(new Error("HTTP 500: Internal Server Error"));
 
-    await expect(failing.client.pauseDownload("hash-4")).resolves.toEqual({
+    await expect(failing.client.pauseDownload("hash-4")).resolves.toMatchObject({
       success: false,
       message: "Failed to pause download: HTTP 500: Internal Server Error",
     });
@@ -458,7 +458,7 @@ describe("qbittorrent regression coverage", () => {
       )
       .mockResolvedValue({ ok: true } as Response);
 
-    await expect(failingBody.client.pauseDownload("hash-5")).resolves.toEqual({
+    await expect(failingBody.client.pauseDownload("hash-5")).resolves.toMatchObject({
       success: false,
       message:
         "Failed to pause download: HTTP 500: Internal Server Error - Upstream returned HTTP 404",

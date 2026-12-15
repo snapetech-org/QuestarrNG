@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Wand2, X } from "lucide-react";
@@ -37,26 +38,30 @@ export default function SetupWizardPrompt() {
     <div
       role="region"
       aria-label="Setup wizard"
+      data-i18n-aria-label={"interface.setup_wizard_852babdd"}
       className="flex items-center gap-3 border-b bg-primary/10 px-4 py-2 text-sm"
     >
       <Wand2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <p className="min-w-0 flex-1">
-        {data.state === "done"
-          ? `New in Questarr: ${newSteps.map((s) => s.title).join(", ")}. Open the wizard to set ${
-              newSteps.length === 1 ? "it" : "them"
-            } up.`
-          : data.state === "pending"
-            ? "Finish setting up Questarr with a few questions."
-            : "Questarr has new settings. Answer a few questions and only see the ones that matter to you."}
+        {data.state === "done" ? (
+          `New in Questarr: ${newSteps.map((s) => s.title).join(", ")}. Open the wizard to set ${
+            newSteps.length === 1 ? "it" : "them"
+          } up.`
+        ) : data.state === "pending" ? (
+          <InterfaceText source={"interface.finish_setting_up_questarr_with__da1de1ce"} />
+        ) : (
+          <InterfaceText source={"interface.questarr_has_new_settings_answer_3737ba3f"} />
+        )}
       </p>
       <Button size="sm" className="max-md:h-10" onClick={() => navigate(routePaths.setupWizard)}>
-        Open wizard
+        <InterfaceText source={"interface.open_wizard_54d7310c"} />
       </Button>
       <Button
         size="icon"
         variant="ghost"
         className="max-md:h-10 max-md:w-10"
         aria-label="Dismiss setup wizard prompt"
+        data-i18n-aria-label={"interface.dismiss_setup_wizard_prompt_5aad4979"}
         onClick={() => dismiss.mutate()}
         disabled={dismiss.isPending}
       >

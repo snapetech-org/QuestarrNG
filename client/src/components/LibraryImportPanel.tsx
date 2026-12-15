@@ -172,6 +172,7 @@ export function LibraryImportPanel({
       id={config.id}
       icon={Download}
       title={<InterfaceText source={config.title} />}
+      data-i18n-title={<InterfaceText source={config.title} />}
       description={<InterfaceText source={config.description} />}
       footer={
         <Button
@@ -185,11 +186,11 @@ export function LibraryImportPanel({
         >
           {preview.isPending ? (
             <InterfaceText
-              source="Reading {provider} library…"
+              source="interface.reading_provider_library_f75041cd"
               values={{ provider: config.provider }}
             />
           ) : (
-            <InterfaceText source="Preview owned games" />
+            <InterfaceText source="interface.preview_owned_games_af651361" />
           )}
         </Button>
       }
@@ -204,7 +205,7 @@ export function LibraryImportPanel({
             error.message
           ) : (
             <InterfaceText
-              source="Could not complete the {provider} library request. Try again."
+              source="interface.could_not_complete_the_provider__43bb8f79"
               values={{ provider: config.provider }}
             />
           )}
@@ -214,30 +215,42 @@ export function LibraryImportPanel({
         <div className="rounded-md border bg-muted/30 p-4 space-y-3">
           <output
             className="block space-y-3"
-            aria-label={formatInterfaceMessage("{provider} import status", {
+            aria-label={formatInterfaceMessage("interface.provider_import_status_f8775cef", {
               provider: config.provider,
             })}
+            data-i18n-aria-label={formatInterfaceMessage(
+              "interface.provider_import_status_f8775cef",
+              {
+                provider: config.provider,
+              }
+            )}
           >
             <span className="block font-medium">
               <InterfaceText source={jobStatus} />
             </span>
             <progress
-              aria-label={formatInterfaceMessage("{provider} import progress", {
+              aria-label={formatInterfaceMessage("interface.provider_import_progress_002b3b46", {
                 provider: config.provider,
               })}
+              data-i18n-aria-label={formatInterfaceMessage(
+                "interface.provider_import_progress_002b3b46",
+                {
+                  provider: config.provider,
+                }
+              )}
               className="w-full h-2 accent-primary"
               value={job.processed}
               max={job.total}
             />
             <span className="block text-sm">
               <InterfaceText
-                source="Processed {processed} of {total} games"
+                source="interface.processed_processed_of_total_gam_39ba8eb1"
                 values={{ processed: count(job.processed), total: count(job.total) }}
               />
             </span>
             <span className="block text-xs text-muted-foreground">
               <InterfaceText
-                source="Added {added} · Already tracked {duplicates} · Skipped {skipped} · Failed {failed}"
+                source="interface.added_added_already_tracked_dupl_ef18f676"
                 values={{
                   added: count(job.added),
                   duplicates: count(job.duplicates),
@@ -249,7 +262,7 @@ export function LibraryImportPanel({
           </output>
           {active(job) && (
             <p className="text-xs text-muted-foreground">
-              <InterfaceText source="You can leave this page. Progress is saved and unfinished imports resume after a server restart." />
+              <InterfaceText source="interface.you_can_leave_this_page_progress_2c471cbe" />
             </p>
           )}
           {job.message && <p className="text-sm">{job.message}</p>}
@@ -263,13 +276,13 @@ export function LibraryImportPanel({
                 retry.mutate();
               }}
             >
-              <InterfaceText source="Retry unfinished games" />
+              <InterfaceText source="interface.retry_unfinished_games_3c2d6bf5" />
             </Button>
           )}
           {job.recentResults.length > 0 && (
             <details className="text-xs">
               <summary className="cursor-pointer">
-                <InterfaceText source="Recent results" />
+                <InterfaceText source="interface.recent_results_d3e4b4d0" />
               </summary>
               <div className="mt-2 space-y-1">
                 {job.recentResults.map((row) => (
@@ -286,7 +299,7 @@ export function LibraryImportPanel({
         <>
           <p className="text-sm">
             <InterfaceText
-              source="{gameCount} games {where} · {selectedCount} selected"
+              source="interface.gamecount_games_where_selectedco_93e4df6a"
               values={{
                 gameCount: count(games.length),
                 where: config.where,
@@ -295,12 +308,24 @@ export function LibraryImportPanel({
             />
           </p>
           <Input
-            aria-label={formatInterfaceMessage("Filter owned {provider} games", {
+            aria-label={formatInterfaceMessage("interface.filter_owned_provider_games_ccdbcbda", {
               provider: config.provider,
             })}
-            placeholder={formatInterfaceMessage("Filter owned {provider} games…", {
+            data-i18n-aria-label={formatInterfaceMessage(
+              "interface.filter_owned_provider_games_ccdbcbda",
+              {
+                provider: config.provider,
+              }
+            )}
+            placeholder={formatInterfaceMessage("interface.filter_owned_provider_games_7a347db4", {
               provider: config.provider,
             })}
+            data-i18n-placeholder={formatInterfaceMessage(
+              "interface.filter_owned_provider_games_7a347db4",
+              {
+                provider: config.provider,
+              }
+            )}
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
@@ -319,7 +344,7 @@ export function LibraryImportPanel({
               }
             >
               <InterfaceText
-                source="Select all matching ({count})"
+                source="interface.select_all_matching_count_e4f5cbb3"
                 values={{ count: count(eligible.length) }}
               />
             </Button>
@@ -342,21 +367,26 @@ export function LibraryImportPanel({
             }}
           >
             {importGames.isPending
-              ? t("Starting import…")
-              : formatInterfaceMessage("Import selected ({count})", {
+              ? t("interface.starting_import_cf319b0c")
+              : formatInterfaceMessage("interface.import_selected_count_bec070f7", {
                   count: count(selectedIds.length),
                 })}
           </Button>
           <div className="max-h-64 overflow-y-auto rounded-md border p-3 space-y-3">
             {!visible.length && (
               <p className="text-sm text-muted-foreground">
-                <InterfaceText source="No games match." />
+                <InterfaceText source="interface.no_games_match_3e315762" />
               </p>
             )}
             {pageGames.map((game) => (
               <label key={idOf(game)} className="flex items-start gap-3 text-sm">
                 <Checkbox
-                  aria-label={formatInterfaceMessage("Import {title}", { title: game.title })}
+                  aria-label={formatInterfaceMessage("interface.import_title_7fa82e1c", {
+                    title: game.title,
+                  })}
+                  data-i18n-aria-label={formatInterfaceMessage("interface.import_title_7fa82e1c", {
+                    title: game.title,
+                  })}
                   disabled={pending || tracked.has(idOf(game))}
                   checked={selected.has(idOf(game)) && !tracked.has(idOf(game))}
                   onCheckedChange={(checked) =>
@@ -372,7 +402,7 @@ export function LibraryImportPanel({
                   {game.title}
                   {tracked.has(idOf(game)) && (
                     <span className="text-muted-foreground">
-                      <InterfaceText source=" · Already tracked" />
+                      <InterfaceText source="interface.already_tracked_b785a252" />
                     </span>
                   )}
                 </span>
@@ -390,7 +420,7 @@ export function LibraryImportPanel({
             </Button>
             <span>
               <InterfaceText
-                source="Page {current} of {total}"
+                source="interface.page_current_of_total_8aa5cd30"
                 values={{ current: count(currentPage + 1), total: count(pages) }}
               />
             </span>

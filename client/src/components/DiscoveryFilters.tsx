@@ -58,7 +58,7 @@ export default function DiscoveryFilters({ onFiltersChange }: DiscoveryFiltersPr
           data-testid="button-toggle-filters"
         >
           <Filter className="w-4 h-4" />
-          <InterfaceText source={"Filters"} />{" "}
+          <InterfaceText source={"interface.filters_0b3aa6ec"} />{" "}
           {hasActiveFilters && `(${(releaseStatus !== "all" ? 1 : 0) + (minYear ? 1 : 0)})`}
         </Button>
 
@@ -71,7 +71,7 @@ export default function DiscoveryFilters({ onFiltersChange }: DiscoveryFiltersPr
             data-testid="button-clear-filters"
           >
             <X className="w-4 h-4" />
-            <InterfaceText source={"Clear"} />
+            <InterfaceText source={"interface.clear_04a57fc2"} />
           </Button>
         )}
       </div>
@@ -81,7 +81,7 @@ export default function DiscoveryFilters({ onFiltersChange }: DiscoveryFiltersPr
           <CardContent className="p-4 space-y-4">
             <div className="space-y-2">
               <Label>
-                <InterfaceText source={"Release Status"} />
+                <InterfaceText source={"interface.release_status_66998364"} />
               </Label>
               <Select
                 value={releaseStatus}
@@ -97,13 +97,13 @@ export default function DiscoveryFilters({ onFiltersChange }: DiscoveryFiltersPr
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">
-                    <InterfaceText source={"All Games"} />
+                    <InterfaceText source={"navigation.all_games"} />
                   </SelectItem>
                   <SelectItem value="released">
-                    <InterfaceText source={"Released"} />
+                    <InterfaceText source={"interface.released_412ec10e"} />
                   </SelectItem>
                   <SelectItem value="upcoming">
-                    <InterfaceText source={"Upcoming"} />
+                    <InterfaceText source={"interface.upcoming_ff276823"} />
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -111,7 +111,7 @@ export default function DiscoveryFilters({ onFiltersChange }: DiscoveryFiltersPr
 
             <div className="space-y-2">
               <Label>
-                <InterfaceText source={"Minimum Release Year"} />
+                <InterfaceText source={"interface.minimum_release_year_a31d6ef7"} />
               </Label>
               <Select
                 value={minYear?.toString() || "any"}
@@ -123,7 +123,7 @@ export default function DiscoveryFilters({ onFiltersChange }: DiscoveryFiltersPr
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="any">
-                    <InterfaceText source={"Any Year"} />
+                    <InterfaceText source={"interface.any_year_bc6746f2"} />
                   </SelectItem>
                   {years.map((year) => (
                     <SelectItem key={year} value={year.toString()}>

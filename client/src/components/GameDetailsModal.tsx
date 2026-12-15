@@ -216,6 +216,7 @@ function GameTabTrigger({
         <TabsTrigger
           value={value}
           aria-label={t(ariaLabel)}
+          data-i18n-aria-label={t(ariaLabel)}
           lang={languageFor(ariaLabel)}
           dir={directionFor(ariaLabel)}
           className="gap-1.5"
@@ -253,15 +254,47 @@ interface SiteLinkConfig {
 }
 
 const IGDB_WEBSITE_CONFIG: Record<number, SiteLinkConfig> = {
-  1: { label: "Official Site", Icon: ExternalLink as IconComponent, colorClass: "text-blue-400" },
-  3: { label: "Wikipedia", Icon: FaWikipediaW as IconComponent, colorClass: "text-gray-300" },
-  5: { label: "Twitch", Icon: FaTwitch as IconComponent, colorClass: "text-purple-500" },
-  13: { label: "Steam", Icon: FaSteam as IconComponent, colorClass: "text-sky-400" },
-  14: { label: "Reddit", Icon: FaRedditAlien as IconComponent, colorClass: "text-orange-500" },
+  1: {
+    label: "Official Site",
+    Icon: ExternalLink as IconComponent,
+    colorClass: "text-blue-400",
+  },
+  3: {
+    label: "Wikipedia",
+    Icon: FaWikipediaW as IconComponent,
+    colorClass: "text-gray-300",
+  },
+  5: {
+    label: "Twitch",
+    Icon: FaTwitch as IconComponent,
+    colorClass: "text-purple-500",
+  },
+  13: {
+    label: "Steam",
+    Icon: FaSteam as IconComponent,
+    colorClass: "text-sky-400",
+  },
+  14: {
+    label: "Reddit",
+    Icon: FaRedditAlien as IconComponent,
+    colorClass: "text-orange-500",
+  },
   15: { label: "itch.io", Icon: SiItchdotio as IconComponent, colorClass: "text-red-400" },
-  16: { label: "Epic Games", Icon: SiEpicgames as IconComponent, colorClass: "text-gray-200" },
-  17: { label: "GOG", Icon: SiGogdotcom as IconComponent, colorClass: "text-purple-400" },
-  18: { label: "Discord", Icon: FaDiscord as IconComponent, colorClass: "text-indigo-400" },
+  16: {
+    label: "Epic Games",
+    Icon: SiEpicgames as IconComponent,
+    colorClass: "text-gray-200",
+  },
+  17: {
+    label: "GOG",
+    Icon: SiGogdotcom as IconComponent,
+    colorClass: "text-purple-400",
+  },
+  18: {
+    label: "Discord",
+    Icon: FaDiscord as IconComponent,
+    colorClass: "text-indigo-400",
+  },
 };
 
 const URL_WEBSITE_PATTERNS: Array<{ pattern: RegExp; config: SiteLinkConfig }> = [
@@ -407,21 +440,21 @@ function CrackStatusContent({ isLoading, isError, crackTypes, testId }: CrackSta
   if (isLoading) {
     return (
       <p className="text-sm text-muted-foreground">
-        <InterfaceText source={"Checking xREL…"} />
+        <InterfaceText source={"interface.checking_xrel_3c63245a"} />
       </p>
     );
   }
   if (isError) {
     return (
       <p className="text-sm text-muted-foreground" data-testid={testId}>
-        <InterfaceText source={"Couldn't check crack status"} />
+        <InterfaceText source={"interface.couldn_t_check_crack_status_e3ba0169"} />
       </p>
     );
   }
   if (!crackTypes || crackTypes.length === 0) {
     return (
       <p className="text-sm text-muted-foreground" data-testid={testId}>
-        <InterfaceText source={"No known crack yet"} />
+        <InterfaceText source={"interface.no_known_crack_yet_5a80e42d"} />
       </p>
     );
   }
@@ -429,7 +462,7 @@ function CrackStatusContent({ isLoading, isError, crackTypes, testId }: CrackSta
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1" data-testid={testId}>
       {crackTypes.includes("cracked") && (
         <Badge variant="secondary" className="text-xs">
-          <InterfaceText source={"Cracked"} />
+          <InterfaceText source={"interface.cracked_4da0b498"} />
         </Badge>
       )}
       {crackTypes.includes("hypervisor") && (
@@ -437,7 +470,7 @@ function CrackStatusContent({ isLoading, isError, crackTypes, testId }: CrackSta
           variant="outline"
           className="text-xs border-amber-500 text-amber-500 dark:text-amber-400"
         >
-          <InterfaceText source={"Hypervisor Bypass"} />
+          <InterfaceText source={"interface.hypervisor_bypass_05479b04"} />
         </Badge>
       )}
     </div>
@@ -467,6 +500,7 @@ function StarHitTarget({
       type="button"
       className={`absolute inset-0 ${isRightHalf ? "start-1/2 " : ""}w-1/2 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:rounded-sm`}
       aria-label={formatInterfaceMessage(source, { rating: ratingValue / 2 }, language)}
+      data-i18n-aria-label={formatInterfaceMessage(source, { rating: ratingValue / 2 }, language)}
       lang={languageFor(source)}
       dir={directionFor(source)}
       onMouseEnter={() => onHover(ratingValue)}
@@ -874,7 +908,10 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
       queryClient.invalidateQueries({ queryKey: ["/api/games"] });
     },
     onError: () => {
-      toast({ description: "Failed to save your rating", variant: "destructive" });
+      toast({
+        description: "Failed to save your rating",
+        variant: "destructive",
+      });
     },
   });
 
@@ -891,7 +928,10 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
     },
     onError: () => {
       setTargetPlatformValue(getTargetPlatformSelectValue(game));
-      toast({ description: "Failed to update download target", variant: "destructive" });
+      toast({
+        description: "Failed to update download target",
+        variant: "destructive",
+      });
     },
   });
 
@@ -934,7 +974,10 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
       toast({ description: "Download record removed" });
     },
     onError: () => {
-      toast({ variant: "destructive", description: "Failed to remove download record" });
+      toast({
+        variant: "destructive",
+        description: "Failed to remove download record",
+      });
     },
   });
 
@@ -1181,7 +1224,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                 className="w-20 sm:w-32 object-cover rounded-lg shadow-md"
                 style={{ aspectRatio: "3/4" }}
                 data-testid={`img-cover-${game.id}`}
-                data-i18n-alt={"{title} cover"}
+                data-i18n-alt={"interface.title_cover_c9fae4f4"}
                 data-i18n-alt-values={JSON.stringify({ title: String(game.title ?? "") })}
               />
             </div>
@@ -1197,6 +1240,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                 size="sm"
                 className="h-10 w-10 sm:h-9 sm:w-auto sm:px-3 sm:gap-2"
                 aria-label={t("interface.download_6964bb19")}
+                data-i18n-aria-label={t("interface.download_6964bb19")}
                 lang={languageFor("interface.download_6964bb19")}
                 dir={directionFor("interface.download_6964bb19")}
                 onClick={() => setDownloadOpen(true)}
@@ -1229,12 +1273,13 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                 disabled={isHiddenPending}
                 className="h-10 w-10 sm:h-9 sm:w-auto sm:px-3 sm:gap-2"
                 aria-label={hideLabel}
+                data-i18n-aria-label={hideLabel}
                 data-testid={`button-toggle-hidden-quick-${game.id}`}
               >
                 {isHidden ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 <span className="hidden sm:inline">
                   {hiddenMutation.isPending ? (
-                    <InterfaceText source={"Updating..."} />
+                    <InterfaceText source={"interface.updating_64d870e3"} />
                   ) : game.hidden ? (
                     <InterfaceText source="interface.unhide_864b2c8a" />
                   ) : (
@@ -1245,9 +1290,9 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
             </TooltipTrigger>
             <TooltipContent className="sm:hidden">
               {game.hidden ? (
-                <InterfaceText source={"Unhide"} />
+                <InterfaceText source={"interface.unhide_864b2c8a"} />
               ) : (
-                <InterfaceText source={"Hide"} />
+                <InterfaceText source={"interface.hide_e10c7bcd"} />
               )}
             </TooltipContent>
           </Tooltip>
@@ -1261,13 +1306,13 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                   disabled={removeGameMutation.isPending}
                   className="h-10 w-10 sm:h-9 sm:w-auto sm:px-3 sm:gap-2"
                   aria-label="Remove"
-                  data-i18n-aria-label={"Remove"}
+                  data-i18n-aria-label={"interface.remove_21a5901d"}
                   data-testid={`button-remove-game-quick-${game.id}`}
                 >
                   <X className="w-4 h-4" />
                   <span className="hidden sm:inline">
                     {removeGameMutation.isPending ? (
-                      <InterfaceText source={"Removing..."} />
+                      <InterfaceText source={"interface.removing_27c5a214"} />
                     ) : (
                       <InterfaceText source="interface.remove_21a5901d" />
                     )}
@@ -1395,13 +1440,15 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                 <section
                   data-testid="section-hltb"
                   aria-label={t("interface.howlongtobeat_estimates_668e1415")}
+                  data-i18n-aria-label={t("interface.howlongtobeat_estimates_668e1415")}
                   lang={languageFor("interface.howlongtobeat_estimates_668e1415")}
                   dir={directionFor("interface.howlongtobeat_estimates_668e1415")}
                 >
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <h3 className="flex items-center gap-2 font-semibold">
                       <Clock className="h-4 w-4 text-yellow-400" aria-hidden="true" />
-                      HowLongToBeat
+
+                      <InterfaceText source={"HowLongToBeat"} />
                     </h3>
                     <a
                       href={safeUrl(hltbEntry.url)}
@@ -1435,11 +1482,16 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                             { label: t(label), hours },
                             language
                           )}
+                          data-i18n-aria-label={formatInterfaceMessage(
+                            "interface.label_hours_hours_e3cb1d93",
+                            { label: t(label), hours },
+                            language
+                          )}
                           lang={languageFor("interface.label_hours_hours_e3cb1d93")}
                           dir={directionFor("interface.label_hours_hours_e3cb1d93")}
                         >
                           {hours}
-                          <InterfaceText source={"h"} />
+                          <InterfaceText source={"interface.h_ed0c3757"} />
                         </div>
                       </div>
                     ))}
@@ -1619,11 +1671,15 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                       <SelectTrigger
                         id="target-platform"
                         aria-label={t("interface.automatic_download_target_23bf8f65")}
+                        data-i18n-aria-label={t("interface.automatic_download_target_23bf8f65")}
                         lang={languageFor("interface.automatic_download_target_23bf8f65")}
                         dir={directionFor("interface.automatic_download_target_23bf8f65")}
                         className="w-full max-w-sm"
                       >
-                        <SelectValue placeholder={t("interface.use_account_default_a80d36fa")} />
+                        <SelectValue
+                          placeholder={t("interface.use_account_default_a80d36fa")}
+                          data-i18n-placeholder={t("interface.use_account_default_a80d36fa")}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem
@@ -1680,7 +1736,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
               {downloadsLoading ? (
                 <div className="flex items-center justify-center py-8 text-muted-foreground">
                   <Loader2 className="w-5 h-5 animate-spin me-2" />
-                  <InterfaceText source={"Loading downloads…"} />
+                  <InterfaceText source={"interface.loading_downloads_58825058"} />
                 </div>
               ) : gameDownloads.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-muted-foreground gap-2">
@@ -1707,7 +1763,8 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                               {dl.downloaderName && (
                                 <span className="text-xs text-muted-foreground">
-                                  <InterfaceText source={"via"} /> {dl.downloaderName}
+                                  <InterfaceText source={"interface.via_69122c13"} />{" "}
+                                  {dl.downloaderName}
                                 </span>
                               )}
                               <Badge variant="outline" className="text-xs px-1.5 py-0">
@@ -1742,7 +1799,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                             </p>
                             {dl.completedAt && (
                               <p className="text-xs text-emerald-400 mt-0.5">
-                                <InterfaceText source={"Done"} />{" "}
+                                <InterfaceText source={"interface.done_8dd31791"} />{" "}
                                 {new Date(dl.completedAt).toLocaleDateString(getRegionalLocale())}
                               </p>
                             )}
@@ -1752,6 +1809,10 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                             size="icon"
                             className="h-7 w-7 text-muted-foreground hover:text-destructive"
                             aria-label={formatInterfaceMessage(
+                              "interface.remove_download_record_downloadtit_c198790c",
+                              { downloadTitle: String(dl.downloadTitle ?? "") }
+                            )}
+                            data-i18n-aria-label={formatInterfaceMessage(
                               "interface.remove_download_record_downloadtit_c198790c",
                               { downloadTitle: String(dl.downloadTitle ?? "") }
                             )}
@@ -1796,7 +1857,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                       className="shadcn-card overflow-hidden cursor-pointer hover-elevate rounded-xl border bg-card border-card-border text-card-foreground shadow-sm"
                       onClick={() => setSelectedScreenshotIndex(index)}
                       data-testid={`screenshot-${index}`}
-                      data-i18n-aria-label={"Open screenshot {value}"}
+                      data-i18n-aria-label={"interface.open_screenshot_value_2d23d24a"}
                       data-i18n-aria-label-values={JSON.stringify({ value: String(index + 1) })}
                     >
                       <img
@@ -1806,7 +1867,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                           value: String(index + 1),
                         })}
                         className="w-full h-24 object-cover"
-                        data-i18n-alt={"{title} screenshot {value}"}
+                        data-i18n-alt={"interface.title_screenshot_value_37287400"}
                         data-i18n-alt-values={JSON.stringify({
                           title: String(game.title ?? ""),
                           value: String(index + 1),
@@ -1849,6 +1910,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                             <img
                               src={expansion.coverUrl}
                               alt={expansion.name}
+                              data-i18n-alt={expansion.name}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -1858,7 +1920,11 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                           )}
                         </div>
                         <div className="p-2.5 space-y-1">
-                          <p className="text-sm font-medium truncate" title={expansion.name}>
+                          <p
+                            className="text-sm font-medium truncate"
+                            title={expansion.name}
+                            data-i18n-title={expansion.name}
+                          >
                             {expansion.name}
                           </p>
                           <div className="flex items-center justify-between gap-2">
@@ -1927,11 +1993,11 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
               {filesLoading ? (
                 <div className="flex items-center justify-center py-8 text-muted-foreground">
                   <Loader2 className="w-5 h-5 animate-spin me-2" />
-                  <InterfaceText source={"Loading files…"} />
+                  <InterfaceText source={"interface.loading_files_d1d73d72"} />
                 </div>
               ) : filesError ? (
                 <div className="flex items-center justify-center py-8 text-sm text-destructive">
-                  <InterfaceText source={"Failed to load files."} />
+                  <InterfaceText source={"interface.failed_to_load_files_9722817a"} />
                 </div>
               ) : gameFiles.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-8 text-muted-foreground gap-2">
@@ -1962,7 +2028,11 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                         {gameFiles.map((f) => (
                           <div key={f.path} className="flex items-center gap-2 text-sm py-2">
                             <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                            <span className="min-w-0 flex-1 truncate" title={f.name}>
+                            <span
+                              className="min-w-0 flex-1 truncate"
+                              title={f.name}
+                              data-i18n-title={f.name}
+                            >
                               {f.name}
                             </span>
                             <FileCategorySelect gameId={game.id} file={f} />
@@ -1986,7 +2056,11 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                               {catFiles.map((f) => (
                                 <div key={f.path} className="flex items-center gap-2 text-sm py-2">
                                   <File className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                                  <span className="min-w-0 flex-1 truncate" title={f.name}>
+                                  <span
+                                    className="min-w-0 flex-1 truncate"
+                                    title={f.name}
+                                    data-i18n-title={f.name}
+                                  >
                                     {f.name}
                                   </span>
                                   <FileCategorySelect gameId={game.id} file={f} />
@@ -2016,7 +2090,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
               <div>
                 <h3 className="font-semibold mb-3 flex items-center gap-2">
                   <Star className="w-4 h-4" />
-                  <InterfaceText source={"Ratings"} />
+                  <InterfaceText source={"interface.ratings_216d42b9"} />
                 </h3>
                 <div className="flex flex-wrap gap-4 mb-4">
                   {game.rating !== null && game.rating !== undefined ? (
@@ -2032,10 +2106,10 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                       <div>
                         <div className="flex items-center gap-1.5 text-sm font-medium">
                           <Users className="w-3.5 h-3.5" />
-                          <InterfaceText source={"IGDB Users"} />
+                          <InterfaceText source={"interface.igdb_users_89e3204b"} />
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          <InterfaceText source={"Community score"} />
+                          <InterfaceText source={"interface.community_score_669dbd50"} />
                         </p>
                       </div>
                     </div>
@@ -2053,10 +2127,10 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                       <div>
                         <div className="flex items-center gap-1.5 text-sm font-medium">
                           <SiMetacritic size={14} />
-                          <InterfaceText source={"Critics"} />
+                          <InterfaceText source={"interface.critics_aa1934ca"} />
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          <InterfaceText source={"Aggregate score"} />
+                          <InterfaceText source={"interface.aggregate_score_e8abb42a"} />
                         </p>
                       </div>
                     </div>
@@ -2080,7 +2154,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                 <div data-testid="section-time-to-beat">
                   <h3 className="font-semibold mb-3 flex items-center gap-2">
                     <Clock className="w-4 h-4" />
-                    <InterfaceText source={"Time to Beat"} />
+                    <InterfaceText source={"interface.time_to_beat_687ab063"} />
                   </h3>
                   <div className="flex flex-wrap gap-4">
                     {[
@@ -2095,14 +2169,14 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                         <div key={entry.label} className="flex items-center gap-3">
                           <div className="w-14 h-14 rounded-xl flex items-center justify-center text-sm font-bold bg-muted">
                             {formatRegionalNumber(entry.value, { maximumFractionDigits: 1 })}
-                            <InterfaceText source={"h"} />
+                            <InterfaceText source={"interface.h_ed0c3757"} />
                           </div>
                           <div>
                             <div className="text-sm font-medium">
                               <InterfaceText source={entry.label} />
                             </div>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              <InterfaceText source={"Estimated hours (IGDB)"} />
+                              <InterfaceText source={"interface.estimated_hours_igdb_54ef8b53"} />
                             </p>
                           </div>
                         </div>
@@ -2117,7 +2191,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                   <div>
                     <h3 className="font-semibold mb-3 flex items-center gap-2">
                       <ExternalLink className="w-4 h-4" />
-                      <InterfaceText source={"Official & Store Pages"} />
+                      <InterfaceText source={"interface.official_store_pages_bbd8cd9f"} />
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {igdbWebsites
@@ -2151,7 +2225,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                 <div>
                   <h3 className="font-semibold mb-3 flex items-center gap-2">
                     <TrendingUp className="w-4 h-4" />
-                    <InterfaceText source={"Community Resources"} />
+                    <InterfaceText source={"interface.community_resources_a495dfc3"} />
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {derivedLinks.map((link, i) => (
@@ -2184,13 +2258,13 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                               <Button variant="outline" size="sm" className="gap-2 h-10 sm:h-9">
                                 <NexusModsIcon size={16} className="text-amber-500" />
                                 <span className="hidden sm:inline">
-                                  <InterfaceText source={"NexusMods"} />
+                                  <InterfaceText source={"interface.nexusmods_25bab58d"} />
                                 </span>
                               </Button>
                             </a>
                           </TooltipTrigger>
                           <TooltipContent className="sm:hidden">
-                            <InterfaceText source={"NexusMods"} />
+                            <InterfaceText source={"interface.nexusmods_25bab58d"} />
                           </TooltipContent>
                         </Tooltip>
                       ) : !nexusGameData?.configured || nexusDomainError ? (
@@ -2206,13 +2280,13 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                               <Button variant="outline" size="sm" className="gap-2 h-10 sm:h-9">
                                 <NexusModsIcon size={16} className="text-amber-500" />
                                 <span className="hidden sm:inline">
-                                  <InterfaceText source={"NexusMods"} />
+                                  <InterfaceText source={"interface.nexusmods_25bab58d"} />
                                 </span>
                               </Button>
                             </a>
                           </TooltipTrigger>
                           <TooltipContent className="sm:hidden">
-                            <InterfaceText source={"NexusMods"} />
+                            <InterfaceText source={"interface.nexusmods_25bab58d"} />
                           </TooltipContent>
                         </Tooltip>
                       ) : null)}
@@ -2230,7 +2304,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
               <div className="space-y-4 pe-4 pb-2">
                 <h3 className="font-semibold flex items-center gap-2">
                   <NexusModsIcon className="w-4 h-4 text-amber-500" />
-                  <InterfaceText source={"Trending Mods on Nexus Mods"} />
+                  <InterfaceText source={"interface.trending_mods_on_nexus_mods_ab546166"} />
                 </h3>
                 {trendingLoading ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2264,6 +2338,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                               <img
                                 src={mod.picture_url}
                                 alt={mod.name}
+                                data-i18n-alt={mod.name}
                                 className="w-20 h-20 object-cover flex-shrink-0"
                               />
                             ) : (
@@ -2293,7 +2368,8 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                                 </span>
                                 {mod.user?.name && (
                                   <span className="truncate">
-                                    <InterfaceText source={"by"} /> {mod.user.name}
+                                    <InterfaceText source={"interface.by_542bcc94"} />{" "}
+                                    {mod.user.name}
                                   </span>
                                 )}
                               </div>
@@ -2357,6 +2433,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                   className="absolute start-1 sm:start-2 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full shadow-lg"
                   onClick={showPreviousScreenshot}
                   aria-label={t("interface.previous_screenshot_d2fbbbec")}
+                  data-i18n-aria-label={t("interface.previous_screenshot_d2fbbbec")}
                   lang={languageFor("interface.previous_screenshot_d2fbbbec")}
                   dir={directionFor("interface.previous_screenshot_d2fbbbec")}
                   data-testid="screenshot-lightbox-prev"
@@ -2367,6 +2444,11 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
               <img
                 src={screenshots[selectedScreenshotIndex]}
                 alt={formatInterfaceMessage(
+                  "interface.screenshot_of_game_126a19fc",
+                  { game: game.title },
+                  language
+                )}
+                data-i18n-alt={formatInterfaceMessage(
                   "interface.screenshot_of_game_126a19fc",
                   { game: game.title },
                   language
@@ -2388,6 +2470,7 @@ export default function GameDetailsModal({ game, open, onOpenChange }: GameDetai
                   className="absolute end-1 sm:end-2 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full shadow-lg"
                   onClick={showNextScreenshot}
                   aria-label={t("interface.next_screenshot_5ce8402c")}
+                  data-i18n-aria-label={t("interface.next_screenshot_5ce8402c")}
                   lang={languageFor("interface.next_screenshot_5ce8402c")}
                   dir={directionFor("interface.next_screenshot_5ce8402c")}
                   data-testid="screenshot-lightbox-next"

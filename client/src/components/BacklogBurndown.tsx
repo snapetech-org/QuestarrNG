@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -80,24 +81,27 @@ export default function BacklogBurndown() {
     <section aria-labelledby="backlog-heading" className="space-y-4" data-testid="backlog-burndown">
       <h2 id="backlog-heading" className="flex items-center gap-2 text-xl font-semibold">
         <TrendingDown className="h-5 w-5 text-primary" />
-        Backlog burn-down
+
+        <InterfaceText source={"interface.backlog_burn_down_e5fb50a4"} />
       </h2>
 
       {empty ? (
         <p className="text-sm text-muted-foreground">
-          Your backlog is empty. Owned and playing games show up here as soon as you have some.
+          <InterfaceText source={"interface.your_backlog_is_empty_owned_and__46bae9a9"} />
         </p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             <StatsCard
               title="In Backlog"
+              data-i18n-title={"interface.in_backlog_f25e5fb5"}
               value={current.backlog}
               subtitle="owned or playing"
               icon={Library}
             />
             <StatsCard
               title="Time Left"
+              data-i18n-title={"interface.time_left_034edb9d"}
               value={`${current.remainingHours} h`}
               subtitle={
                 current.withoutEstimate > 0
@@ -108,12 +112,14 @@ export default function BacklogBurndown() {
             />
             <StatsCard
               title="Pace"
+              data-i18n-title={"interface.pace_d832eb0a"}
               value={`${projection.hoursPerDay} h/day`}
               subtitle="last 28 days"
               icon={CalendarCheck}
             />
             <StatsCard
               title="Cleared By"
+              data-i18n-title={"interface.cleared_by_8e5c6df8"}
               value={projection.clearedOn ? formatDay(projection.clearedOn) : "—"}
               subtitle="at this pace"
               icon={TrendingDown}
@@ -123,19 +129,31 @@ export default function BacklogBurndown() {
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
               <CardTitle className="text-lg font-medium">
-                {metric === "games" ? "Games in the backlog" : "Hours still to play"}
+                {metric === "games" ? (
+                  <InterfaceText source={"interface.games_in_the_backlog_19af32fb"} />
+                ) : (
+                  <InterfaceText source={"interface.hours_still_to_play_ff676bb3"} />
+                )}
               </CardTitle>
               <div className="flex gap-2">
                 <Tabs value={metric} onValueChange={(v) => setMetric(v as Metric)}>
                   <TabsList className="h-9">
-                    <TabsTrigger value="games">Games</TabsTrigger>
-                    <TabsTrigger value="hours">Hours</TabsTrigger>
+                    <TabsTrigger value="games">
+                      <InterfaceText source={"interface.games_73f99d3c"} />
+                    </TabsTrigger>
+                    <TabsTrigger value="hours">
+                      <InterfaceText source={"interface.hours_ab34e1d4"} />
+                    </TabsTrigger>
                   </TabsList>
                 </Tabs>
                 <Tabs value={grain} onValueChange={(v) => setGrain(v as Grain)}>
                   <TabsList className="h-9">
-                    <TabsTrigger value="week">Weeks</TabsTrigger>
-                    <TabsTrigger value="month">Months</TabsTrigger>
+                    <TabsTrigger value="week">
+                      <InterfaceText source={"interface.weeks_5b59dc0a"} />
+                    </TabsTrigger>
+                    <TabsTrigger value="month">
+                      <InterfaceText source={"interface.months_07edd1e2"} />
+                    </TabsTrigger>
                   </TabsList>
                 </Tabs>
               </div>
@@ -191,8 +209,7 @@ export default function BacklogBurndown() {
             {projectionText}
           </p>
           <p className="text-xs text-muted-foreground">
-            The backlog is every game that is owned or being played. History before this feature is
-            estimated from the day each game was added.
+            <InterfaceText source={"interface.the_backlog_is_every_game_that_i_1d196595"} />
           </p>
         </>
       )}

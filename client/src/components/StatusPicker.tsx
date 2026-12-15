@@ -77,6 +77,13 @@ export default function StatusPicker({
             })
           : t("interface.change_status_30895671")
       }
+      data-i18n-aria-label={
+        gameTitle
+          ? formatInterfaceMessage("interface.change_status_for_title_4314f9e2", {
+              title: gameTitle,
+            })
+          : t("interface.change_status_30895671")
+      }
       lang={languageFor(gameTitle ? "Change status for {title}" : "Change status")}
       dir={directionFor(gameTitle ? "Change status for {title}" : "Change status")}
       onClick={(e) => e.stopPropagation()}
@@ -146,6 +153,7 @@ export default function StatusPicker({
                 }}
                 aria-pressed={isActive}
                 aria-label={t(label)}
+                data-i18n-aria-label={t(label)}
                 lang={languageFor(label)}
                 dir={directionFor(label)}
                 className={cn(

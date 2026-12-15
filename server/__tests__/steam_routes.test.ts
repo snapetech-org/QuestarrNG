@@ -27,7 +27,10 @@ vi.mock("../cron.js", () => ({
 }));
 
 vi.mock("../config.js", () => ({
-  config: { steam: { isConfigured: false, apiKey: undefined } },
+  config: {
+    database: { dialect: "sqlite", url: ":memory:" },
+    steam: { isConfigured: false, apiKey: undefined },
+  },
 }));
 
 let currentUser: Partial<User> = { id: "user-1", username: "tester" };

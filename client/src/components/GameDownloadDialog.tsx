@@ -197,7 +197,13 @@ function ReleaseScoreBadge({
     <Badge
       variant={evaluation.accepted ? "secondary" : "destructive"}
       title={title}
+      data-i18n-title={title}
       aria-label={formatInterfaceMessage(ariaLabelSource, { score: evaluation.score }, language)}
+      data-i18n-aria-label={formatInterfaceMessage(
+        ariaLabelSource,
+        { score: evaluation.score },
+        language
+      )}
       lang={languageFor(ariaLabelSource)}
       dir={directionFor(ariaLabelSource)}
       className="h-5 shrink-0 px-1.5 text-[10px]"
@@ -287,7 +293,7 @@ function ReleaseMetadataBadges({
           variant="outline"
           className="h-5 px-1.5 text-xs border-muted-foreground/30 text-muted-foreground uppercase tracking-tighter"
         >
-          <InterfaceText source={"Scene"} />
+          <InterfaceText source={"interface.scene_c89b38b3"} />
         </Badge>
       )}
       {!isUsenet && downloadVolumeFactor === 0 && (
@@ -295,7 +301,7 @@ function ReleaseMetadataBadges({
           variant="secondary"
           className="h-5 px-1.5 text-[10px] bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 border-none uppercase tracking-tighter"
         >
-          <InterfaceText source={"Freeleech"} />
+          <InterfaceText source={"interface.freeleech_63727d04"} />
         </Badge>
       )}
     </div>
@@ -1056,7 +1062,10 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
       toast({ description: "Release blacklisted" });
     },
     onError: () => {
-      toast({ variant: "destructive", description: "Failed to blacklist release" });
+      toast({
+        variant: "destructive",
+        description: "Failed to blacklist release",
+      });
     },
   });
 
@@ -1160,7 +1169,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
         toast({
-          title: `Bundle downloaded`,
+          title: "Bundle downloaded",
           description: (language, currentRegionalPreference) =>
             formatInterfaceMessage(
               "interface.zip_file_item_count_count_cc5cd1a3",
@@ -1298,7 +1307,10 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
             lang={languageFor("interface.all_indexers_c8923464")}
             dir={directionFor("interface.all_indexers_c8923464")}
           >
-            <SelectValue placeholder={t("interface.all_indexers_c8923464")} />
+            <SelectValue
+              placeholder={t("interface.all_indexers_c8923464")}
+              data-i18n-placeholder={t("interface.all_indexers_c8923464")}
+            />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">
@@ -1402,6 +1414,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
       <Input
         type="text"
         placeholder={t("interface.search_for_downloads_7cfb6bb7")}
+        data-i18n-placeholder={t("interface.search_for_downloads_7cfb6bb7")}
         lang={searchQuery ? "und" : languageFor("interface.search_for_downloads_7cfb6bb7")}
         dir="auto"
         value={searchQuery}
@@ -1634,6 +1647,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                 size="icon"
                                 className="h-9 w-9"
                                 aria-label={translateText("downloads.more_options")}
+                                data-i18n-aria-label={translateText("downloads.more_options")}
                                 lang={languageFor("downloads.more_options")}
                                 dir={directionFor("downloads.more_options")}
                               >
@@ -1654,13 +1668,13 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                 }}
                               >
                                 <Copy className="h-4 w-4 me-2" />
-                                <InterfaceText source={"Copy"} />{" "}
+                                <InterfaceText source={"interface.copy_658f3664"} />{" "}
                                 {isUsenet ? (
-                                  <InterfaceText source={"NZB"} />
+                                  <InterfaceText source={"interface.nzb_67be7e69"} />
                                 ) : (
-                                  <InterfaceText source={"Torrent"} />
+                                  <InterfaceText source={"interface.torrent_eb9280a5"} />
                                 )}{" "}
-                                <InterfaceText source={"Link"} />
+                                <InterfaceText source={"interface.link_8e08e589"} />
                               </DropdownMenuItem>
 
                               {(() => {
@@ -1674,7 +1688,9 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                   <DropdownMenuSub>
                                     <DropdownMenuSubTrigger>
                                       <Download className="h-4 w-4 me-2" />
-                                      <InterfaceText source={"Send to downloader"} />
+                                      <InterfaceText
+                                        source={"interface.send_to_downloader_5d7a9ebb"}
+                                      />
                                     </DropdownMenuSubTrigger>
                                     <DropdownMenuPortal>
                                       <DropdownMenuSubContent>
@@ -1704,7 +1720,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                 className="text-destructive focus:text-destructive"
                               >
                                 <Ban className="h-4 w-4 me-2" />
-                                <InterfaceText source={"Blacklist release"} />
+                                <InterfaceText source={"interface.blacklist_release_27a09159"} />
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -1718,6 +1734,14 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                 size="icon"
                                 className="h-9 w-9"
                                 aria-label={formatInterfaceMessage(
+                                  "interface.download_filetype_file_for_title_17ab11d6",
+                                  {
+                                    fileType: isUsenet ? "NZB" : t("interface.torrent_eb9280a5"),
+                                    title: download.title.replace(/[._]/g, " "),
+                                  },
+                                  language
+                                )}
+                                data-i18n-aria-label={formatInterfaceMessage(
                                   "interface.download_filetype_file_for_title_17ab11d6",
                                   {
                                     fileType: isUsenet ? "NZB" : t("interface.torrent_eb9280a5"),
@@ -1791,7 +1815,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                             variant="default"
                                             className="h-4 px-1 text-[8px] uppercase bg-blue-600 hover:bg-blue-600 flex-shrink-0 mt-0.5"
                                           >
-                                            <InterfaceText source={"NEW"} />
+                                            <InterfaceText source={"interface.new_aad4ae31"} />
                                           </Badge>
                                         )}
                                         <ReleaseScoreBadge
@@ -1829,7 +1853,9 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                           <>
                                             <Loader2 className="h-4 w-4 animate-spin" />
                                             <span>
-                                              <InterfaceText source={"Downloading..."} />
+                                              <InterfaceText
+                                                source={"interface.downloading_4240ae03"}
+                                              />
                                             </span>
                                           </>
                                         ) : (
@@ -1907,9 +1933,9 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                     </TooltipTrigger>
                                     <TooltipContent>
                                       {isUsenet ? (
-                                        <InterfaceText source={"Usenet (NZB)"} />
+                                        <InterfaceText source={"interface.usenet_nzb_bdae3536"} />
                                       ) : (
-                                        <InterfaceText source={"Torrent"} />
+                                        <InterfaceText source={"interface.torrent_eb9280a5"} />
                                       )}
                                     </TooltipContent>
                                   </Tooltip>
@@ -1939,7 +1965,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                       variant="default"
                                       className="h-4 px-1 text-[8px] uppercase bg-blue-600 hover:bg-blue-600"
                                     >
-                                      <InterfaceText source={"NEW"} />
+                                      <InterfaceText source={"interface.new_aad4ae31"} />
                                     </Badge>
                                   )}
                                   <ReleaseScoreBadge evaluation={download.releaseEvaluation} />
@@ -1966,6 +1992,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                       <span
                                         className="truncate max-w-[160px]"
                                         title={download.poster}
+                                        data-i18n-title={download.poster}
                                       >
                                         {download.poster}
                                       </span>
@@ -2014,7 +2041,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                   {!isUsenet && download.leechers != null && (
                                     <div className="text-[10px] text-muted-foreground/60">
                                       {formatNumber(download.leechers)}
-                                      <InterfaceText source={"L"} />
+                                      <InterfaceText source={"interface.l_c90bfeab"} />
                                     </div>
                                   )}
                                 </div>
@@ -2052,7 +2079,9 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                       <>
                                         <Loader2 className="h-4 w-4 animate-spin" />
                                         <span>
-                                          <InterfaceText source={"Downloading..."} />
+                                          <InterfaceText
+                                            source={"interface.downloading_4240ae03"}
+                                          />
                                         </span>
                                       </>
                                     ) : (

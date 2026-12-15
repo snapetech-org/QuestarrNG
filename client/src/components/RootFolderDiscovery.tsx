@@ -66,7 +66,20 @@ interface UnmatchedEntry {
   rootFolderPath: string;
   folderName: string;
   absolutePath: string;
-  candidates: Array<{ igdbId: number; name: string; releaseYear: number | null }>;
+  candidates: Array<{
+    igdbId: number;
+    name: string;
+    releaseYear: number | null;
+    coverUrl?: string | null;
+  }>;
+}
+
+interface IgnoredScanFolder {
+  id: string;
+  rootFolderId: string;
+  rootFolderPath?: string | null;
+  folderName: string;
+  createdAt: string | null;
 }
 
 function formatBytes(bytes: number | null): string {
@@ -142,6 +155,9 @@ export function RootFolderDiscovery() {
     queryKey: ["/api/library/scan/unmatched"],
     refetchInterval: anyScanning(scanProgress) ? 1500 : false,
   });
+  const { data: ignored = [] } = useQuery<IgnoredScanFolder[]>({
+    queryKey: ["/api/library/scan/ignored"],
+  });
 
   // The unmatched list only polls while a scan runs, so its last poll can land
   // before the final folders are queued. Refetch whenever a scan's counts or
@@ -194,7 +210,10 @@ export function RootFolderDiscovery() {
       });
     },
     onSuccess: () => {
-      toast({ title: "Root Folder Added", description: "Scanning it for games now." });
+      toast({
+        title: "Root Folder Added",
+        description: "Scanning it for games now.",
+      });
       setIsDialogOpen(false);
       setNewPath("");
       setNewName("");
@@ -269,7 +288,10 @@ export function RootFolderDiscovery() {
       await apiRequest("POST", "/api/library/scan", rootFolderId ? { rootFolderId } : {});
     },
     onSuccess: () => {
-      toast({ title: "Scan Started", description: "This can take a while for large folders." });
+      toast({
+        title: "Scan Started",
+        description: "This can take a while for large folders.",
+      });
       invalidateAll();
     },
     onError: (error: Error) => {
@@ -286,13 +308,52 @@ export function RootFolderDiscovery() {
       await apiRequest("POST", "/api/library/scan/unmatched/match", vars);
     },
     onSuccess: () => {
-      toast({ title: "Game Matched", description: "Added to your library." });
+      toast({
+        title: "Game Matched",
+        description: "Added to your library.",
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/library/scan/unmatched"] });
       queryClient.invalidateQueries({ queryKey: ["/api/games"] });
     },
     onError: (error: Error) => {
       toast({
         title: "Match Failed",
+        description: <ApiErrorDescription error={error} />,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const ignoreMutation = useMutation({
+    mutationFn: async (entry: Pick<UnmatchedEntry, "rootFolderId" | "folderName">) => {
+      await apiRequest("POST", "/api/library/scan/unmatched/ignore", entry);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/library/scan/unmatched"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/library/scan/ignored"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/library/scan/status"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Could Not Ignore Folder",
+        description: <ApiErrorDescription error={error} />,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const restoreMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/library/scan/ignored/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/library/scan/ignored"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/library/scan/unmatched"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/library/scan/status"] });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Could Not Restore Folder",
         description: <ApiErrorDescription error={error} />,
         variant: "destructive",
       });
@@ -307,14 +368,10 @@ export function RootFolderDiscovery() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>
-              <InterfaceText source={"Discover Existing Games"} />
+              <InterfaceText source={"interface.discover_existing_games_ea0085f8"} />
             </CardTitle>
             <CardDescription>
-              <InterfaceText
-                source={
-                  "Scan extra folders on disk for games you already own but haven't imported yet — separate from the Library Root above."
-                }
-              />
+              <InterfaceText source={"interface.scan_extra_folders_on_disk_for_gam_9313e3ea"} />
             </CardDescription>
           </div>
           <div className="flex gap-2">
@@ -326,29 +383,31 @@ export function RootFolderDiscovery() {
               onClick={() => scanMutation.mutate(undefined)}
             >
               <Search className="h-4 w-4" />
-              <InterfaceText source={"Scan All"} />
+              <InterfaceText source={"interface.scan_all_ff8062db"} />
             </Button>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
                 <Button size="sm" className="gap-2">
-                  <Plus className="h-4 w-4" /> <InterfaceText source={"Add Folder"} />
+                  <Plus className="h-4 w-4" />{" "}
+                  <InterfaceText source={"interface.add_folder_50c646a8"} />
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>
-                    <InterfaceText source={"Add Root Folder"} />
+                    <InterfaceText source={"interface.add_root_folder_1817ba30"} />
                   </DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
                     <Label htmlFor="root-folder-path">
-                      <InterfaceText source={"Path"} />
+                      <InterfaceText source={"interface.path_eb66e456"} />
                     </Label>
                     <div className="flex gap-2">
                       <Input
                         id="root-folder-path"
                         placeholder="/mnt/old-library"
+                        data-i18n-placeholder={"/mnt/old-library"}
                         value={newPath}
                         onChange={(e) => setNewPath(e.target.value)}
                       />
@@ -358,7 +417,7 @@ export function RootFolderDiscovery() {
                         size="icon"
                         aria-label="Browse for folder"
                         onClick={() => setIsFileBrowserOpen(true)}
-                        data-i18n-aria-label={"Browse for folder"}
+                        data-i18n-aria-label={"interface.browse_for_folder_28fbe714"}
                       >
                         <FolderOpen className="h-4 w-4" />
                       </Button>
@@ -366,14 +425,14 @@ export function RootFolderDiscovery() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="root-folder-name">
-                      <InterfaceText source={"Label (optional)"} />
+                      <InterfaceText source={"interface.label_optional_e051b6f8"} />
                     </Label>
                     <Input
                       id="root-folder-name"
                       placeholder="Old NAS library"
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
-                      data-i18n-placeholder={"Old NAS library"}
+                      data-i18n-placeholder={"interface.old_nas_library_9fdba4b7"}
                     />
                   </div>
                   <Button
@@ -382,7 +441,7 @@ export function RootFolderDiscovery() {
                     disabled={!newPath.trim() || addMutation.isPending}
                   >
                     {addMutation.isPending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                    <InterfaceText source={"Add Root Folder"} />
+                    <InterfaceText source={"interface.add_root_folder_1817ba30"} />
                   </Button>
                 </div>
               </DialogContent>
@@ -394,23 +453,15 @@ export function RootFolderDiscovery() {
         <Alert>
           <Info className="h-4 w-4" />
           <AlertDescription className="text-sm">
-            <InterfaceText source={"Games found here are added as"} />{" "}
+            <InterfaceText source={"interface.games_found_here_are_added_as_c9118cc6"} />{" "}
             <strong>
-              <InterfaceText source={"owned"} />
+              <InterfaceText source={"interface.owned_e367307e"} />
             </strong>{" "}
-            <InterfaceText
-              source={
-                "and linked to their folder on disk, but that folder stays outside your library root — it is never moved, renamed, or deleted by Questarr unless you turn on"
-              }
-            />{" "}
+            <InterfaceText source={"interface.and_linked_to_their_folder_on_disk_5db670cc"} />{" "}
             <strong>
-              <InterfaceText source={"Allow Delete"} />
+              <InterfaceText source={"interface.allow_delete_42a78371"} />
             </strong>{" "}
-            <InterfaceText
-              source={
-                "for that folder below. With it off (the default), removing a game with its files skips anything discovered here."
-              }
-            />
+            <InterfaceText source={"interface.for_that_folder_below_with_it_off_7b4b9c66"} />
           </AlertDescription>
         </Alert>
 
@@ -424,26 +475,26 @@ export function RootFolderDiscovery() {
           initialPath={newPath || "/"}
           root="/"
           title="Select Root Folder"
-          data-i18n-title={"Select Root Folder"}
+          data-i18n-title={"interface.select_root_folder_fea5b901"}
         />
 
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>
-                <InterfaceText source={"Path"} />
+                <InterfaceText source={"interface.path_eb66e456"} />
               </TableHead>
               <TableHead>
-                <InterfaceText source={"Status"} />
+                <InterfaceText source={"interface.status_005ef20f"} />
               </TableHead>
               <TableHead>
-                <InterfaceText source={"Free Space"} />
+                <InterfaceText source={"interface.free_space_7d17b1a1"} />
               </TableHead>
               <TableHead className="w-[80px]">
-                <InterfaceText source={"Enabled"} />
+                <InterfaceText source={"interface.enabled_9c86e43e"} />
               </TableHead>
               <TableHead className="w-[110px]">
-                <InterfaceText source={"Allow Delete"} />
+                <InterfaceText source={"interface.allow_delete_42a78371"} />
               </TableHead>
               <TableHead className="w-[140px]"></TableHead>
             </TableRow>
@@ -452,7 +503,7 @@ export function RootFolderDiscovery() {
             {rootFolders.length === 0 && (
               <TableRow>
                 <TableCell colSpan={6} className="text-center text-muted-foreground">
-                  <InterfaceText source={"No root folders configured yet"} />
+                  <InterfaceText source={"interface.no_root_folders_configured_yet_a9ad4b6b"} />
                 </TableCell>
               </TableRow>
             )}
@@ -470,11 +521,11 @@ export function RootFolderDiscovery() {
                     {folder.accessible === false ? (
                       <Badge variant="destructive" className="gap-1">
                         <AlertTriangle className="h-3 w-3" />{" "}
-                        <InterfaceText source={"Inaccessible"} />
+                        <InterfaceText source={"interface.inaccessible_1ad87318"} />
                       </Badge>
                     ) : (
                       <Badge variant="secondary">
-                        <InterfaceText source={"Accessible"} />
+                        <InterfaceText source={"interface.accessible_874f483f"} />
                       </Badge>
                     )}
                   </TableCell>
@@ -493,6 +544,12 @@ export function RootFolderDiscovery() {
                       aria-label={formatInterfaceMessage("interface.enable_path_0220093b", {
                         path: String(folder.path ?? ""),
                       })}
+                      data-i18n-aria-label={formatInterfaceMessage(
+                        "interface.enable_path_0220093b",
+                        {
+                          path: String(folder.path ?? ""),
+                        }
+                      )}
                     />
                   </TableCell>
                   <TableCell>
@@ -502,6 +559,12 @@ export function RootFolderDiscovery() {
                         allowDeleteMutation.mutate({ id: folder.id, allowDelete })
                       }
                       aria-label={formatInterfaceMessage(
+                        "interface.allow_deleting_files_in_path_f384e71d",
+                        {
+                          path: String(folder.path ?? ""),
+                        }
+                      )}
+                      data-i18n-aria-label={formatInterfaceMessage(
                         "interface.allow_deleting_files_in_path_f384e71d",
                         {
                           path: String(folder.path ?? ""),
@@ -517,6 +580,12 @@ export function RootFolderDiscovery() {
                         aria-label={formatInterfaceMessage("interface.scan_path_1e763d0d", {
                           path: String(folder.path ?? ""),
                         })}
+                        data-i18n-aria-label={formatInterfaceMessage(
+                          "interface.scan_path_1e763d0d",
+                          {
+                            path: String(folder.path ?? ""),
+                          }
+                        )}
                         disabled={
                           !folder.enabled ||
                           progress?.status === "running" ||
@@ -535,6 +604,12 @@ export function RootFolderDiscovery() {
                             path: String(folder.path ?? ""),
                           }
                         )}
+                        data-i18n-aria-label={formatInterfaceMessage(
+                          "interface.recheck_health_of_path_40380028",
+                          {
+                            path: String(folder.path ?? ""),
+                          }
+                        )}
                         disabled={healthCheckMutation.isPending}
                         onClick={() => healthCheckMutation.mutate(folder.id)}
                       >
@@ -546,6 +621,12 @@ export function RootFolderDiscovery() {
                         aria-label={formatInterfaceMessage("interface.delete_path_d1d3ca3f", {
                           path: String(folder.path ?? ""),
                         })}
+                        data-i18n-aria-label={formatInterfaceMessage(
+                          "interface.delete_path_d1d3ca3f",
+                          {
+                            path: String(folder.path ?? ""),
+                          }
+                        )}
                         className="text-destructive hover:text-destructive"
                         onClick={() => deleteMutation.mutate(folder.id)}
                       >
@@ -562,7 +643,7 @@ export function RootFolderDiscovery() {
         {scanProgress.length > 0 && (
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <InterfaceText source={"Scan Progress"} />
+              <InterfaceText source={"interface.scan_progress_9e34bd0b"} />
             </p>
             {scanProgress.map((p) => {
               let badgeVariant: "destructive" | "secondary" | "default";
@@ -600,14 +681,14 @@ export function RootFolderDiscovery() {
                   )}
                   <p className="text-xs text-muted-foreground">
                     {p.processedCandidates}/{p.totalCandidates}{" "}
-                    <InterfaceText source={"scanned ·"} /> {p.matched}{" "}
-                    <InterfaceText source={"matched ·"} /> {p.unmatched}{" "}
-                    <InterfaceText source={"need review ·"} /> {p.errors}{" "}
-                    <InterfaceText source={"errors"} />
+                    <InterfaceText source={"interface.scanned_16cba0ea"} /> {p.matched}{" "}
+                    <InterfaceText source={"interface.matched_59209d86"} /> {p.unmatched}{" "}
+                    <InterfaceText source={"interface.need_review_1c2fc8de"} /> {p.errors}{" "}
+                    <InterfaceText source={"interface.errors_fa17ba86"} />
                     {p.currentCandidate && p.status === "running" && (
                       <>
                         {" "}
-                        <InterfaceText source={"· currently:"} />{" "}
+                        <InterfaceText source={"interface.currently_82bbd402"} />{" "}
                         <bdi dir="auto" lang="und">
                           {p.currentCandidate}
                         </bdi>
@@ -632,7 +713,7 @@ export function RootFolderDiscovery() {
         {unmatched.length > 0 && (
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              <InterfaceText source={"Needs Review ("} />
+              <InterfaceText source={"interface.needs_review_527986ce"} />
               {unmatched.length})
             </p>
             {unmatched.map((entry) => (
@@ -640,6 +721,7 @@ export function RootFolderDiscovery() {
                 key={`${entry.rootFolderId}:${entry.folderName}`}
                 entry={entry}
                 matchPending={matchMutation.isPending}
+                ignorePending={ignoreMutation.isPending}
                 onMatch={(igdbId) =>
                   matchMutation.mutate({
                     rootFolderId: entry.rootFolderId,
@@ -647,7 +729,45 @@ export function RootFolderDiscovery() {
                     igdbId,
                   })
                 }
+                onIgnore={() =>
+                  ignoreMutation.mutate({
+                    rootFolderId: entry.rootFolderId,
+                    folderName: entry.folderName,
+                  })
+                }
               />
+            ))}
+          </div>
+        )}
+
+        {ignored.length > 0 && (
+          <div className="space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <InterfaceText source={"interface.ignored_folders_a63a1c10"} />
+              {ignored.length})
+            </p>
+            {ignored.map((entry) => (
+              <div
+                key={entry.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
+              >
+                <div>
+                  <p className="text-sm font-medium">{entry.folderName}</p>
+                  {entry.rootFolderPath && (
+                    <p className="text-xs text-muted-foreground">{entry.rootFolderPath}</p>
+                  )}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={restoreMutation.isPending}
+                  aria-label={`Restore ${entry.folderName} to Needs Review`}
+                  data-i18n-aria-label={`Restore ${entry.folderName} to Needs Review`}
+                  onClick={() => restoreMutation.mutate(entry.id)}
+                >
+                  <InterfaceText source={"interface.restore_to_needs_review_c07abb1d"} />
+                </Button>
+              </div>
             ))}
           </div>
         )}
@@ -659,14 +779,22 @@ export function RootFolderDiscovery() {
 interface UnmatchedEntryCardProps {
   entry: UnmatchedEntry;
   matchPending: boolean;
+  ignorePending: boolean;
   onMatch: (igdbId: number) => void;
+  onIgnore: () => void;
 }
 
 /**
  * One folder awaiting review: pick one of the scan's IGDB guesses, or search
  * IGDB under another name when none of them is the right game.
  */
-function UnmatchedEntryCard({ entry, matchPending, onMatch }: UnmatchedEntryCardProps) {
+function UnmatchedEntryCard({
+  entry,
+  matchPending,
+  ignorePending,
+  onMatch,
+  onIgnore,
+}: UnmatchedEntryCardProps) {
   const { toast } = useToast();
   const { t, languageFor, directionFor } = useInterfaceLanguage();
   const queryClient = useQueryClient();
@@ -693,7 +821,7 @@ function UnmatchedEntryCard({ entry, matchPending, onMatch }: UnmatchedEntryCard
     },
     onError: (error: Error) => {
       toast({
-        title: "interface.search_failed_9104d446",
+        title: "Search Failed",
         description: <ApiErrorDescription error={error} />,
         variant: "destructive",
       });
@@ -718,6 +846,17 @@ function UnmatchedEntryCard({ entry, matchPending, onMatch }: UnmatchedEntryCard
           {entry.absolutePath}
         </bdi>
       </p>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={ignorePending}
+        aria-label={`Ignore ${entry.folderName}`}
+        data-i18n-aria-label={`Ignore ${entry.folderName}`}
+        onClick={onIgnore}
+      >
+        <InterfaceText source={"interface.ignore_c4542563"} />
+      </Button>
       {entry.candidates.length === 0 ? (
         <p className="text-xs text-muted-foreground">
           <InterfaceText
@@ -736,6 +875,7 @@ function UnmatchedEntryCard({ entry, matchPending, onMatch }: UnmatchedEntryCard
               disabled={matchPending}
               onClick={() => onMatch(c.igdbId)}
             >
+              {c.coverUrl && <CandidateCover src={c.coverUrl} name={c.name} />}
               {c.name}
               {c.releaseYear ? ` (${c.releaseYear})` : ""}
             </Button>
@@ -758,6 +898,7 @@ function UnmatchedEntryCard({ entry, matchPending, onMatch }: UnmatchedEntryCard
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("interface.not_listed_search_igdb_by_name_a6670652")}
+          data-i18n-placeholder={t("interface.not_listed_search_igdb_by_name_a6670652")}
           lang={languageFor("interface.not_listed_search_igdb_by_name_a6670652")}
           dir={directionFor("interface.not_listed_search_igdb_by_name_a6670652")}
           className="h-9"
@@ -784,5 +925,23 @@ function UnmatchedEntryCard({ entry, matchPending, onMatch }: UnmatchedEntryCard
         </Button>
       </form>
     </div>
+  );
+}
+
+function CandidateCover({ src, name }: { src: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    <span aria-hidden="true" className="me-2 inline-flex h-8 w-6 items-center justify-center">
+      ?
+    </span>
+  ) : (
+    <img
+      src={src}
+      alt=""
+      data-i18n-alt={""}
+      className="me-2 inline-block h-8 w-6 rounded object-cover"
+      onError={() => setFailed(true)}
+      data-cover-for={name}
+    />
   );
 }

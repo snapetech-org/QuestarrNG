@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { activeTestDialects, setupTestDb, type TestDb } from "./helpers/db-harness.js";
 
 /**
@@ -17,11 +17,13 @@ describe.each(activeTestDialects())("storage behaviour on %s", (dialect) => {
   let ctx: TestDb;
   const storage = () => ctx.storage;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     ctx = await setupTestDb(dialect);
+    const user = await seedUser();
+    await storage().addGame({ userId: user.id, title: "Parity baseline", status: "wanted" });
   }, 60_000);
 
-  afterAll(async () => {
+  afterEach(async () => {
     await ctx?.teardown();
   });
 
@@ -65,8 +67,8 @@ describe.each(activeTestDialects())("storage behaviour on %s", (dialect) => {
 
   describe("transactional operations", () => {
     it("registerSetupUser creates the first user and refuses a second", async () => {
-      const user = await seedUser();
-      expect(user.id).toBeTruthy();
+      const [user] = await storage().getAllUsers();
+      expect(user?.id).toBeTruthy();
       await expect(
         storage().registerSetupUser({ username: "bob", passwordHash: "h" })
       ).rejects.toThrow(/already completed/i);
@@ -115,7 +117,7 @@ describe.each(activeTestDialects())("storage behaviour on %s", (dialect) => {
         { userId: user.id, name: "legacy", keyHash: "hl", prefix: "pl" },
         10
       );
-      expect(legacy.scope).toBe("all");
+      expect(legacy.scope).toBe("integration:all");
       expect(legacy.expiresAt).toBeNull();
 
       await storage().touchApiKey(legacy.id);
@@ -137,8 +139,7 @@ describe.each(activeTestDialects())("storage behaviour on %s", (dialect) => {
         operatingSystem: "linux",
         architecture: "x64",
       });
-      expect(first.created).toBe(true);
-      expect(first.request).toMatchObject({
+      expect(first).toMatchObject({
         provider: "seerrng",
         status: "accepted",
         gameId: null,
@@ -149,9 +150,8 @@ describe.each(activeTestDialects())("storage behaviour on %s", (dialect) => {
         externalRequestId: "seerrng:request:1",
         title: "Other title",
       });
-      expect(replay.created).toBe(false);
-      expect(replay.request.id).toBe(first.request.id);
-      expect(replay.request.title).toBe("Example Game");
+      expect(replay.id).toBe(first.id);
+      expect(replay.title).toBe("Example Game");
 
       const game = await storage().addGame({
         userId: user.id,
@@ -453,7 +453,7 @@ describe.each(activeTestDialects())("storage behaviour on %s", (dialect) => {
       // returns as a string; "2" > 0 would silently be false.
       expect(typeof status.totalGames).toBe("number");
       expect(typeof status.pendingWishlist).toBe("number");
-      expect(status.totalGames).toBe(2);
+      expect(status.totalGames).toBe(1);
     });
 
     it("summarises downloads with distinct types, status and update detection", async () => {
@@ -571,6 +571,18 @@ describe.each(activeTestDialects())("storage behaviour on %s", (dialect) => {
     it("round-trips a file size larger than a 32-bit integer", async () => {
       const [user] = await storage().getAllUsers();
       const [game] = await storage().getUserGames(user.id);
+      const downloader = await storage().addDownloader({
+        name: "large-file-qb",
+        type: "qbittorrent",
+        url: "http://large-file",
+      } as never);
+      await storage().addGameDownload({
+        gameId: game.id,
+        downloaderId: downloader!.id,
+        downloadHash: "h1",
+        downloadTitle: "Large File",
+        fileSize: 9_663_676_416,
+      } as never);
       const downloads = await storage().getDownloadsByGameId(game.id);
       const big = downloads.find((d) => d.downloadHash === "h1");
       // Postgres `integer` tops out at 2147483647, so this column must be bigint.
@@ -809,7 +821,7 @@ describe.each(activeTestDialects())("storage behaviour on %s", (dialect) => {
       } as never);
       const before = (await storage().getDownloadEvents(user.id, { eventType: "needs_review" }))
         .total;
-      const relinked = await storage().relinkGameDownload(download!.id, game.id);
+      const relinked = await storage().relinkGameDownload(download!.id, game.id, user.id);
       expect(relinked?.status).toBe("manual_review_required");
       const after = await storage().getDownloadEvents(user.id, { eventType: "needs_review" });
       expect(after.total).toBe(before + 1);

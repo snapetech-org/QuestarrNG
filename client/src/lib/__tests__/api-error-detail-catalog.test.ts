@@ -57,6 +57,7 @@ const API_ERROR_SOURCE_FILES = [
 
 const ADDITIONAL_API_ERROR_SOURCE_FILES = [
   "server/routes.ts",
+  "server/routes/system.ts",
   "server/routes/integration.ts",
   "server/middleware.ts",
   "server/routes/import.ts",

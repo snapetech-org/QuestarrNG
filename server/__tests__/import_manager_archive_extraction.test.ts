@@ -10,7 +10,7 @@ import fs from "fs-extra";
 import os from "node:os";
 import path from "node:path";
 import { ImportManager } from "../services/ImportManager.js";
-import { ArchiveService } from "../services/ArchiveService.js";
+import { ArchivePreMergeRejectedError, ArchiveService } from "../services/ArchiveService.js";
 import { makeGame, makeImportConfig, makeRomMConfig } from "./helpers/import-test-helpers.js";
 import type { ImportConfig } from "../../shared/schema.js";
 
@@ -80,15 +80,31 @@ function createManager(
 // Simulates extraction by writing a fixed set of files into outputDir, mirroring what
 // a real archive tool would leave behind — without needing one installed.
 function fakeExtractInto(files: Record<string, string>) {
-  return async (_archivePath: string, outputDir: string): Promise<string[]> => {
+  return async (
+    _archivePath: string,
+    outputDir: string,
+    _password?: string,
+    beforeMerge?: (stagingDir: string) => Promise<void>
+  ): Promise<string[]> => {
+    const stagingDir = await fs.mkdtemp(path.join(outputDir, ".questarr-extract-test-"));
     const written: string[] = [];
-    for (const [rel, content] of Object.entries(files)) {
-      const dest = path.join(outputDir, rel);
-      await fs.ensureDir(path.dirname(dest));
-      await fs.writeFile(dest, content);
-      written.push(dest);
+    let preserveStaging = false;
+    try {
+      for (const [rel, content] of Object.entries(files)) {
+        const staged = path.join(stagingDir, rel);
+        await fs.ensureDir(path.dirname(staged));
+        await fs.writeFile(staged, content);
+        written.push(path.join(outputDir, rel));
+      }
+      await beforeMerge?.(stagingDir);
+      await fs.copy(stagingDir, outputDir, { overwrite: true });
+      return written;
+    } catch (error) {
+      preserveStaging = error instanceof ArchivePreMergeRejectedError;
+      throw error;
+    } finally {
+      if (!preserveStaging && (await fs.pathExists(stagingDir))) await fs.remove(stagingDir);
     }
-    return written;
   };
 }
 
@@ -178,9 +194,10 @@ describe("ImportManager archive extraction (library-side)", () => {
     expect(extractSpy).toHaveBeenCalledWith(
       path.join(destDir, "game.part1.rar"),
       destDir,
-      undefined
+      undefined,
+      expect.any(Function)
     );
-    expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith("dl-1", "imported", null);
+    expect(storage.updateGameDownloadStatus.mock.calls.at(-1)).toEqual(["dl-1", "imported"]);
   });
 
   it("move mode: keeps other source files out of destDir until after extraction, so extract()'s own cleanup can't delete them", async () => {
@@ -297,7 +314,12 @@ describe("ImportManager archive extraction (library-side)", () => {
       { extractResult: { "game.exe": "exe-bytes" } }
     );
 
-    expect(extractSpy).toHaveBeenCalledWith(path.join(destDir, "game.rar"), destDir, undefined);
+    expect(extractSpy).toHaveBeenCalledWith(
+      path.join(destDir, "game.rar"),
+      destDir,
+      undefined,
+      expect.any(Function)
+    );
   });
 
   it("move mode: does not let an unrelated .rar jump ahead of a correctly-ordered 7z set", async () => {
@@ -309,7 +331,12 @@ describe("ImportManager archive extraction (library-side)", () => {
       { extractResult: { "game.exe": "exe-bytes" } }
     );
 
-    expect(extractSpy).toHaveBeenCalledWith(path.join(destDir, "A.7z.001"), destDir, undefined);
+    expect(extractSpy).toHaveBeenCalledWith(
+      path.join(destDir, "A.7z.001"),
+      destDir,
+      undefined,
+      expect.any(Function)
+    );
   });
 
   it("does not mis-categorize the archive itself into a sortExtras subfolder before extraction", async () => {
@@ -326,10 +353,11 @@ describe("ImportManager archive extraction (library-side)", () => {
     expect(extractSpy).toHaveBeenCalledWith(
       path.join(destDir, "Game Update v1.zip"),
       destDir,
-      undefined
+      undefined,
+      expect.any(Function)
     );
     expect(await fs.pathExists(path.join(destDir, "game.exe"))).toBe(true);
-    expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith("dl-1", "imported", null);
+    expect(storage.updateGameDownloadStatus.mock.calls.at(-1)).toEqual(["dl-1", "imported"]);
   });
 
   it("hardlink mode: extracts straight from the source archive to the destination and hardlinks the remaining loose file", async () => {
@@ -355,7 +383,7 @@ describe("ImportManager archive extraction (library-side)", () => {
     const destDir = path.join(libraryRoot, "PC", "My Game");
     // Extraction read directly from the archive's original downloader-side path — the
     // raw archive was never relocated.
-    expect(extractSpy).toHaveBeenCalledWith(archivePath, destDir, undefined);
+    expect(extractSpy).toHaveBeenCalledWith(archivePath, destDir, undefined, expect.any(Function));
     expect(await fs.pathExists(archivePath)).toBe(true);
     expect(await fs.pathExists(path.join(destDir, "game.exe"))).toBe(true);
 
@@ -523,6 +551,13 @@ describe("ImportManager.reportLeftoverArchives", () => {
   describe("scan of the extracted files", () => {
     async function importWithScan(scan: ReturnType<typeof vi.fn>, existingFile?: string) {
       const libraryRoot = tempDir();
+      cleanup.push(
+        path.join(
+          path.dirname(libraryRoot),
+          ".questarr-quarantine-staging",
+          path.basename(libraryRoot)
+        )
+      );
       const downloadsRoot = tempDir();
       if (existingFile) {
         await fs.outputFile(path.join(libraryRoot, "PC", "My Game", existingFile), "old");
@@ -558,8 +593,8 @@ describe("ImportManager.reportLeftoverArchives", () => {
       const { destDir, storage } = await importWithScan(scan);
 
       expect(scan).toHaveBeenCalledTimes(2);
-      expect(scan).toHaveBeenLastCalledWith(destDir);
-      expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith("dl-1", "imported", null);
+      expect(scan.mock.calls.at(-1)?.[0]).toContain(`${path.sep}.questarr-extract-test-`);
+      expect(storage.updateGameDownloadStatus.mock.calls.at(-1)).toEqual(["dl-1", "imported"]);
     });
 
     it("quarantines the extracted folder when ClamAV flags what the archive held", async () => {
@@ -572,7 +607,8 @@ describe("ImportManager.reportLeftoverArchives", () => {
       expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith(
         "dl-1",
         "quarantined",
-        "Win.Trojan FOUND"
+        "Win.Trojan FOUND",
+        null
       );
       expect(await fs.pathExists(path.join(destDir, "game.exe"))).toBe(false);
       expect(storage.updateGameDownloadStatus).not.toHaveBeenCalledWith(
@@ -595,7 +631,8 @@ describe("ImportManager.reportLeftoverArchives", () => {
       expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith(
         "dl-1",
         "quarantined",
-        "Win.Trojan FOUND"
+        "Win.Trojan FOUND",
+        null
       );
     });
 
@@ -607,15 +644,16 @@ describe("ImportManager.reportLeftoverArchives", () => {
         .mockResolvedValueOnce({ blocked: true, source: "clamav", reason: "Win.Trojan FOUND" });
       const { destDir, storage } = await importWithScan(scan, "game.exe");
 
-      expect(await fs.pathExists(path.join(destDir, "game.exe"))).toBe(false);
+      expect(await fs.readFile(path.join(destDir, "game.exe"), "utf8")).toBe("old");
       expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith(
         "dl-1",
         "quarantined",
-        "Win.Trojan FOUND"
+        "Win.Trojan FOUND",
+        null
       );
     });
 
-    it("holds the import and keeps every file when the detection is in a file that was already there", async () => {
+    it("keeps the installed folder intact when an extracted file is flagged", async () => {
       const scan = vi
         .fn()
         .mockResolvedValueOnce({ blocked: false })
@@ -624,37 +662,33 @@ describe("ImportManager.reportLeftoverArchives", () => {
       const { destDir, storage } = await importWithScan(scan, "saves.dat");
 
       expect(await fs.pathExists(path.join(destDir, "saves.dat"))).toBe(true);
-      expect(storage.updateGameDownloadStatus).not.toHaveBeenCalledWith(
-        "dl-1",
-        "quarantined",
-        expect.anything()
-      );
       expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith(
         "dl-1",
-        "manual_review_required",
-        expect.stringMatching(/Win\.Trojan FOUND.*already in the folder/)
+        "quarantined",
+        "Win.Trojan FOUND",
+        null
       );
     });
 
-    it("does not extract into a folder it cannot fully read", async () => {
-      const realStat = fs.stat.bind(fs);
-      const spy = vi.spyOn(fs, "stat").mockImplementation((async (p: string, ...rest: never[]) => {
-        if (String(p).endsWith("saves.dat")) throw new Error("EACCES");
-        return (realStat as (...a: unknown[]) => unknown)(p, ...rest);
-      }) as never);
-      try {
-        const scan = vi.fn().mockResolvedValue({ blocked: false });
-        const { storage, destDir } = await importWithScan(scan, "saves.dat");
+    it("does not merge extracted files when their scan is incomplete", async () => {
+      const scan = vi
+        .fn()
+        .mockResolvedValueOnce({ blocked: false, incomplete: false })
+        .mockResolvedValueOnce({
+          blocked: false,
+          incomplete: true,
+          reason: "Could not read every file",
+        });
+      const { storage, destDir } = await importWithScan(scan, "saves.dat");
 
-        expect(await fs.pathExists(path.join(destDir, "game.exe"))).toBe(false);
-        expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith(
-          "dl-1",
-          "manual_review_required",
-          expect.stringContaining("Could not read every file")
-        );
-      } finally {
-        spy.mockRestore();
-      }
+      expect(await fs.pathExists(path.join(destDir, "game.exe"))).toBe(false);
+      expect(await fs.pathExists(path.join(destDir, "saves.dat"))).toBe(true);
+      expect(storage.updateGameDownloadStatus.mock.calls.at(-1)).toEqual([
+        "dl-1",
+        "manual_review_required",
+        expect.stringContaining("Could not read every file"),
+        null,
+      ]);
     });
 
     it("keeps staged files and names their folder when they cannot be put back", async () => {
@@ -664,30 +698,29 @@ describe("ImportManager.reportLeftoverArchives", () => {
         dest: string,
         opts?: object
       ) => {
-        if (String(src).includes(".questarr-quarantine-staging")) throw new Error("EBUSY");
+        if (String(dest).includes(".questarr-quarantine-staging")) throw new Error("EBUSY");
         return realMove(src, dest, opts);
       }) as never);
       try {
         const scan = vi
           .fn()
           .mockResolvedValueOnce({ blocked: false })
-          .mockResolvedValueOnce({ blocked: true, source: "clamav", reason: "Win.Trojan FOUND" })
-          .mockResolvedValueOnce({ blocked: false });
+          .mockResolvedValueOnce({ blocked: false, incomplete: true, reason: "clamd down" });
         const { storage } = await importWithScan(scan, "saves.dat");
 
         const call = storage.updateGameDownloadStatus.mock.calls.find(
           (c: unknown[]) => c[1] === "manual_review_required"
         );
         const reason = String(call?.[2]);
-        expect(reason).toMatch(/could not be put back and remain in .*quarantine-staging/);
-        const staging = /remain in (.+)$/.exec(reason)?.[1] ?? "";
+        expect(reason).toMatch(/Extracted files remain in .*questarr-extract/);
+        const staging = /Extracted files remain in (.+)\.$/.exec(reason)?.[1] ?? "";
         expect(await fs.pathExists(path.join(staging, "game.exe"))).toBe(true);
       } finally {
         spy.mockRestore();
       }
     });
 
-    it("quarantines the added files when their own rescan is incomplete", async () => {
+    it("quarantines extracted files before merging them into an existing folder", async () => {
       const scan = vi
         .fn()
         .mockResolvedValueOnce({ blocked: false })
@@ -699,7 +732,8 @@ describe("ImportManager.reportLeftoverArchives", () => {
       expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith(
         "dl-1",
         "quarantined",
-        "Win.Trojan FOUND"
+        "Win.Trojan FOUND",
+        null
       );
     });
 
@@ -737,21 +771,24 @@ describe("ImportManager.reportLeftoverArchives", () => {
       expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith(
         "dl-1",
         "quarantined",
-        "Win.Trojan FOUND"
+        "Win.Trojan FOUND",
+        null
       );
     });
 
-    it("still imports and warns when the extracted files could not all be scanned", async () => {
+    it("holds extracted files for manual review when the scan is incomplete", async () => {
       const scan = vi
         .fn()
         .mockResolvedValueOnce({ blocked: false })
         .mockResolvedValueOnce({ blocked: false, incomplete: true, reason: "1 file too large" });
       const { storage } = await importWithScan(scan);
 
-      expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith("dl-1", "imported", null);
-      expect(storage.addNotification).toHaveBeenCalledWith(
-        expect.objectContaining({ title: "Extracted files were not fully scanned" })
-      );
+      expect(storage.updateGameDownloadStatus.mock.calls.at(-1)).toEqual([
+        "dl-1",
+        "manual_review_required",
+        expect.stringContaining("1 file too large"),
+        null,
+      ]);
     });
   });
 });

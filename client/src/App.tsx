@@ -247,6 +247,7 @@ function AppShell() {
                 <div className="flex flex-col flex-1 min-w-0">
                   <Header
                     title={pageTitle}
+                    data-i18n-title={pageTitle}
                     titleLanguage={pageTitleLanguage}
                     titleDirection={pageTitleDirection}
                   />

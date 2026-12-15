@@ -393,6 +393,7 @@ const indexerBaseBodySchema = z
     url: z.string().trim().min(1).refine(isHttpUrl, "Invalid URL"),
     apiKey: optionalText(500),
     protocol: z.enum(["torznab", "newznab", "g4u", "json-catalog"]).optional(),
+    timeoutSeconds: requestNumberSchema(z.number().int().min(1).max(300)).nullable().optional(),
     enabled: requestBooleanSchema.optional(),
     allowInsecureLan: requestBooleanSchema.optional(),
   })
@@ -410,6 +411,7 @@ const indexerUpdateBodySchema = z
       .refine((value) => !value || isHttpUrl(value), "Invalid URL"),
     apiKey: optionalText(500),
     protocol: z.enum(["torznab", "newznab", "g4u", "json-catalog"]).optional(),
+    timeoutSeconds: requestNumberSchema(z.number().int().min(1).max(300)).nullable().optional(),
     enabled: requestBooleanSchema.optional(),
     priority: requestNumberSchema(z.number().int().min(1)).optional(),
     categories: z.array(z.unknown()).optional(),
@@ -736,6 +738,17 @@ export const sanitizeUnmatchedSearchData = [
         rootFolderId: z.string().trim().min(1).max(200),
         folderName: z.string().trim().min(1).max(1000),
         query: z.string().trim().min(1).max(200),
+      })
+      .passthrough()
+  ),
+];
+
+export const sanitizeUnmatchedIgnoreData = [
+  validate(
+    z
+      .object({
+        rootFolderId: z.string().trim().min(1).max(200),
+        folderName: z.string().trim().min(1).max(1000),
       })
       .passthrough()
   ),

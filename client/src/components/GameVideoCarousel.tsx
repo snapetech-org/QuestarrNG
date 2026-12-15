@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,9 +38,11 @@ export default function GameVideoCarousel({ videos }: GameVideoCarouselProps) {
   const multiple = videos.length > 1;
 
   return (
-    <section aria-label="Videos">
+    <section aria-label="Videos" data-i18n-aria-label={"interface.videos_63609fed"}>
       <div className="mb-2 flex items-center justify-between">
-        <h3 className="text-sm font-medium">Videos</h3>
+        <h3 className="text-sm font-medium">
+          <InterfaceText source={"interface.videos_63609fed"} />
+        </h3>
         {multiple && (
           <div className="flex items-center gap-1">
             <Button
@@ -48,6 +51,7 @@ export default function GameVideoCarousel({ videos }: GameVideoCarouselProps) {
               size="icon"
               className="h-8 w-8"
               aria-label="Previous video"
+              data-i18n-aria-label={"interface.previous_video_2bbc634b"}
               onClick={prev}
             >
               <ChevronLeft className="h-4 w-4" />
@@ -61,6 +65,7 @@ export default function GameVideoCarousel({ videos }: GameVideoCarouselProps) {
               size="icon"
               className="h-8 w-8"
               aria-label="Next video"
+              data-i18n-aria-label={"interface.next_video_ab2eb88b"}
               onClick={next}
             >
               <ChevronRight className="h-4 w-4" />
@@ -78,7 +83,7 @@ export default function GameVideoCarousel({ videos }: GameVideoCarouselProps) {
                 playing={playingId === video.videoId}
                 onPlay={() => setPlayingId(video.videoId)}
               />
-              <p className="truncate pt-2 text-sm" title={video.name}>
+              <p className="truncate pt-2 text-sm" title={video.name} data-i18n-title={video.name}>
                 {video.name}
               </p>
             </CarouselItem>

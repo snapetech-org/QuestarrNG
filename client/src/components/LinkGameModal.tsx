@@ -70,15 +70,15 @@ export default function LinkGameModal({
     },
     onSuccess: () => {
       toast({
-        title: "interface.game_linked_5437aae0",
-        description: "interface.continue_by_reviewing_the_import_s_a709a813",
+        title: "Game Linked",
+        description: "Continue by reviewing the import's source and destination paths.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/imports/pending"] });
       onOpenChange(false);
     },
     onError: (error: Error) => {
       toast({
-        title: "interface.failed_to_link_game_87d41db3",
+        title: "Failed to Link Game",
         description: <ApiErrorDescription error={error} />,
         variant: "destructive",
       });
@@ -116,6 +116,7 @@ export default function LinkGameModal({
               <img
                 src={game.coverUrl}
                 alt=""
+                data-i18n-alt={""}
                 className="h-10 w-8 rounded-sm object-cover shrink-0"
               />
             ) : (
@@ -185,6 +186,7 @@ export default function LinkGameModal({
                   setSelectedGameId(null);
                 }}
                 placeholder={t("interface.search_by_title_612ec3e6")}
+                data-i18n-placeholder={t("interface.search_by_title_612ec3e6")}
                 lang={languageFor("interface.search_by_title_612ec3e6")}
                 dir={directionFor("interface.search_by_title_612ec3e6")}
                 className="ps-8"

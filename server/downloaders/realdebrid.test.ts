@@ -12,6 +12,7 @@ import {
 const mocks = vi.hoisted(() => ({
   safeFetch: vi.fn(),
   getDownloadingGameDownloads: vi.fn(),
+  getDdlJobsByDownloader: vi.fn(),
   getRealDebridAccessToken: vi.fn(),
   fetchWithMagnetDetection: vi.fn(),
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -19,7 +20,12 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../ssrf.js", () => ({ safeFetch: mocks.safeFetch }));
 vi.mock("../storage.js", () => ({
-  storage: { getDownloadingGameDownloads: mocks.getDownloadingGameDownloads },
+  storage: {
+    getDownloadingGameDownloads: mocks.getDownloadingGameDownloads,
+    getDdlJobsByDownloader: mocks.getDdlJobsByDownloader,
+    getDdlJob: vi.fn(),
+    deleteDdlJob: vi.fn(),
+  },
 }));
 vi.mock("../logger.js", () => ({ downloadersLogger: mocks.logger }));
 vi.mock("./utils.js", () => ({ fetchWithMagnetDetection: mocks.fetchWithMagnetDetection }));
@@ -47,6 +53,7 @@ describe("RealDebridClient", () => {
     root = await fs.mkdtemp(path.join(os.tmpdir(), "questarr-realdebrid-test-"));
     mocks.getRealDebridAccessToken.mockResolvedValue("test-access-token");
     mocks.getDownloadingGameDownloads.mockResolvedValue([]);
+    mocks.getDdlJobsByDownloader.mockResolvedValue([]);
   });
 
   afterEach(async () => {
@@ -202,6 +209,9 @@ describe("RealDebridClient", () => {
   it("stages completed files locally before reporting them ready to import", async () => {
     const downloader = makeDownloader();
     const client = new RealDebridClient(downloader);
+    mocks.getDownloadingGameDownloads.mockResolvedValue([
+      { downloaderId: downloader.id, downloadHash: "torrent-stage" },
+    ]);
     mocks.safeFetch.mockImplementation(async (input: string | URL) => {
       const url = String(input);
       if (url.includes("/torrents/info/torrent-stage")) {
@@ -253,9 +263,62 @@ describe("RealDebridClient", () => {
     ).toBe("data");
   });
 
+  it("keeps colliding sanitized filenames distinct in the import details", async () => {
+    const downloader = makeDownloader();
+    const client = new RealDebridClient(downloader);
+    mocks.getDownloadingGameDownloads.mockResolvedValue([
+      { downloaderId: downloader.id, downloadHash: "torrent-collision" },
+    ]);
+    mocks.safeFetch.mockImplementation(async (input: string | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/torrents/info/torrent-collision")) {
+        return new Response(
+          JSON.stringify({
+            id: "torrent-collision",
+            original_filename: "Example Game",
+            status: "downloaded",
+            progress: 100,
+            bytes: 2,
+            files: [
+              { id: 1, path: "/Example Game/a?.bin", bytes: 1, selected: 1 },
+              { id: 2, path: "/Example Game/a*.bin", bytes: 1, selected: 1 },
+            ],
+            links: [
+              "https://real-debrid.example/hosted-file/1",
+              "https://real-debrid.example/hosted-file/2",
+            ],
+          })
+        );
+      }
+      if (url.includes("/unrestrict/link")) {
+        const link = new URLSearchParams(String(init?.body)).get("link");
+        const id = link?.endsWith("/2") ? "2" : "1";
+        return new Response(
+          JSON.stringify({ download: `https://real-debrid.example/file/${id}`, filesize: 1 })
+        );
+      }
+      if (/^https:\/\/real-debrid\.example\/file\//.test(url)) return new Response("x");
+      throw new Error(`Unexpected Real-Debrid request: ${url}`);
+    });
+
+    await client.getDownloadStatus("torrent-collision");
+    let status = await client.getDownloadStatus("torrent-collision");
+    for (let attempt = 0; attempt < 30 && status?.status !== "completed"; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      status = await client.getDownloadStatus("torrent-collision");
+    }
+    expect(status?.status).toBe("completed");
+    expect(
+      (await client.getDownloadDetails("torrent-collision"))?.files.map((file) => file.name)
+    ).toEqual(["Example Game/a_.bin", "Example Game/a_ (2).bin"]);
+  });
+
   it("rejects torrent paths that would escape the local staging directory", async () => {
     const downloader = makeDownloader();
     const client = new RealDebridClient(downloader);
+    mocks.getDownloadingGameDownloads.mockResolvedValue([
+      { downloaderId: downloader.id, downloadHash: "torrent-traversal" },
+    ]);
     mocks.safeFetch.mockResolvedValueOnce(
       new Response(
         JSON.stringify({

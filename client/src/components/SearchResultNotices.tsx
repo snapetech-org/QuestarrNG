@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { Info } from "lucide-react";
 
 interface SearchFallbackNoticeProps {
@@ -18,8 +19,10 @@ export function SearchFallbackNotice({ queryUsed, originalQuery }: SearchFallbac
     >
       <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span>
-        No results for <strong>{originalQuery}</strong>. Showing results for{" "}
-        <strong>{queryUsed}</strong> instead.
+        <InterfaceText source={"interface.no_results_for_1a40520b"} />{" "}
+        <strong>{originalQuery}</strong>
+        <InterfaceText source={"interface.showing_results_for_0d9e39ab"} />{" "}
+        <strong>{queryUsed}</strong> <InterfaceText source={"interface.instead_2f28bd0d"} />
       </span>
     </div>
   );
@@ -47,8 +50,8 @@ export function UnsupportedReleasesNotice({ counts }: UnsupportedReleasesNoticeP
     >
       <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span>
-        {parts.join(" and ")}, and none is configured. Those downloads are disabled: add one under
-        Downloaders, or check the protocol of the indexer they come from.
+        {parts.join(" and ")}
+        <InterfaceText source={"interface.and_none_is_configured_those_dow_ca14db38"} />
       </span>
     </div>
   );

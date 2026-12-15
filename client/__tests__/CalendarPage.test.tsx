@@ -263,7 +263,8 @@ describe("CalendarPage", () => {
             month: "long",
             day: "numeric",
             timeZone: "UTC",
-          })
+          }),
+          { selector: "p" }
         )
       ).toBeInTheDocument();
     });

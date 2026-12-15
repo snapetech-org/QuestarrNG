@@ -134,15 +134,11 @@ export function ApiKeysCard() {
         <div className="flex items-center space-x-3">
           <KeyRound className="h-5 w-5 text-muted-foreground" />
           <CardTitle className="text-lg">
-            <InterfaceText source={"API Keys"} />
+            <InterfaceText source={"interface.api_keys_4a56d66d"} />
           </CardTitle>
         </div>
         <CardDescription>
-          <InterfaceText
-            source={
-              "Connect SeerrNG or another integration client with a dedicated key. New keys expire automatically and can be restricted to the SeerrNG provider routes."
-            }
-          />
+          <InterfaceText source={"interface.connect_seerrng_or_another_integra_103bc971"} />
         </CardDescription>
       </CardHeader>
 
@@ -162,7 +158,7 @@ export function ApiKeysCard() {
         >
           <div className="space-y-2 sm:col-span-2 xl:col-span-1">
             <Label htmlFor="api-key-name">
-              <InterfaceText source={"Name"} />
+              <InterfaceText source={"interface.name_0fe07306"} />
             </Label>
             <Input
               id="api-key-name"
@@ -170,12 +166,12 @@ export function ApiKeysCard() {
               value={newKeyName}
               maxLength={100}
               onChange={(e) => setNewKeyName(e.target.value)}
-              data-i18n-placeholder={"SeerrNG on my home server"}
+              data-i18n-placeholder={"interface.seerrng_on_my_home_server_e61d7ac4"}
             />
           </div>
           <div className="space-y-2">
             <Label htmlFor="api-key-scope">
-              <InterfaceText source={"Access"} />
+              <InterfaceText source={"interface.access_59b4ae0b"} />
             </Label>
             <Select
               value={newKeyScope}
@@ -184,23 +180,23 @@ export function ApiKeysCard() {
               <SelectTrigger
                 id="api-key-scope"
                 aria-label="API key access"
-                data-i18n-aria-label={"API key access"}
+                data-i18n-aria-label={"interface.api_key_access_b5558cbe"}
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="integration:seerrng">
-                  <InterfaceText source={"SeerrNG provider only"} />
+                  <InterfaceText source={"interface.seerrng_provider_only_df1ed502"} />
                 </SelectItem>
                 <SelectItem value="integration:all">
-                  <InterfaceText source={"All integration routes"} />
+                  <InterfaceText source={"interface.all_integration_routes_a99944c8"} />
                 </SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="api-key-expiry">
-              <InterfaceText source={"Expires after"} />
+              <InterfaceText source={"interface.expires_after_9311682d"} />
             </Label>
             <Select
               value={String(expiresInDays)}
@@ -209,22 +205,22 @@ export function ApiKeysCard() {
               <SelectTrigger
                 id="api-key-expiry"
                 aria-label="API key expiration"
-                data-i18n-aria-label={"API key expiration"}
+                data-i18n-aria-label={"interface.api_key_expiration_70b1d721"}
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="30">
-                  <InterfaceText source={"30 days"} />
+                  <InterfaceText source={"interface.message_30_days_7a572af9"} />
                 </SelectItem>
                 <SelectItem value="90">
-                  <InterfaceText source={"90 days"} />
+                  <InterfaceText source={"interface.message_90_days_2d8a9817"} />
                 </SelectItem>
                 <SelectItem value="180">
-                  <InterfaceText source={"180 days"} />
+                  <InterfaceText source={"interface.message_180_days_e09dabbf"} />
                 </SelectItem>
                 <SelectItem value="365">
-                  <InterfaceText source={"1 year"} />
+                  <InterfaceText source={"interface.message_1_year_4d0a98a5"} />
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -236,9 +232,9 @@ export function ApiKeysCard() {
           >
             <Plus className="me-2 h-4 w-4" />
             {createMutation.isPending ? (
-              <InterfaceText source={"Creating..."} />
+              <InterfaceText source={"interface.creating_12186874"} />
             ) : (
-              <InterfaceText source={"Create key"} />
+              <InterfaceText source={"interface.create_key_2d2483de"} />
             )}
           </Button>
         </form>
@@ -246,15 +242,16 @@ export function ApiKeysCard() {
         {createdKey && (
           <div className="space-y-2 rounded-md border border-primary/40 bg-primary/5 p-4">
             <p className="text-sm font-medium">
-              <InterfaceText source={"Copy your new key now — it will not be shown again."} />
+              <InterfaceText source={"interface.copy_your_new_key_now_it_will_not_a458815a"} />
             </p>
             <p className="text-xs text-muted-foreground">
               {createdKey.scope === "integration:seerrng" ? (
-                <InterfaceText source={"SeerrNG provider only"} />
+                <InterfaceText source={"interface.seerrng_provider_only_df1ed502"} />
               ) : (
-                <InterfaceText source={"All integration routes"} />
+                <InterfaceText source={"interface.all_integration_routes_a99944c8"} />
               )}{" "}
-              <InterfaceText source={"· Expires"} /> {formatDate(createdKey.expiresAt)}
+              <InterfaceText source={"interface.expires_a023da52"} />{" "}
+              {formatDate(createdKey.expiresAt)}
             </p>
             <div className="flex gap-2">
               <Input
@@ -262,44 +259,40 @@ export function ApiKeysCard() {
                 value={createdKey.key}
                 aria-label="New API key"
                 className="font-mono"
-                data-i18n-aria-label={"New API key"}
+                data-i18n-aria-label={"interface.new_api_key_5044899a"}
               />
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleCopy}
                 aria-label="Copy API key"
-                data-i18n-aria-label={"Copy API key"}
+                data-i18n-aria-label={"interface.copy_api_key_950de65b"}
               >
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               </Button>
             </div>
             <Button type="button" variant="ghost" size="sm" onClick={() => setCreatedKey(null)}>
-              <InterfaceText source={"Done"} />
+              <InterfaceText source={"interface.done_8dd31791"} />
             </Button>
           </div>
         )}
 
         <section aria-labelledby="api-keys-list-heading" className="space-y-2">
           <h3 id="api-keys-list-heading" className="text-sm font-medium">
-            <InterfaceText source={"Active keys"} />
+            <InterfaceText source={"interface.active_keys_47ae0845"} />
           </h3>
 
           {isLoading ? (
             <p className="text-sm text-muted-foreground">
-              <InterfaceText source={"Loading..."} />
+              <InterfaceText source={"interface.loading_17b11033"} />
             </p>
           ) : isError ? (
             <p className="text-sm text-destructive">
-              <InterfaceText source={"Could not load API keys. Refresh the page to try again."} />
+              <InterfaceText source={"interface.could_not_load_api_keys_refresh_th_46d17f24"} />
             </p>
           ) : keys.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              <InterfaceText
-                source={
-                  "No API keys yet. Create one to connect SeerrNG or another integration client."
-                }
-              />
+              <InterfaceText source={"interface.no_api_keys_yet_create_one_to_conn_6ed98540"} />
             </p>
           ) : (
             <ul className="divide-y rounded-md border">
@@ -309,15 +302,18 @@ export function ApiKeysCard() {
                     <p className="truncate text-sm font-medium">{key.name}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       <span className="font-mono">{key.prefix}…</span>{" "}
-                      <InterfaceText source={"· Created"} /> {formatDate(key.createdAt)}{" "}
-                      <InterfaceText source={"· Last used"} /> {formatDate(key.lastUsedAt)}
+                      <InterfaceText source={"interface.created_0a16de56"} />{" "}
+                      {formatDate(key.createdAt)}{" "}
+                      <InterfaceText source={"interface.last_used_2c3a41c3"} />{" "}
+                      {formatDate(key.lastUsedAt)}
                       {" · "}
                       {key.scope === "integration:seerrng" ? (
-                        <InterfaceText source={"SeerrNG only"} />
+                        <InterfaceText source={"interface.seerrng_only_f43364a3"} />
                       ) : (
-                        <InterfaceText source={"All integrations"} />
+                        <InterfaceText source={"interface.all_integrations_cd0902e7"} />
                       )}{" "}
-                      <InterfaceText source={"· Expires"} /> {formatDate(key.expiresAt)}
+                      <InterfaceText source={"interface.expires_a023da52"} />{" "}
+                      {formatDate(key.expiresAt)}
                     </p>
                   </div>
                   <Button
@@ -327,6 +323,12 @@ export function ApiKeysCard() {
                     aria-label={formatInterfaceMessage("interface.revoke_api_key_name_4e64cd95", {
                       name: String(key.name ?? ""),
                     })}
+                    data-i18n-aria-label={formatInterfaceMessage(
+                      "interface.revoke_api_key_name_4e64cd95",
+                      {
+                        name: String(key.name ?? ""),
+                      }
+                    )}
                     onClick={() => setPendingRevoke(key)}
                   >
                     <Trash2 className="h-4 w-4 text-destructive" />
@@ -345,22 +347,22 @@ export function ApiKeysCard() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              <InterfaceText source={"Revoke this API key?"} />
+              <InterfaceText source={"interface.revoke_this_api_key_1d1a24d3"} />
             </AlertDialogTitle>
             <AlertDialogDescription>
-              <InterfaceText source={"Any client using “"} />
+              <InterfaceText source={"interface.any_client_using_9dbd9ef8"} />
               {pendingRevoke?.name}
-              <InterfaceText source={"” will stop working immediately. This cannot be undone."} />
+              <InterfaceText source={"interface.will_stop_working_immediately_this_1587b328"} />
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>
-              <InterfaceText source={"Cancel"} />
+              <InterfaceText source={"interface.cancel_35afca3b"} />
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => pendingRevoke && revokeMutation.mutate(pendingRevoke.id)}
             >
-              <InterfaceText source={"Revoke"} />
+              <InterfaceText source={"interface.revoke_2219c453"} />
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

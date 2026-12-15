@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -28,7 +28,11 @@ interface AutoDownloadRulesSettingsProps {
 }
 
 const CATEGORY_DEFINITIONS = [
-  { value: "main", label: "Main Game", description: "Full game downloads" },
+  {
+    value: "main",
+    label: "Main Game",
+    description: "Full game downloads",
+  },
   {
     value: "update",
     label: "Updates & Patches",
@@ -71,6 +75,10 @@ export default function AutoDownloadRulesSettings({
 }: AutoDownloadRulesSettingsProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const rulesRef = useRef(rules);
+  const onChangeRef = useRef(onChange);
+  rulesRef.current = rules;
+  onChangeRef.current = onChange;
 
   const [minSeeders, setMinSeeders] = useState<number>(rules?.minSeeders ?? 0);
   const [sortBy, setSortBy] = useState<DownloadRules["sortBy"]>(rules?.sortBy ?? "seeders");
@@ -88,6 +96,9 @@ export default function AutoDownloadRulesSettings({
   const [autoPickBest, setAutoPickBest] = useState(rules?.autoPickBest ?? false);
   const [upgradeCutoffScore, setUpgradeCutoffScore] = useState<number | null>(
     rules?.upgradeCutoffScore ?? null
+  );
+  const [upgradeCutoffInput, setUpgradeCutoffInput] = useState(
+    rules?.upgradeCutoffScore?.toString() ?? ""
   );
   const [upgradeMinScoreGain, setUpgradeMinScoreGain] = useState(
     rules?.upgradeMinScoreGain ?? DEFAULT_RULES.upgradeMinScoreGain
@@ -123,6 +134,7 @@ export default function AutoDownloadRulesSettings({
     setSortBy(source.sortBy);
     setAutoPickBest(source.autoPickBest);
     setUpgradeCutoffScore(source.upgradeCutoffScore);
+    setUpgradeCutoffInput(source.upgradeCutoffScore?.toString() ?? "");
     setUpgradeMinScoreGain(source.upgradeMinScoreGain);
 
     // Only update set if the content has changed to avoid infinite loop
@@ -137,9 +149,9 @@ export default function AutoDownloadRulesSettings({
 
   // Automatically apply changes to parent component when local state changes
   useEffect(() => {
-    onChange({
+    onChangeRef.current({
       ...DEFAULT_RULES,
-      ...rules,
+      ...rulesRef.current,
       minSeeders,
       sortBy,
       visibleCategories: Array.from(visibleCategories),
@@ -154,8 +166,6 @@ export default function AutoDownloadRulesSettings({
     autoPickBest,
     upgradeCutoffScore,
     upgradeMinScoreGain,
-    rules,
-    onChange,
   ]);
 
   const handleCategoryChange = (category: DownloadCategory) => {
@@ -189,15 +199,11 @@ export default function AutoDownloadRulesSettings({
         <div className="flex items-center space-x-3">
           <Filter className="h-5 w-5 text-muted-foreground" />
           <CardTitle className="text-lg">
-            <InterfaceText source={"Download Rules"} />
+            <InterfaceText source={"interface.download_rules_e2ffd422"} />
           </CardTitle>
         </div>
         <CardDescription>
-          <InterfaceText
-            source={
-              "These filters will be used as defaults when you open the manual download dialog, and applied to auto-searches."
-            }
-          />
+          <InterfaceText source={"interface.these_filters_will_be_used_as_defa_2bcc838e"} />
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -205,7 +211,7 @@ export default function AutoDownloadRulesSettings({
           {/* Min Seeders */}
           <div className="space-y-2">
             <Label htmlFor="minSeeders" className="text-sm font-medium">
-              <InterfaceText source={"Minimum Seeders"} />
+              <InterfaceText source={"interface.minimum_seeders_1e4679a8"} />
             </Label>
             <Input
               id="minSeeders"
@@ -216,18 +222,17 @@ export default function AutoDownloadRulesSettings({
               onChange={(e) => handleMinSeedersChange(Number.parseInt(e.target.value) || 0)}
               className="w-full"
               placeholder="0"
+              data-i18n-placeholder={"0"}
             />
             <p className="text-xs text-muted-foreground">
-              <InterfaceText
-                source={"Only show torrents with at least this many seeders (0 = no minimum)"}
-              />
+              <InterfaceText source={"interface.only_show_torrents_with_at_least_t_9a913a40"} />
             </p>
           </div>
 
           {/* Sort By */}
           <div className="space-y-2">
             <Label htmlFor="sortBy" className="text-sm font-medium">
-              <InterfaceText source={"Default Sort Order"} />
+              <InterfaceText source={"interface.default_sort_order_29fbe456"} />
             </Label>
             <Select
               value={sortBy}
@@ -237,30 +242,32 @@ export default function AutoDownloadRulesSettings({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="score">Score</SelectItem>
+                <SelectItem value="score">
+                  <InterfaceText source={"interface.score_77eb0235"} />
+                </SelectItem>
                 <SelectItem value="seeders">
-                  <InterfaceText source={"Seeders (High to Low)"} />
+                  <InterfaceText source={"interface.seeders_high_to_low_c3b29f0a"} />
                 </SelectItem>
                 <SelectItem value="date">
-                  <InterfaceText source={"Date (Newest First)"} />
+                  <InterfaceText source={"interface.date_newest_first_68d10028"} />
                 </SelectItem>
                 <SelectItem value="size">
-                  <InterfaceText source={"Size (Largest First)"} />
+                  <InterfaceText source={"interface.size_largest_first_0b67b169"} />
                 </SelectItem>
                 <SelectItem value="priority">
-                  <InterfaceText source={"Indexer Priority"} />
+                  <InterfaceText source={"interface.indexer_priority_acb636d0"} />
                 </SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              <InterfaceText source={"How to sort results within each category"} />
+              <InterfaceText source={"interface.how_to_sort_results_within_each_ca_a9b08aa8"} />
             </p>
           </div>
 
           {/* Categories */}
           <div className="space-y-2">
             <Label className="text-sm font-medium">
-              <InterfaceText source={"Content Types to Show"} />
+              <InterfaceText source={"interface.content_types_to_show_e2593fad"} />
             </Label>
             <div className="space-y-2">
               {CATEGORY_DEFINITIONS.map((cat) => (
@@ -287,7 +294,7 @@ export default function AutoDownloadRulesSettings({
             </div>
             <p className="text-xs text-muted-foreground mt-2">
               <InterfaceText
-                source={"{visible} of {total} categories enabled"}
+                source={"interface.visible_of_total_categories_enable_1cb0ce7d"}
                 values={{ visible: visibleCategories.size, total: CATEGORY_DEFINITIONS.length }}
               />
             </p>
@@ -296,52 +303,54 @@ export default function AutoDownloadRulesSettings({
           <div className="space-y-3 border-t pt-4">
             <SettingRow
               id="auto-pick-best-release"
-              label={<InterfaceText source={"Auto-download the best-scored release"} />}
+              label={
+                <InterfaceText source={"interface.auto_download_the_best_scored_re_cd4244a8"} />
+              }
               description={
-                <InterfaceText
-                  source={
-                    "When several acceptable releases are available, automatically choose the highest-scored one."
-                  }
-                />
+                <InterfaceText source={"interface.when_several_acceptable_releases_4940da22"} />
               }
               checked={autoPickBest}
               onCheckedChange={setAutoPickBest}
             />
             <SettingRow
               id="replace-owned-better-score"
-              label={<InterfaceText source={"Replace owned releases with better-scored ones"} />}
+              label={
+                <InterfaceText source={"interface.replace_owned_releases_with_bett_f5d7c72c"} />
+              }
               description={
-                <InterfaceText
-                  source={
-                    "For automatic upgrades, replace the installed release when it falls below the score cutoff and a better release of the same version is available."
-                  }
-                />
+                <InterfaceText source={"interface.for_automatic_upgrades_replace_t_0116a3f2"} />
               }
               checked={upgradeCutoffScore !== null}
-              onCheckedChange={(enabled) =>
-                setUpgradeCutoffScore((current) => (enabled ? (current ?? 150) : null))
-              }
+              onCheckedChange={(enabled) => {
+                const nextScore = enabled ? (upgradeCutoffScore ?? 150) : null;
+                setUpgradeCutoffScore(nextScore);
+                setUpgradeCutoffInput(nextScore?.toString() ?? "");
+              }}
             />
             {upgradeCutoffScore !== null && (
               <div className="grid gap-4 border-s-2 ps-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="upgrade-cutoff-score">
-                    <InterfaceText source={"Score cutoff"} />
+                    <InterfaceText source={"interface.score_cutoff_ca0db09a"} />
                   </Label>
                   <Input
                     id="upgrade-cutoff-score"
                     type="number"
-                    value={upgradeCutoffScore}
-                    onChange={(event) =>
-                      setUpgradeCutoffScore(
-                        Math.max(-10000, Math.min(10000, Number(event.target.value) || 0))
-                      )
-                    }
+                    value={upgradeCutoffInput}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setUpgradeCutoffInput(value);
+                      if (value.trim() !== "") {
+                        setUpgradeCutoffScore(
+                          Math.max(-10000, Math.min(10000, Number(value) || 0))
+                        );
+                      }
+                    }}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="upgrade-min-score-gain">
-                    <InterfaceText source={"Minimum score improvement"} />
+                    <InterfaceText source={"interface.minimum_score_improvement_55199c1d"} />
                   </Label>
                   <Input
                     id="upgrade-min-score-gain"
@@ -371,7 +380,7 @@ export default function AutoDownloadRulesSettings({
             className="gap-2"
           >
             <RotateCcw className="h-4 w-4" />
-            <InterfaceText source={"Reset to Defaults"} />
+            <InterfaceText source={"interface.reset_to_defaults_4136fe9d"} />
           </Button>
           <Button
             onClick={() => {
@@ -393,12 +402,12 @@ export default function AutoDownloadRulesSettings({
             {saveRulesMutation.isPending ? (
               <>
                 <RefreshCw className="h-4 w-4 animate-spin" />
-                <InterfaceText source={"Saving..."} />
+                <InterfaceText source={"interface.saving_1ee0c88f"} />
               </>
             ) : (
               <>
                 <Download className="h-4 w-4" />
-                <InterfaceText source={"Save Rules"} />
+                <InterfaceText source={"interface.save_rules_b4482aaf"} />
               </>
             )}
           </Button>

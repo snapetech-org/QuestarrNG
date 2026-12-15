@@ -12,7 +12,11 @@ import {
 import { type IStorage } from "../storage.js";
 import { PathMappingService } from "./PathMappingService.js";
 import { PlatformMappingService } from "./PlatformMappingService.js";
-import { ArchiveService, ArchivePasswordRequiredError } from "./ArchiveService.js";
+import {
+  ArchiveService,
+  ArchivePasswordRequiredError,
+  ArchivePreMergeRejectedError,
+} from "./ArchiveService.js";
 import {
   ImportStrategy,
   ImportReview,
@@ -28,7 +32,7 @@ import { resolveRemoteImportPath } from "../downloaders/utils.js";
 import fs from "fs-extra";
 import path from "node:path";
 import { opendir } from "node:fs/promises";
-import { parseReleaseMetadata } from "../../shared/title-utils.js";
+import { parseReleaseMetadata, PLATFORM_CATALOG } from "../../shared/title-utils.js";
 import {
   GAME_LINK_REQUIRED_STATUS,
   QUARANTINED_STATUS,
@@ -46,6 +50,13 @@ import { recordVersionFromCompletedDownload } from "../game-version.js";
 import { resolvePrefs } from "../notification-prefs.js";
 import { appriseClient } from "../apprise.js";
 import { type SecurityScanService, type ScanResult } from "../security-scan.js";
+import {
+  disposeOldVersion,
+  planUpgradeReplacement,
+  restoreOldVersion,
+  setOldVersionAside,
+  type UpgradeReplacement,
+} from "./upgrade-replace.js";
 
 const RELEASE_PLATFORM_TO_IGDB_ID: Record<string, number> = {
   nes: 18,
@@ -183,6 +194,15 @@ export class ImportManager {
   private extractPlatformIdFromElement(p: unknown): number | undefined {
     if (typeof p === "number") return p;
     if (typeof p === "string" && /^\d+$/.test(p)) return Number(p);
+    if (typeof p === "string") {
+      const normalized = p.toLowerCase().replace(/[^a-z0-9]+/g, "");
+      const platform = PLATFORM_CATALOG.find(({ canonical, igdbNames }) =>
+        [canonical, ...igdbNames].some(
+          (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "") === normalized
+        )
+      );
+      if (platform?.igdbIds[0] !== undefined) return platform.igdbIds[0];
+    }
     if (p && typeof p === "object" && "id" in p) {
       const id = (p as { id?: unknown }).id;
       if (typeof id === "number") return id;
@@ -542,7 +562,9 @@ export class ImportManager {
    * directly from the downloader-side path into the destination.
    */
   private async transferWithUnpack(
+    downloadId: string,
     plan: ImportReview,
+    libraryRoot: string,
     transferMode: TransferMode,
     resolution: ArchiveResolution | null,
     game: NonNullable<Awaited<ReturnType<IStorage["getGame"]>>>,
@@ -559,17 +581,22 @@ export class ImportManager {
 
       if (transferMode === "hardlink" || transferMode === "symlink") {
         return this.unpackViaLinkedExtraction(
+          downloadId,
           plan,
+          libraryRoot,
           transferMode,
           resolution,
           strategy,
+          game,
           password,
           sortExtras
         );
       }
 
       return this.unpackViaRelocatedExtraction(
+        downloadId,
         plan,
+        libraryRoot,
         transferMode,
         resolution,
         strategy,
@@ -585,16 +612,21 @@ export class ImportManager {
   // hardlink/symlink never relocate the raw archive: extraction reads directly from the
   // downloader-side path into the destination.
   private async unpackViaLinkedExtraction(
+    downloadId: string,
     plan: ImportReview,
+    libraryRoot: string,
     transferMode: TransferMode,
     resolution: ArchiveResolution,
     strategy: PCImportStrategy,
+    game: NonNullable<Awaited<ReturnType<IStorage["getGame"]>>>,
     password: string | undefined,
     sortExtras: boolean
   ): Promise<ImportResult> {
     const destDir = plan.proposedPath;
     await fs.ensureDir(destDir);
-    await this.archiveService.extract(resolution.archivePath, destDir, password);
+    await this.archiveService.extract(resolution.archivePath, destDir, password, (stagingDir) =>
+      this.scanStagedArchive(downloadId, stagingDir, game, libraryRoot)
+    );
 
     let modeUsed = transferMode;
     if (resolution.isDirectorySource && resolution.hasRemainingFiles) {
@@ -618,7 +650,9 @@ export class ImportManager {
   // failed extraction strands the raw archive in the library — there is no retry-import
   // path to recover it, which is an accepted trade-off.
   private async unpackViaRelocatedExtraction(
+    downloadId: string,
     plan: ImportReview,
+    libraryRoot: string,
     transferMode: TransferMode,
     resolution: ArchiveResolution,
     strategy: PCImportStrategy,
@@ -634,8 +668,17 @@ export class ImportManager {
     );
 
     try {
-      await this.archiveService.extract(archiveInDest, destDir, password);
+      await this.archiveService.extract(archiveInDest, destDir, password, (stagingDir) =>
+        this.scanStagedArchive(downloadId, stagingDir, game, libraryRoot)
+      );
     } catch (err) {
+      if (err instanceof ArchivePreMergeRejectedError) {
+        await fs.remove(archiveInDest).catch(() => undefined);
+        for (const sibling of siblingsInDest) {
+          await fs.remove(sibling).catch(() => undefined);
+        }
+        throw err;
+      }
       await this.notifyStrandedImport(game, archiveInDest, err);
       throw err;
     }
@@ -866,6 +909,156 @@ export class ImportManager {
     if (game.status !== "owned" && !isUserCuratedGameStatus(game.status)) {
       await this.storage.updateGameStatus(game.id, { status: "owned" }, { preserveCurated: true });
     }
+  }
+
+  private async prepareUpgradeReplacement(
+    game: NonNullable<Awaited<ReturnType<IStorage["getGame"]>>>,
+    config: Awaited<ReturnType<IStorage["getImportConfig"]>>,
+    libraryRoot: string,
+    sourcePath: string,
+    proposedPath: string,
+    category: string | null | undefined
+  ): Promise<UpgradeReplacement | null> {
+    // Updates and add-on downloads do not contain the base game and must never
+    // replace the installed game folder.
+    if (category && category !== "main") return null;
+    const replacement = await planUpgradeReplacement({
+      mode: config.upgradeReplaceMode,
+      libraryRoot,
+      oldLibraryPath: game.libraryPath,
+      newPath: proposedPath,
+      sourcePath,
+    });
+    if (replacement?.samePath) await setOldVersionAside(replacement);
+    return replacement;
+  }
+
+  private async restoreUpgradeReplacement(
+    replacement: UpgradeReplacement | null,
+    transferMode: TransferMode,
+    error: unknown,
+    game: NonNullable<Awaited<ReturnType<IStorage["getGame"]>>>
+  ): Promise<ReturnType<ImportManager["formatErrorMessage"]>> {
+    const failure = this.formatErrorMessage(error);
+    if (!replacement) return failure;
+
+    try {
+      let keptAt: string | null = null;
+      if (replacement.asidePath) {
+        keptAt = await restoreOldVersion(replacement, {
+          keepPartial: transferMode === "move",
+        });
+      } else if (!replacement.samePath && replacement.newPath !== replacement.oldPath) {
+        if (await fs.pathExists(replacement.newPath)) {
+          if (transferMode === "move") {
+            keptAt = path.join(
+              path.dirname(replacement.newPath),
+              `.questarr-failed-${path.basename(replacement.newPath)}-${Date.now()}`
+            );
+            await fs.rename(replacement.newPath, keptAt);
+          } else {
+            await fs.remove(replacement.newPath);
+          }
+        }
+        await this.storage.updateGame(game.id, { libraryPath: game.libraryPath ?? null });
+      }
+      if (keptAt) {
+        return {
+          ...failure,
+          errorMessage: `${failure.errorMessage} The partial import was kept at ${keptAt}.`,
+        };
+      }
+    } catch (restoreError) {
+      logger.error(
+        { restoreError, oldPath: replacement.oldPath, asidePath: replacement.asidePath },
+        "Failed to restore the previous game version after an import error"
+      );
+      return {
+        ...failure,
+        errorMessage: `${failure.errorMessage} The previous version remains at ${replacement.asidePath}.`,
+      };
+    }
+    return failure;
+  }
+
+  private async disposeUpgradeReplacement(
+    replacement: UpgradeReplacement | null,
+    downloadId: string,
+    game: NonNullable<Awaited<ReturnType<IStorage["getGame"]>>>,
+    download: NonNullable<Awaited<ReturnType<IStorage["getGameDownload"]>>>
+  ): Promise<void> {
+    if (!replacement) return;
+    let archivedPath: string | null;
+    try {
+      archivedPath = await disposeOldVersion(replacement);
+    } catch (error) {
+      // The new version is already recorded as imported. Keep that truthful state and
+      // leave the old version in place for an operator to archive or remove later.
+      logger.warn(
+        { error, downloadId, oldPath: replacement.asidePath ?? replacement.oldPath },
+        "Could not clean up the replaced game version after a successful import"
+      );
+      const retainedPath = replacement.asidePath ?? replacement.oldPath;
+      try {
+        if (game.userId) {
+          await this.storage.addNotification({
+            userId: game.userId,
+            type: "warning",
+            title: "Version replaced, cleanup failed",
+            message: `The new version of ${game.title} was imported, but the previous version remains at ${retainedPath}.`,
+          });
+        }
+      } catch (notificationError) {
+        logger.warn(
+          { notificationError, downloadId },
+          "Could not notify about replacement cleanup"
+        );
+      }
+      return;
+    }
+
+    const message = archivedPath
+      ? `The previous version was moved to ${archivedPath}.`
+      : "The previous version was deleted.";
+    try {
+      await this.recordUpgradeEvent(game, download, message);
+    } catch (eventError) {
+      logger.warn({ eventError, downloadId }, "Could not record the replaced version event");
+    }
+    try {
+      if (game.userId) {
+        await this.storage.addNotification({
+          userId: game.userId,
+          type: "success",
+          title: "Version replaced",
+          message: `${game.title} was replaced. ${message}`,
+        });
+      }
+    } catch (notificationError) {
+      logger.warn({ notificationError, downloadId }, "Could not notify about replacement");
+    }
+  }
+
+  private async recordUpgradeEvent(
+    game: NonNullable<Awaited<ReturnType<IStorage["getGame"]>>>,
+    download: NonNullable<Awaited<ReturnType<IStorage["getGameDownload"]>>>,
+    message: string
+  ): Promise<void> {
+    if (!game.userId) return;
+    let downloaderName: string | null = null;
+    if (download.downloaderId) {
+      const downloader = await this.storage.getDownloader(download.downloaderId);
+      downloaderName = downloader?.name ?? null;
+    }
+    await this.storage.addDownloadEvent({
+      userId: game.userId,
+      gameId: game.id,
+      gameTitle: game.title,
+      eventType: "upgrade",
+      releaseTitle: download.downloadTitle,
+      downloaderName,
+      message,
+    });
   }
 
   /** Best-effort: a version that can't be recorded must not fail an import that succeeded. */
@@ -1112,6 +1305,86 @@ export class ImportManager {
     }
   }
 
+  /** Warn when an imported folder still contains archives that did not unpack. */
+  async reportLeftoverArchives(
+    game: NonNullable<Awaited<ReturnType<IStorage["getGame"]>>>,
+    directory: string
+  ): Promise<void> {
+    let files: string[];
+    try {
+      files = await gatherFiles(directory, { skipExtractStaging: true });
+    } catch (error) {
+      logger.warn({ error, directory }, "Could not inspect imported files for leftover archives");
+      return;
+    }
+    const candidates = files.filter(
+      (filePath) => !/\.r\d{2,3}$/i.test(filePath) && this.archiveService.isArchive(filePath)
+    );
+    const leftovers: string[] = [];
+    for (const archivePath of candidates) {
+      if (!(await this.archiveService.isAlreadyExtracted(archivePath, directory))) {
+        leftovers.push(path.relative(directory, archivePath));
+      }
+    }
+    if (leftovers.length === 0 || !game.userId) return;
+    await this.storage.addNotification({
+      userId: game.userId,
+      type: "warning",
+      title: "Archives remain in the imported folder",
+      message: `${leftovers.length} archives were not extracted: ${leftovers.join(", ")}`,
+      link: "/downloads",
+    });
+  }
+
+  /** Scan extracted files in ArchiveService's private staging area before they merge. */
+  private async scanStagedArchive(
+    downloadId: string,
+    stagingDir: string,
+    game: NonNullable<Awaited<ReturnType<IStorage["getGame"]>>>,
+    libraryRoot: string
+  ): Promise<void> {
+    const scanResult = await this.securityScanService.scan(stagingDir);
+    if (scanResult.blocked) {
+      await this.quarantineDownload(downloadId, game, stagingDir, scanResult, libraryRoot);
+      throw new ArchivePreMergeRejectedError();
+    }
+    if (scanResult.incomplete) {
+      const retainedPath = path.join(
+        path.dirname(libraryRoot),
+        ".questarr-quarantine-staging",
+        path.basename(libraryRoot),
+        downloadId,
+        path.basename(stagingDir)
+      );
+      let reviewPath = retainedPath;
+      try {
+        await fs.ensureDir(path.dirname(retainedPath));
+        await fs.move(stagingDir, retainedPath, { overwrite: false });
+      } catch (error) {
+        reviewPath = stagingDir;
+        logger.error(
+          { error, downloadId, stagingDir },
+          "Could not move incompletely scanned archive files to review storage"
+        );
+      }
+      logger.warn(
+        { downloadId, gameTitle: game.title, reason: scanResult.reason, reviewPath },
+        "[ImportManager] Extracted archive scan incomplete, holding the import for manual review"
+      );
+      await this.storage.updateGameDownloadStatus(
+        downloadId,
+        "manual_review_required",
+        `${scanResult.reason ?? serviceMessage("service.scan_incomplete", {}).message} Extracted files remain in ${reviewPath}.`,
+        serializeServiceMessageDescriptor(
+          scanResult.reason === undefined
+            ? serviceMessage("service.scan_incomplete", {})
+            : scanResult.reasonI18n
+        )
+      );
+      throw new ArchivePreMergeRejectedError();
+    }
+  }
+
   private async flagNeedsReview(
     downloadId: string,
     game: { title: string },
@@ -1221,6 +1494,8 @@ export class ImportManager {
       return;
     }
 
+    let replacement: UpgradeReplacement | null = null;
+    let replacementTransferMode: TransferMode = config.transferMode;
     try {
       await this.storage.updateGameDownloadStatus(downloadId, "unpacking");
 
@@ -1305,17 +1580,23 @@ export class ImportManager {
       const platformDir = isRommImport
         ? path.relative(libraryRoot, this.getRommPlatformDir(rommConfig, rommSlug!))
         : this.resolvePlatformFolderName(download.downloadTitle || "", game);
-      const plan = await strategy.planImport(
-        localPath,
-        game,
-        libraryRoot,
-        config,
-        platformDir,
-        needsExtraction && !archiveResolution!.isDirectorySource
+      const plan = await strategy.planImport(localPath, game, libraryRoot, config, platformDir, {
+        downloadTitle: download.downloadTitle,
+        ...(needsExtraction && !archiveResolution!.isDirectorySource
           ? { treatAsDirectory: true }
-          : undefined
+          : {}),
+      });
+      replacement = await this.prepareUpgradeReplacement(
+        game,
+        config,
+        libraryRoot,
+        localPath,
+        plan.proposedPath,
+        download.category
       );
+      if (replacement?.samePath) plan.needsReview = false;
       if (isRommImport) {
+        replacementTransferMode = rommConfig.moveMode;
         plan.strategy = "romm";
         plan.fileCategories = undefined;
         const sourceStats = await fs.stat(localPath);
@@ -1362,8 +1643,10 @@ export class ImportManager {
 
       await this.storage.updateGameDownloadStatus(downloadId, "completed_pending_import");
       const result = await this.transferWithUnpack(
+        downloadId,
         plan,
-        isRommImport ? rommConfig.moveMode : config.transferMode,
+        libraryRoot,
+        replacementTransferMode,
         archiveResolution,
         game,
         password,
@@ -1371,14 +1654,31 @@ export class ImportManager {
       );
 
       await this.finalizeImport(downloadId, game, result.destDir);
+      await this.disposeUpgradeReplacement(replacement, downloadId, game, download);
       if (!isRommImport) await this.autoDeleteIfConfigured(downloadId, download, game, config);
     } catch (err) {
       logger.error({ err, downloadId }, "[ImportManager] Import failed");
+      if (err instanceof ArchivePreMergeRejectedError) {
+        if (replacement?.asidePath) {
+          await restoreOldVersion(replacement, { keepPartial: false }).catch((restoreError) =>
+            logger.error(
+              { restoreError, downloadId, asidePath: replacement?.asidePath },
+              "Failed to restore the installed version after archive scan review"
+            )
+          );
+        }
+        return;
+      }
       try {
         // Route to manual review instead of a terminal "error" status so the
         // download stays actionable — it surfaces under Pending Manual Imports
         // where the user can adjust settings and re-attempt the import.
-        const failure = this.formatErrorMessage(err);
+        const failure = await this.restoreUpgradeReplacement(
+          replacement,
+          replacementTransferMode,
+          err,
+          game
+        );
         await this.storage.updateGameDownloadStatus(
           downloadId,
           "manual_review_required",
@@ -1543,7 +1843,8 @@ export class ImportManager {
           game,
           libraryRoot,
           config,
-          platformDir
+          platformDir,
+          { downloadTitle: download.downloadTitle }
         );
         if (requestedStrategy === "romm") {
           plan.strategy = "romm";
@@ -1789,6 +2090,7 @@ export class ImportManager {
       proposedPath,
       targetRoot: targetRoot || "/data",
     };
+    let replacement: UpgradeReplacement | null = null;
 
     const strategy = new PCImportStrategy(await this.pathService.getConfiguredRoots());
     if (overridePlan.strategy === "pc" && config.sortExtras && !needsExtraction) {
@@ -1796,14 +2098,28 @@ export class ImportManager {
         safeOriginalPath,
         game,
         config.libraryRoot,
-        config
+        config,
+        undefined,
+        { downloadTitle: download.downloadTitle }
       );
       planToExecute.fileCategories = categorizedPlan.fileCategories;
     }
 
     try {
+      replacement = await this.prepareUpgradeReplacement(
+        game,
+        config,
+        targetRoot || config.libraryRoot || "/data",
+        safeOriginalPath,
+        planToExecute.proposedPath,
+        download.category
+      );
+      if (replacement?.samePath) planToExecute.needsReview = false;
+
       const result = await this.transferWithUnpack(
+        downloadId,
         planToExecute,
+        targetRoot || config.libraryRoot || "/data",
         transferMode,
         archiveResolution,
         game,
@@ -1812,12 +2128,24 @@ export class ImportManager {
       );
 
       await this.finalizeImport(downloadId, game, result.destDir);
+      await this.disposeUpgradeReplacement(replacement, downloadId, game, download);
     } catch (err) {
+      if (err instanceof ArchivePreMergeRejectedError) {
+        if (replacement?.asidePath) {
+          await restoreOldVersion(replacement, { keepPartial: false }).catch((restoreError) =>
+            logger.error(
+              { restoreError, downloadId, asidePath: replacement?.asidePath },
+              "Failed to restore the installed version after archive scan review"
+            )
+          );
+        }
+        return;
+      }
       logger.error({ err, downloadId }, "[ImportManager] confirmImport failed");
       try {
         // Keep the download in manual review rather than a terminal "error"
         // status, so a failed retry attempt can itself be re-attempted.
-        const failure = this.formatErrorMessage(err);
+        const failure = await this.restoreUpgradeReplacement(replacement, transferMode, err, game);
         await this.storage.updateGameDownloadStatus(
           downloadId,
           "manual_review_required",

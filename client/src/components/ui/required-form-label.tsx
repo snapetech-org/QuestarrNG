@@ -26,12 +26,12 @@ export function RequiredFormLabel({
             *
           </span>
           <span className="sr-only">
-            <InterfaceText source={"required"} />
+            <InterfaceText source={"interface.required_848c8620"} />
           </span>
         </>
       ) : optional ? (
         <span className="text-muted-foreground text-xs font-normal">
-          <InterfaceText source={"(optional)"} />
+          <InterfaceText source={"interface.optional_182d8232"} />
         </span>
       ) : null}
     </FormLabel>

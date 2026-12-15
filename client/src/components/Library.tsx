@@ -182,7 +182,10 @@ export default function Library() {
       toast({ description: "Game status updated successfully" });
     },
     onError: () => {
-      toast({ description: "Failed to update game status", variant: "destructive" });
+      toast({
+        description: "Failed to update game status",
+        variant: "destructive",
+      });
     },
   });
 
@@ -437,7 +440,7 @@ export default function Library() {
         {/* Page header */}
         <div>
           <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-            <InterfaceText source={"My Library"} />
+            <InterfaceText source={"interface.my_library_b1cd94f4"} />
           </h1>
           {stableLibStats.totalGames > 0 && (
             <div className="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-sm text-muted-foreground">
@@ -447,14 +450,14 @@ export default function Library() {
                 </span>{" "}
                 {filtersActive ? (
                   <InterfaceText
-                    source={"{shownGames} of {totalGames} games shown"}
+                    source={"interface.showngames_of_totalgames_games_sho_a3741d93"}
                     values={{
                       shownGames: String(filteredGames.length),
                       totalGames: String(stableLibStats.totalGames ?? ""),
                     }}
                   />
                 ) : (
-                  <InterfaceText source={"games"} />
+                  <InterfaceText source={"interface.games_ce3e2b9c"} />
                 )}
               </span>
               <span className="opacity-30">·</span>
@@ -463,7 +466,7 @@ export default function Library() {
                 <span className="font-medium text-foreground">
                   {stableLibStats.statusBreakdown.wanted}
                 </span>{" "}
-                <InterfaceText source={"wanted"} />
+                <InterfaceText source={"interface.wanted_cfe3bdee"} />
               </span>
               <span className="opacity-30">·</span>
               <span className="flex items-center gap-1">
@@ -471,7 +474,7 @@ export default function Library() {
                 <span className="font-medium text-foreground">
                   {stableLibStats.statusBreakdown.owned}
                 </span>{" "}
-                <InterfaceText source={"owned"} />
+                <InterfaceText source={"interface.owned_e367307e"} />
               </span>
               <span className="opacity-30">·</span>
               <span className="flex items-center gap-1">
@@ -479,7 +482,7 @@ export default function Library() {
                 <span className="font-medium text-foreground">
                   {stableLibStats.statusBreakdown.playing}
                 </span>{" "}
-                <InterfaceText source={"playing"} />
+                <InterfaceText source={"interface.playing_71ef5835"} />
               </span>
               <span className="opacity-30">·</span>
               <span className="flex items-center gap-1">
@@ -487,7 +490,7 @@ export default function Library() {
                 <span className="font-medium text-foreground">
                   {stableLibStats.statusBreakdown.shelved}
                 </span>{" "}
-                <InterfaceText source={"shelved"} />
+                <InterfaceText source={"interface.shelved_5951cb52"} />
               </span>
               <span className="opacity-30">·</span>
               <span className="flex items-center gap-1">
@@ -495,13 +498,13 @@ export default function Library() {
                 <span className="font-medium text-foreground">
                   {stableLibStats.statusBreakdown.completed}
                 </span>{" "}
-                <InterfaceText source={"completed"} />
+                <InterfaceText source={"interface.completed_f4748112"} />
               </span>
               {stableLibStats.avgRating !== "N/A" && (
                 <>
                   <span className="opacity-30">·</span>
                   <span>
-                    <InterfaceText source={"avg."} />{" "}
+                    <InterfaceText source={"interface.avg_1f98b89f"} />{" "}
                     <span className="font-medium text-foreground">
                       <span aria-hidden="true">⭐</span> {stableLibStats.avgRating}
                     </span>
@@ -563,12 +566,12 @@ export default function Library() {
                     className="h-8 gap-1.5"
                     onClick={() => setShowFilters((v) => !v)}
                     aria-label="Toggle filters"
-                    data-i18n-aria-label={"Toggle filters"}
+                    data-i18n-aria-label={"interface.toggle_filters_f4e496fe"}
                     aria-expanded={showFilters}
                   >
                     <Filter className="h-3.5 w-3.5" />
                     <span className="hidden sm:inline">
-                      <InterfaceText source={"Filters"} />
+                      <InterfaceText source={"interface.filters_0b3aa6ec"} />
                     </span>
                     {activeFilters.length > 0 && (
                       <span className="ms-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold w-4 h-4 flex items-center justify-center">
@@ -578,7 +581,7 @@ export default function Library() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent className="sm:hidden">
-                  <InterfaceText source={"Filters"} />
+                  <InterfaceText source={"interface.filters_0b3aa6ec"} />
                 </TooltipContent>
               </Tooltip>
               <Popover>
@@ -588,7 +591,7 @@ export default function Library() {
                     size="sm"
                     className="h-8"
                     aria-label="Grid settings"
-                    data-i18n-aria-label={"Grid settings"}
+                    data-i18n-aria-label={"interface.grid_settings_aca8028e"}
                   >
                     <Settings2 className="h-3.5 w-3.5" />
                   </Button>
@@ -603,7 +606,7 @@ export default function Library() {
                         aria-disabled={viewMode === "list"}
                       >
                         <LayoutGrid className="h-4 w-4" />
-                        <InterfaceText source={"Grid Columns"} />
+                        <InterfaceText source={"interface.grid_columns_cbdbac6e"} />
                       </Label>
                       <span className="text-sm font-bold w-4 text-center">{gridColumns}</span>
                     </div>
@@ -615,15 +618,17 @@ export default function Library() {
                       step={1}
                       disabled={viewMode === "list"}
                       aria-label="Grid columns"
-                      data-i18n-aria-label={"Grid columns"}
+                      data-i18n-aria-label={"interface.grid_columns_18fbc6ce"}
                     />
                     <p className="text-xs text-muted-foreground">
                       {viewMode === "list" ? (
                         <InterfaceText
-                          source={"Switch to grid view to adjust the number of columns."}
+                          source={"interface.switch_to_grid_view_to_adjust_the_d1a4985d"}
                         />
                       ) : (
-                        <InterfaceText source={"Number of columns in the game grid (2–10)."} />
+                        <InterfaceText
+                          source={"interface.number_of_columns_in_the_game_grid_f3a0e2ed"}
+                        />
                       )}
                     </p>
                   </div>
@@ -633,7 +638,7 @@ export default function Library() {
                       className="flex items-center gap-2 text-sm font-medium cursor-pointer"
                     >
                       <EyeOff className="h-4 w-4" />
-                      <InterfaceText source={"Show Hidden Games"} />
+                      <InterfaceText source={"interface.show_hidden_games_57e5aa6b"} />
                     </Label>
                     <Switch
                       id="show-hidden"
@@ -665,6 +670,13 @@ export default function Library() {
                     },
                     interfaceLanguage
                   )}
+                  data-i18n-aria-label={formatInterfaceMessage(
+                    "interface.remove_filter_label_27013441",
+                    {
+                      label: formatInterfaceMessage(f.source, f.values ?? {}, interfaceLanguage),
+                    },
+                    interfaceLanguage
+                  )}
                 >
                   <X className="h-3 w-3" />
                 </Button>
@@ -677,11 +689,11 @@ export default function Library() {
               onClick={clearAllFilters}
             >
               <X className="h-3 w-3" />
-              <InterfaceText source={"Clear all"} />
+              <InterfaceText source={"interface.clear_all_797a9445"} />
             </Button>
             <span className="text-xs text-muted-foreground">
               <InterfaceText
-                source={"Showing {visible} of {total}"}
+                source={"interface.showing_visible_of_total_12567489"}
                 values={{ visible: filteredGames.length, total: games.length }}
               />
             </span>
@@ -693,12 +705,12 @@ export default function Library() {
           <Card>
             <CardContent className="p-4 space-y-4">
               <Label className="text-sm font-semibold">
-                <InterfaceText source={"Filters"} />
+                <InterfaceText source={"interface.filters_0b3aa6ec"} />
               </Label>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label>
-                    <InterfaceText source={"Status"} />
+                    <InterfaceText source={"interface.status_005ef20f"} />
                   </Label>
                   <Select
                     value={statusFilter}
@@ -709,32 +721,32 @@ export default function Library() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">
-                        <InterfaceText source={"All"} />
+                        <InterfaceText source={"interface.all_75afe364"} />
                       </SelectItem>
                       <SelectItem value="wanted">
-                        <InterfaceText source={"Wanted"} />
+                        <InterfaceText source={"interface.wanted_4237dc0e"} />
                       </SelectItem>
                       <SelectItem value="owned">
-                        <InterfaceText source={"Owned"} />
+                        <InterfaceText source={"interface.owned_8922a21e"} />
                       </SelectItem>
                       <SelectItem value="playing">
-                        <InterfaceText source={"Playing"} />
+                        <InterfaceText source={"navigation.playing"} />
                       </SelectItem>
                       <SelectItem value="shelved">
-                        <InterfaceText source={"Shelved"} />
+                        <InterfaceText source={"interface.shelved_9ced02f2"} />
                       </SelectItem>
                       <SelectItem value="completed">
-                        <InterfaceText source={"Completed"} />
+                        <InterfaceText source={"interface.completed_ec88aab2"} />
                       </SelectItem>
                       <SelectItem value="downloading">
-                        <InterfaceText source={"Downloading"} />
+                        <InterfaceText source={"interface.downloading_8d063a47"} />
                       </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
                   <Label>
-                    <InterfaceText source={"Genre"} />
+                    <InterfaceText source={"interface.genre_1c27eb60"} />
                   </Label>
                   <Select value={genreFilter} onValueChange={setGenreFilter}>
                     <SelectTrigger>
@@ -742,7 +754,7 @@ export default function Library() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">
-                        <InterfaceText source={"All Genres"} />
+                        <InterfaceText source={"interface.all_genres_715851e8"} />
                       </SelectItem>
                       {uniqueGenres.map((genre) => (
                         <SelectItem key={genre} value={genre}>
@@ -754,7 +766,7 @@ export default function Library() {
                 </div>
                 <div className="space-y-2">
                   <Label>
-                    <InterfaceText source={"Platform"} />
+                    <InterfaceText source={"interface.platform_7bf2eed2"} />
                   </Label>
                   <Select value={platformFilter} onValueChange={setPlatformFilter}>
                     <SelectTrigger>
@@ -762,7 +774,7 @@ export default function Library() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">
-                        <InterfaceText source={"All Platforms"} />
+                        <InterfaceText source={"interface.all_platforms_72f4cfd4"} />
                       </SelectItem>
                       {visiblePlatforms.map((platform) => (
                         <SelectItem key={platform} value={platform}>
@@ -773,7 +785,9 @@ export default function Library() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="library-linux-filter">Linux</Label>
+                  <Label htmlFor="library-linux-filter">
+                    <InterfaceText source={"interface.linux_94f302bd"} />
+                  </Label>
                   <LinuxFilterSelect
                     id="library-linux-filter"
                     value={linuxFilter}
@@ -782,15 +796,19 @@ export default function Library() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="library-tag-filter">
-                    <InterfaceText source={"Tag"} />
+                    <InterfaceText source={"interface.tag_f8835433"} />
                   </Label>
                   <Select value={tagFilter} onValueChange={setTagFilter}>
-                    <SelectTrigger id="library-tag-filter" aria-label="Tag">
+                    <SelectTrigger
+                      id="library-tag-filter"
+                      aria-label="Tag"
+                      data-i18n-aria-label={"interface.tag_f8835433"}
+                    >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">
-                        <InterfaceText source={"All Tags"} />
+                        <InterfaceText source={"interface.all_tags_419dba15"} />
                       </SelectItem>
                       {tags.map((tag) => (
                         <SelectItem key={tag.id} value={tag.id}>
@@ -805,10 +823,14 @@ export default function Library() {
                 <div className="flex-1 space-y-2">
                   <div className="flex items-center justify-between">
                     <Label>
-                      <InterfaceText source={"Min Rating"} />
+                      <InterfaceText source={"interface.min_rating_1f259b20"} />
                     </Label>
                     <span className="text-sm text-muted-foreground">
-                      {minRating === null ? <InterfaceText source={"Any"} /> : `≥ ${minRating}/10`}
+                      {minRating === null ? (
+                        <InterfaceText source={"interface.any_8eb61aed"} />
+                      ) : (
+                        `≥ ${minRating}/10`
+                      )}
                     </span>
                   </div>
                   <Slider
@@ -823,7 +845,7 @@ export default function Library() {
                     }}
                     disabled={showUnratedOnly}
                     aria-label="Minimum rating filter"
-                    data-i18n-aria-label={"Minimum rating filter"}
+                    data-i18n-aria-label={"interface.minimum_rating_filter_88659dd2"}
                   />
                 </div>
                 <div className="flex items-center gap-2 sm:pt-7">
@@ -836,7 +858,7 @@ export default function Library() {
                     }}
                   />
                   <Label htmlFor="filter-unrated-only" className="cursor-pointer">
-                    <InterfaceText source={"Unrated only"} />
+                    <InterfaceText source={"interface.unrated_only_afe55f26"} />
                   </Label>
                 </div>
               </div>
@@ -898,18 +920,21 @@ export default function Library() {
                   className="flex flex-col items-center justify-center py-16 px-4 text-center"
                 >
                   <p className="text-lg font-medium mb-1">
-                    <InterfaceText source={"No results for “"} />
-                    {debouncedSearchQuery}&rdquo;
+                    <InterfaceText source={"interface.no_results_for_6e128b57"} />
+                    {debouncedSearchQuery}
+                    <InterfaceText source={"&rdquo;"} />
                   </p>
                   <p className="text-sm text-muted-foreground mb-6">
-                    <InterfaceText source={"This game isn't in your library yet."} />
+                    <InterfaceText
+                      source={"interface.this_game_isn_t_in_your_library_ye_ff45435b"}
+                    />
                   </p>
                   <AddGameModal initialQuery={debouncedSearchQuery}>
                     <Button size="lg" className="gap-2" data-testid="button-add-game-from-search">
                       <Plus className="w-4 h-4" />
-                      <InterfaceText source={"Add “"} />
+                      <InterfaceText source={"interface.add_e4930b40"} />
                       {debouncedSearchQuery}
-                      <InterfaceText source={"” to collection"} />
+                      <InterfaceText source={"interface.to_collection_9406fcfb"} />
                     </Button>
                   </AddGameModal>
                 </div>
@@ -919,13 +944,17 @@ export default function Library() {
                   className="flex flex-col items-center justify-center py-16 px-4 text-center"
                 >
                   <p className="text-lg font-medium mb-1">
-                    <InterfaceText source={"No games match your current filters"} />
+                    <InterfaceText
+                      source={"interface.no_games_match_your_current_filter_89d315dd"}
+                    />
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    <InterfaceText source={"Try adjusting or clearing your filters."} />
+                    <InterfaceText
+                      source={"interface.try_adjusting_or_clearing_your_fil_8c522575"}
+                    />
                   </p>
                   <Button variant="outline" className="mt-4" onClick={clearAllFilters}>
-                    <InterfaceText source={"Clear filters"} />
+                    <InterfaceText source={"interface.clear_filters_240d53c9"} />
                   </Button>
                 </div>
               );
@@ -937,15 +966,15 @@ export default function Library() {
                 className="flex flex-col items-center justify-center py-16 px-4 text-center"
               >
                 <p className="text-lg font-medium mb-1">
-                  <InterfaceText source={"No games yet"} />
+                  <InterfaceText source={"interface.no_games_yet_58fc07a3"} />
                 </p>
                 <p className="text-sm text-muted-foreground mb-6">
-                  <InterfaceText source={"Start building your library by adding a game."} />
+                  <InterfaceText source={"interface.start_building_your_library_by_add_c2b3e00a"} />
                 </p>
                 <AddGameModal initialQuery="">
                   <Button size="lg" className="gap-2" data-testid="button-add-first-game">
                     <Plus className="w-4 h-4" />
-                    <InterfaceText source={"Add your first game"} />
+                    <InterfaceText source={"interface.add_your_first_game_93e6e6f1"} />
                   </Button>
                 </AddGameModal>
               </div>

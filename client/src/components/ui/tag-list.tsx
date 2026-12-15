@@ -47,6 +47,7 @@ export function TagList({
           className="min-w-0 max-w-full"
           data-testid={getTestId?.(item)}
           title={item}
+          data-i18n-title={item}
         >
           <span className="truncate" lang="und" dir="auto">
             {item}
@@ -64,6 +65,12 @@ export function TagList({
             aria-label={formatInterfaceMessage("interface.show_count_more_items_4b683ae8", {
               count: overflow,
             })}
+            data-i18n-aria-label={formatInterfaceMessage(
+              "interface.show_count_more_items_4b683ae8",
+              {
+                count: overflow,
+              }
+            )}
             lang={languageFor("interface.show_count_more_items_4b683ae8")}
             dir={directionFor("interface.show_count_more_items_4b683ae8")}
           >
@@ -78,6 +85,7 @@ export function TagList({
                   className="text-xs"
                   data-testid={getTestId?.(item)}
                   title={item}
+                  data-i18n-title={item}
                 >
                   <span lang="und" dir="auto">
                     {item}

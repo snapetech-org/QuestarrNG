@@ -5,6 +5,7 @@ import fs from "fs-extra";
 import path from "node:path";
 import { opendir } from "node:fs/promises";
 import { logger } from "../logger.js";
+import { buildNamingContext, renderNameOrFallback } from "../../shared/naming.js";
 import { isSensitivePath, assertWithinRoots } from "../path-security.js";
 import { EXTRACT_STAGING_PREFIX } from "./extract-staging.js";
 export type TransferMode = "copy" | "move" | "hardlink" | "symlink";
@@ -47,6 +48,8 @@ export interface PlanImportOptions {
   // the library — the destination is a directory of extracted files, not a
   // file sharing the archive's own extension.
   treatAsDirectory?: boolean;
+  /** Release name used to render {Version}, {Group}, and {Source} in renamePattern. */
+  downloadTitle?: string;
 }
 
 export interface ImportStrategy {
@@ -649,10 +652,13 @@ export class PCImportStrategy implements ImportStrategy {
     );
 
     const stats = await fs.stat(safeSourcePath);
-    const cleanTitle = sanitizeFsName(game.title);
     const ext =
       options?.treatAsDirectory || stats.isDirectory() ? "" : path.extname(safeSourcePath);
-    const destination = path.join(targetRoot, platformDir ?? "PC", cleanTitle + ext);
+    const relativeName = renderNameOrFallback(
+      config.renamePattern,
+      buildNamingContext(game, platformDir ?? "PC", options?.downloadTitle)
+    );
+    const destination = path.join(targetRoot, relativeName + ext);
 
     // sanitizeFsName strips filesystem-illegal characters but not ".." segments, so a
     // game title alone doesn't guarantee destination stays under targetRoot. Verify

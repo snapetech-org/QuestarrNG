@@ -324,6 +324,7 @@ export default function ImportReviewModal({
                   value={sourcePath}
                   onChange={(e) => setSourcePath(e.target.value)}
                   placeholder={t("interface.auto_resolved_from_download_client_40761bc4")}
+                  data-i18n-placeholder={t("interface.auto_resolved_from_download_client_40761bc4")}
                   lang="und"
                   dir="auto"
                 />
@@ -331,6 +332,7 @@ export default function ImportReviewModal({
                   variant="outline"
                   size="icon"
                   aria-label={t("interface.browse_source_directories_7eb8620b")}
+                  data-i18n-aria-label={t("interface.browse_source_directories_7eb8620b")}
                   lang={languageFor("interface.browse_source_directories_7eb8620b")}
                   dir={directionFor("interface.browse_source_directories_7eb8620b")}
                   onClick={() => setIsSourceBrowserOpen(true)}
@@ -362,6 +364,7 @@ export default function ImportReviewModal({
                   value={destinationPath}
                   onChange={(e) => setDestinationPath(e.target.value)}
                   placeholder="/path/to/library"
+                  data-i18n-placeholder={"/path/to/library"}
                   lang="und"
                   dir="auto"
                 />
@@ -369,6 +372,7 @@ export default function ImportReviewModal({
                   variant="outline"
                   size="icon"
                   aria-label={t("interface.browse_destination_directories_a2debe64")}
+                  data-i18n-aria-label={t("interface.browse_destination_directories_a2debe64")}
                   lang={languageFor("interface.browse_destination_directories_a2debe64")}
                   dir={directionFor("interface.browse_destination_directories_a2debe64")}
                   onClick={() => setIsDestBrowserOpen(true)}
@@ -551,6 +555,7 @@ export default function ImportReviewModal({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("interface.password_2cc30838")}
+                  data-i18n-placeholder={t("interface.password_2cc30838")}
                   autoComplete="off"
                 />
               </div>
@@ -601,6 +606,7 @@ export default function ImportReviewModal({
         onSelect={(path) => setSourcePath(path)}
         initialPath="/"
         title={t("interface.select_source_3ec679e2")}
+        data-i18n-title={t("interface.select_source_3ec679e2")}
         root="/"
       />
       <FileBrowser
@@ -609,6 +615,7 @@ export default function ImportReviewModal({
         onSelect={(path) => setDestinationPath(path)}
         initialPath="/"
         title={t("interface.select_destination_1e0a462d")}
+        data-i18n-title={t("interface.select_destination_1e0a462d")}
         root={strategy === "romm" ? (rommConfig?.libraryRoot ?? "/") : "/"}
       />
     </>

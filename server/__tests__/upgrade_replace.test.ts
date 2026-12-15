@@ -14,7 +14,7 @@ import {
   restoreOldVersion,
   setOldVersionAside,
 } from "../services/upgrade-replace.js";
-import { makeGame, makeImportConfig } from "./helpers/import-test-helpers.js";
+import { makeGame, makeImportConfig, makeRomMConfig } from "./helpers/import-test-helpers.js";
 import type { ImportConfig } from "../../shared/schema.js";
 
 vi.mock("../socket.js", () => ({ notifyUser: vi.fn() }));
@@ -234,6 +234,8 @@ describe("ImportManager: replacing the installed version", () => {
           ...configOverrides,
         })
       ),
+      getRomMConfig: vi.fn().mockResolvedValue(makeRomMConfig()),
+      getPlatformMapping: vi.fn().mockResolvedValue(undefined),
       getDownloader: vi.fn().mockResolvedValue(undefined),
       updateGameDownloadStatus: vi.fn().mockResolvedValue(undefined),
       updateGameStatus: vi.fn().mockResolvedValue(undefined),
@@ -245,13 +247,14 @@ describe("ImportManager: replacing the installed version", () => {
     };
     const pathService = {
       translatePath: vi.fn(async (p: string) => p),
-      getConfiguredRoots: vi.fn().mockResolvedValue([]),
+      getConfiguredRoots: vi.fn().mockResolvedValue([downloads, libraryRoot]),
     };
     const manager = new ImportManager(
       storage as never, // NOSONAR
       pathService as never, // NOSONAR
       {} as never, // NOSONAR
-      new ArchiveService()
+      new ArchiveService(),
+      { scan: vi.fn().mockResolvedValue({ blocked: false, incomplete: false, source: "clamav" }) }
     );
     return { manager, storage };
   }
@@ -297,7 +300,7 @@ describe("ImportManager: replacing the installed version", () => {
         eventType: "upgrade",
         gameId: "g1",
         releaseTitle: RELEASE,
-        message: expect.stringContaining("the previous version was moved to"),
+        message: expect.stringContaining("The previous version was moved to"),
       })
     );
     expect(storage.addNotification).toHaveBeenCalledWith(
@@ -458,7 +461,7 @@ describe("ImportManager: replacing the installed version", () => {
       manager as unknown as { transferWithUnpack: (...args: unknown[]) => Promise<unknown> },
       "transferWithUnpack"
     ).mockImplementation(async (...args: unknown[]) => {
-      const source = (args[0] as { originalPath: string }).originalPath;
+      const source = (args[1] as { originalPath: string }).originalPath;
       order.push(`start ${path.basename(source)}`);
       // Leave time for the other import to barge in if nothing holds it back.
       await new Promise((resolve) => setTimeout(resolve, 40));

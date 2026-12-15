@@ -8,7 +8,7 @@ export default function LibraryImportPage() {
       <div className="flex items-center gap-3 px-6 py-5 border-b border-border">
         <FolderInput className="w-5 h-5 text-primary" aria-hidden="true" />
         <h1 className="text-xl font-semibold text-foreground">
-          <InterfaceText source={"Library Import"} />
+          <InterfaceText source={"navigation.library_import"} />
         </h1>
       </div>
 

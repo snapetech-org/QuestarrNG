@@ -32,7 +32,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { withBasePath } from "@/lib/app-path";
-import type { GameJournalEntry, GameMilestone } from "@shared/schema";
+import { formatMinutes, sessionLengthMinutes } from "@/lib/play-time";
+import type { GameJournalEntry, GameMilestone, GamePlaySession } from "@shared/schema";
 
 interface GameJournalTabProps {
   gameId: string;
@@ -74,6 +75,10 @@ function formatDate(value: string | Date | null): string {
     timeStyle: "short",
   });
 }
+
+type JournalTimelineItem =
+  | { kind: "note"; at: string | Date | null; entry: GameJournalEntry }
+  | { kind: "session"; at: string | Date; session: GamePlaySession };
 
 export default function GameJournalTab({
   gameId,
@@ -134,13 +139,45 @@ export default function GameJournalTab({
     queryKey: [`/api/games/${gameId}/journal`],
   });
 
+  const playSessionsQueryKey = `/api/games/${gameId}/play-sessions`;
+  const { data: playSessions = [] } = useQuery<GamePlaySession[]>({
+    queryKey: [playSessionsQueryKey],
+  });
+
   const { data: milestones = [] } = useQuery<GameMilestone[]>({
     queryKey: [`/api/games/${gameId}/milestones`],
   });
 
-  const { data: screenshots = [] } = useQuery<GameScreenshotWithUrl[]>({
+  const {
+    data: screenshots = [],
+    isError: screenshotsError,
+    refetch: refetchScreenshots,
+  } = useQuery<GameScreenshotWithUrl[]>({
     queryKey: [`/api/games/${gameId}/screenshots`],
   });
+
+  const deletePlaySessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      await apiRequest("DELETE", `${playSessionsQueryKey}/${sessionId}`);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [playSessionsQueryKey] });
+      void queryClient.invalidateQueries({ queryKey: ["/api/stats/play-time"] });
+    },
+    onError: () =>
+      toast({
+        description: (currentLanguage) =>
+          localizedText("interface.failed_to_delete_play_session_f30c2b4e", {}, currentLanguage),
+        variant: "destructive",
+      }),
+  });
+
+  const journalTimeline: JournalTimelineItem[] = [
+    ...journalEntries.map((entry) => ({ kind: "note" as const, at: entry.createdAt, entry })),
+    ...playSessions
+      .filter((session) => session.endedAt)
+      .map((session) => ({ kind: "session" as const, at: session.startedAt, session })),
+  ].sort((left, right) => new Date(right.at ?? 0).getTime() - new Date(left.at ?? 0).getTime());
 
   // ─── Journal notes ───────────────────────────────────────────────────────
   const [noteDraft, setNoteDraft] = useState("");
@@ -252,6 +289,7 @@ export default function GameJournalTab({
                       <img
                         src={achievement.achieved ? achievement.icon : achievement.iconGray}
                         alt=""
+                        data-i18n-alt={""}
                         className="w-10 h-10 rounded shrink-0"
                         aria-hidden="true"
                       />
@@ -318,6 +356,11 @@ export default function GameJournalTab({
                     { label: milestone.label },
                     language
                   )}
+                  data-i18n-aria-label={formatInterfaceMessage(
+                    milestone.completedAt ? 'Mark "{label}" incomplete' : 'Mark "{label}" complete',
+                    { label: milestone.label },
+                    language
+                  )}
                   lang="und"
                   dir="auto"
                   className="shrink-0"
@@ -340,6 +383,11 @@ export default function GameJournalTab({
                   size="icon"
                   className="h-6 w-6 shrink-0"
                   aria-label={formatInterfaceMessage(
+                    "interface.delete_milestone_label_27c6a0ec",
+                    { label: milestone.label },
+                    language
+                  )}
+                  data-i18n-aria-label={formatInterfaceMessage(
                     "interface.delete_milestone_label_27c6a0ec",
                     { label: milestone.label },
                     language
@@ -367,10 +415,12 @@ export default function GameJournalTab({
               value={milestoneDraft}
               onChange={(e) => setMilestoneDraft(e.target.value)}
               placeholder={t("interface.add_a_milestone_a288e551")}
+              data-i18n-placeholder={t("interface.add_a_milestone_a288e551")}
               lang={languageFor("interface.new_milestone_label_74d61b01")}
               dir={directionFor("interface.new_milestone_label_74d61b01")}
               maxLength={200}
               aria-label={t("interface.new_milestone_label_74d61b01")}
+              data-i18n-aria-label={t("interface.new_milestone_label_74d61b01")}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && milestoneDraft.trim() && !addMilestoneMutation.isPending) {
                   addMilestoneMutation.mutate(milestoneDraft.trim());
@@ -385,6 +435,7 @@ export default function GameJournalTab({
                 milestoneDraft.trim() && addMilestoneMutation.mutate(milestoneDraft.trim())
               }
               aria-label={t("interface.add_milestone_36a90766")}
+              data-i18n-aria-label={t("interface.add_milestone_36a90766")}
               lang={languageFor("interface.add_milestone_36a90766")}
               dir={directionFor("interface.add_milestone_36a90766")}
             >
@@ -409,11 +460,13 @@ export default function GameJournalTab({
               value={noteDraft}
               onChange={(e) => setNoteDraft(e.target.value)}
               placeholder={t("interface.jot_down_a_thought_while_you_play_fdc764da")}
+              data-i18n-placeholder={t("interface.jot_down_a_thought_while_you_play_fdc764da")}
               lang={languageFor("interface.new_journal_note_057d9fa2")}
               dir={directionFor("interface.new_journal_note_057d9fa2")}
               className="resize-none min-h-[64px] text-sm"
               maxLength={10000}
               aria-label={t("interface.new_journal_note_057d9fa2")}
+              data-i18n-aria-label={t("interface.new_journal_note_057d9fa2")}
             />
             <Button
               variant="outline"
@@ -430,31 +483,84 @@ export default function GameJournalTab({
             </Button>
           </div>
           <div className="space-y-2">
-            {journalEntries.map((entry) => (
-              <div key={entry.id} className="rounded-md border border-border px-3 py-2">
-                <div className="flex items-start justify-between gap-2">
-                  <p
-                    className="text-sm whitespace-pre-wrap break-words flex-1 min-w-0"
-                    lang="und"
-                    dir="auto"
-                  >
-                    {entry.note}
+            {journalTimeline.map((item) =>
+              item.kind === "session" ? (
+                <div
+                  key={`session-${item.session.id}`}
+                  data-testid="journal-session"
+                  className="rounded-md border border-border px-3 py-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm flex-1 min-w-0">
+                      {localizedText("interface.played_duration_9047ccea", {
+                        duration: formatMinutes(
+                          sessionLengthMinutes(item.session.startedAt, item.session.endedAt)
+                        ),
+                      })}
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 shrink-0"
+                      aria-label={formatInterfaceMessage(
+                        "interface.delete_the_duration_play_session_76f8e687",
+                        {
+                          duration: formatMinutes(
+                            sessionLengthMinutes(item.session.startedAt, item.session.endedAt)
+                          ),
+                        },
+                        language
+                      )}
+                      data-i18n-aria-label={formatInterfaceMessage(
+                        "interface.delete_the_duration_play_session_76f8e687",
+                        {
+                          duration: formatMinutes(
+                            sessionLengthMinutes(item.session.startedAt, item.session.endedAt)
+                          ),
+                        },
+                        language
+                      )}
+                      onClick={() => deletePlaySessionMutation.mutate(item.session.id)}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {formatDate(item.session.startedAt)}
                   </p>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 shrink-0"
-                    aria-label={t("interface.delete_journal_entry_f479cbe5")}
-                    lang={languageFor("interface.delete_journal_entry_f479cbe5")}
-                    dir={directionFor("interface.delete_journal_entry_f479cbe5")}
-                    onClick={() => deleteEntryMutation.mutate(entry.id)}
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">{formatDate(entry.createdAt)}</p>
-              </div>
-            ))}
+              ) : (
+                <div
+                  key={`note-${item.entry.id}`}
+                  className="rounded-md border border-border px-3 py-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p
+                      className="text-sm whitespace-pre-wrap break-words flex-1 min-w-0"
+                      lang="und"
+                      dir="auto"
+                    >
+                      {item.entry.note}
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 shrink-0"
+                      aria-label={t("interface.delete_journal_entry_f479cbe5")}
+                      data-i18n-aria-label={t("interface.delete_journal_entry_f479cbe5")}
+                      lang={languageFor("interface.delete_journal_entry_f479cbe5")}
+                      dir={directionFor("interface.delete_journal_entry_f479cbe5")}
+                      onClick={() => deleteEntryMutation.mutate(item.entry.id)}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {formatDate(item.entry.createdAt)}
+                  </p>
+                </div>
+              )
+            )}
             {journalEntries.length === 0 && (
               <p
                 className="text-sm text-muted-foreground"
@@ -506,25 +612,48 @@ export default function GameJournalTab({
                 className="hidden"
                 onChange={handleFileSelected}
                 aria-label={t("interface.upload_screenshot_10dc7ce0")}
+                data-i18n-aria-label={t("interface.upload_screenshot_10dc7ce0")}
                 lang={languageFor("interface.upload_screenshot_10dc7ce0")}
                 dir={directionFor("interface.upload_screenshot_10dc7ce0")}
               />
             </div>
-            {screenshots.length > 0 ? (
+            {screenshotsError ? (
+              <div role="alert" className="text-sm text-destructive">
+                {localizedText("interface.could_not_load_your_screenshots_08622259")}{" "}
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto p-0"
+                  onClick={() => void refetchScreenshots()}
+                >
+                  {t("interface.retry_8036af59")}
+                </Button>
+              </div>
+            ) : screenshots.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {screenshots.map((screenshot) => (
+                {screenshots.map((screenshot, index) => (
                   <button
                     key={screenshot.id}
                     type="button"
                     className="relative aspect-video rounded-md overflow-hidden border border-border"
                     onClick={() => setLightboxScreenshot(screenshot)}
-                    aria-label={t("interface.view_screenshot_e64b2c9c")}
-                    lang={languageFor("interface.view_screenshot_e64b2c9c")}
-                    dir={directionFor("interface.view_screenshot_e64b2c9c")}
+                    aria-label={formatInterfaceMessage(
+                      "interface.view_screenshot_number_9169563f",
+                      { number: index + 1 },
+                      language
+                    )}
+                    data-i18n-aria-label={formatInterfaceMessage(
+                      "interface.view_screenshot_number_9169563f",
+                      { number: index + 1 },
+                      language
+                    )}
+                    lang={languageFor("interface.view_screenshot_number_9169563f")}
+                    dir={directionFor("interface.view_screenshot_number_9169563f")}
                   >
                     <img
                       src={withBasePath(screenshot.url)}
                       alt={screenshot.caption ?? t("interface.game_screenshot_9be01171")}
+                      data-i18n-alt={screenshot.caption ?? t("interface.game_screenshot_9be01171")}
                       lang={
                         screenshot.caption
                           ? "und"
@@ -570,6 +699,9 @@ export default function GameJournalTab({
               <img
                 src={withBasePath(lightboxScreenshot.url)}
                 alt={lightboxScreenshot.caption ?? t("interface.game_screenshot_9be01171")}
+                data-i18n-alt={
+                  lightboxScreenshot.caption ?? t("interface.game_screenshot_9be01171")
+                }
                 lang={
                   lightboxScreenshot.caption
                     ? "und"

@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -56,13 +57,21 @@ export function LibraryIntegrityCard() {
       apiRequest("PUT", "/api/integrity/settings", body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: SUMMARY_KEY }),
     onError: (error: Error) =>
-      toast({ title: "Could not save", description: error.message, variant: "destructive" }),
+      toast({
+        title: "Could not save",
+        description: error.message,
+        variant: "destructive",
+      }),
   });
   const run = useMutation({
     mutationFn: async () => apiRequest("POST", "/api/integrity/run"),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: SUMMARY_KEY }),
     onError: (error: Error) =>
-      toast({ title: "Could not start", description: error.message, variant: "destructive" }),
+      toast({
+        title: "Could not start",
+        description: error.message,
+        variant: "destructive",
+      }),
   });
   const cancel = useMutation({
     mutationFn: async () => apiRequest("POST", "/api/integrity/cancel"),
@@ -81,12 +90,11 @@ export function LibraryIntegrityCard() {
         <div>
           <p className="flex items-center gap-2 text-sm font-medium">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-            Check File Integrity
+
+            <InterfaceText source={"interface.check_file_integrity_8645f830"} />
           </p>
           <p className="text-xs text-muted-foreground">
-            Verify game files against the SFV, MD5 or SHA256 file shipped with the release, or
-            against the checksum recorded the first time they were seen. Catches silent corruption
-            and incomplete archives.
+            <InterfaceText source={"interface.verify_game_files_against_the_sf_099e9708"} />
           </p>
         </div>
         {running ? (
@@ -96,7 +104,7 @@ export function LibraryIntegrityCard() {
             className="w-full shrink-0 sm:w-auto"
             onClick={() => cancel.mutate()}
           >
-            Cancel
+            <InterfaceText source={"interface.cancel_35afca3b"} />
           </Button>
         ) : (
           <Button
@@ -107,7 +115,8 @@ export function LibraryIntegrityCard() {
             onClick={() => run.mutate()}
           >
             {run.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            Check Now
+
+            <InterfaceText source={"interface.check_now_b19a3117"} />
           </Button>
         )}
       </div>
@@ -117,7 +126,11 @@ export function LibraryIntegrityCard() {
           value={String(data?.intervalMinutes ?? 0)}
           onValueChange={(v) => settings.mutate({ intervalMinutes: Number(v) })}
         >
-          <SelectTrigger className="h-9 w-[190px]" aria-label="Automatic integrity check interval">
+          <SelectTrigger
+            className="h-9 w-[190px]"
+            aria-label="Automatic integrity check interval"
+            data-i18n-aria-label={"interface.automatic_integrity_check_interv_d99ace64"}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -132,7 +145,11 @@ export function LibraryIntegrityCard() {
           value={String(data?.throttleMbPerSecond ?? 50)}
           onValueChange={(v) => settings.mutate({ throttleMbPerSecond: Number(v) })}
         >
-          <SelectTrigger className="h-9 w-[160px]" aria-label="Read speed limit">
+          <SelectTrigger
+            className="h-9 w-[160px]"
+            aria-label="Read speed limit"
+            data-i18n-aria-label={"interface.read_speed_limit_48732c5d"}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -147,7 +164,11 @@ export function LibraryIntegrityCard() {
 
       {running && data && (
         <div className="space-y-1" role="status">
-          <Progress value={percent} aria-label="Integrity check progress" />
+          <Progress
+            value={percent}
+            aria-label="Integrity check progress"
+            data-i18n-aria-label={"interface.integrity_check_progress_a357123f"}
+          />
           <p className="truncate text-xs text-muted-foreground">
             {data.progress.done} / {data.progress.total} files
             {data.progress.currentFile ? ` · ${data.progress.currentFile}` : ""}
@@ -164,7 +185,8 @@ export function LibraryIntegrityCard() {
           ))}
           {data.lastRunAt && (
             <span className="text-muted-foreground">
-              Last check attempt {new Date(data.lastRunAt).toLocaleString()}
+              <InterfaceText source={"interface.last_check_attempt_fb6cb784"} />{" "}
+              {new Date(data.lastRunAt).toLocaleString()}
             </span>
           )}
         </div>

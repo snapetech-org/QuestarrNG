@@ -269,9 +269,11 @@ describe("ProwlarrClient", () => {
     expect(indexers[0]?.allowInsecureLan).toBe(true);
 
     fetchMock.mockRejectedValueOnce("connection refused");
-    await expect(prowlarrClient.getIndexers("https://prowlarr", "key")).rejects.toBe(
-      "connection refused"
-    );
+    await expect(prowlarrClient.getIndexers("https://prowlarr", "key")).rejects.toMatchObject({
+      name: "ProwlarrRequestError",
+      status: 0,
+      reason: "connection refused",
+    });
   });
 
   it("does not infer the insecure LAN opt-in for indexer feeds", async () => {

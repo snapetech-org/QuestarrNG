@@ -2,7 +2,7 @@ import { ServiceMessageError } from "@shared/service-messages";
 import { ServiceMessageText } from "@/components/ServiceMessageText";
 import { ApiErrorDescription } from "@/components/ApiErrorDescription";
 import type { ServiceMessageResult } from "@shared/service-messages";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiFetch, throwIfResNotOk, queryClient } from "@/lib/queryClient";
 import { asZodType, cn, compareEnabledPriorityName } from "@/lib/utils";
@@ -46,13 +46,18 @@ import {
 import { useForm, type UseFormReturn } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertDownloaderSchema, type Downloader, type InsertDownloader } from "@shared/schema";
-import { isUsenetDownloaderType } from "@shared/downloader-types";
+import {
+  canFetchHosterLinks,
+  getHosterCaps,
+  isUsenetDownloaderType,
+} from "@shared/downloader-types";
 import { parseJsonObject } from "@shared/json-object-utils";
 import { useToast } from "@/hooks/use-toast";
 import { getDownloadTypeColor } from "@/lib/downloads-utils";
 import PageHeader from "@/components/PageHeader";
 import { PriorityInput } from "@/components/PriorityInput";
 import { InterfaceText } from "@/components/InterfaceText";
+import HosterCapsEditor from "@/components/HosterCapsEditor";
 
 const downloaderTypes = [
   { value: "transmission", label: "Transmission", protocol: "torrent" },
@@ -61,6 +66,8 @@ const downloaderTypes = [
   { value: "synology", label: "Synology Download Station", protocol: "torrent" },
   { value: "deluge", label: "Deluge", protocol: "torrent" },
   { value: "realdebrid", label: "Real-Debrid", protocol: "torrent" },
+  { value: "torbox", label: "TorBox", protocol: "torrent" },
+  { value: "alldebrid", label: "AllDebrid", protocol: "torrent" },
   { value: "sabnzbd", label: "SABnzbd", protocol: "usenet" },
   { value: "nzbget", label: "NZBGet", protocol: "usenet" },
 ] as const;
@@ -176,7 +183,7 @@ export function ArchivePasswordField({ form }: ArchivePasswordFieldProps) {
   return (
     <FormItem>
       <FormLabel>
-        <InterfaceText source={"Default Archive Password (Optional)"} />
+        <InterfaceText source={"interface.default_archive_password_optional_7acde024"} />
       </FormLabel>
       <FormControl>
         <Input
@@ -190,15 +197,11 @@ export function ArchivePasswordField({ form }: ArchivePasswordFieldProps) {
             );
           }}
           data-testid="input-downloader-archive-password"
-          data-i18n-placeholder={"e.g. 404"}
+          data-i18n-placeholder={"interface.e_g_404_c875c07b"}
         />
       </FormControl>
       <FormDescription className="text-xs">
-        <InterfaceText
-          source={
-            "Applied automatically to every download sent to this client. Some indexers (e.g. G4U) ship releases as password-protected archives — SABnzbd and NZBGet will use this to unpack them. You can still override it per-download in the search dialog."
-          }
-        />
+        <InterfaceText source={"interface.applied_automatically_to_every_dow_71511458"} />
       </FormDescription>
     </FormItem>
   );
@@ -232,6 +235,7 @@ export default function DownloadersPage() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingDownloader, setEditingDownloader] = useState<Downloader | null>(null);
+  const passwordsByType = useRef<Record<string, string>>({});
   const [testingDownloaderId, setTestingDownloaderId] = useState<string | null>(null);
   const [realDebridAuth, setRealDebridAuth] = useState<{
     downloaderId: string;
@@ -497,6 +501,14 @@ export default function DownloadersPage() {
     },
   });
   const isRealDebrid = form.watch("type") === "realdebrid";
+  const currentType = form.watch("type");
+  const canUseHosterCaps = canFetchHosterLinks({
+    type: currentType,
+    settings: form.watch("settings"),
+  });
+  const hosterCaps = Object.fromEntries(
+    getHosterCaps(form.watch("settings")).map((cap) => [cap.host, cap.bytesPerDay / 1024 ** 3])
+  );
   const isQBittorrentApiKeyAuth =
     form.watch("type") === "qbittorrent" &&
     getQBittorrentAuthMode(form.watch("settings")) === "api_key";
@@ -508,6 +520,11 @@ export default function DownloadersPage() {
     realDebridAuth && realDebridAuth.downloaderId === editingDownloader?.id ? realDebridAuth : null;
 
   const onSubmit = (data: InsertDownloader) => {
+    const password =
+      editingDownloader && data.password === "********"
+        ? (editingDownloader.password ?? "")
+        : data.password;
+    data = { ...data, password };
     if (editingDownloader) {
       updateMutation.mutate({ id: editingDownloader.id, data });
     } else {
@@ -517,6 +534,7 @@ export default function DownloadersPage() {
 
   const handleEdit = (downloader: Downloader) => {
     setEditingDownloader(downloader);
+    passwordsByType.current = { [downloader.type]: downloader.password ?? "" };
     setRealDebridAuth(null);
     form.reset({
       name: downloader.name,
@@ -543,6 +561,7 @@ export default function DownloadersPage() {
 
   const handleAdd = () => {
     setEditingDownloader(null);
+    passwordsByType.current = {};
     setRealDebridAuth(null);
     form.reset({
       name: "",
@@ -606,7 +625,7 @@ export default function DownloadersPage() {
     <div className="h-full overflow-auto p-4 md:p-6">
       <PageHeader
         title="Downloaders"
-        data-i18n-title={"Downloaders"}
+        data-i18n-title={"navigation.downloaders"}
         description="Manage download clients for automated downloads. Downloads use priority order with automatic fallback; Real-Debrid files are copied back to QuestarrNG before import."
         actions={
           <Button
@@ -615,7 +634,7 @@ export default function DownloadersPage() {
             data-testid="button-add-downloader"
           >
             <Plus className="h-4 w-4 me-2" />
-            <InterfaceText source={"Add Downloader"} />
+            <InterfaceText source={"interface.add_downloader_54f092f3"} />
           </Button>
         }
       />
@@ -652,9 +671,15 @@ export default function DownloadersPage() {
                           name: String(downloader.name ?? ""),
                         }
                       )}
+                      data-i18n-aria-label={formatInterfaceMessage(
+                        "interface.test_connection_for_name_8d0baec5",
+                        {
+                          name: String(downloader.name ?? ""),
+                        }
+                      )}
                       className="h-11 w-11 md:h-9 md:w-9"
                       data-testid={`button-test-downloader-${downloader.id}`}
-                      data-i18n-title={"Test connection"}
+                      data-i18n-title={"interface.test_connection_e0f3b6b7"}
                     >
                       <Activity className="h-4 w-4" />
                     </Button>
@@ -672,6 +697,9 @@ export default function DownloadersPage() {
                       aria-label={formatInterfaceMessage("interface.edit_name_4688b082", {
                         name: String(downloader.name ?? ""),
                       })}
+                      data-i18n-aria-label={formatInterfaceMessage("interface.edit_name_4688b082", {
+                        name: String(downloader.name ?? ""),
+                      })}
                       className="h-11 w-11 md:h-9 md:w-9"
                       data-testid={`button-edit-downloader-${downloader.id}`}
                     >
@@ -684,6 +712,12 @@ export default function DownloadersPage() {
                       aria-label={formatInterfaceMessage("interface.delete_name_2617e173", {
                         name: String(downloader.name ?? ""),
                       })}
+                      data-i18n-aria-label={formatInterfaceMessage(
+                        "interface.delete_name_2617e173",
+                        {
+                          name: String(downloader.name ?? ""),
+                        }
+                      )}
                       className="h-11 w-11 md:h-9 md:w-9"
                       data-testid={`button-delete-downloader-${downloader.id}`}
                     >
@@ -701,9 +735,9 @@ export default function DownloadersPage() {
                     className={`text-xs border-none ${getDownloadTypeColor(isUsenetDownloader(downloader.type) ? "usenet" : "torrent")}`}
                   >
                     {isUsenetDownloader(downloader.type) ? (
-                      <InterfaceText source={"USENET"} />
+                      <InterfaceText source={"interface.usenet_301f2fbf"} />
                     ) : (
-                      <InterfaceText source={"TORRENT"} />
+                      <InterfaceText source={"interface.torrent_c9da8ee5"} />
                     )}
                   </Badge>
                   <Badge
@@ -713,21 +747,21 @@ export default function DownloadersPage() {
                     {downloader.enabled ? (
                       <>
                         <Check className="h-3 w-3 me-1" />
-                        <InterfaceText source={"Enabled"} />
+                        <InterfaceText source={"interface.enabled_9c86e43e"} />
                       </>
                     ) : (
                       <>
                         <X className="h-3 w-3 me-1" />
-                        <InterfaceText source={"Disabled"} />
+                        <InterfaceText source={"interface.disabled_bfce9925"} />
                       </>
                     )}
                   </Badge>
                   {downloader.type === "realdebrid" && (
                     <Badge variant={downloader.password ? "default" : "outline"}>
                       {downloader.password ? (
-                        <InterfaceText source={"Account linked"} />
+                        <InterfaceText source={"interface.account_linked_8167a275"} />
                       ) : (
-                        <InterfaceText source={"Account needs linking"} />
+                        <InterfaceText source={"interface.account_needs_linking_a2b9efe1"} />
                       )}
                     </Badge>
                   )}
@@ -746,7 +780,7 @@ export default function DownloadersPage() {
                 >
                   {downloader.type === "realdebrid" ? (
                     <InterfaceText
-                      source={"Local staging: {value}"}
+                      source={"interface.local_staging_value_6192ac0c"}
                       values={{
                         value: String((downloader.downloadPath || "not configured") ?? ""),
                       }}
@@ -762,17 +796,18 @@ export default function DownloadersPage() {
                     downloader.type !== "realdebrid" &&
                     downloader.downloadPath && (
                       <Badge variant="outline">
-                        <InterfaceText source={"Path:"} /> {downloader.downloadPath}
+                        <InterfaceText source={"interface.path_fef99604"} />{" "}
+                        {downloader.downloadPath}
                       </Badge>
                     )}
                   {downloader.category && (
                     <Badge variant="outline">
-                      <InterfaceText source={"Category:"} /> {downloader.category}
+                      <InterfaceText source={"interface.category_43328c31"} /> {downloader.category}
                     </Badge>
                   )}
                   {downloader.username && (
                     <Badge variant="outline">
-                      <InterfaceText source={"Authenticated"} />
+                      <InterfaceText source={"interface.authenticated_3be63798"} />
                     </Badge>
                   )}
                 </div>
@@ -783,19 +818,15 @@ export default function DownloadersPage() {
           <Card>
             <CardHeader>
               <CardTitle>
-                <InterfaceText source={"No Downloaders Configured"} />
+                <InterfaceText source={"interface.no_downloaders_configured_673ad26a"} />
               </CardTitle>
               <CardDescription>
-                <InterfaceText
-                  source={
-                    "Without an enabled downloader, QuestarrNG cannot send a release grab to a client. You can still browse the game catalog and configure library imports for files you already have. Add a downloader when you are ready to acquire releases. Supported clients include Transmission, rTorrent, qBittorrent, Synology Download Station, Deluge, Real-Debrid, SABnzbd, and NZBGet."
-                  }
-                />
+                <InterfaceText source={"interface.without_an_enabled_downloader_qu_5d580fe9"} />
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Button onClick={handleAdd} data-testid="button-add-downloader-empty">
-                <InterfaceText source={"Add Downloader"} />
+                <InterfaceText source={"interface.add_downloader_54f092f3"} />
               </Button>
             </CardContent>
           </Card>
@@ -813,22 +844,16 @@ export default function DownloadersPage() {
           <DialogHeader>
             <DialogTitle>
               {editingDownloader ? (
-                <InterfaceText source={"Edit Downloader"} />
+                <InterfaceText source={"interface.edit_downloader_e193ae2c"} />
               ) : (
-                <InterfaceText source={"Add Downloader"} />
+                <InterfaceText source={"interface.add_downloader_54f092f3"} />
               )}
             </DialogTitle>
             <DialogDescription>
               {isRealDebrid ? (
-                <InterfaceText
-                  source={
-                    "Link Real-Debrid with its account authorization flow, then choose a local path for QuestarrNG to stage completed files."
-                  }
-                />
+                <InterfaceText source={"interface.link_real_debrid_with_its_account_189ec9cb"} />
               ) : (
-                <InterfaceText
-                  source={"Configure a torrent or Usenet client for automated game downloads."}
-                />
+                <InterfaceText source={"interface.configure_a_torrent_or_usenet_clie_8fc3978c"} />
               )}
             </DialogDescription>
           </DialogHeader>
@@ -839,7 +864,7 @@ export default function DownloadersPage() {
             >
               <div className="overflow-y-auto px-1 space-y-3 max-h-[calc(90vh-12rem)]">
                 <p className="text-sm text-muted-foreground">
-                  <InterfaceText source={"Fields marked * are required."} />
+                  <InterfaceText source={"interface.fields_marked_are_required_3c9a5375"} />
                 </p>
                 <FormField
                   control={form.control}
@@ -847,11 +872,17 @@ export default function DownloadersPage() {
                   render={({ field }) => (
                     <FormItem>
                       <RequiredFormLabel required>
-                        <InterfaceText source={"Name"} />
+                        <InterfaceText source={"interface.name_0fe07306"} />
                       </RequiredFormLabel>
                       <FormControl>
                         <Input
                           placeholder={(() => {
+                            const typeLabel = downloaderTypes.find(
+                              (type) => type.value === form.watch("type")
+                            )?.label;
+                            return typeLabel ?? t("interface.downloader_2ca21a32");
+                          })()}
+                          data-i18n-placeholder={(() => {
                             const typeLabel = downloaderTypes.find(
                               (type) => type.value === form.watch("type")
                             )?.label;
@@ -872,11 +903,12 @@ export default function DownloadersPage() {
                   render={({ field }) => (
                     <FormItem>
                       <RequiredFormLabel required>
-                        <InterfaceText source={"Type"} />
+                        <InterfaceText source={"interface.type_d155d06d"} />
                       </RequiredFormLabel>
                       <Select
                         onValueChange={(nextType) => {
                           const previousType = field.value;
+                          passwordsByType.current[previousType] = form.getValues("password") ?? "";
                           const useSsl = !!form.getValues("useSsl");
                           const currentPort = form.getValues("port");
                           const previousDefaultPort = getDefaultDownloaderPort(
@@ -886,6 +918,7 @@ export default function DownloadersPage() {
                           const nextDefaultPort = getDefaultDownloaderPort(nextType, useSsl);
 
                           field.onChange(nextType);
+                          form.setValue("password", passwordsByType.current[nextType] ?? "");
 
                           if (nextType === "realdebrid") {
                             form.setValue("url", "https://api.real-debrid.com/rest/1.0");
@@ -927,7 +960,7 @@ export default function DownloadersPage() {
                           <SelectTrigger aria-required="true" data-testid="select-downloader-type">
                             <SelectValue
                               placeholder="Select client type"
-                              data-i18n-placeholder={"Select client type"}
+                              data-i18n-placeholder={"interface.select_client_type_05c77780"}
                             />
                           </SelectTrigger>
                         </FormControl>
@@ -949,11 +982,12 @@ export default function DownloadersPage() {
                   render={({ field }) => (
                     <FormItem className={cn(isRealDebrid && "hidden")}>
                       <RequiredFormLabel required={!isRealDebrid}>
-                        <InterfaceText source={"Host"} />
+                        <InterfaceText source={"interface.host_302af18f"} />
                       </RequiredFormLabel>
                       <FormControl>
                         <Input
                           placeholder="http://localhost or https://192.168.1.100"
+                          data-i18n-placeholder={"http://localhost or https://192.168.1.100"}
                           required={!isRealDebrid}
                           {...field}
                           data-testid="input-downloader-url"
@@ -971,12 +1005,16 @@ export default function DownloadersPage() {
                     render={({ field }) => (
                       <FormItem className={cn(isRealDebrid && "hidden")}>
                         <FormLabel>
-                          <InterfaceText source={"Port"} />
+                          <InterfaceText source={"interface.port_e2c53cc6"} />
                         </FormLabel>
                         <FormControl>
                           <Input
                             type="number"
                             placeholder={getDownloaderPortPlaceholder(
+                              form.watch("type"),
+                              !!form.watch("useSsl")
+                            )}
+                            data-i18n-placeholder={getDownloaderPortPlaceholder(
                               form.watch("type"),
                               !!form.watch("useSsl")
                             )}
@@ -1002,14 +1040,12 @@ export default function DownloadersPage() {
                       >
                         <div className="space-y-0">
                           <FormLabel className="text-sm">
-                            <InterfaceText source={"Use SSL"} />
+                            <InterfaceText source={"interface.use_ssl_9cb78972"} />
                           </FormLabel>
                           <FormDescription className="text-xs">
                             {form.watch("type") === "qbittorrent" ? (
                               <InterfaceText
-                                source={
-                                  "See Options → Web UI → 'Use HTTPS instead of HTTP' in qBittorrent"
-                                }
+                                source={"interface.see_options_web_ui_use_https_inste_fbb4feea"}
                               />
                             ) : form.watch("type") === "transmission" ? (
                               <InterfaceText source="interface.enable_https_see_settings_web_in_t_bb284471" />
@@ -1061,11 +1097,12 @@ export default function DownloadersPage() {
                   {form.watch("type") === "sabnzbd" && (
                     <p className="text-xs text-muted-foreground">
                       <InterfaceText
-                        source={
-                          "TLS certificate checks stay enabled. To trust a private certificate authority, configure the Questarr service with"
-                        }
+                        source={"interface.tls_certificate_checks_stay_enable_54c0df6e"}
                       />
-                      <code>NODE_EXTRA_CA_CERTS</code>.
+                      <code>
+                        <InterfaceText source={"interface.node_extra_ca_certs_f02c9fd9"} />
+                      </code>
+                      .
                     </p>
                   )}
                   {!form.watch("useSsl") && (
@@ -1076,13 +1113,11 @@ export default function DownloadersPage() {
                         <FormItem className="flex flex-row items-center justify-between rounded-lg border border-amber-600/50 bg-amber-950/20 p-2">
                           <div className="space-y-0">
                             <FormLabel className="text-sm text-amber-400">
-                              <InterfaceText source={"Allow insecure LAN"} />
+                              <InterfaceText source={"interface.allow_insecure_lan_207bc3af"} />
                             </FormLabel>
                             <FormDescription className="text-xs">
                               <InterfaceText
-                                source={
-                                  "Permits sending passwords and API keys over plain HTTP. Only enable this if the downloader is on a trusted LAN without TLS support and you accept the risk of credentials being intercepted."
-                                }
+                                source={"interface.permits_sending_passwords_and_api_045a78d1"}
                               />
                             </FormDescription>
                           </div>
@@ -1104,7 +1139,7 @@ export default function DownloadersPage() {
                   render={({ field }) => (
                     <FormItem className={cn(isRealDebrid && "hidden")}>
                       <FormLabel>
-                        <InterfaceText source={"URL Path (Optional)"} />
+                        <InterfaceText source={"interface.url_path_optional_140f1904"} />
                       </FormLabel>
                       <FormControl>
                         <Input
@@ -1133,7 +1168,7 @@ export default function DownloadersPage() {
                       </FormControl>
                       <FormDescription className="text-xs">
                         <InterfaceText
-                          source={'Base path or endpoint (e.g. "/sabnzbd" for reverse proxy)'}
+                          source={"interface.base_path_or_endpoint_e_g_sabnzbd_ea18d9b8"}
                         />
                       </FormDescription>
                       <FormMessage />
@@ -1151,7 +1186,7 @@ export default function DownloadersPage() {
                         }
                       >
                         {form.watch("type") === "sabnzbd" ? (
-                          <InterfaceText source={"API Key"} />
+                          <InterfaceText source={"interface.api_key_4ef4c78c"} />
                         ) : form.watch("type") === "qbittorrent" ||
                           form.watch("type") === "transmission" ||
                           form.watch("type") === "nzbget" ||
@@ -1184,7 +1219,7 @@ export default function DownloadersPage() {
                       {form.watch("type") === "sabnzbd" && (
                         <FormDescription className="text-xs">
                           <InterfaceText
-                            source={"Required. Found in SABnzbd Config → General → API Key."}
+                            source={"interface.required_found_in_sabnzbd_config_g_6a36c1a0"}
                           />
                         </FormDescription>
                       )}
@@ -1194,10 +1229,10 @@ export default function DownloadersPage() {
                         form.watch("type") === "synology") && (
                         <FormDescription className="text-xs">
                           {form.watch("type") === "synology" ? (
-                            <InterfaceText source={"Required for DSM login."} />
+                            <InterfaceText source={"interface.required_for_dsm_login_78ac837c"} />
                           ) : (
                             <InterfaceText
-                              source={"Only required if this client's web UI uses authentication."}
+                              source={"interface.only_required_if_this_client_s_web_d0b57524"}
                             />
                           )}
                         </FormDescription>
@@ -1216,22 +1251,28 @@ export default function DownloadersPage() {
                           form.watch("type") === "synology" ||
                           form.watch("type") === "qbittorrent" ||
                           form.watch("type") === "transmission" ||
-                          form.watch("type") === "nzbget"
+                          form.watch("type") === "nzbget" ||
+                          form.watch("type") === "torbox" ||
+                          form.watch("type") === "alldebrid"
                         }
                       >
                         {form.watch("type") === "qbittorrent" ||
                         form.watch("type") === "transmission" ||
                         form.watch("type") === "nzbget" ||
-                        form.watch("type") === "synology" ? (
+                        form.watch("type") === "synology" ||
+                        form.watch("type") === "torbox" ||
+                        form.watch("type") === "alldebrid" ? (
                           <InterfaceText
                             source={
-                              form.watch("type") === "qbittorrent" && isQBittorrentApiKeyAuth
+                              (form.watch("type") === "qbittorrent" && isQBittorrentApiKeyAuth) ||
+                              form.watch("type") === "torbox" ||
+                              form.watch("type") === "alldebrid"
                                 ? "interface.api_key_4ef4c78c"
                                 : "interface.password_2cc30838"
                             }
                           />
                         ) : (
-                          <InterfaceText source={"Password (Optional)"} />
+                          <InterfaceText source={"interface.password_optional_0b81cb3f"} />
                         )}
                       </RequiredFormLabel>
                       <FormControl>
@@ -1245,7 +1286,7 @@ export default function DownloadersPage() {
                           {...field}
                           value={field.value || ""}
                           data-testid="input-downloader-password"
-                          data-i18n-placeholder={"Enter password"}
+                          data-i18n-placeholder={"interface.enter_password_e283cfbe"}
                         />
                       </FormControl>
                       {(form.watch("type") === "qbittorrent" ||
@@ -1255,15 +1296,13 @@ export default function DownloadersPage() {
                         <FormDescription className="text-xs">
                           {form.watch("type") === "qbittorrent" && isQBittorrentApiKeyAuth ? (
                             <InterfaceText
-                              source={
-                                "Requires qBittorrent 5.2.0 / Web API 2.14.1+. Invalid keys fail without falling back to a password session."
-                              }
+                              source={"interface.requires_qbittorrent_5_2_0_web_api_2_dec750e2"}
                             />
                           ) : form.watch("type") === "synology" ? (
-                            <InterfaceText source={"Required for DSM login."} />
+                            <InterfaceText source={"interface.required_for_dsm_login_78ac837c"} />
                           ) : (
                             <InterfaceText
-                              source={"Only required if this client's web UI uses authentication."}
+                              source={"interface.only_required_if_this_client_s_web_d0b57524"}
                             />
                           )}
                         </FormDescription>
@@ -1272,6 +1311,17 @@ export default function DownloadersPage() {
                     </FormItem>
                   )}
                 />
+                {canUseHosterCaps && (
+                  <HosterCapsEditor
+                    caps={hosterCaps}
+                    onChange={(caps) => {
+                      const settings = parseJsonObject(form.getValues("settings"));
+                      form.setValue("settings", JSON.stringify({ ...settings, hosterCaps: caps }), {
+                        shouldDirty: true,
+                      });
+                    }}
+                  />
+                )}
                 {!isUsenetDownloader(form.watch("type")) && (
                   <FormField
                     control={form.control}
@@ -1280,7 +1330,9 @@ export default function DownloadersPage() {
                       <FormItem>
                         <FormLabel>
                           {isRealDebrid ? (
-                            <InterfaceText source={"QuestarrNG Local Staging Path (Required)"} />
+                            <InterfaceText
+                              source={"interface.questarrng_local_staging_path_requ_dc8b7c54"}
+                            />
                           ) : (
                             <InterfaceText source="interface.download_path_optional_b80c57e3" />
                           )}
@@ -1306,21 +1358,22 @@ export default function DownloadersPage() {
                         {isRealDebrid ? (
                           <FormDescription className="text-xs">
                             <InterfaceText
-                              source={
-                                "This path is on the QuestarrNG server and must be writable by its process. Real-Debrid completes downloads in the cloud; QuestarrNG copies the selected files here before importing them. A premium account may be required for torrent downloads."
-                              }
+                              source={"interface.this_path_is_on_the_questarrng_ser_977b88c6"}
                             />
                           </FormDescription>
                         ) : form.watch("type") === "synology" ? (
                           <FormDescription className="text-xs">
                             <InterfaceText
-                              source={"Use a shared-folder-relative destination such as"}
+                              source={"interface.use_a_shared_folder_relative_desti_694f54a7"}
                             />{" "}
                             <code>
-                              <InterfaceText source={"video/downloads"} />
+                              <InterfaceText source={"interface.video_downloads_142a22c2"} />
                             </code>
-                            <InterfaceText source={"; avoid absolute"} /> <code>/volume1/...</code>{" "}
-                            <InterfaceText source={"paths."} />
+                            <InterfaceText source={"interface.avoid_absolute_bd93d86c"} />{" "}
+                            <code>
+                              <InterfaceText source={"interface.volume1_8e867f5a"} />
+                            </code>{" "}
+                            <InterfaceText source={"interface.paths_c0dbafa3"} />
                           </FormDescription>
                         ) : null}
                         <FormMessage />
@@ -1333,18 +1386,16 @@ export default function DownloadersPage() {
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="text-sm font-medium">
-                          <InterfaceText source={"Real-Debrid account"} />
+                          <InterfaceText source={"interface.real_debrid_account_9f50473d"} />
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {isRealDebridConnected ? (
                             <InterfaceText
-                              source={
-                                "Connected. Account credentials are stored encrypted by QuestarrNG."
-                              }
+                              source={"interface.connected_account_credentials_are_6ce79549"}
                             />
                           ) : (
                             <InterfaceText
-                              source={"Authorize QuestarrNG through Real-Debrid's device sign-in."}
+                              source={"interface.authorize_questarrng_through_real_9643c6ad"}
                             />
                           )}
                         </p>
@@ -1363,9 +1414,9 @@ export default function DownloadersPage() {
                             <ExternalLink className="me-2 h-4 w-4" />
                           )}
                           {isRealDebridConnected ? (
-                            <InterfaceText source={"Reconnect"} />
+                            <InterfaceText source={"interface.reconnect_cf289b06"} />
                           ) : (
-                            <InterfaceText source={"Connect account"} />
+                            <InterfaceText source={"interface.connect_account_36d5a5ce"} />
                           )}
                         </Button>
                       )}
@@ -1373,9 +1424,7 @@ export default function DownloadersPage() {
                     {!editingDownloader && (
                       <p className="text-xs text-muted-foreground">
                         <InterfaceText
-                          source={
-                            "Save this downloader first, then open it again to link the account."
-                          }
+                          source={"interface.save_this_downloader_first_then_op_321d8bbe"}
                         />
                       </p>
                     )}
@@ -1383,7 +1432,7 @@ export default function DownloadersPage() {
                       <div className="space-y-2 rounded-md bg-background/70 p-3 text-sm">
                         <p>
                           <InterfaceText
-                            source={"Open Real-Debrid and enter this one-time code:"}
+                            source={"interface.open_real_debrid_and_enter_this_on_cdb7aed0"}
                           />
                         </p>
                         <p className="font-mono text-lg font-bold tracking-widest">
@@ -1395,14 +1444,12 @@ export default function DownloadersPage() {
                           target="_blank"
                           rel="noreferrer"
                         >
-                          <InterfaceText source={"Open device authorization"} />
+                          <InterfaceText source={"interface.open_device_authorization_2612dcf4"} />
                           <ExternalLink className="h-3 w-3" />
                         </a>
                         <p className="text-xs text-muted-foreground">
                           <InterfaceText
-                            source={
-                              "QuestarrNG checks for approval automatically. This code expires after about 30 minutes."
-                            }
+                            source={"interface.questarrng_checks_for_approval_aut_81679279"}
                           />
                         </p>
                         <Button
@@ -1411,7 +1458,7 @@ export default function DownloadersPage() {
                           variant="ghost"
                           onClick={() => setRealDebridAuth(null)}
                         >
-                          <InterfaceText source={"Cancel account linking"} />
+                          <InterfaceText source={"interface.cancel_account_linking_19879ef8"} />
                         </Button>
                       </div>
                     )}
@@ -1423,7 +1470,7 @@ export default function DownloadersPage() {
                   render={({ field }) => (
                     <FormItem className={cn(isRealDebrid && "hidden")}>
                       <FormLabel>
-                        <InterfaceText source={"Category"} />
+                        <InterfaceText source={"interface.category_afb3e591"} />
                       </FormLabel>
                       <FormControl>
                         <Input
@@ -1431,13 +1478,13 @@ export default function DownloadersPage() {
                           {...field}
                           value={field.value || ""}
                           data-testid="input-downloader-category"
-                          data-i18n-placeholder={"games"}
+                          data-i18n-placeholder={"interface.games_ce3e2b9c"}
                         />
                       </FormControl>
                       <FormDescription className="text-xs">
                         {form.watch("type") === "qbittorrent" ? (
                           <InterfaceText
-                            source={"Adding a category avoids conflicts with unrelated downloads"}
+                            source={"interface.adding_a_category_avoids_conflicts_8e6333d5"}
                           />
                         ) : form.watch("type") === "transmission" ? (
                           <InterfaceText source="interface.creates_a_subdirectory_in_the_outp_ebed8330" />
@@ -1460,13 +1507,11 @@ export default function DownloadersPage() {
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-2">
                     <div className="space-y-0.5">
                       <FormLabel className="text-sm">
-                        <InterfaceText source={"Use Bearer API key"} />
+                        <InterfaceText source={"interface.use_bearer_api_key_ed2d6926"} />
                       </FormLabel>
                       <FormDescription className="text-xs">
                         <InterfaceText
-                          source={
-                            "For qBittorrent 5.2.0 / Web API 2.14.1+. When enabled, the Password field is treated as the API key."
-                          }
+                          source={"interface.for_qbittorrent_5_2_0_web_api_2_14_1_f59cbb0f"}
                         />
                       </FormDescription>
                     </div>
@@ -1493,7 +1538,7 @@ export default function DownloadersPage() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          <InterfaceText source={"Initial State"} />
+                          <InterfaceText source={"interface.initial_state_02337fba"} />
                         </FormLabel>
                         <Select
                           onValueChange={(value) => {
@@ -1534,25 +1579,25 @@ export default function DownloadersPage() {
                             <SelectTrigger data-testid="select-initial-state">
                               <SelectValue
                                 placeholder="Select initial state"
-                                data-i18n-placeholder={"Select initial state"}
+                                data-i18n-placeholder={"interface.select_initial_state_aa1f67c0"}
                               />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="started">
-                              <InterfaceText source={"Started"} />
+                              <InterfaceText source={"interface.started_97b5823e"} />
                             </SelectItem>
                             <SelectItem value="force-started">
-                              <InterfaceText source={"Force started"} />
+                              <InterfaceText source={"interface.force_started_226501c1"} />
                             </SelectItem>
                             <SelectItem value="stopped">
-                              <InterfaceText source={"Stopped"} />
+                              <InterfaceText source={"interface.stopped_863f19ee"} />
                             </SelectItem>
                           </SelectContent>
                         </Select>
                         <FormDescription className="text-xs">
                           <InterfaceText
-                            source={"Forced downloads do not abide by seed restrictions"}
+                            source={"interface.forced_downloads_do_not_abide_by_s_7e1fbb4f"}
                           />
                         </FormDescription>
                         <FormMessage />
@@ -1566,7 +1611,7 @@ export default function DownloadersPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        <InterfaceText source={"Priority"} />
+                        <InterfaceText source={"interface.priority_e68d9f29"} />
                       </FormLabel>
                       <FormControl>
                         <Input
@@ -1580,7 +1625,7 @@ export default function DownloadersPage() {
                       </FormControl>
                       <FormDescription className="text-xs">
                         <InterfaceText
-                          source={"Lower = higher priority. Auto-fallback if fails."}
+                          source={"interface.lower_higher_priority_auto_fallbac_a20794d2"}
                         />
                       </FormDescription>
                       <FormMessage />
@@ -1590,7 +1635,7 @@ export default function DownloadersPage() {
                 {(form.watch("type") === "rtorrent" || form.watch("type") === "transmission") && (
                   <div className="space-y-2 rounded-lg border p-3 bg-muted/30">
                     <h3 className="text-sm font-semibold mb-2">
-                      <InterfaceText source={"Advanced Settings"} />
+                      <InterfaceText source={"interface.advanced_settings_ec0c41ac"} />
                     </h3>
                     {form.watch("type") === "transmission" && (
                       <FormField
@@ -1600,11 +1645,11 @@ export default function DownloadersPage() {
                           <FormItem className="flex flex-row items-center justify-between rounded-lg border p-2 bg-background">
                             <div className="space-y-0">
                               <FormLabel className="text-sm">
-                                <InterfaceText source={"Use SSL"} />
+                                <InterfaceText source={"interface.use_ssl_9cb78972"} />
                               </FormLabel>
                               <FormDescription className="text-xs">
                                 <InterfaceText
-                                  source={"Enable HTTPS (see Settings → Web in Transmission)"}
+                                  source={"interface.enable_https_see_settings_web_in_t_bb284471"}
                                 />
                               </FormDescription>
                             </div>
@@ -1628,10 +1673,12 @@ export default function DownloadersPage() {
                             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-2 bg-background">
                               <div className="space-y-0">
                                 <FormLabel className="text-sm">
-                                  <InterfaceText source={"Add Stopped"} />
+                                  <InterfaceText source={"interface.add_stopped_ebc4769d"} />
                                 </FormLabel>
                                 <FormDescription className="text-xs">
-                                  <InterfaceText source={"Add downloads in paused state"} />
+                                  <InterfaceText
+                                    source={"interface.add_downloads_in_paused_state_4470db67"}
+                                  />
                                 </FormDescription>
                               </div>
                               <FormControl>
@@ -1651,11 +1698,11 @@ export default function DownloadersPage() {
                             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-2 bg-background">
                               <div className="space-y-0">
                                 <FormLabel className="text-sm">
-                                  <InterfaceText source={"Remove Completed"} />
+                                  <InterfaceText source={"interface.remove_completed_98c24ac0"} />
                                 </FormLabel>
                                 <FormDescription className="text-xs">
                                   <InterfaceText
-                                    source={"Remove downloads from downloader after completion"}
+                                    source={"interface.remove_downloads_from_downloader_a_73a6f025"}
                                   />
                                 </FormDescription>
                               </div>
@@ -1675,7 +1722,9 @@ export default function DownloadersPage() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>
-                                <InterfaceText source={"Post-Import Category (Optional)"} />
+                                <InterfaceText
+                                  source={"interface.post_import_category_optional_a2865b00"}
+                                />
                               </FormLabel>
                               <FormControl>
                                 <Input
@@ -1683,11 +1732,13 @@ export default function DownloadersPage() {
                                   {...field}
                                   value={field.value || ""}
                                   data-testid="input-downloader-postimportcategory"
-                                  data-i18n-placeholder={"completed-games"}
+                                  data-i18n-placeholder={"interface.completed_games_9808e144"}
                                 />
                               </FormControl>
                               <FormDescription className="text-xs">
-                                <InterfaceText source={"Category after download completes"} />
+                                <InterfaceText
+                                  source={"interface.category_after_download_completes_77124ff5"}
+                                />
                               </FormDescription>
                               <FormMessage />
                             </FormItem>
@@ -1705,13 +1756,20 @@ export default function DownloadersPage() {
                   onClick={() => setIsDialogOpen(false)}
                   data-testid="button-cancel"
                 >
-                  <InterfaceText source={"Cancel"} />
+                  <InterfaceText source={"interface.cancel_35afca3b"} />
                 </Button>
                 {!isRealDebrid ? (
                   <Button
                     type="button"
                     variant="outline"
                     onClick={async () => {
+                      if (
+                        editingDownloader &&
+                        form.getValues("password") === editingDownloader.password
+                      ) {
+                        testConnectionMutation.mutate({ id: editingDownloader.id });
+                        return;
+                      }
                       const isValid = await form.trigger();
                       if (!isValid) return;
                       testConnectionMutation.mutate({ formData: form.getValues() });
@@ -1721,9 +1779,9 @@ export default function DownloadersPage() {
                   >
                     <Activity className="h-4 w-4 me-2" />
                     {testingDownloaderId === "new" ? (
-                      <InterfaceText source={"Testing..."} />
+                      <InterfaceText source={"interface.testing_e29ac0e7"} />
                     ) : (
-                      <InterfaceText source={"Test Connection"} />
+                      <InterfaceText source={"interface.test_connection_bd264e97"} />
                     )}
                   </Button>
                 ) : editingDownloader && isRealDebridConnected ? (
@@ -1735,9 +1793,9 @@ export default function DownloadersPage() {
                   >
                     <Activity className="h-4 w-4 me-2" />
                     {testingDownloaderId === editingDownloader.id ? (
-                      <InterfaceText source={"Testing..."} />
+                      <InterfaceText source={"interface.testing_e29ac0e7"} />
                     ) : (
-                      <InterfaceText source={"Test Connection"} />
+                      <InterfaceText source={"interface.test_connection_bd264e97"} />
                     )}
                   </Button>
                 ) : null}

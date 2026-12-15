@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,9 +79,11 @@ export function EditSessionDialog({
     <Dialog open={session !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Edit session</DialogTitle>
+          <DialogTitle>
+            <InterfaceText source={"interface.edit_session_c51443ad"} />
+          </DialogTitle>
           <DialogDescription>
-            Change when you started and stopped. A session lasts up to 24 hours.
+            <InterfaceText source={"interface.change_when_you_started_and_stop_f598f494"} />
           </DialogDescription>
         </DialogHeader>
         <form
@@ -92,7 +95,9 @@ export function EditSessionDialog({
           }}
         >
           <div className="space-y-1">
-            <Label htmlFor="edit-session-start">Started</Label>
+            <Label htmlFor="edit-session-start">
+              <InterfaceText source={"interface.started_97b5823e"} />
+            </Label>
             <Input
               id="edit-session-start"
               type="datetime-local"
@@ -102,7 +107,9 @@ export function EditSessionDialog({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="edit-session-end">Stopped</Label>
+            <Label htmlFor="edit-session-end">
+              <InterfaceText source={"interface.stopped_863f19ee"} />
+            </Label>
             <Input
               id="edit-session-end"
               type="datetime-local"
@@ -121,10 +128,10 @@ export function EditSessionDialog({
           </p>
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="ghost" className="h-11" onClick={onClose}>
-              Cancel
+              <InterfaceText source={"interface.cancel_35afca3b"} />
             </Button>
             <Button type="submit" className="h-11" disabled={Boolean(problem) || pending}>
-              Save
+              <InterfaceText source={"interface.save_4d2d5d68"} />
             </Button>
           </DialogFooter>
         </form>
@@ -173,7 +180,9 @@ export function SplitSessionDialog({
     <Dialog open={session !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Split session</DialogTitle>
+          <DialogTitle>
+            <InterfaceText source={"interface.split_session_43a974db"} />
+          </DialogTitle>
           <DialogDescription>
             {session?.endedAt
               ? `This session ran from ${new Date(session.startedAt).toLocaleString()} to ${new Date(session.endedAt).toLocaleString()}. It becomes two sessions.`
@@ -188,7 +197,9 @@ export function SplitSessionDialog({
           }}
         >
           <div className="space-y-1">
-            <Label htmlFor="split-session-at">Cut at</Label>
+            <Label htmlFor="split-session-at">
+              <InterfaceText source={"interface.cut_at_61483ff4"} />
+            </Label>
             <Input
               id="split-session-at"
               type="datetime-local"
@@ -206,10 +217,10 @@ export function SplitSessionDialog({
           </p>
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="ghost" className="h-11" onClick={onClose}>
-              Cancel
+              <InterfaceText source={"interface.cancel_35afca3b"} />
             </Button>
             <Button type="submit" className="h-11" disabled={Boolean(problem) || pending}>
-              Split
+              <InterfaceText source={"interface.split_16a15383"} />
             </Button>
           </DialogFooter>
         </form>

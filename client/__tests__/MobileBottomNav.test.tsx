@@ -75,7 +75,7 @@ describe("MobileBottomNav", () => {
 
   it("marks More as active for non-pinned pages and navigates from the sheet", () => {
     const onNavigate = vi.fn();
-    render(<MobileBottomNav activeItem="/settings" onNavigate={onNavigate} />);
+    render(<MobileBottomNav activeItem="/settings/general" onNavigate={onNavigate} />);
 
     const moreButton = screen.getByRole("button", { name: "More navigation options" });
     expect(moreButton).toHaveAttribute("aria-expanded", "false");

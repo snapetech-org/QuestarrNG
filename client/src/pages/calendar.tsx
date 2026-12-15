@@ -345,6 +345,7 @@ export default function CalendarPage({ today: injectedToday }: CalendarPageProps
                 size="icon"
                 onClick={navigatePrevious}
                 aria-label={t("interface.previous_period_b5a4f439")}
+                data-i18n-aria-label={t("interface.previous_period_b5a4f439")}
                 lang={languageFor("interface.previous_period_b5a4f439")}
                 dir={directionFor("interface.previous_period_b5a4f439")}
               >
@@ -359,6 +360,7 @@ export default function CalendarPage({ today: injectedToday }: CalendarPageProps
                 size="icon"
                 onClick={navigateNext}
                 aria-label={t("interface.next_period_2feea679")}
+                data-i18n-aria-label={t("interface.next_period_2feea679")}
                 lang={languageFor("interface.next_period_2feea679")}
                 dir={directionFor("interface.next_period_2feea679")}
               >
@@ -972,6 +974,7 @@ function GameBadge({
             <img
               src={coverSrc(game.coverUrl)}
               alt={game.title}
+              data-i18n-alt={game.title}
               className="w-6 h-6 rounded object-cover"
             />
             <span
@@ -1040,6 +1043,7 @@ function GameBadge({
           <img
             src={coverSrc(game.coverUrl)}
             alt={game.title}
+            data-i18n-alt={game.title}
             className="w-12 h-12 rounded object-cover flex-shrink-0"
           />
           <div className="flex-1 min-w-0">

@@ -135,7 +135,10 @@ export function PathMappingSettings() {
       await apiRequest("POST", "/api/imports/mappings/paths", mapping);
     },
     onSuccess: () => {
-      toast({ title: "Mapping Added", description: "New path mapping has been added." });
+      toast({
+        title: "Mapping Added",
+        description: "New path mapping has been added.",
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/imports/mappings/paths"] });
       closeDialog(false);
     },
@@ -153,7 +156,10 @@ export function PathMappingSettings() {
       await apiRequest("PATCH", `/api/imports/mappings/paths/${id}`, mapping);
     },
     onSuccess: () => {
-      toast({ title: "Mapping Updated", description: "Path mapping has been updated." });
+      toast({
+        title: "Mapping Updated",
+        description: "Path mapping has been updated.",
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/imports/mappings/paths"] });
       closeDialog(false);
     },
@@ -171,7 +177,10 @@ export function PathMappingSettings() {
       await apiRequest("DELETE", `/api/imports/mappings/paths/${id}`);
     },
     onSuccess: () => {
-      toast({ title: "Mapping Deleted", description: "Path mapping has been removed." });
+      toast({
+        title: "Mapping Deleted",
+        description: "Path mapping has been removed.",
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/imports/mappings/paths"] });
     },
     onError: (error: Error) => {
@@ -224,36 +233,33 @@ export function PathMappingSettings() {
         <div className="flex justify-between items-center">
           <div>
             <CardTitle>
-              <InterfaceText source={"Path Mappings"} />
+              <InterfaceText source={"interface.path_mappings_6cbc2a75"} />
             </CardTitle>
             <CardDescription>
-              <InterfaceText
-                source={
-                  "Translate download client paths to paths accessible by Questarr. Required when Questarr and your download client run on separate machines or containers with different volume mounts."
-                }
-              />
+              <InterfaceText source={"interface.translate_download_client_paths_to_9b79be6f"} />
             </CardDescription>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={closeDialog}>
             <DialogTrigger asChild>
               <Button size="sm" className="gap-2" onClick={openCreateDialog}>
-                <Plus className="h-4 w-4" /> <InterfaceText source={"Add Mapping"} />
+                <Plus className="h-4 w-4" />{" "}
+                <InterfaceText source={"interface.add_mapping_1b32281a"} />
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>
                   {editingMappingId ? (
-                    <InterfaceText source={"Edit Path Mapping"} />
+                    <InterfaceText source={"interface.edit_path_mapping_837f048a"} />
                   ) : (
-                    <InterfaceText source={"Add Path Mapping"} />
+                    <InterfaceText source={"interface.add_path_mapping_cb083fa1"} />
                   )}
                 </DialogTitle>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
                   <Label>
-                    <InterfaceText source={"Downloader (Optional)"} />
+                    <InterfaceText source={"interface.downloader_optional_eba240a1"} />
                   </Label>
                   <Select
                     value={selectedDownloaderValue}
@@ -270,16 +276,16 @@ export function PathMappingSettings() {
                     <SelectTrigger>
                       <SelectValue
                         placeholder="Any downloader"
-                        data-i18n-placeholder={"Any downloader"}
+                        data-i18n-placeholder={"interface.any_downloader_4e92eaa0"}
                       />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value={ANY_DOWNLOADER_VALUE}>
-                        <InterfaceText source={"Any downloader"} />
+                        <InterfaceText source={"interface.any_downloader_4e92eaa0"} />
                       </SelectItem>
                       {selectedDownloaderValue === UNAVAILABLE_DOWNLOADER_VALUE && (
                         <SelectItem value={UNAVAILABLE_DOWNLOADER_VALUE} disabled>
-                          <InterfaceText source={"No matching downloader"} />
+                          <InterfaceText source={"interface.no_matching_downloader_3c37bfcc"} />
                         </SelectItem>
                       )}
                       {downloaderOptions.map((option) => (
@@ -291,27 +297,29 @@ export function PathMappingSettings() {
                   </Select>
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={"Limit this mapping to a configured downloader, or leave it generic."}
+                      source={"interface.limit_this_mapping_to_a_configured_1275384f"}
                     />
                   </p>
                 </div>
                 <div className="space-y-2">
                   <Label>
-                    <InterfaceText source={"Remote Path"} />
+                    <InterfaceText source={"interface.remote_path_c9d354f2"} />
                   </Label>
                   <Input
                     placeholder="/home/user/downloads"
+                    data-i18n-placeholder={"/home/user/downloads"}
                     value={formState.remotePath}
                     onChange={(e) => setFormState({ ...formState, remotePath: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label>
-                    <InterfaceText source={"Local Path"} />
+                    <InterfaceText source={"interface.local_path_ffd136ef"} />
                   </Label>
                   <div className="flex gap-2">
                     <Input
                       placeholder="/mnt/media/downloads"
+                      data-i18n-placeholder={"/mnt/media/downloads"}
                       value={formState.localPath}
                       onChange={(e) => setFormState({ ...formState, localPath: e.target.value })}
                     />
@@ -320,7 +328,7 @@ export function PathMappingSettings() {
                       size="icon"
                       aria-label="Browse local path"
                       onClick={() => setIsFileBrowserOpen(true)}
-                      data-i18n-aria-label={"Browse local path"}
+                      data-i18n-aria-label={"interface.browse_local_path_797dfb4f"}
                     >
                       <FolderOpen className="h-4 w-4" />
                     </Button>
@@ -329,9 +337,9 @@ export function PathMappingSettings() {
                 <Button className="w-full" onClick={handleSubmit} disabled={isSaving}>
                   {isSaving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                   {editingMappingId ? (
-                    <InterfaceText source={"Save Changes"} />
+                    <InterfaceText source={"interface.save_changes_174a0119"} />
                   ) : (
-                    <InterfaceText source={"Create Mapping"} />
+                    <InterfaceText source={"interface.create_mapping_ecd026cb"} />
                   )}
                 </Button>
               </div>
@@ -345,40 +353,32 @@ export function PathMappingSettings() {
           <AlertDescription className="space-y-3 text-sm">
             <p>
               <strong>
-                <InterfaceText source={"When do I need this?"} />
+                <InterfaceText source={"interface.when_do_i_need_this_0963e03a"} />
               </strong>{" "}
+              <InterfaceText source={"interface.when_your_download_client_and_ques_a556458c"} />{" "}
+              <code className="rounded bg-muted px-1">
+                <InterfaceText source={"interface.downloads_game_zip_6af10c7b"} />
+              </code>{" "}
+              <InterfaceText source={"interface.but_questarr_accesses_that_share_a_94f8e8e2"} />{" "}
+              <code className="rounded bg-muted px-1">
+                <InterfaceText source={"interface.mnt_nas_downloads_game_zip_dc2462ba"} />
+              </code>
               <InterfaceText
-                source={
-                  "When your download client and Questarr are on different machines or Docker containers with different volume mounts. For example, if qBittorrent reports a completed file as"
-                }
-              />{" "}
-              <code className="rounded bg-muted px-1">/downloads/game.zip</code>{" "}
-              <InterfaceText source={"but Questarr accesses that share at"} />{" "}
-              <code className="rounded bg-muted px-1">/mnt/nas/downloads/game.zip</code>
-              <InterfaceText
-                source={", add a path mapping from {remote} to {local}."}
+                source={"interface.add_a_path_mapping_from_remote_to_f4fab976"}
                 values={{ remote: "/downloads", local: "/mnt/nas/downloads" }}
               />
             </p>
             <p>
               <strong>
-                <InterfaceText source={"When can I skip it?"} />
+                <InterfaceText source={"interface.when_can_i_skip_it_cd94e6a1"} />
               </strong>{" "}
-              <InterfaceText
-                source={
-                  "If Questarr and your download client run on the same machine and use identical paths, no mapping is needed - paths pass through unchanged."
-                }
-              />
+              <InterfaceText source={"interface.if_questarr_and_your_download_clie_d3d607f9"} />
             </p>
             <p>
               <strong>
-                <InterfaceText source={"How it works:"} />
+                <InterfaceText source={"interface.how_it_works_37e3d2de"} />
               </strong>{" "}
-              <InterfaceText
-                source={
-                  "The remote path prefix is replaced with the local path. If multiple mappings match, the most specific (longest) prefix wins. Downloader-scoped mappings only apply to the selected configured downloader."
-                }
-              />
+              <InterfaceText source={"interface.the_remote_path_prefix_is_replaced_c9c401da"} />
             </p>
           </AlertDescription>
         </Alert>
@@ -393,13 +393,13 @@ export function PathMappingSettings() {
           <TableHeader>
             <TableRow>
               <TableHead>
-                <InterfaceText source={"Downloader"} />
+                <InterfaceText source={"interface.downloader_2ca21a32"} />
               </TableHead>
               <TableHead>
-                <InterfaceText source={"Remote Path"} />
+                <InterfaceText source={"interface.remote_path_c9d354f2"} />
               </TableHead>
               <TableHead>
-                <InterfaceText source={"Local Path"} />
+                <InterfaceText source={"interface.local_path_ffd136ef"} />
               </TableHead>
               <TableHead className="w-[90px]"></TableHead>
             </TableRow>
@@ -408,7 +408,7 @@ export function PathMappingSettings() {
             {mappings?.length === 0 && (
               <TableRow>
                 <TableCell colSpan={4} className="text-center text-muted-foreground">
-                  <InterfaceText source={"No mappings defined"} />
+                  <InterfaceText source={"interface.no_mappings_defined_a58bae1c"} />
                 </TableCell>
               </TableRow>
             )}
@@ -418,12 +418,12 @@ export function PathMappingSettings() {
                   {mapping.remoteHost ? (
                     (downloaderLabelByHost.get(mapping.remoteHost) ?? (
                       <span className="text-muted-foreground italic">
-                        <InterfaceText source={"No matching downloader"} />
+                        <InterfaceText source={"interface.no_matching_downloader_3c37bfcc"} />
                       </span>
                     ))
                   ) : (
                     <span className="text-muted-foreground italic">
-                      <InterfaceText source={"Any downloader"} />
+                      <InterfaceText source={"interface.any_downloader_4e92eaa0"} />
                     </span>
                   )}
                 </TableCell>
@@ -440,6 +440,12 @@ export function PathMappingSettings() {
                           path: String(mapping.remotePath ?? ""),
                         }
                       )}
+                      data-i18n-aria-label={formatInterfaceMessage(
+                        "interface.edit_mapping_for_path_ddb1e915",
+                        {
+                          path: String(mapping.remotePath ?? ""),
+                        }
+                      )}
                       onClick={() => openEditDialog(mapping)}
                     >
                       <Pencil className="h-4 w-4" />
@@ -448,6 +454,12 @@ export function PathMappingSettings() {
                       variant="ghost"
                       size="icon"
                       aria-label={formatInterfaceMessage(
+                        "interface.delete_mapping_for_path_00d2c9f4",
+                        {
+                          path: String(mapping.remotePath ?? ""),
+                        }
+                      )}
+                      data-i18n-aria-label={formatInterfaceMessage(
                         "interface.delete_mapping_for_path_00d2c9f4",
                         {
                           path: String(mapping.remotePath ?? ""),

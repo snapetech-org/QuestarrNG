@@ -53,7 +53,22 @@ vi.mock("@tanstack/react-query", async (importOriginal) => {
   return {
     ...actual,
     useQuery: ({ queryKey }: { queryKey?: readonly unknown[] }) => ({
-      data: queryKey?.[0] === "/api/wanted-content" ? [] : mockGames,
+      data:
+        queryKey?.[0] === "/api/wanted-content"
+          ? []
+          : queryKey?.[0] === "/api/achievements/progress"
+            ? {
+                progress: [],
+                summary: {
+                  games: 0,
+                  completedGames: 0,
+                  unlocked: 0,
+                  total: 0,
+                  completionRate: 0,
+                  rarest: null,
+                },
+              }
+            : mockGames,
       isLoading: false,
       isFetching: false,
     }),

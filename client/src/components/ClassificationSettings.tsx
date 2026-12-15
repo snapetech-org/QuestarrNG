@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eraser, Save, Sparkles } from "lucide-react";
@@ -84,7 +85,8 @@ function LockedNote({ name }: Readonly<{ name: string | undefined }>) {
   if (!name) return null;
   return (
     <span className="block text-xs text-muted-foreground">
-      Fixed by the <code>{name}</code> environment variable. Unset it to change this here.
+      <InterfaceText source={"interface.fixed_by_the_472b1d71"} /> <code>{name}</code>{" "}
+      <InterfaceText source={"interface.environment_variable_unset_it_to_e9ad7c03"} />
     </span>
   );
 }
@@ -148,7 +150,11 @@ export default function ClassificationSettings() {
       void queryClient.invalidateQueries({ queryKey: ["/api/classification-candidates"] });
     },
     onError: (error: Error) =>
-      toast({ title: "Could not save", description: error.message, variant: "destructive" }),
+      toast({
+        title: "Could not save",
+        description: error.message,
+        variant: "destructive",
+      }),
   });
 
   const clearCache = useMutation({
@@ -220,24 +226,33 @@ export default function ClassificationSettings() {
         <div className="flex items-center space-x-3">
           <Sparkles className="h-5 w-5 text-muted-foreground" />
           <CardTitle as="h2" className="text-lg">
-            Release classification
+            <InterfaceText source={"interface.release_classification_c622a426"} />
           </CardTitle>
         </div>
         <CardDescription>
-          Decides whether a release is the game itself or a patch, DLC, crack, demo or soundtrack
-          before an unattended download.
+          <InterfaceText source={"interface.decides_whether_a_release_is_the_8354611e"} />
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
-        <div className="flex flex-wrap gap-2" aria-label="Classifier status">
+        <div
+          className="flex flex-wrap gap-2"
+          aria-label="Classifier status"
+          data-i18n-aria-label={"interface.classifier_status_b04b6666"}
+        >
           <Badge variant={localModel.installed ? "secondary" : "outline"}>{localModelLabel}</Badge>
           <Badge variant={cloud.configured ? "secondary" : "outline"}>
-            {cloud.configured ? `Cloud provider: ${cloud.model}` : "No cloud provider configured"}
+            {cloud.configured ? (
+              `Cloud provider: ${cloud.model}`
+            ) : (
+              <InterfaceText source={"interface.no_cloud_provider_configured_ee649618"} />
+            )}
           </Badge>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="classification-mode">Classification type</Label>
+          <Label htmlFor="classification-mode">
+            <InterfaceText source={"interface.classification_type_c215682b"} />
+          </Label>
           <Select
             value={mode}
             onValueChange={(value) => setMode(value as Mode)}
@@ -260,7 +275,9 @@ export default function ClassificationSettings() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="classification-threshold">Local model confidence (%)</Label>
+            <Label htmlFor="classification-threshold">
+              <InterfaceText source={"interface.local_model_confidence_fd692af9"} />
+            </Label>
             <Input
               id="classification-threshold"
               inputMode="numeric"
@@ -271,8 +288,7 @@ export default function ClassificationSettings() {
               onChange={(e) => setThreshold(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Below this the local model abstains and the next layer decides (above 0 up to 100,
-              default 70).
+              <InterfaceText source={"interface.below_this_the_local_model_absta_ded71a72"} />
             </p>
             <LockedNote name={locked.localThreshold} />
           </div>
@@ -280,7 +296,9 @@ export default function ClassificationSettings() {
             id="classification-hold-unknown"
             label="Hold unclassifiable releases"
             description={
-              <>Keep releases no layer could classify for review instead of downloading them.</>
+              <>
+                <InterfaceText source={"interface.keep_releases_no_layer_could_cla_53ae2ad1"} />
+              </>
             }
             extra={<LockedNote name={locked.holdUnknown} />}
             checked={holdUnknown}
@@ -291,10 +309,11 @@ export default function ClassificationSettings() {
         </div>
 
         <fieldset className="space-y-4 rounded-md border p-4">
-          <legend className="px-1 text-sm font-medium">Active learning</legend>
+          <legend className="px-1 text-sm font-medium">
+            <InterfaceText source={"interface.active_learning_5330b383"} />
+          </legend>
           <p className="text-xs text-muted-foreground">
-            Off by default. Keeps the releases the classifier was unsure about so you can label
-            them. Nothing is retrained automatically.
+            <InterfaceText source={"interface.off_by_default_keeps_the_release_7719b366"} />
           </p>
           <SettingRow
             id="classification-collect"
@@ -309,9 +328,10 @@ export default function ClassificationSettings() {
             label="Allow cloud suggestions"
             description={
               <>
-                Adds an &quot;Ask the cloud model&quot; button per release. Each press is one paid
-                call, and a suggestion is never a verified label.
-                {!cloud.configured && " Needs a TypeSafe key."}
+                <InterfaceText source={"interface.adds_an_ask_the_cloud_model_butt_71f5562d"} />
+                {!cloud.configured && (
+                  <InterfaceText source={"interface.needs_a_typesafe_key_2da51d21"} />
+                )}
               </>
             }
             extra={<LockedNote name={locked.cloudSuggest} />}
@@ -321,7 +341,9 @@ export default function ClassificationSettings() {
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="classification-low-confidence">Low-confidence below (%)</Label>
+              <Label htmlFor="classification-low-confidence">
+                <InterfaceText source={"interface.low_confidence_below_977ba7e7"} />
+              </Label>
               <Input
                 id="classification-low-confidence"
                 inputMode="numeric"
@@ -331,12 +353,13 @@ export default function ClassificationSettings() {
                 onChange={(e) => setLowConfidence(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                A decided release under this confidence is collected (above 0 up to 100, default
-                85).
+                <InterfaceText source={"interface.a_decided_release_under_this_con_a41c9cf1"} />
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="classification-max-candidates">Maximum candidates kept</Label>
+              <Label htmlFor="classification-max-candidates">
+                <InterfaceText source={"interface.maximum_candidates_kept_3f00107f"} />
+              </Label>
               <Input
                 id="classification-max-candidates"
                 inputMode="numeric"
@@ -346,7 +369,7 @@ export default function ClassificationSettings() {
                 onChange={(e) => setMaxCandidates(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Collection stops here until you delete some (100 to 50,000, default 5,000).
+                <InterfaceText source={"interface.collection_stops_here_until_you__87d06982"} />
               </p>
             </div>
           </div>
@@ -354,11 +377,11 @@ export default function ClassificationSettings() {
 
         <div className="flex flex-wrap items-start justify-between gap-4 rounded-md border p-3">
           <div className="space-y-1">
-            <p className="text-sm font-medium">Classification cache</p>
+            <p className="text-sm font-medium">
+              <InterfaceText source={"interface.classification_cache_b99e50e7"} />
+            </p>
             <p className="text-xs text-muted-foreground">
-              Verdicts are kept for a week, so a restart does not repeat paid cloud calls. They are
-              dropped automatically when the model, provider or settings change; clear them to
-              classify every release again.
+              <InterfaceText source={"interface.verdicts_are_kept_for_a_week_so__e1137099"} />
               {typeof data.cache?.entries === "number" &&
                 ` ${data.cache.entries} stored verdict${data.cache.entries === 1 ? "" : "s"}.`}
             </p>
@@ -370,13 +393,15 @@ export default function ClassificationSettings() {
             onClick={() => clearCache.mutate()}
           >
             <Eraser className="me-2 h-4 w-4" />
-            Clear classification cache
+
+            <InterfaceText source={"interface.clear_classification_cache_d4295bfc"} />
           </Button>
         </div>
 
         <Button className="min-h-11" disabled={!valid || !dirty || save.isPending} onClick={onSave}>
           <Save className="me-2 h-4 w-4" />
-          Save classification settings
+
+          <InterfaceText source={"interface.save_classification_settings_604d05ad"} />
         </Button>
       </CardContent>
     </Card>

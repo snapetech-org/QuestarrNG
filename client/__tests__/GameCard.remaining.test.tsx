@@ -261,16 +261,16 @@ describe("GameCard remaining coverage", () => {
     expect(screen.getByText("Tracking...")).toBeInTheDocument();
   });
 
-  it("provides an accessible View Details button for keyboard users", async () => {
+  it("provides an accessible View Details link for keyboard users", async () => {
     const onViewDetails = vi.fn();
     render(<GameCard game={baseGame} onViewDetails={onViewDetails} />);
 
-    const detailsButton = screen.getByRole("button", { name: "View details for Questarr Game" });
-    fireEvent.click(detailsButton);
+    const detailsLink = screen.getByRole("link", { name: "View details for Questarr Game" });
+    fireEvent.click(detailsLink);
 
     expect(onViewDetails).toHaveBeenCalledTimes(1);
     expect(onViewDetails).toHaveBeenCalledWith("1");
-    expect(await screen.findByText("Details for Questarr Game")).toBeInTheDocument();
+    expect(detailsLink).toHaveAttribute("href", "/games/1");
   });
 
   it("covers status changes for library games", async () => {

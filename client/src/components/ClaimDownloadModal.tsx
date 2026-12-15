@@ -195,14 +195,14 @@ export default function ClaimDownloadModal({
       <DialogContent className="max-w-2xl max-h-[80vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>
-            <InterfaceText source={"Link to Game"} />
+            <InterfaceText source={"interface.link_to_game_6a308240"} />
           </DialogTitle>
           <DialogDescription className="truncate">{download.name}</DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center gap-3">
           <span className="text-sm text-muted-foreground">
-            <InterfaceText source={"Category:"} />
+            <InterfaceText source={"interface.category_43328c31"} />
           </span>
           <Select value={category} onValueChange={(v) => setCategory(v as DownloadCategory)}>
             <SelectTrigger className="w-36">
@@ -210,19 +210,19 @@ export default function ClaimDownloadModal({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="main">
-                <InterfaceText source={"Main"} />
+                <InterfaceText source={"interface.main_51707928"} />
               </SelectItem>
               <SelectItem value="update">
-                <InterfaceText source={"Updates"} />
+                <InterfaceText source={"interface.updates_483075a5"} />
               </SelectItem>
               <SelectItem value="dlc">
-                <InterfaceText source={"DLC"} />
+                <InterfaceText source={"interface.dlc_1f26154a"} />
               </SelectItem>
               <SelectItem value="packs">
-                <InterfaceText source={"Packs/Addons"} />
+                <InterfaceText source={"interface.packs_addons_ef6753a5"} />
               </SelectItem>
               <SelectItem value="extra">
-                <InterfaceText source={"Extra"} />
+                <InterfaceText source={"interface.extra_7d069c89"} />
               </SelectItem>
             </SelectContent>
           </Select>
@@ -232,17 +232,17 @@ export default function ClaimDownloadModal({
               { maximumFractionDigits: 0 },
               regionalPreference
             )}{" "}
-            <InterfaceText source={"confidence"} />
+            <InterfaceText source={"interface.confidence_d458ccd1"} />
           </Badge>
         </div>
 
         <Tabs defaultValue="library" className="flex-1 flex flex-col min-h-0">
           <TabsList>
             <TabsTrigger value="library">
-              <InterfaceText source={"Library"} />
+              <InterfaceText source={"navigation.library"} />
             </TabsTrigger>
             <TabsTrigger value="igdb">
-              <InterfaceText source={"IGDB Search"} />
+              <InterfaceText source={"interface.igdb_search_6cfd8781"} />
             </TabsTrigger>
           </TabsList>
 
@@ -254,7 +254,7 @@ export default function ClaimDownloadModal({
                 className="ps-8"
                 value={librarySearch}
                 onChange={(e) => setLibrarySearch(e.target.value)}
-                data-i18n-placeholder={"Search your library…"}
+                data-i18n-placeholder={"interface.search_your_library_e8b3904f"}
               />
             </div>
             <div className="overflow-y-auto flex-1 space-y-1 pe-1">
@@ -263,7 +263,9 @@ export default function ClaimDownloadModal({
                   {librarySearch ? (
                     <InterfaceText source="interface.no_games_match_your_search_1272b6c5" />
                   ) : (
-                    <InterfaceText source={"No library matches found — try IGDB Search"} />
+                    <InterfaceText
+                      source={"interface.no_library_matches_found_try_igdb_a4b1aaf7"}
+                    />
                   )}
                 </p>
               ) : (
@@ -301,20 +303,16 @@ export default function ClaimDownloadModal({
                 className="ps-8"
                 value={igdbQuery}
                 onChange={(e) => setIgdbQuery(e.target.value)}
-                data-i18n-placeholder={"Search IGDB…"}
+                data-i18n-placeholder={"interface.search_igdb_283abae9"}
               />
             </div>
             <div className="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
               <div className="space-y-1">
                 <p className="text-sm font-medium">
-                  <InterfaceText source={"Show undated games first"} />
+                  <InterfaceText source={"interface.show_undated_games_first_cf4b82d4"} />
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  <InterfaceText
-                    source={
-                      "Include titles without a release date and place them before dated results."
-                    }
-                  />
+                  <InterfaceText source={"interface.include_titles_without_a_release_d_c3584b75"} />
                 </p>
               </div>
               <Switch checked={showUndatedGames} onCheckedChange={setShowUndatedGames} />
@@ -322,15 +320,15 @@ export default function ClaimDownloadModal({
             <div className="overflow-y-auto flex-1 space-y-1 pe-1">
               {isSearchingIgdb ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">
-                  <InterfaceText source={"Searching…"} />
+                  <InterfaceText source={"interface.searching_2713de23"} />
                 </p>
               ) : igdbSearchFailed ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">
-                  <InterfaceText source={"Search failed. Try again."} />
+                  <InterfaceText source={"interface.search_failed_try_again_e531bc95"} />
                 </p>
               ) : displayedIgdbResults.length === 0 && debouncedIgdbQuery.trim().length > 2 ? (
                 <p className="text-sm text-muted-foreground py-4 text-center">
-                  <InterfaceText source={"No results found"} />
+                  <InterfaceText source={"interface.no_results_found_a3156678"} />
                 </p>
               ) : (
                 displayedIgdbResults.map((g) => {
@@ -366,9 +364,9 @@ export default function ClaimDownloadModal({
             <span className="truncate font-medium">{selectedGame.title}</span>
             <Badge variant="secondary" className="ms-auto shrink-0 text-xs">
               {selectedGame.source === "library" ? (
-                <InterfaceText source={"Library"} />
+                <InterfaceText source={"navigation.library"} />
               ) : (
-                <InterfaceText source={"IGDB"} />
+                <InterfaceText source={"interface.igdb_4fd0803f"} />
               )}
             </Badge>
           </div>
@@ -376,7 +374,7 @@ export default function ClaimDownloadModal({
 
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            <InterfaceText source={"Cancel"} />
+            <InterfaceText source={"interface.cancel_35afca3b"} />
           </Button>
           <Button
             onClick={() => claimMutation.mutate()}
@@ -384,9 +382,9 @@ export default function ClaimDownloadModal({
           >
             <Link2 className="h-4 w-4 me-2" />
             {claimMutation.isPending ? (
-              <InterfaceText source={"Linking…"} />
+              <InterfaceText source={"interface.linking_3b084663"} />
             ) : (
-              <InterfaceText source={"Link Download"} />
+              <InterfaceText source={"interface.link_download_5edeffbf"} />
             )}
           </Button>
         </div>
@@ -421,6 +419,7 @@ function GameRow({
         <img
           src={game.coverUrl}
           alt={game.title}
+          data-i18n-alt={game.title}
           className="h-10 w-8 object-cover rounded shrink-0"
         />
       ) : (

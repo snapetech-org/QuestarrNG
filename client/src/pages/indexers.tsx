@@ -588,7 +588,7 @@ export default function IndexersPage() {
     <div className="h-full overflow-auto p-4 sm:p-6">
       <PageHeader
         title="Indexers"
-        data-i18n-title={"Indexers"}
+        data-i18n-title={"navigation.indexers"}
         description="Manage Torznab and Newznab indexers for game discovery"
         actions={
           <>
@@ -599,7 +599,7 @@ export default function IndexersPage() {
               data-testid="button-sync-prowlarr"
             >
               <RefreshCw className="h-4 w-4 me-2" />
-              <InterfaceText source={"Sync Prowlarr"} />
+              <InterfaceText source={"interface.sync_prowlarr_e920ee8d"} />
             </Button>
             <Button
               className="h-10 justify-center sm:h-9"
@@ -607,7 +607,7 @@ export default function IndexersPage() {
               data-testid="button-add-indexer"
             >
               <Plus className="h-4 w-4 me-2" />
-              <InterfaceText source={"Add Indexer"} />
+              <InterfaceText source={"interface.add_indexer_4362a9af"} />
             </Button>
           </>
         }
@@ -639,9 +639,9 @@ export default function IndexersPage() {
                       {indexer.protocol === "json-catalog" ? (
                         <InterfaceText source="interface.json_catalog_2c1a40d4" />
                       ) : indexer.protocol === "newznab" ? (
-                        <InterfaceText source={"Newznab"} />
+                        <InterfaceText source={"interface.newznab_b5c013f2"} />
                       ) : indexer.protocol === "g4u" ? (
-                        "g4u.to"
+                        <InterfaceText source={"g4u.to"} />
                       ) : (
                         <InterfaceText source={"Torznab"} />
                       )}
@@ -653,12 +653,12 @@ export default function IndexersPage() {
                       {indexer.enabled ? (
                         <>
                           <Check className="h-3 w-3 me-1" />
-                          <InterfaceText source={"Enabled"} />
+                          <InterfaceText source={"interface.enabled_9c86e43e"} />
                         </>
                       ) : (
                         <>
                           <X className="h-3 w-3 me-1" />
-                          <InterfaceText source={"Disabled"} />
+                          <InterfaceText source={"interface.disabled_bfce9925"} />
                         </>
                       )}
                     </Badge>
@@ -681,8 +681,14 @@ export default function IndexersPage() {
                           name: String(indexer.name ?? ""),
                         }
                       )}
+                      data-i18n-aria-label={formatInterfaceMessage(
+                        "interface.test_connection_for_name_8d0baec5",
+                        {
+                          name: String(indexer.name ?? ""),
+                        }
+                      )}
                       data-testid={`button-test-indexer-${indexer.id}`}
-                      data-i18n-title={"Test connection"}
+                      data-i18n-title={"interface.test_connection_e0f3b6b7"}
                     >
                       <Activity className="h-4 w-4" />
                     </Button>
@@ -700,6 +706,9 @@ export default function IndexersPage() {
                       aria-label={formatInterfaceMessage("interface.edit_name_4688b082", {
                         name: String(indexer.name ?? ""),
                       })}
+                      data-i18n-aria-label={formatInterfaceMessage("interface.edit_name_4688b082", {
+                        name: String(indexer.name ?? ""),
+                      })}
                       data-testid={`button-edit-indexer-${indexer.id}`}
                     >
                       <Edit className="h-4 w-4" />
@@ -711,6 +720,12 @@ export default function IndexersPage() {
                       aria-label={formatInterfaceMessage("interface.delete_name_2617e173", {
                         name: String(indexer.name ?? ""),
                       })}
+                      data-i18n-aria-label={formatInterfaceMessage(
+                        "interface.delete_name_2617e173",
+                        {
+                          name: String(indexer.name ?? ""),
+                        }
+                      )}
                       data-testid={`button-delete-indexer-${indexer.id}`}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -727,17 +742,18 @@ export default function IndexersPage() {
                 <div className="flex flex-wrap gap-2">
                   {indexer.rssEnabled && (
                     <Badge variant="outline">
-                      <InterfaceText source={"RSS Enabled"} />
+                      <InterfaceText source={"interface.rss_enabled_8106a582"} />
                     </Badge>
                   )}
                   {indexer.autoSearchEnabled && (
                     <Badge variant="outline">
-                      <InterfaceText source={"Auto Search"} />
+                      <InterfaceText source={"interface.auto_search_76b877ea"} />
                     </Badge>
                   )}
                   {indexer.categories && indexer.categories.length > 0 && (
                     <Badge variant="outline">
-                      {indexer.categories.length} <InterfaceText source={"Categories"} />
+                      {indexer.categories.length}{" "}
+                      <InterfaceText source={"interface.categories_f075e98d"} />
                     </Badge>
                   )}
                 </div>
@@ -748,19 +764,15 @@ export default function IndexersPage() {
           <Card>
             <CardHeader>
               <CardTitle>
-                <InterfaceText source={"No Indexers Configured"} />
+                <InterfaceText source={"interface.no_indexers_configured_7bb52c06"} />
               </CardTitle>
               <CardDescription>
-                <InterfaceText
-                  source={
-                    "Without an enabled indexer, QuestarrNG cannot search for game releases. You can still browse the game catalog and import files you already have. Add an indexer or connect Prowlarr when you want release search. Popular options include Jackett, Prowlarr, or direct Torznab-compatible trackers."
-                  }
-                />
+                <InterfaceText source={"interface.without_an_enabled_indexer_questar_fa8803f0"} />
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Button onClick={handleAdd} data-testid="button-add-indexer-empty">
-                <InterfaceText source={"Add Indexer"} />
+                <InterfaceText source={"interface.add_indexer_4362a9af"} />
               </Button>
             </CardContent>
           </Card>
@@ -772,23 +784,19 @@ export default function IndexersPage() {
           <DialogHeader>
             <DialogTitle>
               {editingIndexer ? (
-                <InterfaceText source={"Edit Indexer"} />
+                <InterfaceText source={"interface.edit_indexer_a13d9632"} />
               ) : (
-                <InterfaceText source={"Add Indexer"} />
+                <InterfaceText source={"interface.add_indexer_4362a9af"} />
               )}
             </DialogTitle>
             <DialogDescription>
-              <InterfaceText
-                source={
-                  "Configure a Torznab (torrent) or Newznab (Usenet) indexer for game discovery and downloads."
-                }
-              />
+              <InterfaceText source={"interface.configure_a_torznab_torrent_or_new_5f822a70"} />
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                <InterfaceText source={"Fields marked * are required."} />
+                <InterfaceText source={"interface.fields_marked_are_required_3c9a5375"} />
               </p>
               <FormField
                 control={form.control}
@@ -796,7 +804,7 @@ export default function IndexersPage() {
                 render={({ field }) => (
                   <FormItem>
                     <RequiredFormLabel required>
-                      <InterfaceText source={"Name"} />
+                      <InterfaceText source={"interface.name_0fe07306"} />
                     </RequiredFormLabel>
                     <FormControl>
                       <Input
@@ -804,7 +812,7 @@ export default function IndexersPage() {
                         required
                         {...field}
                         data-testid="input-indexer-name"
-                        data-i18n-placeholder={"Jackett"}
+                        data-i18n-placeholder={"interface.jackett_fe48299d"}
                       />
                     </FormControl>
                     <FormMessage />
@@ -817,37 +825,35 @@ export default function IndexersPage() {
                 render={({ field }) => (
                   <FormItem>
                     <RequiredFormLabel required>
-                      <InterfaceText source={"Protocol"} />
+                      <InterfaceText source={"interface.protocol_4a57ebd5"} />
                     </RequiredFormLabel>
                     <Select onValueChange={field.onChange} value={field.value || "torznab"}>
                       <FormControl>
                         <SelectTrigger aria-required="true" data-testid="select-indexer-protocol">
                           <SelectValue
                             placeholder="Select protocol"
-                            data-i18n-placeholder={"Select protocol"}
+                            data-i18n-placeholder={"interface.select_protocol_4ae370d3"}
                           />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="torznab">
-                          <InterfaceText source={"Torznab (Torrent)"} />
+                          <InterfaceText source={"interface.torznab_torrent_548aea18"} />
                         </SelectItem>
                         <SelectItem value="json-catalog">
                           <InterfaceText source="interface.json_catalog_hydra_format_931fa886" />
                         </SelectItem>
                         <SelectItem value="newznab">
-                          <InterfaceText source={"Newznab (Usenet)"} />
+                          <InterfaceText source={"interface.newznab_usenet_a904cefb"} />
                         </SelectItem>
                         <SelectItem value="g4u">
-                          <InterfaceText source={"g4u.to (Usenet)"} />
+                          <InterfaceText source={"interface.g4u_to_usenet_94b992f9"} />
                         </SelectItem>
                       </SelectContent>
                     </Select>
                     <FormDescription>
                       <InterfaceText
-                        source={
-                          "Torznab for torrent indexers, Newznab for Usenet indexers, g4u.to for the g4u.to VIP API"
-                        }
+                        source={"interface.torznab_for_torrent_indexers_newzn_07aa0dd1"}
                       />{" "}
                       <InterfaceText source="interface.or_a_public_https_json_catalog_con_0b1ca305" />
                     </FormDescription>
@@ -864,16 +870,25 @@ export default function IndexersPage() {
                       {form.watch("protocol") === "json-catalog" ? (
                         <InterfaceText source="interface.catalog_https_url_7c6cfad4" />
                       ) : form.watch("protocol") === "newznab" ? (
-                        <InterfaceText source={"Newznab URL"} />
+                        <InterfaceText source={"interface.newznab_url_2486aec7"} />
                       ) : form.watch("protocol") === "g4u" ? (
                         <InterfaceText source="interface.g4u_to_url_b2eef5f5" />
                       ) : (
-                        <InterfaceText source={"Torznab URL"} />
+                        <InterfaceText source={"interface.torznab_url_c6924f74"} />
                       )}
                     </RequiredFormLabel>
                     <FormControl>
                       <Input
                         placeholder={
+                          form.watch("protocol") === "json-catalog"
+                            ? "https://example.com/catalog.json"
+                            : form.watch("protocol") === "newznab"
+                              ? "http://localhost:8080/api"
+                              : form.watch("protocol") === "g4u"
+                                ? "https://api.g4u.to/api"
+                                : "http://localhost:9117/api/v2.0/indexers/all/results/torznab/"
+                        }
+                        data-i18n-placeholder={
                           form.watch("protocol") === "json-catalog"
                             ? "https://example.com/catalog.json"
                             : form.watch("protocol") === "newznab"
@@ -897,7 +912,7 @@ export default function IndexersPage() {
                 render={({ field }) => (
                   <FormItem>
                     <RequiredFormLabel required={form.watch("protocol") !== "json-catalog"}>
-                      <InterfaceText source={"API Key"} />
+                      <InterfaceText source={"interface.api_key_4ef4c78c"} />
                     </RequiredFormLabel>
                     <FormControl>
                       <Input
@@ -911,7 +926,7 @@ export default function IndexersPage() {
                         required={form.watch("protocol") !== "json-catalog"}
                         {...field}
                         data-testid="input-indexer-apikey"
-                        data-i18n-placeholder={"Enter API key"}
+                        data-i18n-placeholder={"interface.enter_api_key_2b85154e"}
                       />
                     </FormControl>
                     <FormMessage />
@@ -926,13 +941,13 @@ export default function IndexersPage() {
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-2">
                       <div className="space-y-0">
                         <FormLabel className="text-sm">
-                          <InterfaceText source={"Allow insecure LAN connection"} />
+                          <InterfaceText
+                            source={"interface.allow_insecure_lan_connection_30e18c31"}
+                          />
                         </FormLabel>
                         <FormDescription className="text-xs">
                           <InterfaceText
-                            source={
-                              "Sends the API key over plain HTTP (no encryption). Only enable this for a trusted local-network indexer that does not support HTTPS. Enabling this on an internet-facing indexer exposes your API key in clear text."
-                            }
+                            source={"interface.sends_the_api_key_over_plain_http_13981c90"}
                           />
                         </FormDescription>
                       </div>
@@ -953,7 +968,7 @@ export default function IndexersPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <InterfaceText source={"Priority"} />
+                      <InterfaceText source={"interface.priority_e68d9f29"} />
                     </FormLabel>
                     <FormControl>
                       <Input
@@ -976,7 +991,7 @@ export default function IndexersPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        <InterfaceText source={"Categories"} />
+                        <InterfaceText source={"interface.categories_f075e98d"} />
                       </FormLabel>
                       <FormControl>
                         <MultiSelect
@@ -984,6 +999,13 @@ export default function IndexersPage() {
                           selected={field.value || []}
                           onChange={field.onChange}
                           placeholder={
+                            loadingCategories
+                              ? t("interface.loading_categories_efb98511")
+                              : availableCategories.length > 0
+                                ? t("interface.select_categories_cbcfbbf7")
+                                : t("interface.save_indexer_first_to_load_categor_29a6e9ba")
+                          }
+                          data-i18n-placeholder={
                             loadingCategories
                               ? t("interface.loading_categories_efb98511")
                               : availableCategories.length > 0
@@ -1015,13 +1037,11 @@ export default function IndexersPage() {
                       <FormDescription>
                         {editingIndexer ? (
                           <InterfaceText
-                            source={
-                              "Select the Torznab categories to search. Leave empty to use all available categories."
-                            }
+                            source={"interface.select_the_torznab_categories_to_s_977a8233"}
                           />
                         ) : (
                           <InterfaceText
-                            source={"Add the indexer first, then edit it to select categories."}
+                            source={"interface.add_the_indexer_first_then_edit_it_64c7a691"}
                           />
                         )}
                       </FormDescription>
@@ -1032,9 +1052,7 @@ export default function IndexersPage() {
                           className="rounded-md border border-amber-500/30 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"
                         >
                           <InterfaceText
-                            source={
-                              "The provider did not return its category list. These are suggestions; confirm the categories with your provider before selecting them."
-                            }
+                            source={"interface.indexer_category_fallback_notice_bbe52ede"}
                           />
                         </div>
                       )}
@@ -1050,7 +1068,7 @@ export default function IndexersPage() {
                   onClick={() => setIsDialogOpen(false)}
                   data-testid="button-cancel"
                 >
-                  <InterfaceText source={"Cancel"} />
+                  <InterfaceText source={"interface.cancel_35afca3b"} />
                 </Button>
                 <Button
                   type="button"
@@ -1069,9 +1087,9 @@ export default function IndexersPage() {
                 >
                   <Activity className="h-4 w-4 me-2" />
                   {testingIndexerId === "new" ? (
-                    <InterfaceText source={"Testing..."} />
+                    <InterfaceText source={"interface.testing_e29ac0e7"} />
                   ) : (
-                    <InterfaceText source={"Test Connection"} />
+                    <InterfaceText source={"interface.test_connection_bd264e97"} />
                   )}
                 </Button>
                 <Button
@@ -1097,24 +1115,21 @@ export default function IndexersPage() {
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              <InterfaceText source={"Sync from Prowlarr"} />
+              <InterfaceText source={"interface.sync_from_prowlarr_4d61275d"} />
             </DialogTitle>
             <DialogDescription>
-              <InterfaceText
-                source={
-                  "Automatically import all your indexers from Prowlarr. This will add new indexers and update existing ones."
-                }
-              />
+              <InterfaceText source={"interface.automatically_import_all_your_inde_5e7f9269"} />
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
               <label htmlFor="prowlarr-url" className="text-sm font-medium leading-none">
-                <InterfaceText source={"Prowlarr URL"} />
+                <InterfaceText source={"interface.prowlarr_url_5f73642f"} />
               </label>
               <Input
                 id="prowlarr-url"
                 placeholder="http://localhost:9696"
+                data-i18n-placeholder={"http://localhost:9696"}
                 value={prowlarrUrl}
                 onChange={(e) => {
                   handleProwlarrUrlChange(e.target.value);
@@ -1124,7 +1139,7 @@ export default function IndexersPage() {
             </div>
             <div className="space-y-2">
               <label htmlFor="prowlarr-apikey" className="text-sm font-medium leading-none">
-                <InterfaceText source={"API Key"} />
+                <InterfaceText source={"interface.api_key_4ef4c78c"} />
               </label>
               <Input
                 id="prowlarr-apikey"
@@ -1139,11 +1154,11 @@ export default function IndexersPage() {
                 aria-describedby={
                   prowlarrApiKey === SAVED_KEY_PLACEHOLDER ? "prowlarr-apikey-saved" : undefined
                 }
-                data-i18n-placeholder={"Enter Prowlarr API Key"}
+                data-i18n-placeholder={"interface.enter_prowlarr_api_key_914cef27"}
               />
               {prowlarrApiKey === SAVED_KEY_PLACEHOLDER && (
                 <p id="prowlarr-apikey-saved" className="text-xs text-muted-foreground">
-                  <InterfaceText source={"Using the saved key. Type a new one to replace it."} />
+                  <InterfaceText source={"interface.using_the_saved_key_type_a_new_one_d7e5b4d5"} />
                 </p>
               )}
             </div>
@@ -1153,14 +1168,10 @@ export default function IndexersPage() {
             >
               <div className="space-y-1">
                 <h3 id="prowlarr-defaults-heading" className="text-sm font-medium leading-none">
-                  <InterfaceText source={"Apply to all synced indexers"} />
+                  <InterfaceText source={"interface.apply_to_all_synced_indexers_74a01ea1"} />
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  <InterfaceText
-                    source={
-                      "Leave a field empty to keep what Prowlarr or the existing indexer already has."
-                    }
-                  />
+                  <InterfaceText source={"interface.leave_a_field_empty_to_keep_what_p_7b31e565"} />
                 </p>
               </div>
               <div className="flex flex-row items-start justify-between gap-3">
@@ -1169,13 +1180,11 @@ export default function IndexersPage() {
                     htmlFor="prowlarr-insecure-lan"
                     className="text-sm font-medium leading-none"
                   >
-                    <InterfaceText source={"Allow insecure LAN connection"} />
+                    <InterfaceText source={"interface.allow_insecure_lan_connection_30e18c31"} />
                   </label>
                   <p className="text-xs text-muted-foreground">
                     <InterfaceText
-                      source={
-                        "Required when Prowlarr is reached over plain HTTP, otherwise the API key is not sent and every indexer answers 401. Only for a trusted local network."
-                      }
+                      source={"interface.required_when_prowlarr_is_reached_3e92453f"}
                     />
                   </p>
                 </div>
@@ -1201,16 +1210,12 @@ export default function IndexersPage() {
                   className="text-xs text-amber-700 in-[.dark]:text-amber-500"
                   data-testid="text-prowlarr-insecure-lan-warning"
                 >
-                  <InterfaceText
-                    source={
-                      "This Prowlarr URL uses plain HTTP. Unless you tick the box above, Questarr will not send the API key and the synced indexers will answer 401."
-                    }
-                  />
+                  <InterfaceText source={"interface.this_prowlarr_url_uses_plain_http_b85a03ed"} />
                 </p>
               )}
               <div className="space-y-2">
                 <label htmlFor="prowlarr-priority" className="text-sm font-medium leading-none">
-                  <InterfaceText source={"Priority"} />
+                  <InterfaceText source={"interface.priority_e68d9f29"} />
                 </label>
                 <Input
                   id="prowlarr-priority"
@@ -1227,17 +1232,19 @@ export default function IndexersPage() {
                   aria-invalid={prowlarrPriorityInvalid}
                   aria-describedby={prowlarrPriorityInvalid ? "prowlarr-priority-error" : undefined}
                   data-testid="input-prowlarr-priority"
-                  data-i18n-placeholder={"Keep Prowlarr's priority"}
+                  data-i18n-placeholder={"interface.keep_prowlarr_s_priority_6e2049ff"}
                 />
                 {prowlarrPriorityInvalid && (
                   <p id="prowlarr-priority-error" className="text-xs text-destructive">
-                    <InterfaceText source={"Priority must be a whole number between 1 and 100."} />
+                    <InterfaceText
+                      source={"interface.priority_must_be_a_whole_number_be_315bfac5"}
+                    />
                   </p>
                 )}
               </div>
               <div className="space-y-2">
                 <span id="prowlarr-categories-label" className="text-sm font-medium leading-none">
-                  <InterfaceText source={"Categories"} />
+                  <InterfaceText source={"interface.categories_f075e98d"} />
                 </span>
                 <MultiSelect
                   options={PROWLARR_SYNC_CATEGORIES}
@@ -1250,7 +1257,7 @@ export default function IndexersPage() {
                   emptyMessage="No categories available"
                   aria-labelledby="prowlarr-categories-label"
                   data-testid="multi-select-prowlarr-categories"
-                  data-i18n-placeholder={"Keep existing categories"}
+                  data-i18n-placeholder={"interface.keep_existing_categories_f21c2a9b"}
                 />
               </div>
             </section>
@@ -1258,7 +1265,7 @@ export default function IndexersPage() {
               <div className="rounded-lg border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="font-medium">
-                    <InterfaceText source={"Prowlarr management API"} />
+                    <InterfaceText source={"interface.prowlarr_management_api_404ed065"} />
                   </div>
                   <Badge
                     variant={prowlarrDiagnostics.management.success ? "default" : "destructive"}
@@ -1282,7 +1289,7 @@ export default function IndexersPage() {
                         {prowlarrDiagnostics.management.status && (
                           <>
                             {" "}
-                            · HTTP{" "}
+                            <InterfaceText source={"· HTTP"} />{" "}
                             <bdi dir="ltr" lang="und">
                               {prowlarrDiagnostics.management.status}
                             </bdi>
@@ -1331,7 +1338,7 @@ export default function IndexersPage() {
                               {item.status && (
                                 <>
                                   {" "}
-                                  · HTTP{" "}
+                                  <InterfaceText source={"· HTTP"} />{" "}
                                   <bdi dir="ltr" lang="und">
                                     {item.status}
                                   </bdi>
@@ -1344,7 +1351,7 @@ export default function IndexersPage() {
                               {item.status && (
                                 <>
                                   {" "}
-                                  · HTTP{" "}
+                                  <InterfaceText source={"· HTTP"} />{" "}
                                   <bdi dir="ltr" lang="und">
                                     {item.status}
                                   </bdi>
@@ -1365,7 +1372,7 @@ export default function IndexersPage() {
                 onClick={() => setIsProwlarrDialogOpen(false)}
                 data-testid="button-cancel-prowlarr"
               >
-                <InterfaceText source={"Cancel"} />
+                <InterfaceText source={"interface.cancel_35afca3b"} />
               </Button>
               <Button
                 variant="outline"
@@ -1376,7 +1383,7 @@ export default function IndexersPage() {
                 {diagnosingProwlarr ? (
                   <>
                     <Activity className="me-2 h-4 w-4 animate-spin" />
-                    <InterfaceText source={"Testing..."} />
+                    <InterfaceText source={"interface.testing_e29ac0e7"} />
                   </>
                 ) : (
                   <InterfaceText source="interface.test_indexers_fb298fff" />
@@ -1395,7 +1402,7 @@ export default function IndexersPage() {
                 {syncProwlarrMutation.isPending ? (
                   <>
                     <Activity className="me-2 h-4 w-4 animate-spin" />
-                    <InterfaceText source={"Syncing..."} />
+                    <InterfaceText source={"interface.syncing_9a4eda24"} />
                   </>
                 ) : (
                   <InterfaceText source="interface.sync_indexers_8ae22cc2" />

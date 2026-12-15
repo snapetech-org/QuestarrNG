@@ -57,6 +57,7 @@ import {
   serviceErrorMetadata,
   persistedServiceMessage,
   parseServiceMessageDescriptor,
+  ServiceMessageError,
   type ServiceMessageDescriptor,
 } from "../shared/service-messages.js";
 import { readNotificationLanguage } from "../shared/notification-language.js";
@@ -115,6 +116,7 @@ import {
   sanitizeLibraryScanData,
   sanitizeUnmatchedMatchData,
   sanitizeUnmatchedSearchData,
+  sanitizeUnmatchedIgnoreData,
 } from "./middleware.js";
 import { config as appConfig } from "./config.js";
 import { configLoader } from "./config-loader.js";
@@ -281,6 +283,7 @@ import {
   filterBlacklistedReleases,
   filterByReleaseNameBlacklist,
   enrichWithAiAnalysis,
+  classifySearchResults,
   scoreSearchItems,
 } from "./search.js";
 import { parseSavedReleaseScoringConfig } from "../shared/release-scoring.js";
@@ -350,6 +353,7 @@ import {
   getUserUnmatched,
   matchUnmatchedFolder,
   searchUnmatchedFolder,
+  ignoreUnmatchedFolder,
 } from "./library-scanner.js";
 import { integrationRouter } from "./routes/integration.js";
 import { apiKeysRouter } from "./routes/api-keys.js";
@@ -810,7 +814,12 @@ async function handleAggregatedIndexerSearch(req: Request, res: Response) {
     if (fileTypes.length) {
       filteredItems = await filterReleaseFileTypes(filteredItems, fileTypes, fileTypeSources);
     }
-    const enrichedItems = await enrichWithAiAnalysis(filteredItems);
+    const classifiedItems = await classifySearchResults(
+      filteredItems,
+      userSettings?.preferredPlatform ?? null,
+      scoringGame?.title
+    );
+    const enrichedItems = await enrichWithAiAnalysis(classifiedItems);
     const scoringConfig =
       scoringGame && userSettings?.releaseScoringEnabled
         ? parseSavedReleaseScoringConfig(userSettings.releaseScoringProfile)
@@ -3306,6 +3315,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (error) {
         routesLogger.error({ error }, "error reading unmatched list");
         res.status(500).json({ error: "Failed to read unmatched list" });
+      }
+    }
+  );
+
+  app.get("/api/library/scan/ignored", authenticateToken, async (_req: Request, res: Response) => {
+    try {
+      const ignored = await storage.getIgnoredScanFolders();
+      const folders = await storage.getAllRootFolders();
+      const paths = new Map(folders.map((folder) => [folder.id, folder.path]));
+      res.json(
+        ignored.map((entry) => ({
+          ...entry,
+          rootFolderPath: paths.get(entry.rootFolderId) ?? null,
+        }))
+      );
+    } catch (error) {
+      routesLogger.error({ error }, "error reading ignored scan folders");
+      res.status(500).json({ error: "Failed to read ignored folders" });
+    }
+  });
+
+  app.post(
+    "/api/library/scan/unmatched/ignore",
+    authenticateToken,
+    sensitiveEndpointLimiter,
+    sanitizeUnmatchedIgnoreData,
+    validateRequest,
+    async (req: Request, res: Response) => {
+      try {
+        const { rootFolderId, folderName } = req.body as {
+          rootFolderId: string;
+          folderName: string;
+        };
+        await ignoreUnmatchedFolder(rootFolderId, folderName, req.user!.id);
+        return res.sendStatus(204);
+      } catch (error) {
+        const missing =
+          error instanceof ServiceMessageError &&
+          error.messageKey === "service.unmatched_entry_missing";
+        routesLogger.warn({ error }, "could not ignore unmatched scan folder");
+        return res.status(missing ? 404 : 500).json({ error: "Could not ignore folder" });
+      }
+    }
+  );
+
+  app.delete(
+    "/api/library/scan/ignored/:id",
+    authenticateToken,
+    sensitiveEndpointLimiter,
+    sanitizeRootFolderId,
+    validateRequest,
+    async (req: Request, res: Response) => {
+      try {
+        const { id } = req.params as { id: string };
+        const ignored = (await storage.getIgnoredScanFolders()).find((entry) => entry.id === id);
+        if (!ignored || !(await storage.getRootFolder(ignored.rootFolderId))) {
+          return res.sendStatus(404);
+        }
+        const removed = await storage.removeIgnoredScanFolder(id);
+        if (!removed) return res.sendStatus(404);
+        void rescanRootFolderById(removed.rootFolderId, req.user!.id).catch((error) => {
+          routesLogger.warn(
+            { error, rootFolderId: removed.rootFolderId },
+            "restore scan folder failed"
+          );
+        });
+        return res.sendStatus(204);
+      } catch (error) {
+        routesLogger.error({ error }, "could not restore ignored scan folder");
+        return res.status(500).json({ error: "Could not restore folder" });
       }
     }
   );
@@ -7078,12 +7157,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           process.env.XREL_API_BASE ||
           DEFAULT_XREL_BASE;
 
-        const results = await xrelClient.searchReleases(game.title, {
-          scene: true,
-          p2p: true,
-          limit: 25,
-          baseUrl,
-        });
+        let results;
+        try {
+          results = await xrelClient.searchReleases(game.title, {
+            scene: true,
+            p2p: true,
+            limit: 25,
+            baseUrl,
+          });
+        } catch (error) {
+          routesLogger.warn({ error, gameId: id }, "xREL is unavailable for game status lookup");
+          return res.json({ crackTypes: [], unavailable: true });
+        }
 
         const matches = results.filter(
           (r) =>

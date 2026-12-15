@@ -46,6 +46,7 @@ const DownloadIndicator = memo(({ summary, variant = "overlay" }: DownloadIndica
             variant === "overlay" ? "absolute bottom-2 start-2" : "inline-flex"
           )}
           aria-label={tooltipText}
+          data-i18n-aria-label={tooltipText}
           lang={languageFor(source)}
           dir={directionFor(source)}
           role="status"

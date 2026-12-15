@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -149,12 +150,14 @@ export default function PlayTimeStats() {
   }, [data, range]);
 
   // Judge by the range the data was computed for, not by the selector, which may be ahead of it.
-  const filtered = data ? !!(data.range.from || data.range.to) : preset !== "all";
+  // Older servers and partially loaded fixtures may omit range metadata. The
+  // displayed chart still works without it; only the active-filter hint is unknown.
+  const filtered = data ? !!(data.range?.from || data.range?.to) : preset !== "all";
   const rangeBar = (
     <div className="flex flex-wrap items-end gap-3" data-testid="play-range">
       <div className="space-y-1">
         <Label htmlFor="play-range-select" className="text-xs text-muted-foreground">
-          Range
+          <InterfaceText source={"interface.range_a311e772"} />
         </Label>
         <Select value={preset} onValueChange={(v) => setPreset(v as PlayRangePreset)}>
           <SelectTrigger id="play-range-select" className="w-44">
@@ -173,7 +176,7 @@ export default function PlayTimeStats() {
         <>
           <div className="space-y-1">
             <Label htmlFor="play-range-from" className="text-xs text-muted-foreground">
-              From
+              <InterfaceText source={"interface.from_18743595"} />
             </Label>
             <Input
               id="play-range-from"
@@ -202,16 +205,18 @@ export default function PlayTimeStats() {
       <div className="ms-auto flex gap-2">
         <Button variant="outline" size="sm" onClick={() => exportSessions("csv")}>
           <Download className="me-1 h-4 w-4" aria-hidden="true" />
-          Export CSV
+
+          <InterfaceText source={"interface.export_csv_1f58f993"} />
         </Button>
         <Button variant="outline" size="sm" onClick={() => exportSessions("json")}>
           <Download className="me-1 h-4 w-4" aria-hidden="true" />
-          Export JSON
+
+          <InterfaceText source={"interface.export_json_d9fc8637"} />
         </Button>
       </div>
       {customInvalid && (
         <p role="alert" className="w-full text-sm text-destructive">
-          The start day must not be after the end day.
+          <InterfaceText source={"interface.the_start_day_must_not_be_after__f391d061"} />
         </p>
       )}
     </div>
@@ -228,14 +233,15 @@ export default function PlayTimeStats() {
       >
         <h2 id="play-time-heading" className="flex items-center gap-2 text-xl font-semibold">
           <Timer className="h-5 w-5 text-primary" />
-          Play time
+
+          <InterfaceText source={"interface.play_time_74e1e5d0"} />
         </h2>
         {rangeBar}
         {isError && (
           <div role="alert" className="flex items-center gap-3 text-sm text-destructive">
-            Could not load the play time statistics.
+            <InterfaceText source={"interface.could_not_load_the_play_time_sta_41aac15e"} />
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Retry
+              <InterfaceText source={"interface.retry_8036af59"} />
             </Button>
           </div>
         )}
@@ -243,18 +249,20 @@ export default function PlayTimeStats() {
     );
   }
 
+  const goals = data.goals ?? [];
   const goalsCard =
-    data.goals.length > 0 ? (
+    goals.length > 0 ? (
       <Card data-testid="play-goals">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg font-medium">
             <Target className="h-5 w-5 text-primary" aria-hidden="true" />
-            Finish-by goals
+
+            <InterfaceText source={"interface.finish_by_goals_6c90df94"} />
           </CardTitle>
         </CardHeader>
         <CardContent>
           <ul className="divide-y divide-border">
-            {data.goals.map((goal) => {
+            {goals.map((goal) => {
               const style = GOAL_STATUS_STYLE[goal.status];
               return (
                 <li
@@ -295,7 +303,8 @@ export default function PlayTimeStats() {
     >
       <h2 id="play-time-heading" className="flex items-center gap-2 text-xl font-semibold">
         <Timer className="h-5 w-5 text-primary" />
-        Play time
+
+        <InterfaceText source={"interface.play_time_74e1e5d0"} />
       </h2>
 
       {rangeBar}
@@ -303,8 +312,7 @@ export default function PlayTimeStats() {
       {data.sessionCount === 0 && !filtered ? (
         <>
           <p className="text-sm text-muted-foreground">
-            No play sessions yet. Start a timer on a game you are playing, or add the time on its
-            page, and your hours show up here.
+            <InterfaceText source={"interface.no_play_sessions_yet_start_a_tim_96c9f6d7"} />
           </p>
           {goalsCard}
         </>
@@ -315,19 +323,20 @@ export default function PlayTimeStats() {
         >
           {data.sessionCount === 0 && (
             <p className="text-sm text-muted-foreground">
-              No play sessions in this range. The weekly and monthly charts and the streaks below
-              still cover everything.
+              <InterfaceText source={"interface.no_play_sessions_in_this_range_t_5cd3b822"} />
             </p>
           )}
           <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
             <StatsCard
               title="Time Played"
+              data-i18n-title={"interface.time_played_5044ae37"}
               value={formatMinutes(data.totalMinutes)}
               subtitle={filtered ? "in this range" : "all sessions"}
               icon={Clock}
             />
             <StatsCard
               title="Sessions"
+              data-i18n-title={"interface.sessions_b69a8aec"}
               value={data.sessionCount}
               subtitle={
                 data.sessionCount > 0
@@ -338,12 +347,14 @@ export default function PlayTimeStats() {
             />
             <StatsCard
               title="Longest Session"
+              data-i18n-title={"interface.longest_session_3e4564f9"}
               value={data.longestSession ? formatMinutes(data.longestSession.minutes) : "—"}
               subtitle={data.longestSession?.title ?? ""}
               icon={Timer}
             />
             <StatsCard
               title="Play Streak"
+              data-i18n-title={"interface.play_streak_b0383367"}
               value={`${data.currentStreakDays} day${data.currentStreakDays === 1 ? "" : "s"}`}
               subtitle={`best ${data.longestStreakDays}`}
               icon={Flame}
@@ -353,11 +364,17 @@ export default function PlayTimeStats() {
           <div className="grid gap-4 lg:grid-cols-7">
             <Card className="lg:col-span-4">
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-lg font-medium">Hours played</CardTitle>
+                <CardTitle className="text-lg font-medium">
+                  <InterfaceText source={"interface.hours_played_e1a07c47"} />
+                </CardTitle>
                 <Tabs value={range} onValueChange={(v) => setRange(v as Range)}>
                   <TabsList className="h-9">
-                    <TabsTrigger value="week">Weeks</TabsTrigger>
-                    <TabsTrigger value="month">Months</TabsTrigger>
+                    <TabsTrigger value="week">
+                      <InterfaceText source={"interface.weeks_5b59dc0a"} />
+                    </TabsTrigger>
+                    <TabsTrigger value="month">
+                      <InterfaceText source={"interface.months_07edd1e2"} />
+                    </TabsTrigger>
                   </TabsList>
                 </Tabs>
               </CardHeader>
@@ -388,7 +405,9 @@ export default function PlayTimeStats() {
 
             <Card className="lg:col-span-3">
               <CardHeader>
-                <CardTitle className="text-lg font-medium">Most played</CardTitle>
+                <CardTitle className="text-lg font-medium">
+                  <InterfaceText source={"interface.most_played_0d5177a9"} />
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ol className="space-y-3">
@@ -413,6 +432,7 @@ export default function PlayTimeStats() {
                             value={Math.min(100, (game.minutes / expected) * 100)}
                             className="mt-1 h-1.5"
                             aria-label={`${game.title}: ${formatMinutes(game.minutes)} played of about ${game.timeToBeatHours} hours to beat`}
+                            data-i18n-aria-label={`${game.title}: ${formatMinutes(game.minutes)} played of about ${game.timeToBeatHours} hours to beat`}
                           />
                         ) : null}
                       </li>
@@ -438,12 +458,20 @@ export default function PlayTimeStats() {
             <div className="grid gap-4 md:grid-cols-2">
               <Card>
                 <CardContent className="pt-6">
-                  <TagList title="By genre" items={data.topGenres} />
+                  <TagList
+                    title="By genre"
+                    data-i18n-title={"interface.by_genre_e8e1c31b"}
+                    items={data.topGenres}
+                  />
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="pt-6">
-                  <TagList title="By platform" items={data.topPlatforms} />
+                  <TagList
+                    title="By platform"
+                    data-i18n-title={"interface.by_platform_d794a89f"}
+                    items={data.topPlatforms}
+                  />
                 </CardContent>
               </Card>
             </div>

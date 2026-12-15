@@ -308,7 +308,7 @@ describe("DiscoverPage", () => {
       .filter(({ title }) => title === "Adventure Games")
       .at(-1)?.queryKey;
 
-    fireEvent.change(screen.getAllByRole("combobox")[0], { target: { value: "Action" } });
+    fireEvent.change(screen.getAllByRole("combobox")[1]!, { target: { value: "Action" } });
 
     expect(screen.getByText("Adventure Games")).toBeInTheDocument();
     expect(screen.queryByText("Action Games")).not.toBeInTheDocument();

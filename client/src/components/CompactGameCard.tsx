@@ -120,7 +120,7 @@ const CompactGameCard = ({
       }),
   });
 
-  const details = useGameDetailsLink(game);
+  const details = useGameDetailsLink(resolvedGame);
   const handleDetailsClick = (event?: React.MouseEvent) => {
     event?.stopPropagation();
     onViewDetails?.(game.id);
@@ -178,12 +178,21 @@ const CompactGameCard = ({
               aria-label={formatInterfaceMessage("interface.view_details_for_title_0a6aaff1", {
                 title: game.title,
               })}
+              data-i18n-aria-label={formatInterfaceMessage(
+                "interface.view_details_for_title_0a6aaff1",
+                {
+                  title: game.title,
+                }
+              )}
               lang={languageFor("interface.view_details_for_title_0a6aaff1")}
               dir={directionFor("interface.view_details_for_title_0a6aaff1")}
             >
               <img
                 src={coverSrc(game.coverUrl)}
                 alt={formatInterfaceMessage("interface.cover_art_for_title_44c4687e", {
+                  title: game.title,
+                })}
+                data-i18n-alt={formatInterfaceMessage("interface.cover_art_for_title_44c4687e", {
                   title: game.title,
                 })}
                 lang={languageFor("interface.cover_art_for_title_44c4687e")}
@@ -203,6 +212,12 @@ const CompactGameCard = ({
                   aria-label={formatInterfaceMessage("interface.view_details_for_title_0a6aaff1", {
                     title: game.title,
                   })}
+                  data-i18n-aria-label={formatInterfaceMessage(
+                    "interface.view_details_for_title_0a6aaff1",
+                    {
+                      title: game.title,
+                    }
+                  )}
                   lang={languageFor("interface.view_details_for_title_0a6aaff1")}
                   dir={directionFor("interface.view_details_for_title_0a6aaff1")}
                 >
@@ -242,10 +257,11 @@ const CompactGameCard = ({
                   <Badge
                     className="h-5 bg-amber-500 px-1.5 text-[10px] text-white"
                     aria-label={t("interface.early_access_3a5fe28e")}
+                    data-i18n-aria-label={t("interface.early_access_3a5fe28e")}
                     lang={languageFor("interface.early_access_3a5fe28e")}
                     dir={directionFor("interface.early_access_3a5fe28e")}
                   >
-                    <InterfaceText source={"EA"} />
+                    <InterfaceText source={"interface.ea_13cbffd3"} />
                   </Badge>
                 )}
                 {game.hidden && (
@@ -308,6 +324,12 @@ const CompactGameCard = ({
                       rating: ratingDisplay ?? t("interface.not_rated_9de37148"),
                     }
                   )}
+                  data-i18n-aria-label={formatInterfaceMessage(
+                    "interface.igdb_rating_rating_out_of_10_fbf37993",
+                    {
+                      rating: ratingDisplay ?? t("interface.not_rated_9de37148"),
+                    }
+                  )}
                   lang={languageFor("interface.igdb_rating_rating_out_of_10_fbf37993")}
                   dir={directionFor("interface.igdb_rating_rating_out_of_10_fbf37993")}
                 >
@@ -319,6 +341,13 @@ const CompactGameCard = ({
                     className="inline-flex items-center gap-1"
                     role="img"
                     aria-label={
+                      game.userRating == null
+                        ? t("interface.not_rated_9de37148")
+                        : formatInterfaceMessage("interface.my_rating_rating_out_of_10_f3d2beef", {
+                            rating: game.userRating,
+                          })
+                    }
+                    data-i18n-aria-label={
                       game.userRating == null
                         ? t("interface.not_rated_9de37148")
                         : formatInterfaceMessage("interface.my_rating_rating_out_of_10_f3d2beef", {
@@ -344,6 +373,12 @@ const CompactGameCard = ({
                   aria-label={formatInterfaceMessage("interface.release_date_date_e2610e34", {
                     date: releaseYear,
                   })}
+                  data-i18n-aria-label={formatInterfaceMessage(
+                    "interface.release_date_date_e2610e34",
+                    {
+                      date: releaseYear,
+                    }
+                  )}
                   lang={languageFor("interface.release_date_date_e2610e34")}
                   dir={directionFor("interface.release_date_date_e2610e34")}
                 >
@@ -363,6 +398,9 @@ const CompactGameCard = ({
                 onClick={handleDownloadClick}
                 disabled={addGameMutation.isPending}
                 aria-label={formatInterfaceMessage("interface.download_title_5de658d1", {
+                  title: game.title,
+                })}
+                data-i18n-aria-label={formatInterfaceMessage("interface.download_title_5de658d1", {
                   title: game.title,
                 })}
                 lang={languageFor("interface.download_title_5de658d1")}
@@ -390,6 +428,12 @@ const CompactGameCard = ({
               aria-label={formatInterfaceMessage("interface.view_details_for_title_0a6aaff1", {
                 title: game.title,
               })}
+              data-i18n-aria-label={formatInterfaceMessage(
+                "interface.view_details_for_title_0a6aaff1",
+                {
+                  title: game.title,
+                }
+              )}
               lang={languageFor("interface.view_details_for_title_0a6aaff1")}
               dir={directionFor("interface.view_details_for_title_0a6aaff1")}
             >
@@ -403,6 +447,10 @@ const CompactGameCard = ({
                 className="h-10 w-10"
                 onClick={handleToggleHidden}
                 aria-label={formatInterfaceMessage(
+                  game.hidden ? "Unhide {title}" : "Hide {title}",
+                  { title: game.title }
+                )}
+                data-i18n-aria-label={formatInterfaceMessage(
                   game.hidden ? "Unhide {title}" : "Hide {title}",
                   { title: game.title }
                 )}
@@ -433,14 +481,7 @@ const CompactGameCard = ({
       <div
         onClick={(event) => handleDetailsClick(event)}
         onAuxClick={details.onAuxClick}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            handleDetailsClick();
-          }
-        }}
+        role="group"
         style={
           useSubgrid
             ? { gridColumn: "1 / -1", gridTemplateColumns: "subgrid" }
@@ -470,6 +511,9 @@ const CompactGameCard = ({
             <img
               src={coverSrc(game.coverUrl)}
               alt={formatInterfaceMessage("interface.cover_art_for_title_44c4687e", {
+                title: game.title,
+              })}
+              data-i18n-alt={formatInterfaceMessage("interface.cover_art_for_title_44c4687e", {
                 title: game.title,
               })}
               lang={languageFor("interface.cover_art_for_title_44c4687e")}
@@ -575,6 +619,16 @@ const CompactGameCard = ({
                           }
                         )
                   }
+                  data-i18n-aria-label={
+                    game.userRating == null
+                      ? t("interface.rate_this_game_b97d58a1")
+                      : formatInterfaceMessage(
+                          "interface.my_rating_rating_10_click_to_chang_26204fee",
+                          {
+                            rating: game.userRating,
+                          }
+                        )
+                  }
                   lang={languageFor(
                     game.userRating == null
                       ? "Rate this game"
@@ -621,6 +675,7 @@ const CompactGameCard = ({
                     userRatingMutation.mutate({ gameId: game.id, userRating: val })
                   }
                   aria-label={t("interface.my_rating_809bd9fc")}
+                  data-i18n-aria-label={t("interface.my_rating_809bd9fc")}
                   lang={languageFor("interface.my_rating_809bd9fc")}
                   dir={directionFor("interface.my_rating_809bd9fc")}
                 />
@@ -704,8 +759,9 @@ const CompactGameCard = ({
                 lang={languageFor("interface.early_access_3a5fe28e")}
                 dir={directionFor("interface.early_access_3a5fe28e")}
                 aria-label={t("interface.early_access_3a5fe28e")}
+                data-i18n-aria-label={t("interface.early_access_3a5fe28e")}
               >
-                <InterfaceText source={"EA"} />
+                <InterfaceText source={"interface.ea_13cbffd3"} />
               </span>
             </Badge>
           )}
@@ -726,6 +782,7 @@ const CompactGameCard = ({
           className="flex items-center justify-end gap-1"
           role="group"
           aria-label={t("interface.game_actions_57bffba4")}
+          data-i18n-aria-label={t("interface.game_actions_57bffba4")}
           lang={languageFor("interface.game_actions_57bffba4")}
           dir={directionFor("interface.game_actions_57bffba4")}
         >
@@ -747,6 +804,12 @@ const CompactGameCard = ({
                   aria-label={formatInterfaceMessage("interface.download_title_5de658d1", {
                     title: game.title,
                   })}
+                  data-i18n-aria-label={formatInterfaceMessage(
+                    "interface.download_title_5de658d1",
+                    {
+                      title: game.title,
+                    }
+                  )}
                   lang={languageFor("interface.download_title_5de658d1")}
                   dir={directionFor("interface.download_title_5de658d1")}
                 >
@@ -783,6 +846,12 @@ const CompactGameCard = ({
                 aria-label={formatInterfaceMessage("interface.change_status_for_title_4314f9e2", {
                   title: game.title,
                 })}
+                data-i18n-aria-label={formatInterfaceMessage(
+                  "interface.change_status_for_title_4314f9e2",
+                  {
+                    title: game.title,
+                  }
+                )}
                 lang={languageFor("interface.change_status_for_title_4314f9e2")}
                 dir={directionFor("interface.change_status_for_title_4314f9e2")}
                 onClick={(e) => e.stopPropagation()}
@@ -820,6 +889,12 @@ const CompactGameCard = ({
                 aria-label={formatInterfaceMessage("interface.view_details_for_title_0a6aaff1", {
                   title: game.title,
                 })}
+                data-i18n-aria-label={formatInterfaceMessage(
+                  "interface.view_details_for_title_0a6aaff1",
+                  {
+                    title: game.title,
+                  }
+                )}
                 lang={languageFor("interface.view_details_for_title_0a6aaff1")}
                 dir={directionFor("interface.view_details_for_title_0a6aaff1")}
               >
@@ -851,6 +926,10 @@ const CompactGameCard = ({
                     handleToggleHidden();
                   }}
                   aria-label={formatInterfaceMessage(
+                    game.hidden ? "Unhide {title}" : "Hide {title}",
+                    { title: game.title }
+                  )}
+                  data-i18n-aria-label={formatInterfaceMessage(
                     game.hidden ? "Unhide {title}" : "Hide {title}",
                     { title: game.title }
                   )}

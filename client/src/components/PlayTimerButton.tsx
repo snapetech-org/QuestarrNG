@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useState } from "react";
 import { Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,11 @@ export default function PlayTimerButton({
         onClick={onClick}
         disabled={busy || timingAnotherGame}
         aria-label={timingThisGame ? `Stop timer for ${gameTitle}` : `Start timer for ${gameTitle}`}
+        data-i18n-aria-label={
+          timingThisGame ? `Stop timer for ${gameTitle}` : `Start timer for ${gameTitle}`
+        }
         title={timingAnotherGame ? "Another game's timer is running" : undefined}
+        data-i18n-title={timingAnotherGame ? "Another game's timer is running" : undefined}
         data-testid={`button-play-timer-${gameId}`}
       >
         {timingThisGame ? <Square className="h-3 w-3" /> : <Play className="h-3 w-3" />}
@@ -72,7 +77,11 @@ export default function PlayTimerButton({
       onClick={onClick}
       disabled={busy || timingAnotherGame}
       aria-label={timingThisGame ? `Stop timer for ${gameTitle}` : `Start timer for ${gameTitle}`}
+      data-i18n-aria-label={
+        timingThisGame ? `Stop timer for ${gameTitle}` : `Start timer for ${gameTitle}`
+      }
       title={timingAnotherGame ? "Another game's timer is running" : undefined}
+      data-i18n-title={timingAnotherGame ? "Another game's timer is running" : undefined}
       data-testid={`button-play-timer-${gameId}`}
     >
       {timingThisGame && active ? (
@@ -83,7 +92,8 @@ export default function PlayTimerButton({
       ) : (
         <>
           <Play className="h-3.5 w-3.5" />
-          Start timer
+
+          <InterfaceText source={"interface.start_timer_8a77b79a"} />
         </>
       )}
     </Button>

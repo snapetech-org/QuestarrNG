@@ -37,10 +37,17 @@ function Harness({ onRules }: { onRules: (rules: DownloadRules) => void }) {
 }
 
 describe("AutoDownloadRulesSettings upgrade swap fields", () => {
+  it("does not echo unchanged rules back into a render loop", () => {
+    const onRules = vi.fn();
+    render(<Harness onRules={onRules} />);
+
+    expect(onRules).toHaveBeenCalledTimes(1);
+  });
+
   it("lets the cutoff be cleared and retyped without snapping to the default", () => {
     const onRules = vi.fn();
     render(<Harness onRules={onRules} />);
-    const cutoff = screen.getByLabelText("Stop at score") as HTMLInputElement;
+    const cutoff = screen.getByLabelText("Score cutoff") as HTMLInputElement;
 
     fireEvent.change(cutoff, { target: { value: "" } });
     expect(cutoff.value).toBe("");
@@ -54,7 +61,7 @@ describe("AutoDownloadRulesSettings upgrade swap fields", () => {
   it("accepts a negative cutoff", () => {
     const onRules = vi.fn();
     render(<Harness onRules={onRules} />);
-    const cutoff = screen.getByLabelText("Stop at score") as HTMLInputElement;
+    const cutoff = screen.getByLabelText("Score cutoff") as HTMLInputElement;
 
     fireEvent.change(cutoff, { target: { value: "-50" } });
 
@@ -65,7 +72,7 @@ describe("AutoDownloadRulesSettings upgrade swap fields", () => {
   it("shows the clamped value again when a field loses focus", () => {
     const onRules = vi.fn();
     render(<Harness onRules={onRules} />);
-    const gain = screen.getByLabelText("Minimum score gain") as HTMLInputElement;
+    const gain = screen.getByLabelText("Minimum score improvement") as HTMLInputElement;
 
     fireEvent.change(gain, { target: { value: "0" } });
     expect(onRules.mock.lastCall?.[0].upgradeMinScoreGain).toBe(1);

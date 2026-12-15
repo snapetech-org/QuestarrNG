@@ -19,6 +19,7 @@ export default function GameVideoCard({ name, videoId, playing, onPlay }: GameVi
           className="h-full w-full"
           src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`}
           title={name}
+          data-i18n-title={name}
           allow="autoplay; encrypted-media; fullscreen"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
@@ -27,6 +28,7 @@ export default function GameVideoCard({ name, videoId, playing, onPlay }: GameVi
         <button
           type="button"
           aria-label={`Play video: ${name}`}
+          data-i18n-aria-label={`Play video: ${name}`}
           onClick={onPlay}
           className="group relative block h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           data-testid={`video-play-${videoId}`}
@@ -34,6 +36,7 @@ export default function GameVideoCard({ name, videoId, playing, onPlay }: GameVi
           <img
             src={`https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`}
             alt=""
+            data-i18n-alt={""}
             loading="lazy"
             draggable={false}
             className="h-full w-full object-cover"

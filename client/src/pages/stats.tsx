@@ -150,25 +150,28 @@ export default function StatsPage() {
       <div className="grid gap-3 grid-cols-2 md:gap-4 md:grid-cols-4">
         <StatsCard
           title="Total Games"
-          data-i18n-title={"Total Games"}
+          data-i18n-title={"interface.total_games_0d894a5a"}
           value={stats.totalGames}
           subtitle="in library"
           icon={Package}
         />
         <StatsCard
           title="Genres"
+          data-i18n-title={"interface.genres_65d70ee9"}
           value={stats.uniqueGenres}
           subtitle="across library"
           icon={Tags}
         />
         <StatsCard
           title="Platforms"
+          data-i18n-title={"interface.platforms_c06da773"}
           value={stats.uniquePlatforms}
           subtitle="across library"
           icon={Gamepad2}
         />
         <StatsCard
           title="Wishlist"
+          data-i18n-title={"navigation.wishlist"}
           value={stats.statusBreakdown.wanted}
           subtitle="wanted games"
           icon={Heart}
@@ -178,21 +181,21 @@ export default function StatsPage() {
       <div className="grid gap-3 grid-cols-2 md:gap-4 md:grid-cols-4">
         <StatsCard
           title="Avg. Rating"
-          data-i18n-title={"Avg. Rating"}
+          data-i18n-title={"interface.avg_rating_437ad038"}
           value={stats.avgRating}
           subtitle="average score"
           icon={Star}
         />
         <StatsCard
           title="Avg. User Rating"
-          data-i18n-title={"Avg. User Rating"}
+          data-i18n-title={"interface.avg_user_rating_b11a139f"}
           value={stats.avgUserRating}
           subtitle="personal score"
           icon={UserRound}
         />
         <StatsCard
           title="Completion Rate"
-          data-i18n-title={"Completion Rate"}
+          data-i18n-title={"interface.completion_rate_7354e727"}
           value={formatRegionalPercent(
             stats.completionRate,
             { maximumFractionDigits: 0 },
@@ -203,7 +206,7 @@ export default function StatsPage() {
         />
         <StatsCard
           title="Metadata Health"
-          data-i18n-title={"Metadata Health"}
+          data-i18n-title={"interface.metadata_health_7b17c866"}
           value={formatRegionalPercent(
             stats.metadataHealth,
             { maximumFractionDigits: 0 },

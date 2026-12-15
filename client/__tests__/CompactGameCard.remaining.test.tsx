@@ -156,9 +156,9 @@ vi.mock("@/components/ui/popover", () => ({
     children: React.ReactNode;
     onClick?: (event: React.MouseEvent) => void;
   }) => (
-    <button type="button" data-testid="popover-content" onClick={onClick}>
+    <div data-testid="popover-content" onClick={onClick}>
       {children}
-    </button>
+    </div>
   ),
 }));
 
@@ -319,9 +319,9 @@ describe("CompactGameCard remaining coverage", () => {
     const onViewDetails = vi.fn();
     renderCard(<CompactGameCard game={baseGame} onViewDetails={onViewDetails} />);
 
-    const ratingButton = screen.getByLabelText(
-      "My rating for Questarr Game: 6.5/10. Click to change."
-    );
+    const ratingButton = screen.getByRole("button", {
+      name: "My rating: 6.5/10. Click to change.",
+    });
     fireEvent.click(ratingButton);
     expect(screen.getByText((_, element) => element?.textContent === "6.5/10")).toBeInTheDocument();
     expect(onViewDetails).not.toHaveBeenCalled();

@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Tag as TagIcon, X } from "lucide-react";
@@ -118,11 +119,16 @@ export default function GameTagsField({ gameId }: GameTagsFieldProps) {
         className="font-semibold mb-2 flex items-center gap-2"
       >
         <TagIcon className="w-4 h-4" />
-        Tags
+
+        <InterfaceText source={"interface.tags_76bda0c0"} />
       </label>
 
       {gameTags.length > 0 ? (
-        <ul className="mb-2 flex flex-wrap gap-2" aria-label="Tags on this game">
+        <ul
+          className="mb-2 flex flex-wrap gap-2"
+          aria-label="Tags on this game"
+          data-i18n-aria-label={"interface.tags_on_this_game_2abd7cb3"}
+        >
           {gameTags.map((entry) => (
             <li key={entry.id}>
               <Badge
@@ -131,11 +137,14 @@ export default function GameTagsField({ gameId }: GameTagsFieldProps) {
                 data-testid={`game-tag-${entry.tagId}`}
               >
                 <TagDot color={entry.tag?.color} />
-                <span className="max-w-[12rem] truncate">{entry.tag?.name ?? "Tag"}</span>
+                <span className="max-w-[12rem] truncate">
+                  {entry.tag?.name ?? <InterfaceText source={"interface.tag_f8835433"} />}
+                </span>
                 <button
                   type="button"
                   className="inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-muted-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label={`Remove tag ${entry.tag?.name ?? ""}`.trim()}
+                  data-i18n-aria-label={`Remove tag ${entry.tag?.name ?? ""}`.trim()}
                   disabled={busy}
                   onClick={() => detach.mutate(entry.tagId)}
                 >
@@ -146,7 +155,9 @@ export default function GameTagsField({ gameId }: GameTagsFieldProps) {
           ))}
         </ul>
       ) : (
-        <p className="mb-2 text-xs text-muted-foreground">No tags yet.</p>
+        <p className="mb-2 text-xs text-muted-foreground">
+          <InterfaceText source={"interface.no_tags_yet_d87b31a1"} />
+        </p>
       )}
 
       <form className="flex max-w-sm gap-2" onSubmit={submit}>
@@ -155,6 +166,7 @@ export default function GameTagsField({ gameId }: GameTagsFieldProps) {
           value={name}
           maxLength={100}
           placeholder="Add a tag"
+          data-i18n-placeholder={"interface.add_a_tag_380edd33"}
           className="h-10 sm:h-9"
           onChange={(event) => setName(event.target.value)}
         />
@@ -164,23 +176,30 @@ export default function GameTagsField({ gameId }: GameTagsFieldProps) {
           className="h-10 sm:h-9"
           disabled={busy || !tagsLoaded || !name.trim()}
           aria-label="Add tag"
+          data-i18n-aria-label={"interface.add_tag_21091074"}
         >
           <Plus className="me-1 h-4 w-4" />
-          Add
+
+          <InterfaceText source={"interface.add_9dc3aa14"} />
         </Button>
       </form>
 
       {!tagsLoaded && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Tags are not loaded yet.{" "}
+          <InterfaceText source={"interface.tags_are_not_loaded_yet_312e33c8"} />{" "}
           <button type="button" className="underline" onClick={() => void refetchTags()}>
-            Retry
+            <InterfaceText source={"interface.retry_8036af59"} />
           </button>
         </p>
       )}
 
       {suggestions.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Existing tags">
+        <div
+          className="mt-2 flex flex-wrap gap-2"
+          role="group"
+          aria-label="Existing tags"
+          data-i18n-aria-label={"interface.existing_tags_157307bd"}
+        >
           {suggestions.map((tag) => (
             <Button
               key={tag.id}

@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useMutationState, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle, Clock, Loader2, Play, Search, Timer } from "lucide-react";
@@ -56,7 +57,8 @@ function ResultBadge({ task }: Readonly<{ task: SystemTask }>) {
     return (
       <Badge className="gap-1 border-blue-700/50 bg-blue-900/40 text-blue-400">
         <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-        Running
+
+        <InterfaceText source={"interface.running_452925ec"} />
       </Badge>
     );
   }
@@ -64,7 +66,8 @@ function ResultBadge({ task }: Readonly<{ task: SystemTask }>) {
     return (
       <Badge className="gap-1 border-emerald-700/50 bg-emerald-900/40 text-emerald-400">
         <CheckCircle className="h-3 w-3" aria-hidden="true" />
-        Success
+
+        <InterfaceText source={"interface.success_6d8303b0"} />
       </Badge>
     );
   }
@@ -72,7 +75,8 @@ function ResultBadge({ task }: Readonly<{ task: SystemTask }>) {
     return (
       <Badge className="gap-1 border-amber-700/50 bg-amber-900/40 text-amber-400">
         <Clock className="h-3 w-3" aria-hidden="true" />
-        Skipped
+
+        <InterfaceText source={"interface.skipped_32d7a557"} />
       </Badge>
     );
   }
@@ -80,14 +84,16 @@ function ResultBadge({ task }: Readonly<{ task: SystemTask }>) {
     return (
       <Badge className="gap-1 border-red-700/50 bg-red-900/40 text-red-400">
         <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-        Failed
+
+        <InterfaceText source={"interface.failed_5579c3d4"} />
       </Badge>
     );
   }
   return (
     <Badge variant="outline" className="gap-1 text-muted-foreground">
       <Clock className="h-3 w-3" aria-hidden="true" />
-      Not run yet
+
+      <InterfaceText source={"interface.not_run_yet_cf7e29c5"} />
     </Badge>
   );
 }
@@ -136,7 +142,11 @@ export default function SystemTasksPage() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/system/tasks"] }),
     onError: (error: Error) =>
-      toast({ title: "Could not start task", description: error.message, variant: "destructive" }),
+      toast({
+        title: "Could not start task",
+        description: error.message,
+        variant: "destructive",
+      }),
   });
 
   const pendingTaskNames = useMutationState({
@@ -149,6 +159,7 @@ export default function SystemTasksPage() {
       <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
         <PageHeader
           title="System Tasks"
+          data-i18n-title={"interface.system_tasks_47b322a6"}
           description="Background jobs that keep Questarr up to date. Run any of them now."
         />
 
@@ -161,27 +172,41 @@ export default function SystemTasksPage() {
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Search tasks"
+            data-i18n-placeholder={"interface.search_tasks_86e2bf6b"}
             aria-label="Search tasks"
+            data-i18n-aria-label={"interface.search_tasks_86e2bf6b"}
             className="h-11 ps-9 sm:h-10"
           />
         </div>
 
         {isError && !data ? (
           <div className="flex items-center gap-3 text-sm text-destructive">
-            <span>Could not load the scheduled tasks.</span>
+            <span>
+              <InterfaceText source={"interface.could_not_load_the_scheduled_tas_e7272937"} />
+            </span>
             <Button variant="outline" size="sm" onClick={() => refetch()}>
-              Retry
+              <InterfaceText source={"interface.retry_8036af59"} />
             </Button>
           </div>
         ) : tasks.length === 0 ? (
           <div className="flex h-48 flex-col items-center justify-center text-slate-500">
             <Timer className="mb-3 h-10 w-10 opacity-30" aria-hidden="true" />
-            <p className="text-sm">{filter ? "No task matches" : "No scheduled tasks"}</p>
+            <p className="text-sm">
+              {filter ? (
+                <InterfaceText source={"interface.no_task_matches_4403dc52"} />
+              ) : (
+                <InterfaceText source={"interface.no_scheduled_tasks_c3eddf57"} />
+              )}
+            </p>
           </div>
         ) : (
           <>
             {/* Phones: one card per task */}
-            <ul className="flex flex-col gap-3 md:hidden" aria-label="Scheduled tasks">
+            <ul
+              className="flex flex-col gap-3 md:hidden"
+              aria-label="Scheduled tasks"
+              data-i18n-aria-label={"interface.scheduled_tasks_72a53f3a"}
+            >
               {tasks.map((task) => (
                 <li
                   key={task.name}
@@ -196,13 +221,21 @@ export default function SystemTasksPage() {
                     <ResultBadge task={task} />
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-                    <dt className="text-muted-foreground">Every</dt>
+                    <dt className="text-muted-foreground">
+                      <InterfaceText source={"interface.every_db4979a4"} />
+                    </dt>
                     <dd>{formatInterval(task.intervalMs)}</dd>
-                    <dt className="text-muted-foreground">Last run</dt>
+                    <dt className="text-muted-foreground">
+                      <InterfaceText source={"interface.last_run_482c495c"} />
+                    </dt>
                     <dd>{formatRelative(task.lastFinishedAt, now)}</dd>
-                    <dt className="text-muted-foreground">Duration</dt>
+                    <dt className="text-muted-foreground">
+                      <InterfaceText source={"interface.duration_d4c7492d"} />
+                    </dt>
                     <dd>{formatDuration(task.lastDurationMs)}</dd>
-                    <dt className="text-muted-foreground">Next run</dt>
+                    <dt className="text-muted-foreground">
+                      <InterfaceText source={"interface.next_run_d2a02eed"} />
+                    </dt>
                     <dd>{task.running ? "—" : formatRelative(task.nextRunAt, now)}</dd>
                   </dl>
                   {task.lastError && (
@@ -217,9 +250,11 @@ export default function SystemTasksPage() {
                     disabled={task.running || pendingTaskNames.includes(task.name)}
                     onClick={() => runTask.mutate(task.name)}
                     aria-label={`Run ${task.title} now`}
+                    data-i18n-aria-label={`Run ${task.title} now`}
                   >
                     <Play className="me-2 h-4 w-4" aria-hidden="true" />
-                    Run now
+
+                    <InterfaceText source={"interface.run_now_198e9b8e"} />
                   </Button>
                 </li>
               ))}
@@ -230,14 +265,28 @@ export default function SystemTasksPage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[#374151]/40 bg-[#111827] text-start text-slate-400">
-                    <th className="px-4 py-3 font-medium">Task</th>
-                    <th className="px-4 py-3 font-medium">Interval</th>
-                    <th className="px-4 py-3 font-medium">Last run</th>
-                    <th className="px-4 py-3 font-medium">Duration</th>
-                    <th className="px-4 py-3 font-medium">Result</th>
-                    <th className="px-4 py-3 font-medium">Next run</th>
+                    <th className="px-4 py-3 font-medium">
+                      <InterfaceText source={"interface.task_76ef3d8c"} />
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      <InterfaceText source={"interface.interval_dba13998"} />
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      <InterfaceText source={"interface.last_run_482c495c"} />
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      <InterfaceText source={"interface.duration_d4c7492d"} />
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      <InterfaceText source={"interface.result_504af044"} />
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      <InterfaceText source={"interface.next_run_d2a02eed"} />
+                    </th>
                     <th className="px-4 py-3 text-end font-medium">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">
+                        <InterfaceText source={"interface.actions_e65fb504"} />
+                      </span>
                     </th>
                   </tr>
                 </thead>
@@ -282,9 +331,11 @@ export default function SystemTasksPage() {
                           disabled={task.running || pendingTaskNames.includes(task.name)}
                           onClick={() => runTask.mutate(task.name)}
                           aria-label={`Run ${task.title} now`}
+                          data-i18n-aria-label={`Run ${task.title} now`}
                         >
                           <Play className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                          Run now
+
+                          <InterfaceText source={"interface.run_now_198e9b8e"} />
                         </Button>
                       </td>
                     </tr>

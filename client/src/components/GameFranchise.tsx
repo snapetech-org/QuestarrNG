@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, EyeOff, Library, Loader2, Plus, Gamepad2 } from "lucide-react";
@@ -164,14 +165,16 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
   if (libraryError && libraryData === undefined) {
     return (
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-        <span>Could not check your library.</span>
+        <span>
+          <InterfaceText source={"interface.could_not_check_your_library_87733dcd"} />
+        </span>
         <Button
           size="sm"
           variant="outline"
           className="min-h-11 sm:min-h-9"
           onClick={() => void refetchLibrary()}
         >
-          Retry
+          <InterfaceText source={"interface.retry_8036af59"} />
         </Button>
       </div>
     );
@@ -180,7 +183,11 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
   // Wait for the library too, so owned games never flash as missing or get re-added.
   if (isLoading || libraryPending) {
     return (
-      <div className="h-24 animate-pulse rounded-lg bg-muted" aria-label="Loading franchise" />
+      <div
+        className="h-24 animate-pulse rounded-lg bg-muted"
+        aria-label="Loading franchise"
+        data-i18n-aria-label={"interface.loading_franchise_f0d07054"}
+      />
     );
   }
   if (groups.length === 0) return null;
@@ -189,9 +196,11 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          {missing.length > 0
-            ? `${missing.length} ${missing.length === 1 ? "game is" : "games are"} not in your library yet.`
-            : "All the other games of this franchise are already in your library."}
+          {missing.length > 0 ? (
+            `${missing.length} ${missing.length === 1 ? "game is" : "games are"} not in your library yet.`
+          ) : (
+            <InterfaceText source={"interface.all_the_other_games_of_this_fran_0fc16791"} />
+          )}
         </p>
         {missing.length > 0 && (
           <Button
@@ -205,7 +214,8 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
             ) : (
               <Plus className="me-2 h-4 w-4" />
             )}
-            Add all missing ({missing.length})
+            <InterfaceText source={"interface.add_all_missing_1070bf77"} />
+            {missing.length})
           </Button>
         )}
       </div>
@@ -228,6 +238,7 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
                       <img
                         src={coverSrc(g.coverUrl)}
                         alt=""
+                        data-i18n-alt={""}
                         loading="lazy"
                         className="h-16 w-12 shrink-0 rounded object-cover"
                       />
@@ -250,11 +261,13 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
                         ) : (
                           <Check className="h-3 w-3" />
                         )}
-                        {local.hidden
-                          ? "Hidden"
-                          : local.status === "wanted"
-                            ? "Wishlist"
-                            : "In library"}
+                        {local.hidden ? (
+                          <InterfaceText source={"interface.hidden_3c2dfe59"} />
+                        ) : local.status === "wanted" ? (
+                          <InterfaceText source={"navigation.wishlist"} />
+                        ) : (
+                          <InterfaceText source={"interface.in_library_291b799d"} />
+                        )}
                       </Badge>
                     ) : (
                       <DropdownMenu>
@@ -265,9 +278,11 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
                             className="min-h-11 shrink-0 sm:min-h-9"
                             disabled={addMutation.isPending}
                             aria-label={`Add ${g.title}`}
+                            data-i18n-aria-label={`Add ${g.title}`}
                           >
                             <Plus className="me-1 h-4 w-4" />
-                            Add
+
+                            <InterfaceText source={"interface.add_9dc3aa14"} />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
@@ -275,14 +290,15 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
                             className="min-h-11 sm:min-h-8"
                             onSelect={() => addMutation.mutate({ games: [g], status: "wanted" })}
                           >
-                            Add to wishlist
+                            <InterfaceText source={"interface.add_to_wishlist_794ceda0"} />
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="min-h-11 sm:min-h-8"
                             onSelect={() => addMutation.mutate({ games: [g], status: "owned" })}
                           >
                             <Library className="me-2 h-4 w-4" />
-                            Add to library
+
+                            <InterfaceText source={"interface.add_to_library_23858bb2"} />
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -298,7 +314,11 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
                 className="min-h-11 sm:min-h-9"
                 onClick={() => setExpanded((prev) => ({ ...prev, [group.name]: !isExpanded }))}
               >
-                {isExpanded ? "Show less" : `Show all ${group.games.length}`}
+                {isExpanded ? (
+                  <InterfaceText source={"interface.show_less_4043bfcd"} />
+                ) : (
+                  `Show all ${group.games.length}`
+                )}
               </Button>
             )}
           </div>
@@ -308,18 +328,23 @@ export default function GameFranchise({ igdbId }: GameFranchiseProps) {
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Add all missing games?</AlertDialogTitle>
+            <AlertDialogTitle>
+              <InterfaceText source={"interface.add_all_missing_games_cdfbd179"} />
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              {missing.length} {missing.length === 1 ? "game" : "games"} from this franchise will be
-              added to your wishlist. Games already in your library, wishlist or hidden are skipped.
+              {missing.length} {missing.length === 1 ? "game" : "games"}{" "}
+              <InterfaceText source={"interface.from_this_franchise_will_be_adde_ab7b05a2"} />
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>
+              <InterfaceText source={"interface.cancel_35afca3b"} />
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={() => addMutation.mutate({ games: missing, status: "wanted" })}
             >
-              Add {missing.length} to wishlist
+              <InterfaceText source={"interface.add_9dc3aa14"} /> {missing.length}{" "}
+              <InterfaceText source={"interface.to_wishlist_8ae8ad23"} />
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

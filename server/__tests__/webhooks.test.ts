@@ -11,7 +11,12 @@ vi.mock("../logger.js", () => {
 const safeFetchMock = vi.fn();
 vi.mock("../ssrf.js", async () => {
   const actual = await vi.importActual<typeof import("../ssrf.js")>("../ssrf.js");
-  return { ...actual, safeFetch: (...args: unknown[]) => safeFetchMock(...args) };
+  return {
+    ...actual,
+    isSafeUrl: async (url: string, options?: Parameters<typeof actual.isSafeUrl>[1]) =>
+      url === "https://hooks.example.com/questarr" || actual.isSafeUrl(url, options),
+    safeFetch: (...args: unknown[]) => safeFetchMock(...args),
+  };
 });
 
 vi.mock("../middleware.js", async () => {

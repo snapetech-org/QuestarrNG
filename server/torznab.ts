@@ -32,6 +32,8 @@ interface TorznabItem {
   size?: number | undefined;
   seeders?: number;
   leechers?: number;
+  grabs?: number;
+  downloadType?: "torrent" | "usenet";
   downloadVolumeFactor?: number;
   uploadVolumeFactor?: number;
   guid?: string;
@@ -469,6 +471,11 @@ export class TorznabClient {
       indexerUrl: indexer?.url,
     };
 
+    // Prowlarr may rewrite the final link and hide its .nzb suffix, so classify
+    // the original indexer URL before any proxy or host rewriting occurs.
+    const originalDownloadLink = item.enclosure?.["@_url"] || torznabItem.link;
+    torznabItem.downloadType = /\.nzb(?:$|[?#])/i.test(originalDownloadLink) ? "usenet" : "torrent";
+
     // Parse enclosure for download link and size
     if (item.enclosure) {
       torznabItem.link = item.enclosure["@_url"] || torznabItem.link;
@@ -569,6 +576,11 @@ export class TorznabClient {
             case "seeders":
               torznabItem.seeders = parseInt(value);
               break;
+            case "grabs": {
+              const grabs = /^\d+$/.test(value) ? Number.parseInt(value, 10) : Number.NaN;
+              if (Number.isFinite(grabs)) torznabItem.grabs = grabs;
+              break;
+            }
             case "peers":
             case "leechers":
               torznabItem.leechers = parseInt(value);

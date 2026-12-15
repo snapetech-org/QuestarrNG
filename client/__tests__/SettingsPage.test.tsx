@@ -114,6 +114,7 @@ async function defaultFetch(input: RequestInfo | URL): Promise<Response> {
 
 describe("SettingsPage", () => {
   beforeEach(async () => {
+    window.history.replaceState({}, "", "/settings/general");
     vi.clearAllMocks();
     const { apiRequest } = await import("@/lib/queryClient");
     vi.mocked(apiRequest)
@@ -148,7 +149,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    expect(await screen.findByText("Settings")).toBeInTheDocument();
+    expect(await screen.findByText("General")).toBeInTheDocument();
   });
 
   it("saves the two content filters independently", async () => {
@@ -188,7 +189,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.click(screen.getByRole("button", { name: /Windows 2000/ }));
 
     await waitFor(() => {
@@ -224,7 +225,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    expect(await screen.findByText("Settings")).toBeInTheDocument();
+    expect(await screen.findByText("General")).toBeInTheDocument();
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Settings unavailable");
     expect(alert).toHaveTextContent("migrations automatically at startup");
@@ -264,7 +265,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Discovery & Downloads" }));
 
     expect(await screen.findByLabelText("Enable Auto-Search")).toBeChecked();
@@ -294,7 +295,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Discovery & Downloads" }));
 
     await screen.findByLabelText("Enable Auto-Search");
@@ -309,7 +310,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
 
     const hideShelvedToggle = await screen.findByLabelText("Hide shelved games by default");
     expect(hideShelvedToggle).toBeChecked();
@@ -336,7 +337,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Discovery & Downloads" }));
 
     await screen.findByLabelText("Enable Auto-Search");
@@ -358,7 +359,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Discovery & Downloads" }));
 
     const intervalInput = await screen.findByLabelText("Search Interval (hours)");
@@ -373,7 +374,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Discovery & Downloads" }));
 
     expect(await screen.findByTestId("auto-download-rules")).toBeInTheDocument();
@@ -387,7 +388,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     expect(screen.getByRole("tab", { name: "Platforms" })).toBeInTheDocument();
     expect(screen.queryByText("Choose the platforms you use.", { exact: false })).toBeNull();
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Platforms" }));
@@ -405,7 +406,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Integrations" }));
 
     const steamInput = await screen.findByLabelText("Steam ID (64-bit)");
@@ -442,7 +443,7 @@ describe("SettingsPage", () => {
           <SettingsPage />
         </QueryClientProvider>
       );
-      await screen.findByText("Settings");
+      await screen.findByText("General");
       fireEvent.mouseDown(screen.getByRole("tab", { name: "Notifications" }));
       const button = await screen.findByRole("button", { name: "Send Test Notification" });
       await waitFor(() => expect(button).not.toBeDisabled());
@@ -467,7 +468,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Notifications" }));
 
     expect(await screen.findByLabelText(/API URL/)).toBeInTheDocument();
@@ -491,7 +492,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Notifications" }));
 
     const saveButton = await screen.findByRole("button", { name: "Save" });
@@ -527,7 +528,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Notifications" }));
 
     const toggle = await screen.findByLabelText("In-App: Game Released");
@@ -581,7 +582,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Discovery & Downloads" }));
 
     expect(await screen.findByText("Space Quest")).toBeInTheDocument();
@@ -601,7 +602,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Integrations" }));
 
     const rateLimitInput = await screen.findByLabelText("IGDB API Rate Limit (requests/second)");
@@ -616,7 +617,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Integrations" }));
 
     const rateLimitInput = await screen.findByLabelText("IGDB API Rate Limit (requests/second)");
@@ -631,7 +632,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Integrations" }));
 
     const rateLimitInput = await screen.findByLabelText("IGDB API Rate Limit (requests/second)");
@@ -666,7 +667,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Integrations" }));
 
     const rateLimitInput = await screen.findByLabelText("IGDB API Rate Limit (requests/second)");
@@ -681,7 +682,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Integrations" }));
 
     const enabled = await screen.findByRole("switch", { name: "Auto-Sync Wishlist" });
@@ -711,7 +712,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Integrations" }));
 
     const enabled = await screen.findByRole("switch", { name: "Auto-Sync Wishlist" });
@@ -749,7 +750,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "System" }));
 
     const debugSwitch = await screen.findByLabelText("Log full downloader responses");
@@ -775,7 +776,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "System" }));
 
     const telemetrySwitch = await screen.findByRole("switch", {
@@ -810,7 +811,7 @@ describe("SettingsPage", () => {
       </QueryClientProvider>
     );
 
-    await screen.findByText("Settings");
+    await screen.findByText("General");
     fireEvent.mouseDown(screen.getByRole("tab", { name: "System" }));
 
     const debugSwitch = await screen.findByLabelText("Log full downloader responses");

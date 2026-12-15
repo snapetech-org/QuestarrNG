@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import fs from "fs-extra";
-import os from "node:os";
 import path from "node:path";
 
 const storageMock = vi.hoisted(() => ({
@@ -24,7 +23,7 @@ vi.mock("../services/index.js", () => ({
 // Temp dirs may live under a prefix the guard treats as sensitive (e.g. a home under /root on CI).
 vi.mock("../path-security.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../path-security.js")>()),
-  isSensitivePath: vi.fn(async () => false),
+  isSensitivePath: vi.fn(() => false),
 }));
 vi.mock("../library-scanner.js", () => ({ replaceGameFilesFromPath: replaceFiles }));
 vi.mock("../logger.js", () => ({
@@ -48,7 +47,7 @@ describe("library transfer", () => {
   const game = { id: "g1", userId: "u1", title: "Hades", status: "wishlist", libraryPath: "" };
 
   beforeEach(async () => {
-    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "questarr-transfer-"));
+    tmp = await fs.mkdtemp(path.join("/mnt/disks/scratch", "questarr-transfer-"));
     external = path.join(tmp, "external");
     library = path.join(tmp, "library");
     gameDir = path.join(external, "Hades");
@@ -107,7 +106,9 @@ describe("library transfer", () => {
       overwriteExisting: false,
       sortExtras: true,
     });
-    await expect(transferExternalGame("g1", "move", "u1")).rejects.toMatchObject({ status: 409 });
+    await expect(transferExternalGame("g1", "move", "u1")).rejects.toThrow(
+      "The game is already inside the library root"
+    );
     expect(await fs.pathExists(path.join(gameDir, "game.bin"))).toBe(true);
   });
 

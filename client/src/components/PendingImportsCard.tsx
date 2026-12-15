@@ -51,6 +51,7 @@ function PendingImportError({ item }: { item: PendingImport }) {
     <p
       className="text-xs text-destructive truncate max-w-[300px]"
       title={localizeServiceMessage(message, metadata, language)}
+      data-i18n-title={localizeServiceMessage(message, metadata, language)}
     >
       <ApiErrorDetailText source={message} metadata={metadata} legacyApiFallback={false} />
     </p>
@@ -106,7 +107,7 @@ export default function PendingImportsCard() {
                     values={{ count: pendingImports.length }}
                   />
                 ) : (
-                  <InterfaceText source={"Pending Manual Import"} />
+                  <InterfaceText source={"interface.pending_manual_import_277dd6bb"} />
                 )}
               </CardTitle>
             </div>
@@ -133,17 +134,9 @@ export default function PendingImportsCard() {
           </div>
           <CardDescription>
             {multiple ? (
-              <InterfaceText
-                source={
-                  "These downloads require your attention before they can be added to your library."
-                }
-              />
+              <InterfaceText source={"interface.these_downloads_require_your_atten_81cdbdc8"} />
             ) : (
-              <InterfaceText
-                source={
-                  "This download requires your attention before it can be added to your library."
-                }
-              />
+              <InterfaceText source={"interface.this_download_requires_your_attent_f3da641a"} />
             )}
           </CardDescription>
         </CardHeader>
@@ -160,6 +153,7 @@ export default function PendingImportsCard() {
                     <p
                       className="text-xs text-muted-foreground truncate max-w-[300px]"
                       title={item.downloadTitle}
+                      data-i18n-title={item.downloadTitle}
                     >
                       {item.downloadTitle}
                     </p>
@@ -182,9 +176,9 @@ export default function PendingImportsCard() {
                       onClick={() => skipMutation.mutate(item.id)}
                     >
                       {item.status === QUARANTINED_STATUS ? (
-                        <InterfaceText source={"Dismiss"} />
+                        <InterfaceText source={"interface.dismiss_265915f3"} />
                       ) : (
-                        <InterfaceText source={"Skip"} />
+                        <InterfaceText source={"interface.skip_c197c7e2"} />
                       )}
                     </Button>
                     {item.status !== QUARANTINED_STATUS && (

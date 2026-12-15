@@ -58,7 +58,12 @@ export interface UnmatchedEntry {
   rootFolderPath: string;
   folderName: string; // relative to the root folder (the leaf)
   absolutePath: string;
-  candidates: Array<{ igdbId: number; name: string; releaseYear: number | null }>;
+  candidates: Array<{
+    igdbId: number;
+    name: string;
+    releaseYear: number | null;
+    coverUrl: string | null;
+  }>;
 }
 
 interface FolderCandidate {
@@ -305,6 +310,25 @@ export function clearUnmatched(rootFolderId: string, folderName: string): void {
   void persistScanState();
 }
 
+/** Keep an unmatched library entry out of future scans until the user restores it. */
+export async function ignoreUnmatchedFolder(
+  rootFolderId: string,
+  folderName: string,
+  userId?: string
+): Promise<void> {
+  await hydrateScanState();
+  if (userId && scanOwnersByFolder.get(rootFolderId) !== userId) {
+    throw new ServiceMessageError("service.unmatched_entry_missing", {});
+  }
+  const entry = getUnmatchedEntry(rootFolderId, folderName);
+  if (!entry) throw new ServiceMessageError("service.unmatched_entry_missing", {});
+  await storage.addIgnoredScanFolder(rootFolderId, folderName);
+  clearUnmatched(rootFolderId, folderName);
+  const progress = progressByFolder.get(rootFolderId);
+  if (progress) progress.unmatched = Math.max(0, progress.unmatched - 1);
+  await persistScanState();
+}
+
 /**
  * Look up a specific queued unmatched entry. Used to resolve a client-supplied
  * `folderName` to a server-trusted `absolutePath` without ever joining
@@ -414,29 +438,77 @@ async function bestIgdbMatch(folderName: string): Promise<{
   cleaned: string;
   score: number;
 }> {
-  const cleaned = cleanReleaseName(folderName) || folderName;
-  let candidates: IGDBGame[];
+  const igdbId = folderName.match(/\{\s*igdb[- ](\d+)\s*\}/i)?.[1];
+  const steamAppId = folderName.match(/\[\s*steam[- ](\d+)\s*\]/i)?.[1];
+  const switchTitleId = folderName.match(/\b(0100[0-9a-f]{12})\b/i)?.[1];
+  const year = Number(folderName.match(/[([]((?:19|20)\d{2})[)\]]/)?.[1]) || undefined;
+  const titleWithoutHints = folderName
+    .replace(/\{\s*igdb[- ]\d+\s*\}/gi, " ")
+    .replace(/\[\s*steam[- ]\d+\s*\]/gi, " ")
+    .replace(/\b0100[0-9a-f]{12}\b/gi, " ")
+    .replace(/\[v\d+\]/gi, " ");
+  const cleaned = cleanReleaseName(titleWithoutHints) || titleWithoutHints.trim() || folderName;
+  let candidates: IGDBGame[] = [];
+  let verifiedHint = false;
   try {
-    candidates = await igdbClient.searchGames(cleaned, 5);
+    let identifiedId = igdbId ? Number(igdbId) : null;
+    if (!identifiedId && steamAppId) {
+      identifiedId = await igdbClient.getGameIdBySteamAppId(Number(steamAppId));
+    }
+    if (identifiedId) {
+      const identifiedGame = await igdbClient.getGameById(identifiedId);
+      if (identifiedGame) {
+        candidates = [identifiedGame];
+        verifiedHint = true;
+      }
+    }
+    if (candidates.length === 0) {
+      candidates = switchTitleId
+        ? await igdbClient.searchGames(cleaned, 10, { platformId: 130 })
+        : await igdbClient.searchGames(cleaned, 10);
+      if (
+        switchTitleId &&
+        candidates.every((candidate) => scoreMatch(cleaned, candidate.name) < 0.85)
+      ) {
+        candidates = await igdbClient.searchGames(cleaned, 10);
+      }
+    }
   } catch (err) {
     igdbLogger.warn({ err, query: cleaned }, "IGDB search failed during library scan");
     return { best: null, candidates: [], cleaned, score: 0 };
   }
   if (candidates.length === 0) {
+    igdbLogger.info(
+      { folderName, candidates: 0, threshold: AUTO_MATCH_THRESHOLD },
+      "IGDB returned no candidates for library folder"
+    );
     return { best: null, candidates: [], cleaned, score: 0 };
   }
 
   let best = candidates[0]!;
   let bestScore = scoreMatch(cleaned, best.name);
+  let bestRank = searchCandidateRank(best, cleaned, year);
   for (let i = 1; i < candidates.length; i += 1) {
     const candidate = candidates[i]!;
     const s = scoreMatch(cleaned, candidate.name);
-    if (s > bestScore) {
+    const rank = searchCandidateRank(candidate, cleaned, year);
+    if (rank > bestRank) {
       best = candidate;
       bestScore = s;
+      bestRank = rank;
     }
   }
-  return { best, candidates, cleaned, score: bestScore };
+  return { best, candidates, cleaned, score: verifiedHint ? 1 : bestScore };
+}
+
+function searchCandidateRank(candidate: IGDBGame, query: string, year?: number): number {
+  const titleScore = scoreMatch(query, candidate.name);
+  if (!year || !candidate.first_release_date || titleScore < 0.99) return titleScore;
+  const candidateYear = new Date(candidate.first_release_date * 1000).getUTCFullYear();
+  return (
+    titleScore +
+    (candidateYear === year ? 0.25 : -Math.min(Math.abs(candidateYear - year), 100) / 1000)
+  );
 }
 
 // ---------- Ingestion ----------
@@ -605,7 +677,13 @@ export async function searchUnmatchedFolder(
   }
   const entry = getUnmatchedEntry(rootFolderId, folderName);
   if (!entry) throw new ServiceMessageError("service.unmatched_entry_missing", {});
-  const results = await igdbClient.searchGames(query, 5);
+  const results = (await igdbClient.searchGames(query, 10)).sort((a, b) => {
+    const year = Number(query.match(/[([]((?:19|20)\d{2})[)\]]/)?.[1]) || undefined;
+    return (
+      searchCandidateRank(b, query.replace(/[([](?:19|20)\d{2}[)\]]/g, " "), year) -
+      searchCandidateRank(a, query.replace(/[([](?:19|20)\d{2}[)\]]/g, " "), year)
+    );
+  });
   // A rescan may have rebuilt the review list while IGDB answered; candidates
   // stored on the old entry would never be offered for matching.
   if (getUnmatchedEntry(rootFolderId, folderName) !== entry) {
@@ -793,7 +871,7 @@ async function recordMatchedCandidate(
   userId: string,
   files: Array<{ absolutePath: string; size: number }>,
   progress: ScanProgress
-): Promise<void> {
+): Promise<string> {
   // Flag before the first write: any of the writes below can succeed before a
   // later one throws, and clients must still refresh. An extra refresh when
   // nothing ended up written is harmless.
@@ -813,6 +891,7 @@ async function recordMatchedCandidate(
     }
   }
   await assignFilesToGame(game.id, files);
+  return game.id;
 }
 
 // Every IGDB id offered for an entry (scan candidates plus each name search),
@@ -835,7 +914,26 @@ function toUnmatchedCandidates(igdbCandidates: IGDBGame[]): UnmatchedEntry["cand
     releaseYear: c.first_release_date
       ? new Date(c.first_release_date * 1000).getUTCFullYear()
       : null,
+    coverUrl: safeIgdbCoverUrl(c.cover?.url),
   }));
+}
+
+function safeIgdbCoverUrl(rawUrl: string | undefined): string | null {
+  if (!rawUrl) return null;
+  try {
+    const url = new URL(rawUrl.startsWith("//") ? `https:${rawUrl}` : rawUrl);
+    if (
+      url.protocol !== "https:" ||
+      url.hostname !== "images.igdb.com" ||
+      !url.pathname.startsWith("/igdb/image/upload/")
+    ) {
+      return null;
+    }
+    url.pathname = url.pathname.replace(/\/t_[^/]+\//, "/t_cover_small/");
+    return url.href;
+  } catch {
+    return null;
+  }
 }
 
 /** Queue a weakly matched (or unmatched) candidate for manual review. */
@@ -846,12 +944,22 @@ function recordUnmatchedCandidate(
 ): void {
   const rootFolderId = rootFolder.id;
   const list = unmatchedByFolder.get(rootFolderId) ?? [];
+  const candidateById = new Map(igdbCandidates.map((candidate) => [candidate.id, candidate]));
+  const query = cleanReleaseName(cand.folderName) || cand.folderName;
+  const year = Number(cand.folderName.match(/[([]((?:19|20)\d{2})[)\]]/)?.[1]) || undefined;
   list.push({
     rootFolderId,
     rootFolderPath: rootFolder.path,
     folderName: cand.folderName,
     absolutePath: cand.absolutePath,
-    candidates: toUnmatchedCandidates(igdbCandidates),
+    candidates: toUnmatchedCandidates(igdbCandidates).sort((a, b) => {
+      const aCandidate = candidateById.get(a.igdbId);
+      const bCandidate = candidateById.get(b.igdbId);
+      return (
+        (bCandidate ? searchCandidateRank(bCandidate, query, year) : 0) -
+        (aCandidate ? searchCandidateRank(aCandidate, query, year) : 0)
+      );
+    }),
   });
   unmatchedByFolder.set(rootFolderId, list);
 }
@@ -868,20 +976,22 @@ async function processCandidate(
   cand: FolderCandidate,
   userId: string,
   progress: ScanProgress
-): Promise<void> {
+): Promise<string | undefined> {
   const files = cand.isFile
     ? [{ absolutePath: cand.absolutePath, size: cand.fileSize ?? 0 }]
     : await listFiles(cand.absolutePath);
-  if (files.length === 0) return;
+  if (files.length === 0) return undefined;
 
   const { best, candidates: igdbCandidates, score } = await bestIgdbMatch(cand.folderName);
 
   if (best && score >= AUTO_MATCH_THRESHOLD) {
-    await recordMatchedCandidate(cand, best, userId, files, progress);
+    const gameId = await recordMatchedCandidate(cand, best, userId, files, progress);
     progress.matched += 1;
+    return gameId;
   } else {
     recordUnmatchedCandidate(rootFolder, cand, igdbCandidates);
     progress.unmatched += 1;
+    return undefined;
   }
 }
 
@@ -892,7 +1002,45 @@ async function runScan(
 ): Promise<void> {
   const rootFolderId = rootFolder.id;
   try {
-    const candidates = await listCandidates(rootFolder.path);
+    const [listedCandidates, ignoredFolders, knownGames] = await Promise.all([
+      listCandidates(rootFolder.path),
+      storage.getIgnoredScanFolders(rootFolderId),
+      storage.getAllGames(),
+    ]);
+    const ignoredNames = new Set(ignoredFolders.map((entry) => entry.folderName));
+    const knownByPath = new Map(
+      knownGames
+        .filter((game) => game.libraryPath)
+        .map((game) => [path.resolve(game.libraryPath!), game])
+    );
+    const candidates = listedCandidates.filter(
+      (candidate) => !ignoredNames.has(candidate.folderName)
+    );
+    const candidateFiles = new Map<string, Array<{ absolutePath: string; size: number }>>();
+    for (const candidate of candidates) {
+      candidateFiles.set(
+        candidate.folderName,
+        candidate.isFile
+          ? [{ absolutePath: candidate.absolutePath, size: candidate.fileSize ?? 0 }]
+          : await listFiles(candidate.absolutePath)
+      );
+    }
+    const titleIdsByCandidate = new Map(
+      candidates.map((candidate) => [
+        candidate.folderName,
+        (candidateFiles.get(candidate.folderName) ?? [])
+          .flatMap((file) => [
+            ...path.basename(file.absolutePath).matchAll(/\b(0100[0-9a-f]{12})\b/gi),
+          ])
+          .map((match) => match[1]!.toUpperCase()),
+      ])
+    );
+    candidates.sort((a, b) => {
+      const hasBase = (candidate: FolderCandidate) =>
+        (titleIdsByCandidate.get(candidate.folderName) ?? []).some((id) => id.endsWith("4000"));
+      return Number(hasBase(b)) - Number(hasBase(a));
+    });
+    const familyGameIds = new Map<string, string>();
     const processedNames = processedCandidatesByFolder.get(rootFolderId) ?? new Set<string>();
     const candidateNames = new Set(candidates.map((candidate) => candidate.folderName));
     for (const processedName of processedNames) {
@@ -909,7 +1057,29 @@ async function runScan(
       progress.currentCandidate = cand.folderName;
       emitProgress(progress, userId);
       try {
-        await processCandidate(rootFolder, cand, userId, progress);
+        const knownGame = knownByPath.get(path.resolve(cand.absolutePath));
+        const files = candidateFiles.get(cand.folderName) ?? [];
+        const family = (titleIdsByCandidate.get(cand.folderName) ?? [])
+          .map((id) => id.slice(0, 12))
+          .find((id) => familyGameIds.has(id));
+        if (knownGame) {
+          if (files.length > 0) {
+            gamesChangedByScan.add(progress);
+            await assignFilesToGame(knownGame.id, files);
+          }
+          progress.matched += 1;
+        } else if (family && files.length > 0) {
+          gamesChangedByScan.add(progress);
+          await assignFilesToGame(familyGameIds.get(family)!, files);
+          progress.matched += 1;
+        } else {
+          const matchedGameId = await processCandidate(rootFolder, cand, userId, progress);
+          if (matchedGameId) {
+            for (const id of titleIdsByCandidate.get(cand.folderName) ?? []) {
+              if (id.endsWith("4000")) familyGameIds.set(id.slice(0, 12), matchedGameId);
+            }
+          }
+        }
       } catch (err) {
         progress.errors += 1;
         routesLogger.error({ err, folder: cand.folderName }, "scan: error processing folder");

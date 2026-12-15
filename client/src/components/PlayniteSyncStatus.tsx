@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import { RefreshCw } from "lucide-react";
 import { SettingsCard } from "@/components/ui/settings-card";
 import { useQuery } from "@tanstack/react-query";
@@ -74,11 +75,12 @@ export function PlayniteSyncStatus() {
       id="playnite-sync"
       icon={RefreshCw}
       title="Playnite sync"
+      data-i18n-title={"interface.playnite_sync_79bf4660"}
       description="What the Playnite extension last sent. Statuses it wrote show their store on the game page; a playing, shelved or completed status you set yourself is never overwritten by a sync."
     >
       {isError && (
         <p role="alert" className="text-sm text-destructive">
-          Could not load the Playnite sync state.
+          <InterfaceText source={"interface.could_not_load_the_playnite_sync_a68d134a"} />
         </p>
       )}
 
@@ -92,18 +94,24 @@ export function PlayniteSyncStatus() {
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-medium">{label}</span>
                     <span className="text-xs text-muted-foreground">
-                      {entry.at ? `Last successful ${formatWhen(entry.at)}` : "Never succeeded"}
+                      {entry.at ? (
+                        `Last successful ${formatWhen(entry.at)}`
+                      ) : (
+                        <InterfaceText source={"interface.never_succeeded_65678e40"} />
+                      )}
                     </span>
                   </div>
                   {entry.at && (
                     <p className="mt-1 text-xs text-muted-foreground">
                       {entry.counts.received ?? 0} {entry.counts.received === 1 ? "game" : "games"}{" "}
-                      in that request: {summary(entry.counts)}
+                      <InterfaceText source={"interface.in_that_request_ebe7fdec"} />{" "}
+                      {summary(entry.counts)}
                     </p>
                   )}
                   {entry.error && (
                     <p role="alert" className="mt-1 text-xs text-destructive">
-                      Failed {formatWhen(entry.error.at)}: {entry.error.message}
+                      <InterfaceText source={"interface.failed_5579c3d4"} />{" "}
+                      {formatWhen(entry.error.at)}: {entry.error.message}
                     </p>
                   )}
                 </li>
@@ -111,11 +119,13 @@ export function PlayniteSyncStatus() {
             })}
           </ul>
           <p className="text-xs text-muted-foreground" data-testid="playnite-sync-sources">
-            {sources.length === 0
-              ? "No game status comes from a sync yet."
-              : `Statuses set by a sync: ${sources
-                  .map(([source, count]) => `${syncSourceLabel(source)} ${count}`)
-                  .join(", ")}.`}
+            {sources.length === 0 ? (
+              <InterfaceText source={"interface.no_game_status_comes_from_a_sync_fadf6a23"} />
+            ) : (
+              `Statuses set by a sync: ${sources
+                .map(([source, count]) => `${syncSourceLabel(source)} ${count}`)
+                .join(", ")}.`
+            )}
           </p>
         </>
       )}

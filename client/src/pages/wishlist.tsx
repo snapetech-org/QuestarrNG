@@ -1,3 +1,4 @@
+import { InterfaceText } from "@/components/InterfaceText";
 import {
   formatInterfaceMessage,
   getInterfaceCollator,
@@ -252,7 +253,7 @@ export default function WishlistPage() {
       <EmptyState
         icon={Star}
         title="Your wishlist is empty"
-        data-i18n-title={"Your wishlist is empty"}
+        data-i18n-title={"interface.your_wishlist_is_empty_814231ee"}
         description="Keep track of games you want to play. Add them from the Discover page to get notified about releases and updates."
         actionLabel="Find Games"
         actionLink="/discover"
@@ -263,6 +264,7 @@ export default function WishlistPage() {
       <EmptyState
         icon={Star}
         title={emptyStateContent.title}
+        data-i18n-title={emptyStateContent.title}
         description={emptyStateContent.description}
         {...(searchQuery ? { descriptionValues: { query: searchQuery } } : {})}
       />
@@ -415,7 +417,8 @@ export default function WishlistPage() {
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
                 <Download className="me-2 h-4 w-4" />
-                Import wishlist
+
+                <InterfaceText source={"interface.import_wishlist_859de253"} />
               </Button>
               <GridColumnsControl
                 columns={safeGridColumns}
