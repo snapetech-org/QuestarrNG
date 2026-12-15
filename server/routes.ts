@@ -4142,6 +4142,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Fetch one game for the standalone details page, enforcing the same owner boundary as writes.
+  app.get(
+    "/api/games/:id",
+    sanitizeGameId,
+    validateRequest,
+    async (req: Request, res: Response) => {
+      try {
+        const { id } = req.params as { id: string };
+        const game = await resolveOwnedGame(id, req.user!.id, res);
+        if (!game) return;
+        return res.json(game);
+      } catch (error) {
+        routesLogger.error({ error }, "error fetching game");
+        return res.status(500).json({ error: "Failed to fetch game" });
+      }
+    }
+  );
+
   // Get popular games
   registerIgdbListRoute(app, "/api/igdb/popular", "popular games", (fetchLimit) =>
     igdbClient.getPopularGames(fetchLimit)

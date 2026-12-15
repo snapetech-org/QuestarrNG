@@ -20,7 +20,7 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import LoadingFallback from "@/components/LoadingFallback";
 import { ThemeProvider } from "next-themes";
 import { routerBase } from "@/lib/app-path";
-import { gameDetailsRoutePattern, routePaths } from "@/lib/routes";
+import { gameDetailsRoutePattern, routePaths, settingsRoutePattern } from "@/lib/routes";
 import { applyThemeClass, migrateLegacyTheme } from "@/lib/theme-mode";
 import { GHOST_UNLOCK_KEY } from "@/lib/ghost-mode";
 import "@/lib/in-app-history";
@@ -148,7 +148,7 @@ function Router() {
         <Route path={routePaths.downloads} component={DownloadsPage} />
         <Route path={routePaths.indexers} component={IndexersPage} />
         <Route path={routePaths.downloaders} component={DownloadersPage} />
-        <Route path={routePaths.settings} component={SettingsPage} />
+        <Route path={settingsRoutePattern} component={SettingsPage} />
         <Route path={routePaths.calendar} component={CalendarPage} />
         <Route path={routePaths.wishlist} component={WishlistPage} />
         <Route path={routePaths.playing} component={PlayingPage} />
