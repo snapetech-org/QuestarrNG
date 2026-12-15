@@ -58,6 +58,7 @@ describe("planUpgradeReplacement", () => {
       oldLibraryPath: path.join(libraryRoot, "PC", "My Game"),
       newPath: path.join(libraryRoot, "PC", "My Game"),
       sourcePath: path.join(downloads, "My.Game.v2-GRP"),
+      sourceRoots: [downloads],
       ...overrides,
     });
 
@@ -137,6 +138,7 @@ describe("old version lifecycle", () => {
       oldLibraryPath: old(),
       newPath: old(),
       sourcePath: path.join(downloads, "x"),
+      sourceRoots: [downloads],
     });
     if (!replacement) throw new Error("expected a replacement");
     return replacement;

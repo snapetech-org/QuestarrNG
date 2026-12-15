@@ -929,6 +929,7 @@ export class ImportManager {
       oldLibraryPath: game.libraryPath,
       newPath: proposedPath,
       sourcePath,
+      sourceRoots: await this.pathService.getConfiguredRoots(),
     });
     if (replacement?.samePath) await setOldVersionAside(replacement);
     return replacement;

@@ -40,19 +40,63 @@ function overlaps(a: string, b: string): boolean {
  * The path with every symlink resolved, as far as it exists: the part that is not on disk yet
  * (a destination about to be created) is appended as written.
  */
-async function canonicalPath(target: string): Promise<string> {
+async function canonicalPath(target: string, roots: string[]): Promise<string | null> {
+  const resolvedTarget = path.resolve(target);
   const missing: string[] = [];
-  let current = target;
-  for (;;) {
-    try {
-      return path.join(await fs.realpath(current), ...missing);
-    } catch {
-      const parent = path.dirname(current);
-      if (parent === current) return target;
-      missing.unshift(path.basename(current));
-      current = parent;
+  for (const configuredRoot of roots) {
+    const root = path.resolve(configuredRoot);
+    const targetRelativeToRoot = path.relative(root, resolvedTarget);
+    if (
+      targetRelativeToRoot === ".." ||
+      targetRelativeToRoot.startsWith(".." + path.sep) ||
+      path.isAbsolute(targetRelativeToRoot)
+    ) {
+      continue;
+    }
+
+    const canonicalRoot = await fs.realpath(root);
+    let current = resolvedTarget;
+    missing.length = 0;
+    for (;;) {
+      const currentRelativeToRoot = path.relative(root, current);
+      if (
+        currentRelativeToRoot === ".." ||
+        currentRelativeToRoot.startsWith(".." + path.sep) ||
+        path.isAbsolute(currentRelativeToRoot)
+      ) {
+        break;
+      }
+      try {
+        const canonicalCurrent = await fs.realpath(current);
+        const canonicalCurrentRelative = path.relative(canonicalRoot, canonicalCurrent);
+        if (
+          canonicalCurrentRelative === ".." ||
+          canonicalCurrentRelative.startsWith(".." + path.sep) ||
+          path.isAbsolute(canonicalCurrentRelative)
+        ) {
+          return null;
+        }
+        const canonicalTarget = path.join(canonicalCurrent, ...missing);
+        const canonicalTargetRelative = path.relative(canonicalRoot, canonicalTarget);
+        if (
+          canonicalTargetRelative === ".." ||
+          canonicalTargetRelative.startsWith(".." + path.sep) ||
+          path.isAbsolute(canonicalTargetRelative)
+        ) {
+          return null;
+        }
+        return canonicalTarget;
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code !== "ENOENT" && code !== "ENOTDIR") return null;
+        const parent = path.dirname(current);
+        if (parent === current) break;
+        missing.unshift(path.basename(current));
+        current = parent;
+      }
     }
   }
+  return null;
 }
 
 function asidePathFor(oldPath: string): string {
@@ -74,6 +118,7 @@ export async function planUpgradeReplacement(input: {
   oldLibraryPath: string | null | undefined;
   newPath: string;
   sourcePath: string;
+  sourceRoots: string[];
 }): Promise<UpgradeReplacement | null> {
   if (input.mode === "off" || !input.oldLibraryPath) return null;
 
@@ -114,11 +159,14 @@ export async function planUpgradeReplacement(input: {
 
   // The same checks on the real locations: a symlinked folder can make one directory look like
   // two, and cleaning up the "old" one would then take the new version with it.
-  const [realOld, realNew, realSource] = await Promise.all(
-    [oldPath, newPath, sourcePath].map(canonicalPath)
-  );
-  if (overlaps(realOld!, realSource!)) return null;
-  if (!samePath && overlaps(realOld!, realNew!)) return null;
+  const [realOld, realNew, realSource] = await Promise.all([
+    canonicalPath(oldPath, [libraryRoot]),
+    canonicalPath(newPath, [libraryRoot]),
+    canonicalPath(sourcePath, input.sourceRoots),
+  ]);
+  if (!realOld || !realNew || !realSource) return null;
+  if (overlaps(realOld, realSource)) return null;
+  if (!samePath && overlaps(realOld, realNew)) return null;
 
   return { mode: input.mode, libraryRoot, oldPath, newPath, samePath, asidePath: null };
 }
