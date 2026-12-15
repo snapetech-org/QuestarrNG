@@ -17,6 +17,7 @@ import { applyPendingPostgresRestore } from "./backup/restore.js";
 import { loadClassificationSettingsWithRetry } from "./classification/settings.js";
 import { loadSteamApiKey } from "./steam-api-key.js";
 import { resumeSteamLibraryImports } from "./steam-library-jobs.js";
+import { resumeItchLibraryImports } from "./itch-library-jobs.js";
 import { rssService } from "./rss.js";
 import { nexusmodsClient } from "./nexusmods.js";
 import { appriseClient, readAppriseSettings } from "./apprise.js";
@@ -151,6 +152,7 @@ void (async () => {
 
     // Resume persisted Steam library imports before accepting new work for the account.
     await resumeSteamLibraryImports().catch(() => log("Could not resume Steam library imports"));
+    await resumeItchLibraryImports().catch(() => log("Could not resume itch.io library imports"));
 
     // An enabled TLS listener is a startup requirement. Validate and bind HTTPS
     // before exposing HTTP so a bad certificate or occupied TLS port cannot

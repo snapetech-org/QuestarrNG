@@ -34,7 +34,10 @@ export async function importSteamLibraryBatch(
   const byAppId = new Map(selected.map((game) => [game.steamAppId, game]));
   const library = await storage.getUserGames(userId, true);
   const tracked = new Set(library.map((game) => game.steamAppId));
-  const mappings = await igdbClient.getGameIdsBySteamAppIds(ids.filter((id) => !tracked.has(id)));
+  const mappings = await igdbClient.getGameIdsBySteamAppIds(
+    ids.filter((id) => !tracked.has(id)),
+    { strict: true }
+  );
   const byIgdb = new Map(
     library.filter((game) => game.igdbId != null).map((game) => [game.igdbId!, game])
   );

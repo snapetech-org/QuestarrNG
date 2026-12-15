@@ -260,6 +260,19 @@ CREATE INDEX "tags_user_idx" ON "tags" USING btree ("user_id");--> statement-bre
 CREATE INDEX "webhook_deliveries_sub_created_idx" ON "webhook_deliveries" USING btree ("subscription_id","created_at");--> statement-breakpoint
 CREATE INDEX "webhook_subscriptions_user_id_idx" ON "webhook_subscriptions" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "integration_requests_user_provider_external_idx" ON "integration_requests" USING btree ("user_id","provider","external_request_id");--> statement-breakpoint
+WITH ranked_live_requests AS (
+	SELECT "id", ROW_NUMBER() OVER (
+		PARTITION BY "user_id", "provider", "game_id"
+		ORDER BY "created_at" ASC, "id" ASC
+	) AS "position"
+	FROM "integration_requests"
+	WHERE "game_id" IS NOT NULL AND "status" <> 'cancelled'
+)
+UPDATE "integration_requests"
+SET "game_id" = NULL,
+	"status" = 'failed',
+	"error_message" = 'Superseded by an older live request'
+WHERE "id" IN (SELECT "id" FROM ranked_live_requests WHERE "position" > 1);--> statement-breakpoint
 CREATE UNIQUE INDEX "integration_requests_live_game_idx" ON "integration_requests" USING btree ("user_id","provider","game_id") WHERE "integration_requests"."game_id" is not null and "integration_requests"."status" <> 'cancelled';
 --> statement-breakpoint
 UPDATE "games" SET "installed_version_source" = 'manual'

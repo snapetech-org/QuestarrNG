@@ -247,6 +247,8 @@ interface SearchGamesOptions {
   undatedFirst?: boolean;
   platformId?: number;
   releaseYear?: number;
+  /** Treat configuration, provider, and canonicalization failures as retryable errors. */
+  strict?: boolean;
 }
 
 export interface CatalogSearchCursor {
@@ -690,6 +692,11 @@ class IGDBClient {
     return !!(clientId && clientSecret);
   }
 
+  /** Check environment or saved credentials before starting an import job. */
+  async isConfigured(): Promise<boolean> {
+    return this.ensureConfigured();
+  }
+
   // Request queueing properties
   private requestQueue: Promise<void> = Promise.resolve();
   private lastRequestTime: number = 0;
@@ -852,6 +859,7 @@ class IGDBClient {
     options: SearchGamesOptions = {}
   ): Promise<IGDBGame[]> {
     if (!(await this.ensureConfigured())) {
+      if (options.strict) throw new Error("IGDB is not configured");
       igdbLogger.warn("IGDB credentials not configured, skipping search");
       return [];
     }
@@ -967,11 +975,12 @@ class IGDBClient {
             return cacheSearchResults(processedResults);
           }
         }
-      } catch {
+      } catch (error) {
         igdbLogger.debug(
           { approach: i + 1, query: sanitizedQuery },
           `search approach ${i + 1} failed; trying the next approach`
         );
+        if (options.strict) throw new Error("IGDB search failed", { cause: error });
       }
     }
 
@@ -1011,6 +1020,7 @@ class IGDBClient {
           return results;
         } catch (error) {
           igdbLogger.debug({ word, error }, `word search failed`);
+          if (options.strict) throw new Error("IGDB word search failed", { cause: error });
           return [];
         }
       });
@@ -1056,6 +1066,7 @@ class IGDBClient {
             { error, query: sanitizedQuery },
             "post-processing failed for word search fallback results; returning uncanonicalized results"
           );
+          if (options.strict) throw new Error("IGDB post-processing failed", { cause: error });
           return cacheSearchResults(uniqueResults.slice(0, limit));
         }
       }
@@ -1273,8 +1284,16 @@ class IGDBClient {
     }
   }
 
-  async getGameIdsBySteamAppIds(steamAppIds: number[]): Promise<Map<number, number>> {
-    if (!(await this.ensureConfigured()) || steamAppIds.length === 0) {
+  async getGameIdsBySteamAppIds(
+    steamAppIds: number[],
+    options: { strict?: boolean } = {}
+  ): Promise<Map<number, number>> {
+    const configured = await this.ensureConfigured();
+    if (!configured) {
+      if (options.strict) throw new Error("IGDB is not configured");
+      return new Map();
+    }
+    if (steamAppIds.length === 0) {
       return new Map();
     }
 
@@ -1304,6 +1323,7 @@ class IGDBClient {
           { steamAppIds: chunk, error },
           "Failed to lookup a chunk of IGDB IDs from Steam App IDs"
         );
+        if (options.strict) throw new Error("IGDB Steam mapping failed", { cause: error });
       }
     }
     return idMap;

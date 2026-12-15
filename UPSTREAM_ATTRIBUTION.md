@@ -1261,3 +1261,9 @@ _Attribution notes updated 2026-12-15._
 - [PR #1554](https://github.com/Doezer/Questarr/pull/1554), by [@Doezer](https://github.com/Doezer), follow-up disposition: its later compatibility ideas are now shipped through [PR #1560](https://github.com/Doezer/Questarr/pull/1560), credited above. Related release-keyword controls remain **not shipped** because they are outside the fork's selected filter and auto-search behavior.
 - [PR #1557](https://github.com/Doezer/Questarr/pull/1557), by [@Doezer](https://github.com/Doezer), follow-up disposition: Steam/GOG manifest verification and a Diagnostics-page entry were outside the upstream pull request and remain **not shipped**; integrity checks use checksum sidecars, archive structure, and local recorded baselines.
 - [PR #1559](https://github.com/Doezer/Questarr/pull/1559), by [@Doezer](https://github.com/Doezer), follow-up disposition: Playnite wishlist push and a “Sync all” interface were outside the upstream pull request and remain **not shipped**. QuestarrNG ships the GOG and pasted/CSV paths plus the server integration endpoint only.
+
+## Upstream commits reviewed for the next QuestarrNG release
+
+### Independently adapted and integrated
+
+- [PR #1556](https://github.com/Doezer/Questarr/pull/1556), contributed to upstream Questarr by [@Doezer](https://github.com/Doezer). Source kind: pull request and implementation commits. Behavior: preview and select games from the account's itch.io owned-key library, match candidates in IGDB, and add safe matches through a resumable import job. QuestarrNG independently adapted this idea with encrypted per-user API keys, strict retryable IGDB lookups, persistent checkpoints, duplicate protection, localized settings controls, and no automatic downloads.

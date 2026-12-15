@@ -302,6 +302,7 @@ import { steamRoutes } from "./steam-routes.js";
 import { gameJournalRoutes, screenshotDirForGame } from "./game-journal-routes.js";
 import { linuxCompatRoutes } from "./linux-compat-routes.js";
 import { steamLibraryRoutes } from "./steam-library-routes.js";
+import { itchLibraryRoutes } from "./itch-library-routes.js";
 import { steamPlaytimeRoutes } from "./steam-playtime-routes.js";
 import { steamAchievementsRoutes } from "./steam-achievements-routes.js";
 import { retroAchievementsRoutes } from "./retroachievements-routes.js";
@@ -1085,6 +1086,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Use Steam Routes
   app.use(steamRoutes);
   app.use(steamLibraryRoutes);
+  app.use(itchLibraryRoutes);
   app.use(steamPlaytimeRoutes);
   app.use(steamAchievementsRoutes);
   app.use(retroAchievementsRoutes);

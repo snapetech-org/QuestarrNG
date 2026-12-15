@@ -111,6 +111,7 @@ import ImportSettings from "@/components/ImportSettings";
 import { IgdbHelpPopover, IgdbTestConnectionButton } from "@/components/IgdbCredentialsHelper";
 import { useLocation } from "wouter";
 import { SteamLibraryImport } from "@/components/SteamLibraryImport";
+import { ItchLibraryImport } from "@/components/ItchLibraryImport";
 import { SteamApiKeySettings } from "@/components/SteamApiKeySettings";
 import { TagsSettings } from "@/components/TagsSettings";
 import { AchievementsSettings } from "@/components/AchievementsSettings";
@@ -2611,6 +2612,7 @@ export default function SettingsPage() {
 
             <SteamPlaytimeSync />
             <SteamLibraryImport />
+            <ItchLibraryImport />
             <AchievementsSettings />
 
             {/* Nexus Mods Card */}

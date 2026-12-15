@@ -20,7 +20,12 @@ vi.mock("../auth.js", () => ({
     return next();
   },
 }));
-vi.mock("../config.js", () => ({ config: { steam: fixtures.steam } }));
+vi.mock("../config.js", () => ({
+  config: {
+    steam: fixtures.steam,
+    database: { dialect: "sqlite", url: ":memory:", connectionString: undefined },
+  },
+}));
 vi.mock("../steam.js", () => ({ steamService: { getOwnedGames: fixtures.owned } }));
 vi.mock("../socket.js", () => ({ notifyUser: fixtures.notify }));
 vi.mock("../igdb.js", () => ({

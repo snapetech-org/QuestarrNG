@@ -244,6 +244,19 @@ CREATE INDEX `webhook_subscriptions_user_id_idx` ON `webhook_subscriptions` (`us
 DROP INDEX `integration_requests_user_external_id_idx`;--> statement-breakpoint
 ALTER TABLE `integration_requests` ADD `provider` text DEFAULT 'seerrng' NOT NULL;--> statement-breakpoint
 CREATE UNIQUE INDEX `integration_requests_user_provider_external_idx` ON `integration_requests` (`user_id`,`provider`,`external_request_id`);--> statement-breakpoint
+WITH ranked_live_requests AS (
+	SELECT `id`, ROW_NUMBER() OVER (
+		PARTITION BY `user_id`, `provider`, `game_id`
+		ORDER BY `created_at` ASC, `id` ASC
+	) AS `position`
+	FROM `integration_requests`
+	WHERE `game_id` IS NOT NULL AND `status` <> 'cancelled'
+)
+UPDATE `integration_requests`
+SET `game_id` = NULL,
+	`status` = 'failed',
+	`error_message` = 'Superseded by an older live request'
+WHERE `id` IN (SELECT `id` FROM ranked_live_requests WHERE `position` > 1);--> statement-breakpoint
 CREATE UNIQUE INDEX `integration_requests_live_game_idx` ON `integration_requests` (`user_id`,`provider`,`game_id`) WHERE "integration_requests"."game_id" is not null and "integration_requests"."status" <> 'cancelled';--> statement-breakpoint
 PRAGMA foreign_keys=OFF;--> statement-breakpoint
 CREATE TABLE `__new_user_settings` (

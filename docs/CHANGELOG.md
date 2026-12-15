@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Import owned itch.io games by previewing and selecting the account's owned keys, then tracking safe exact-title IGDB matches through resumable background jobs. The feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1556](https://github.com/Doezer/Questarr/pull/1556); QuestarrNG independently adapted it with encrypted per-user credentials, strict retryable IGDB lookups, persistent progress, and the fork's localized settings UI.
+
 ## [2.3.0] - 2026-12-15
 
 ### Added
