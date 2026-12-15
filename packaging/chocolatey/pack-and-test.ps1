@@ -84,7 +84,14 @@ for ($attempt = 0; $attempt -lt 30; $attempt++) {
     } catch { }
     Start-Sleep -Seconds 2
 }
-if (-not $ready) { throw 'The installed Questarr service did not answer its health endpoint.' }
+if (-not $ready) {
+    $log = Join-Path $env:ProgramData 'Questarr/logs/questarr.log'
+    $errorCodes = Get-Content -LiteralPath $log -Tail 80 -ErrorAction SilentlyContinue |
+        Select-String -Pattern '\b(EACCES|EPERM|EADDRINUSE|ENOENT|MODULE_NOT_FOUND|ERR_[A-Z_]+|SQLITE_[A-Z_]+)\b' -AllMatches |
+        ForEach-Object { $_.Matches.Value } | Sort-Object -Unique
+    Write-Host "Questarr service status: $((Get-Service -Name 'Questarr').Status); startup error codes: $($errorCodes -join ', ')"
+    throw 'The installed Questarr service did not answer its health endpoint.'
+}
 $marker = Join-Path $env:ProgramData 'Questarr/data/chocolatey-preserve-data.test'
 Set-Content -LiteralPath $marker -Value 'preserve'
 

@@ -12,3 +12,22 @@ $installer = @{
     ValidExitCodes = @(0)
 }
 Install-ChocolateyPackage @installer
+
+# The installed service runs as LocalService. Its Program Files directory is
+# read-only, so give supported releases a writable default server log location.
+$serviceKey = 'HKLM:\SYSTEM\CurrentControlSet\Services\Questarr'
+$registered = Get-ItemProperty -LiteralPath $serviceKey
+$settings = @($registered.Environment | Where-Object { $_ })
+$logFile = Join-Path $env:ProgramData 'Questarr/logs/server.log'
+$updated = $false
+foreach ($name in @('QUESTARR_LOG_FILE', 'LOG_FILE_FALLBACK')) {
+    if (-not ($settings | Where-Object { $_.StartsWith("$name=", [StringComparison]::OrdinalIgnoreCase) })) {
+        $settings += "$name=$logFile"
+        $updated = $true
+    }
+}
+if ($updated) {
+    New-ItemProperty -LiteralPath $serviceKey -Name Environment -PropertyType MultiString `
+        -Value $settings -Force | Out-Null
+    Restart-Service -Name Questarr
+}
