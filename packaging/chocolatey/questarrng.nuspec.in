@@ -18,7 +18,7 @@
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>games library management questarrng</tags>
     <summary>Video game library manager for Windows</summary>
-    <description>QuestarrNG manages video game libraries and tracks discovery and downloads. This Windows x64 package uses the official installer, which creates the Questarr Windows service. Open http://localhost:5000 after installation. Uninstall preserves application data under %ProgramData%\Questarr.</description>
+    <description>QuestarrNG manages video game libraries and tracks discovery and downloads. This Windows x64 package uses the official installer, which creates the Questarr Windows service. After installation, access the web interface on the same computer using port 5000. Uninstall preserves application data under %ProgramData%\Questarr.</description>
   </metadata>
   <files>
     <file src="tools\**" target="tools" />
