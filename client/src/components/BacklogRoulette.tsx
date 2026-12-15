@@ -87,14 +87,20 @@ export default function BacklogRoulette({
   );
   const tagIsLoading =
     tagFilter !== "all" && suppliedTagGameIds === null && suppliedTagId !== undefined;
+  const availableGames = useMemo(
+    () =>
+      tagIsLoading
+        ? []
+        : tagFilter === "all"
+          ? games
+          : games.filter((game) => taggedGameIds.has(game.id)),
+    [games, tagFilter, tagIsLoading, taggedGameIds]
+  );
+  const activeSnoozes = useMemo(
+    () => Object.fromEntries(Object.entries(snoozed).filter(([, until]) => until > Date.now())),
+    [snoozed]
+  );
   const candidates = useMemo(() => {
-    if (tagIsLoading) return [];
-    const availableGames =
-      tagFilter === "all" ? games : games.filter((game) => taggedGameIds.has(game.id));
-    const now = Date.now();
-    const activeSnoozes = Object.fromEntries(
-      Object.entries(snoozed).filter(([, until]) => until > now)
-    );
     return availableGames.filter(
       (game) =>
         !game.hidden &&
@@ -105,7 +111,7 @@ export default function BacklogRoulette({
           (Number(game.timeToBeatNormally) > 0 &&
             Number(game.timeToBeatNormally) <= (length === "short" ? 5 : 15)))
     );
-  }, [games, length, onlyInstalled, pool, snoozed, tagFilter, tagIsLoading, taggedGameIds]);
+  }, [availableGames, activeSnoozes, length, onlyInstalled, pool]);
   const selected = candidates.find((game) => game.id === selectedId);
 
   useEffect(() => {
