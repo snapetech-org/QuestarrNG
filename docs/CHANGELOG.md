@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Add a persistent Linux support filter to Library, Wishlist, and Discover. The feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1554](https://github.com/Doezer/Questarr/pull/1554); QuestarrNG independently integrated it with its saved filters and localized interface.
+- Show ProtonDB and Steam Deck compatibility badges, add native-or-Proton filtering, and let each account skip incompatible games during auto-search. These ideas were contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1560](https://github.com/Doezer/Questarr/pull/1560), following [management issue #127](https://github.com/Doezer/Questarr-mgmt/issues/127); QuestarrNG independently adapted the bounded lookups, per-user policy, and localized filter and badge controls.
 - Add GOG public wishlist sync and pasted or CSV wishlist imports, with bounded title matching and a per-user integration endpoint. This feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1559](https://github.com/Doezer/Questarr/pull/1559); QuestarrNG independently adapted it to its import and API-key scope rules.
 - Add the same-franchise section to game details, with per-game and batch add actions. This feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1555](https://github.com/Doezer/Questarr/pull/1555); QuestarrNG independently integrated it with per-user content filters and fork-specific library flows.
 - Add scheduled and manual library file integrity checks for checksum mismatches, missing files, and incomplete archives, with per-game results, notifications, and a repair action. This feature was contributed to upstream Questarr by [@Doezer](https://github.com/Doezer) in [PR #1557](https://github.com/Doezer/Questarr/pull/1557); QuestarrNG independently adapted it for both database dialects and its notification and Wanted flows.
@@ -19,6 +20,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Add the missing SQLite and PostgreSQL migrations for fork-only game lists, SeerrNG request tracking, release scoring, localized error details, and Linux compatibility; carry forward existing records when applying the schema updates.
 - Restore nested Settings section routes and add the authenticated, owner-scoped game lookup used by standalone game details pages.
 - Synchronize nested Settings section URLs with their selected content tabs.
 - Use the localized catalog key for the upgrade-policy “Off” option so localization validation passes and translated settings remain available.

@@ -11,6 +11,7 @@ import {
   LINUX_FILTER_MODES,
   type LinuxFilterMode,
 } from "@shared/linux-support";
+import { translateInterfaceLabel, useInterfaceLanguage } from "@/lib/interface-locale";
 
 interface LinuxFilterSelectProps {
   value: LinuxFilterMode;
@@ -26,15 +27,20 @@ export default function LinuxFilterSelect({
   id,
   className,
 }: Readonly<LinuxFilterSelectProps>) {
+  const { language } = useInterfaceLanguage();
   return (
     <Select value={value} onValueChange={(v) => isLinuxFilterMode(v) && onChange(v)}>
-      <SelectTrigger id={id} className={className} aria-label="Linux support filter">
+      <SelectTrigger
+        id={id}
+        className={className}
+        aria-label={translateInterfaceLabel("Linux support filter", language)}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {LINUX_FILTER_MODES.map((mode) => (
           <SelectItem key={mode} value={mode}>
-            {LINUX_FILTER_LABELS[mode]}
+            {translateInterfaceLabel(LINUX_FILTER_LABELS[mode], language)}
           </SelectItem>
         ))}
       </SelectContent>

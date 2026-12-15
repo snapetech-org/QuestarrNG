@@ -1086,6 +1086,9 @@ export class MemStorage implements IStorage {
       finishBy: insertGame.finishBy ?? null,
       videos: insertGame.videos ?? null,
       status: insertGame.status || "wanted",
+      protonTier: null,
+      deckStatus: null,
+      linuxCompatCheckedAt: null,
       hidden: insertGame.hidden ?? false, // Convert boolean to number or keep as boolean depending on memory usage
       isAdultContent: insertGame.isAdultContent ?? false,
       isAgeRestricted: insertGame.isAgeRestricted ?? false,
@@ -2212,6 +2215,7 @@ export class MemStorage implements IStorage {
       releaseScoringEnabled: insertSettings.releaseScoringEnabled ?? false,
       releaseScoringProfile: insertSettings.releaseScoringProfile ?? null,
       preferredPlatform: insertSettings.preferredPlatform ?? null,
+      linuxAutoSearchPolicy: insertSettings.linuxAutoSearchPolicy ?? "off",
       hideAdultContent: insertSettings.hideAdultContent ?? true,
       hideAgeRestrictedContent: insertSettings.hideAgeRestrictedContent ?? true,
       hideShelvedByDefault: insertSettings.hideShelvedByDefault ?? true,

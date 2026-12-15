@@ -300,6 +300,7 @@ import { ZipArchive } from "archiver";
 import helmet from "helmet";
 import { steamRoutes } from "./steam-routes.js";
 import { gameJournalRoutes, screenshotDirForGame } from "./game-journal-routes.js";
+import { linuxCompatRoutes } from "./linux-compat-routes.js";
 import { steamLibraryRoutes } from "./steam-library-routes.js";
 import { steamPlaytimeRoutes } from "./steam-playtime-routes.js";
 import { steamAchievementsRoutes } from "./steam-achievements-routes.js";
@@ -1094,6 +1095,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(classificationCandidatesRoutes);
   app.use(classificationSettingsRoutes);
   app.use(gameJournalRoutes);
+  app.use(linuxCompatRoutes);
   app.use(playSessionRoutes);
   app.use(backlogRoutes);
   app.use(questRoutes);

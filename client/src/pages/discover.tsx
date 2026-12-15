@@ -233,6 +233,7 @@ export default function DiscoverPage() {
     ownedRawgIds,
     wantedRawgIds,
     hiddenGames,
+    linuxCompatByIgdbId,
   } = useMemo(() => {
     const hidden = new Set<number>();
     const owned = new Set<number>();
@@ -243,12 +244,16 @@ export default function DiscoverPage() {
     const ownedRawg = new Set<number>();
     const wantedRawg = new Set<number>();
     const rawgIdMap = new Map<number, string>();
+    const compat = new Map<number, { protonTier: string | null; deckStatus: string | null }>();
 
     for (const g of localGames) {
       if (g.hidden) hiddenList.push(g);
 
       if (g.igdbId != null) {
         idMap.set(g.igdbId, g.id);
+        if (g.protonTier || g.deckStatus) {
+          compat.set(g.igdbId, { protonTier: g.protonTier, deckStatus: g.deckStatus });
+        }
         if (g.hidden) hidden.add(g.igdbId);
         if (
           g.status === "downloading" ||
@@ -280,6 +285,7 @@ export default function DiscoverPage() {
       ownedRawgIds: ownedRawg,
       wantedRawgIds: wantedRawg,
       hiddenGames: hiddenList,
+      linuxCompatByIgdbId: compat,
     };
   }, [localGames]);
 
@@ -321,9 +327,25 @@ export default function DiscoverPage() {
       signature(hiddenIgdbIds),
       hideOwned ? signature(ownedIgdbIds) : "owned-shown",
       hideWanted ? signature(wantedIgdbIds) : "",
-      ...(linuxFilter === "all" ? [] : [`linux-${linuxFilter}`]),
+      ...(linuxFilter === "all"
+        ? []
+        : [
+            `linux-${linuxFilter}`,
+            [...linuxCompatByIgdbId]
+              .sort(([a], [b]) => a - b)
+              .map(([id, c]) => `${id}:${c.protonTier ?? ""}:${c.deckStatus ?? ""}`)
+              .join(","),
+          ]),
     ];
-  }, [hiddenIgdbIds, ownedIgdbIds, wantedIgdbIds, hideOwned, hideWanted, linuxFilter]);
+  }, [
+    hiddenIgdbIds,
+    ownedIgdbIds,
+    wantedIgdbIds,
+    hideOwned,
+    hideWanted,
+    linuxFilter,
+    linuxCompatByIgdbId,
+  ]);
   const rawgCarouselFilterKey = useMemo(
     () => [
       ...carouselFilterKey,
@@ -368,7 +390,8 @@ export default function DiscoverPage() {
   const filterGames = useCallback(
     (games: Game[]) => {
       return games.filter((g: Game) => {
-        if (!matchesLinuxFilter(g.platforms, linuxFilter)) return false;
+        const stored = g.igdbId ? linuxCompatByIgdbId.get(g.igdbId) : undefined;
+        if (!matchesLinuxFilter(stored ? { ...g, ...stored } : g, linuxFilter)) return false;
         if (g.igdbId != null) {
           if (hiddenIgdbIds.has(g.igdbId)) return false;
           if (hideOwned && ownedIgdbIds.has(g.igdbId)) return false;
@@ -394,6 +417,7 @@ export default function DiscoverPage() {
       hideOwned,
       hideWanted,
       linuxFilter,
+      linuxCompatByIgdbId,
     ]
   );
 

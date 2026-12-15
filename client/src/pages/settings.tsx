@@ -100,6 +100,12 @@ import {
   resolveUpgradePolicy,
 } from "@shared/schema";
 import { parseJsonStringArray, CANONICAL_PLATFORMS } from "@shared/title-utils";
+import {
+  isLinuxAutoSearchPolicy,
+  LINUX_AUTO_SEARCH_POLICIES,
+  LINUX_AUTO_SEARCH_POLICY_LABELS,
+  type LinuxAutoSearchPolicy,
+} from "@shared/linux-support";
 import PlatformsSettings from "@/components/PlatformsSettings";
 import ImportSettings from "@/components/ImportSettings";
 import { IgdbHelpPopover, IgdbTestConnectionButton } from "@/components/IgdbCredentialsHelper";
@@ -490,6 +496,7 @@ export default function SettingsPage() {
 
   // Local state for form
   const [autoSearchEnabled, setAutoSearchEnabled] = useState(true);
+  const [linuxAutoSearchPolicy, setLinuxAutoSearchPolicy] = useState<LinuxAutoSearchPolicy>("off");
   const [autoSearchUnreleased, setAutoSearchUnreleased] = useState(false);
   const [upgradePolicy, setUpgradePolicy] = useState<UpgradePolicy>(DEFAULT_UPGRADE_POLICY);
   const [autoDownloadEnabled, setAutoDownloadEnabled] = useState(false);
@@ -543,6 +550,11 @@ export default function SettingsPage() {
   useEffect(() => {
     if (userSettings && !settingsLoadedRef.current) {
       setAutoSearchEnabled(userSettings.autoSearchEnabled);
+      setLinuxAutoSearchPolicy(
+        isLinuxAutoSearchPolicy(userSettings.linuxAutoSearchPolicy)
+          ? userSettings.linuxAutoSearchPolicy
+          : "off"
+      );
       setAutoSearchUnreleased(userSettings.autoSearchUnreleased ?? false);
       setUpgradePolicy(resolveUpgradePolicy(undefined, userSettings.upgradePolicy));
       setAutoDownloadEnabled(userSettings.autoDownloadEnabled);
@@ -1210,6 +1222,7 @@ export default function SettingsPage() {
         autoDownloadEnabled,
         searchIntervalHours,
         preferredPlatform: preferredPlatform || null,
+        linuxAutoSearchPolicy,
       },
       successMessage: "Your auto-search preferences have been saved.",
     });
@@ -1941,6 +1954,32 @@ export default function SettingsPage() {
                       {CANONICAL_PLATFORMS.map((p) => (
                         <SelectItem key={p} value={p}>
                           {p}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2 pt-4 border-t">
+                  <Label htmlFor="linux-auto-search-policy" className="text-sm font-medium">
+                    <InterfaceText source="Linux compatibility" />
+                  </Label>
+                  <p className="text-xs text-muted-foreground">
+                    <InterfaceText source="Skip wanted games that are not playable on Linux during auto-search. Games with no platform data are never skipped. Proton-playable means ProtonDB Platinum or Gold, or Steam Deck Verified or Playable." />
+                  </p>
+                  <Select
+                    value={linuxAutoSearchPolicy}
+                    onValueChange={(value) =>
+                      isLinuxAutoSearchPolicy(value) && setLinuxAutoSearchPolicy(value)
+                    }
+                  >
+                    <SelectTrigger id="linux-auto-search-policy" className="w-full sm:w-96">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LINUX_AUTO_SEARCH_POLICIES.map((policy) => (
+                        <SelectItem key={policy} value={policy}>
+                          <InterfaceText source={LINUX_AUTO_SEARCH_POLICY_LABELS[policy]} />
                         </SelectItem>
                       ))}
                     </SelectContent>

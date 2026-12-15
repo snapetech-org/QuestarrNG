@@ -58,6 +58,8 @@ import {
   runScheduledIntegrityCheck,
   INTEGRITY_TICK_MS,
 } from "./integrity-checker.js";
+import { refreshStaleLinuxCompat } from "./linux-compat.js";
+import { isLinuxAutoSearchPolicy, shouldSkipForLinux } from "../shared/linux-support.js";
 import {
   parseWantedContent,
   pendingAddons,
@@ -681,6 +683,14 @@ export function startCronJobs() {
         }
         return undefined;
       },
+    },
+    {
+      name: "linux-compat-refresh",
+      title: "Linux compatibility",
+      description:
+        "Look up ProtonDB tiers and Steam Deck status for games with a Steam app id, and refresh them every two weeks.",
+      intervalMs: 24 * 60 * 60 * 1000,
+      run: refreshStaleLinuxCompat,
     },
     {
       name: "client-versions",
@@ -1843,6 +1853,17 @@ export async function checkAutoSearch(
               igdbLogger.debug(
                 { gameTitle: game.title, status: game.releaseStatus },
                 "Skipping auto-search for unreleased game"
+              );
+              continue;
+            }
+
+            if (
+              isLinuxAutoSearchPolicy(settings.linuxAutoSearchPolicy) &&
+              shouldSkipForLinux(game, settings.linuxAutoSearchPolicy)
+            ) {
+              igdbLogger.debug(
+                { gameTitle: game.title, policy: settings.linuxAutoSearchPolicy },
+                "Skipping auto-search for game not playable on Linux"
               );
               continue;
             }
