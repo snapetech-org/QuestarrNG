@@ -6,23 +6,26 @@ test("long release titles leave the download action visible inside the dialog", 
   await page.addInitScript(() => localStorage.setItem("questarr.interface-language", "en"));
   const longTitle = `Example.Game.${"Exceptional-International-Edition-With-A-Very-Long-Release-Name-".repeat(4)}-RUNE`;
 
-  await page.route("**/api/games*", async (route) => {
-    await route.fulfill({
-      json: [
-        {
-          id: "test-game-id-123",
-          title: "Cyberpunk 2077",
-          coverUrl: null,
-          platforms: ["PC"],
-          genres: ["RPG"],
-          status: "wanted",
-          addedAt: new Date().toISOString(),
-          igdbId: 1877,
-          hidden: false,
-        },
-      ],
-    });
-  });
+  await page.route(
+    (url) => url.pathname.endsWith("/api/games"),
+    async (route) => {
+      await route.fulfill({
+        json: [
+          {
+            id: "test-game-id-123",
+            title: "Cyberpunk 2077",
+            coverUrl: null,
+            platforms: ["PC"],
+            genres: ["RPG"],
+            status: "wanted",
+            addedAt: new Date().toISOString(),
+            igdbId: 1877,
+            hidden: false,
+          },
+        ],
+      });
+    }
+  );
   await page.route("**/api/settings", async (route) => route.fulfill({ json: {} }));
   await page.route("**/api/indexers/enabled", async (route) => route.fulfill({ json: [] }));
   await page.route("**/api/downloaders/enabled", async (route) => route.fulfill({ json: [] }));

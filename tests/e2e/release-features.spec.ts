@@ -5,31 +5,34 @@ test.describe("v1.5 release feature journeys", () => {
   test.describe.configure({ mode: "serial" });
 
   test("shows persisted DLC and expansion metadata in game details", async ({ page }) => {
-    await page.route("/api/games*", async (route) => {
-      await route.fulfill({
-        json: [
-          {
-            id: "expansion-game",
-            title: "Base Quest",
-            status: "owned",
-            addedAt: new Date().toISOString(),
-            platforms: ["PC"],
-            genres: [],
-            hidden: false,
-            expansions: [
-              {
-                id: 42,
-                name: "Base Quest: Winter Expansion",
-                coverUrl: "",
-                releaseDate: "2025-02-01",
-                category: "dlc",
-                igdbUrl: "https://www.igdb.com/games/base-quest-winter",
-              },
-            ],
-          },
-        ],
-      });
-    });
+    await page.route(
+      (url) => url.pathname.endsWith("/api/games"),
+      async (route) => {
+        await route.fulfill({
+          json: [
+            {
+              id: "expansion-game",
+              title: "Base Quest",
+              status: "owned",
+              addedAt: new Date().toISOString(),
+              platforms: ["PC"],
+              genres: [],
+              hidden: false,
+              expansions: [
+                {
+                  id: 42,
+                  name: "Base Quest: Winter Expansion",
+                  coverUrl: "",
+                  releaseDate: "2025-02-01",
+                  category: "dlc",
+                  igdbUrl: "https://www.igdb.com/games/base-quest-winter",
+                },
+              ],
+            },
+          ],
+        });
+      }
+    );
 
     await page.goto("/");
     await page.getByTestId("card-game-expansion-game").click();

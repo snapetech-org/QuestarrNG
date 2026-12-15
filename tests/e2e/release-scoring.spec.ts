@@ -92,7 +92,10 @@ test.describe("Release scoring settings", () => {
       },
     };
 
-    await page.route("/api/games*", (route) => route.fulfill({ json: [game] }));
+    await page.route(
+      (url) => url.pathname.endsWith("/api/games"),
+      (route) => route.fulfill({ json: [game] })
+    );
     await page.route("/api/indexers/enabled", (route) => route.fulfill({ json: [] }));
     await page.route("/api/downloaders/enabled", (route) => route.fulfill({ json: [] }));
     await page.route("/api/search?*", (route) =>

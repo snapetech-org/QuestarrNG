@@ -30,9 +30,12 @@ async function openLocalizedBundle(
     if (format) localStorage.setItem("questarrng.regional-format", format);
   }, regionalFormat);
 
-  await page.route("/api/games*", async (route) => {
-    await route.fulfill({ json: [{ ...game, title: gameTitle }] });
-  });
+  await page.route(
+    (url) => url.pathname.endsWith("/api/games"),
+    async (route) => {
+      await route.fulfill({ json: [{ ...game, title: gameTitle }] });
+    }
+  );
   await page.route("**/api/indexers/enabled", async (route) => {
     await route.fulfill({ json: [] });
   });
@@ -123,7 +126,10 @@ test.describe("Game download interface language", () => {
     await page.route("**/api/config", async (route) =>
       route.fulfill({ json: { igdb: { configured: true } } })
     );
-    await page.route("**/api/games*", async (route) => route.fulfill({ json: [] }));
+    await page.route(
+      (url) => url.pathname.endsWith("/api/games"),
+      async (route) => route.fulfill({ json: [] })
+    );
     await page.route("**/api/igdb/platforms", async (route) => route.fulfill({ json: [] }));
     await page.route("**/api/settings", async (route) => route.fulfill({ json: {} }));
     let requestedYear: string | null | undefined;
@@ -145,15 +151,17 @@ test.describe("Game download interface language", () => {
       localStorage.setItem("questarr.interface-language", "ar");
       localStorage.setItem("questarrng.regional-format", "ar");
     });
-    await page.route("**/api/games*", async (route) =>
-      route.fulfill({
-        json: Array.from({ length: 2 }, (_, index) => ({
-          ...game,
-          id: `wishlist-${index + 1}`,
-          title: `Wishlist game ${index + 1}`,
-          status: "wanted",
-        })),
-      })
+    await page.route(
+      (url) => url.pathname.endsWith("/api/games"),
+      async (route) =>
+        route.fulfill({
+          json: Array.from({ length: 2 }, (_, index) => ({
+            ...game,
+            id: `wishlist-${index + 1}`,
+            title: `Wishlist game ${index + 1}`,
+            status: "wanted",
+          })),
+        })
     );
     await page.route("**/api/downloads*", async (route) =>
       route.fulfill({
@@ -259,23 +267,25 @@ test.describe("Game download interface language", () => {
     await page.route("**/api/config", async (route) =>
       route.fulfill({ json: { igdb: { configured: true } } })
     );
-    await page.route("**/api/games*", async (route) =>
-      route.fulfill({
-        json: [
-          {
-            ...game,
-            id: "calendar-game",
-            title: "Calendar Localization Demo",
-            releaseDate: `${year}-12-15`,
-          },
-          {
-            ...game,
-            id: "calendar-game-two",
-            title: "Calendar Localization Demo Two",
-            releaseDate: `${year}-12-15`,
-          },
-        ],
-      })
+    await page.route(
+      (url) => url.pathname.endsWith("/api/games"),
+      async (route) =>
+        route.fulfill({
+          json: [
+            {
+              ...game,
+              id: "calendar-game",
+              title: "Calendar Localization Demo",
+              releaseDate: `${year}-12-15`,
+            },
+            {
+              ...game,
+              id: "calendar-game-two",
+              title: "Calendar Localization Demo Two",
+              releaseDate: `${year}-12-15`,
+            },
+          ],
+        })
     );
 
     await page.goto("/calendar");
@@ -383,18 +393,20 @@ test.describe("Game download interface language", () => {
         route.fulfill({ json: { igdb: { configured: true } } })
       );
       const calendarYear = await page.evaluate(() => new Date().getFullYear());
-      await page.route("**/api/games*", async (route) =>
-        route.fulfill({
-          json: [
-            { ...game, releaseDate: `${calendarYear}-10-15` },
-            {
-              ...game,
-              id: "undated-calendar-game",
-              title: "Mystery Release Date",
-              releaseDate: `${calendarYear}-12-31`,
-            },
-          ],
-        })
+      await page.route(
+        (url) => url.pathname.endsWith("/api/games"),
+        async (route) =>
+          route.fulfill({
+            json: [
+              { ...game, releaseDate: `${calendarYear}-10-15` },
+              {
+                ...game,
+                id: "undated-calendar-game",
+                title: "Mystery Release Date",
+                releaseDate: `${calendarYear}-12-31`,
+              },
+            ],
+          })
       );
 
       await page.goto("/calendar");
@@ -510,7 +522,10 @@ test.describe("Game download interface language", () => {
       });
     }
 
-    await page.route("**/api/games*", async (route) => route.fulfill({ json: [game] }));
+    await page.route(
+      (url) => url.pathname.endsWith("/api/games"),
+      async (route) => route.fulfill({ json: [game] })
+    );
     await page.route("**/api/indexers/enabled", async (route) => route.fulfill({ json: [] }));
     await page.route("**/api/downloaders/enabled", async (route) => route.fulfill({ json: [] }));
     await page.route("**/api/search?*", async (route) =>
@@ -556,23 +571,25 @@ test.describe("Game download interface language", () => {
     await page.route("**/api/config", async (route) =>
       route.fulfill({ json: { igdb: { configured: true } } })
     );
-    await page.route("**/api/games*", async (route) =>
-      route.fulfill({
-        json: [
-          {
-            ...game,
-            id: "spanish-calendar-game-one",
-            title: "Spanish Calendar Localization Demo One",
-            releaseDate: `${year}-12-15`,
-          },
-          {
-            ...game,
-            id: "spanish-calendar-game-two",
-            title: "Spanish Calendar Localization Demo Two",
-            releaseDate: `${year}-12-15`,
-          },
-        ],
-      })
+    await page.route(
+      (url) => url.pathname.endsWith("/api/games"),
+      async (route) =>
+        route.fulfill({
+          json: [
+            {
+              ...game,
+              id: "spanish-calendar-game-one",
+              title: "Spanish Calendar Localization Demo One",
+              releaseDate: `${year}-12-15`,
+            },
+            {
+              ...game,
+              id: "spanish-calendar-game-two",
+              title: "Spanish Calendar Localization Demo Two",
+              releaseDate: `${year}-12-15`,
+            },
+          ],
+        })
     );
 
     await page.goto("/calendar");
@@ -854,7 +871,10 @@ test.describe("Game download interface language", () => {
       localStorage.setItem("questarr.interface-language", "ar");
       localStorage.setItem("questarrng.regional-format", "es");
     });
-    await page.route("/api/games*", async (route) => route.fulfill({ json: [game] }));
+    await page.route(
+      (url) => url.pathname.endsWith("/api/games"),
+      async (route) => route.fulfill({ json: [game] })
+    );
     await page.route("**/api/indexers/enabled", async (route) => route.fulfill({ json: [] }));
     await page.route("**/api/downloaders/enabled", async (route) => route.fulfill({ json: [] }));
     await page.route("**/api/search?*", async (route) =>
@@ -986,7 +1006,10 @@ test("keeps the RTL import-history table and task sheet accessible", async ({ pa
     localStorage.setItem("questarr.interface-language", "ar");
     localStorage.setItem("questarrng.regional-format", "ar");
   });
-  await page.route("**/api/games*", async (route) => route.fulfill({ json: [] }));
+  await page.route(
+    (url) => url.pathname.endsWith("/api/games"),
+    async (route) => route.fulfill({ json: [] })
+  );
   await page.route("**/api/downloads*", async (route) =>
     route.fulfill({ json: { downloads: [], errors: [] } })
   );
@@ -1050,7 +1073,10 @@ test("localizes the RTL manual-import form while preserving game names and paths
     localStorage.setItem("questarr.interface-language", "ar");
     localStorage.setItem("questarrng.regional-format", "ar");
   });
-  await page.route("**/api/games*", async (route) => route.fulfill({ json: [] }));
+  await page.route(
+    (url) => url.pathname.endsWith("/api/games"),
+    async (route) => route.fulfill({ json: [] })
+  );
   await page.route("**/api/downloads*", async (route) =>
     route.fulfill({ json: { downloads: [], errors: [] } })
   );

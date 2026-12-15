@@ -76,20 +76,22 @@ test.describe("v1.5 changes since RC1", () => {
         genres: [],
         hidden: false,
       };
-      await page.route("/api/games*", (route) =>
-        route.fulfill({
-          json: [
-            { ...base, id: "past-month", title: "April Release", releaseDate: "2026-04-10" },
-            {
-              ...base,
-              id: "past-day",
-              title: "Yesterday Release",
-              releaseDate: "2026-05-29T08:00:00Z",
-            },
-            { ...base, id: "today", title: "Today Release", releaseDate: "2026-05-30T01:00:00Z" },
-            { ...base, id: "future", title: "Future Release", releaseDate: "2026-06-10" },
-          ],
-        })
+      await page.route(
+        (url) => url.pathname.endsWith("/api/games"),
+        (route) =>
+          route.fulfill({
+            json: [
+              { ...base, id: "past-month", title: "April Release", releaseDate: "2026-04-10" },
+              {
+                ...base,
+                id: "past-day",
+                title: "Yesterday Release",
+                releaseDate: "2026-05-29T08:00:00Z",
+              },
+              { ...base, id: "today", title: "Today Release", releaseDate: "2026-05-30T01:00:00Z" },
+              { ...base, id: "future", title: "Future Release", releaseDate: "2026-06-10" },
+            ],
+          })
       );
       await page.goto("/calendar");
       await expect(

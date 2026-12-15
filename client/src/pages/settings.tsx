@@ -102,6 +102,13 @@ import { parseJsonStringArray, CANONICAL_PLATFORMS } from "@shared/title-utils";
 import PlatformsSettings from "@/components/PlatformsSettings";
 import ImportSettings from "@/components/ImportSettings";
 import { IgdbHelpPopover, IgdbTestConnectionButton } from "@/components/IgdbCredentialsHelper";
+import { useLocation } from "wouter";
+import {
+  legacySettingsSlug,
+  SETTINGS_PAGES,
+  settingsPageFromPath,
+  settingsPagePath,
+} from "@/lib/settings-pages";
 
 interface CertInfo {
   subject: string;
@@ -260,6 +267,14 @@ function SettingsFilterCard({
  * Configures application preferences, integrations, notifications, account security, and system maintenance settings.
  */
 export default function SettingsPage() {
+  const [location, navigate] = useLocation();
+  const currentSettingsPage =
+    settingsPageFromPath(location) ??
+    SETTINGS_PAGES.find(
+      (page) => page.slug === legacySettingsSlug(window.location.search, window.location.hash)
+    );
+  const selectedSettingsTab =
+    currentSettingsPage?.id === "scoring" ? "discovery" : (currentSettingsPage?.id ?? "appearance");
   const { toast } = useToast();
   const { language, setLanguage, t, languageFor, directionFor } = useInterfaceLanguage();
   const queryClient = useQueryClient();
@@ -1479,7 +1494,16 @@ export default function SettingsPage() {
           </Alert>
         )}
 
-        <Tabs defaultValue="appearance" className="w-full">
+        <Tabs
+          value={selectedSettingsTab}
+          onValueChange={(value) => {
+            const page =
+              SETTINGS_PAGES.find((item) => item.id === value) ??
+              SETTINGS_PAGES.find((item) => item.id === "appearance");
+            if (page) navigate(settingsPagePath(page.slug));
+          }}
+          className="w-full"
+        >
           <div className="relative mb-4 sm:mb-8">
             <TabsList
               ref={setTabsScrollNode}

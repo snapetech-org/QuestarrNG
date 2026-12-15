@@ -33,14 +33,15 @@ test.describe("Backlog roulette", () => {
     await dialog.getByRole("button", { name: "Roll again" }).click();
     await expect(title).not.toHaveText(initial!);
     const chosen = await title.textContent();
+    const viewed = chosen === first.title ? first : second;
     await page.screenshot({ path: testInfo.outputPath("backlog-roulette-desktop.png") });
     await dialog.getByRole("button", { name: "View game" }).click();
-    await expect(
-      page.getByRole("dialog").getByRole("heading", { name: chosen!, exact: true })
-    ).toBeVisible();
-    await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
-    await expect(page.getByRole("dialog")).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: chosen!, exact: true })).toBeVisible();
+    await expect(page).toHaveURL(`/games/${viewed.id}`);
+    await page.goto("/");
+    await page.getByPlaceholder("Search your library…").fill(prefix);
     await pick.click();
+    await expect(dialog).toBeVisible();
     const startedTitle = await dialog.getByTestId("roulette-title").textContent();
     const started = startedTitle === first.title ? first : second;
     const statusUrl = `**/api/games/${started.id}/status`;
