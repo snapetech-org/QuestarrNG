@@ -6,4 +6,4 @@ action: none
 breaking: false
 ---
 
-Filter Library, Wishlist, and Discover to show games with native Linux support, include unknown platform data, or include Proton-playable games. Choices are saved across visits.
+Filter Library, Wishlist, and Discover to show games with native Linux support, or include games whose platform support is unknown. Choices are saved across visits.
