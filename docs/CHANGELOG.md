@@ -24,7 +24,7 @@ All notable changes to this project will be documented in this file.
 - Restore QuestarrNG's `/games/:id` details navigation across game cards and Backlog Roulette after the upstream merge reverted those flows to modals.
 - Restore the account-wide upgrade-policy setting, Steam play-time sync panel, and scheduled-task registry wiring expected by the merged server and settings APIs.
 - Restore the Settings navigation and controls for tags, Steam library and achievements, webhooks, Steam API-key management, automatic upgrade rules, and import replacement behavior; persist the import options through the authenticated API.
-- Restore playing-card achievement progress and play timers, tag-based library filtering, and accessible labels for import controls; fix game-tag route validation and the single-file import preference; and keep bundle confirmation actions reachable in short viewports. Add section-specific Settings headings and setup-wizard access.
+- Restore playing-card achievement progress and play timers, tag-based library filtering and Backlog Roulette, and accessible labels for import controls; fix game-tag route validation and the single-file import preference; and keep download dialogs reachable within short viewports. Add section-specific Settings headings and setup-wizard access.
 
 ### Changed
 

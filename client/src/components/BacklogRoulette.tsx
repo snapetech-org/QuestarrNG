@@ -1,5 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { TAGS_KEY, type Tag } from "@/lib/tags";
 import { gameDetailsPath } from "@/lib/routes";
 import { Dices, Gamepad2, Loader2 } from "lucide-react";
 import type { Game } from "@shared/schema";
@@ -47,16 +50,32 @@ export default function BacklogRoulette({
   const [open, setOpen] = useState(false);
   const [pool, setPool] = useState<Pool>(pools[0] ?? "all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tagFilter, setTagFilter] = useState("all");
   const [, navigate] = useLocation();
   const [starting, setStarting] = useState(false);
-  const candidates = games.filter(
+  const { data: tags = [] } = useQuery<Tag[]>({ queryKey: TAGS_KEY });
+  const { data: gamesWithTag } = useQuery<Game[]>({
+    queryKey: [`/api/tags/${tagFilter}/games`],
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/tags/${tagFilter}/games`);
+      return response.json();
+    },
+    enabled: tagFilter !== "all",
+  });
+  const taggedGameIds = useMemo(
+    () => new Set(gamesWithTag?.map((game) => game.id) ?? []),
+    [gamesWithTag]
+  );
+  const availableGames =
+    tagFilter === "all" ? games : games.filter((game) => taggedGameIds.has(game.id));
+  const candidates = availableGames.filter(
     (game) => !game.hidden && (pool === "all" || game.status === pool)
   );
   const selected = candidates.find((game) => game.id === selectedId);
 
   /** Draw uniformly from the chosen pool, skipping the previous game when possible. */
   function roll(nextPool = pool) {
-    const eligible = games.filter(
+    const eligible = availableGames.filter(
       (game) => !game.hidden && (nextPool === "all" || game.status === nextPool)
     );
     const choices =
@@ -73,6 +92,20 @@ export default function BacklogRoulette({
     } while (draw >= limit);
     setSelectedId(choices[draw % choices.length]?.id ?? null);
   }
+
+  useEffect(() => {
+    if (tagFilter === "all" || gamesWithTag === undefined) return;
+    const eligible = games.filter(
+      (game) =>
+        taggedGameIds.has(game.id) && !game.hidden && (pool === "all" || game.status === pool)
+    );
+    if (!eligible.length) {
+      setSelectedId(null);
+      return;
+    }
+    const [draw = 0] = crypto.getRandomValues(new Uint32Array(1));
+    setSelectedId(eligible[draw % eligible.length]?.id ?? null);
+  }, [tagFilter, gamesWithTag, games, pool, taggedGameIds]);
 
   /** Save the selected game's status; keep the dialog open if the save fails. */
   async function startPlaying() {
@@ -155,6 +188,26 @@ export default function BacklogRoulette({
             <p className="text-xs text-muted-foreground">
               <InterfaceText source="interface.your_current_search_and_filters_ap_d16bd663" />
             </p>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="roulette-tag">
+              <InterfaceText source="Tag" />
+            </Label>
+            <Select value={tagFilter} disabled={starting || loading} onValueChange={setTagFilter}>
+              <SelectTrigger id="roulette-tag" aria-label="Tag">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">
+                  <InterfaceText source="All Tags" />
+                </SelectItem>
+                {tags.map((tag) => (
+                  <SelectItem key={tag.id} value={tag.id}>
+                    {tag.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div aria-live="polite" aria-atomic="true">
             {selected ? (
