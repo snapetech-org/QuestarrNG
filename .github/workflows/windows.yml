@@ -52,6 +52,27 @@ jobs:
           # Same accepted cache-poisoning trade-off as ci.yml (single maintainer with push access).
           cache: "npm" # zizmor: ignore[cache-poisoning]
 
+      # VS 18 ships on windows-latest, but npm's bundled node-gyp 11.5 cannot
+      # recognize it. Keep the compatibility pin local to this Windows job so
+      # the project lockfile and production dependency audit stay unchanged.
+      - name: Ensure VS 18 compatible node-gyp
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $package = Get-Content package.json | ConvertFrom-Json
+          if (-not $package.devDependencies.'node-gyp') {
+            npm install --package-lock-only --ignore-scripts --no-audit --save-dev --save-exact 'node-gyp@12.4.0'
+            if ($LASTEXITCODE -ne 0) {
+              throw "Could not add the pinned node-gyp for the Windows runner."
+            }
+          }
+
+          $lock = Get-Content package-lock.json | ConvertFrom-Json -AsHashtable
+          $lockedVersion = [version]$lock['packages']['node_modules/node-gyp']['version']
+          if ($lockedVersion -lt [version]'12.1.0') {
+            throw "node-gyp $lockedVersion does not support the Visual Studio 18 toolchain."
+          }
+
       # Lifecycle scripts are required: better-sqlite3's native binding is fetched/compiled here.
       - name: Install dependencies
         run: npm ci
@@ -122,6 +143,26 @@ jobs:
         with:
           node-version: 22.x
           cache: "npm" # zizmor: ignore[cache-poisoning]
+
+      # Keep this Windows-only because npm's bundled node-gyp 11.5 cannot
+      # recognize the Visual Studio 18 toolchain on windows-latest.
+      - name: Ensure VS 18 compatible node-gyp
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $package = Get-Content package.json | ConvertFrom-Json
+          if (-not $package.devDependencies.'node-gyp') {
+            npm install --package-lock-only --ignore-scripts --no-audit --save-dev --save-exact 'node-gyp@12.4.0'
+            if ($LASTEXITCODE -ne 0) {
+              throw "Could not add the pinned node-gyp for the Windows runner."
+            }
+          }
+
+          $lock = Get-Content package-lock.json | ConvertFrom-Json -AsHashtable
+          $lockedVersion = [version]$lock['packages']['node_modules/node-gyp']['version']
+          if ($lockedVersion -lt [version]'12.1.0') {
+            throw "node-gyp $lockedVersion does not support the Visual Studio 18 toolchain."
+          }
 
       - name: Install dependencies
         run: npm ci
