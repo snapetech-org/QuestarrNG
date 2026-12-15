@@ -6,4 +6,4 @@ action: none
 breaking: false
 ---
 
-Choose a custom tag in Backlog Roulette to draw only from that tag's visible games. This extension was suggested upstream by [@Doezer](https://github.com/Doezer) in [PR #1165](https://github.com/Doezer/Questarr/pull/1165); QuestarrNG independently adapted the roulette flow to its tag filters. Keep the desktop download dialog constrained to the viewport so its search filters and download actions remain reachable.
+Filter Backlog Roulette by a selected tag and its visible games. [@Doezer](https://github.com/Doezer) contributed the roulette feature upstream in [PR #1165](https://github.com/Doezer/Questarr/pull/1165); QuestarrNG independently adapted tag-filtered draws. The desktop download dialog also stays within the viewport, keeping search and actions reachable.

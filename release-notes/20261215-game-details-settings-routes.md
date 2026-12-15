@@ -1,3 +1,9 @@
-Restore nested Settings section routes, keep each route synchronized with its selected Settings tab, and add the authenticated, owner-scoped game lookup required by standalone game details pages.
+---
+category: fixed
+audience: users
+area: settings
+action: none
+breaking: false
+---
 
-Restore section navigation and mount the available settings controls for tags, Steam library and achievements, webhooks, Steam API keys, automatic upgrades, and import replacement behavior. Save Steam API keys through encrypted server storage and persist the import options in the user's settings.
+Restore nested Settings routes and keep each route aligned with its selected tab. Add the authenticated, owner-scoped game lookup used by standalone details pages, and restore controls for tags, Steam, webhooks, upgrades, and import replacement. Steam API keys remain encrypted server-side.
