@@ -92,12 +92,20 @@ if (-not $ready) {
     Write-Host "Questarr service status: $((Get-Service -Name 'Questarr').Status); startup error codes: $($errorCodes -join ', ')"
     throw 'The installed Questarr service did not answer its health endpoint.'
 }
+$serviceKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{8E661E0D-ECE5-43CF-9FF4-A4E8BC06690E}_is1'
+$registered = Get-ItemProperty -LiteralPath $serviceKey
+$installedExe = Join-Path $registered.InstallLocation 'Questarr.Service.exe'
+if (-not (Test-Path -LiteralPath $installedExe -PathType Leaf)) {
+    throw 'The registered QuestarrNG installation did not contain the Windows service host.'
+}
 $marker = Join-Path $env:ProgramData 'Questarr/data/chocolatey-preserve-data.test'
 Set-Content -LiteralPath $marker -Value 'preserve'
 
 choco uninstall $packageId --yes --no-progress
 if ($LASTEXITCODE -ne 0) { throw "Chocolatey failed to uninstall $packageId." }
-if ((Get-Service -Name 'Questarr' -ErrorAction SilentlyContinue) -or -not (Test-Path -LiteralPath $marker)) {
+if ((Get-Service -Name 'Questarr' -ErrorAction SilentlyContinue) -or
+    (Test-Path -LiteralPath $installedExe) -or
+    -not (Test-Path -LiteralPath $marker)) {
     throw 'QuestarrNG uninstall must remove the service and preserve application data.'
 }
 Remove-Item -LiteralPath $marker
