@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 ### Security
 
 - Constrain imports to configured downloader roots, keep opaque download IDs inside staging and quarantine directories, remove backtracking-prone URL trimming, and avoid modulo bias in roulette selection.
+- Upgrade nested SemVer 6 dependencies to patched 6.3.2 for the range-parsing denial-of-service advisory; the root SemVer 7 dependency is already on patched 7.8.6.
 
 ## [2.3.0] - 2026-12-15
 
