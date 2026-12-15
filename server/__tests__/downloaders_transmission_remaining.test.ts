@@ -363,6 +363,17 @@ describe("transmission remaining regression coverage", () => {
       uploadRatio: 0.2,
       errorString: "",
       peersConnected: 3,
+      files: [
+        { name: "low.bin", length: 10 },
+        { name: "high.bin", length: 10 },
+        { name: "unwanted.bin", length: 0 },
+        { name: "missing-stats.bin", length: 1 },
+      ],
+      fileStats: [
+        { bytesCompleted: 3, wanted: true, priority: -1 },
+        { bytesCompleted: 5, wanted: true, priority: 1 },
+        { bytesCompleted: 0, wanted: false, priority: 0 },
+      ],
       trackerStats: [
         {
           announce: "https://backup.tracker",
@@ -375,9 +386,58 @@ describe("transmission remaining regression coverage", () => {
           leecherCount: -1,
           lastAnnounceTime: 0,
         },
+        {
+          announce: "https://updating.tracker",
+          tier: 1,
+          lastAnnounceSucceeded: false,
+          isBackup: false,
+          lastAnnounceResult: "",
+          announceState: 1,
+          seederCount: 2,
+          leecherCount: 3,
+          lastAnnounceTime: 1,
+          nextAnnounceTime: 2,
+        },
+        {
+          announce: "https://failed.tracker",
+          tier: 2,
+          lastAnnounceSucceeded: false,
+          isBackup: false,
+          lastAnnounceResult: "Timed out",
+          announceState: 0,
+          seederCount: -1,
+          leecherCount: 0,
+          lastAnnounceTime: 1,
+        },
       ],
     });
-    expect(details.trackers).toEqual([expect.objectContaining({ status: "inactive" })]);
+    expect(details.trackers).toContainEqual(expect.objectContaining({ status: "inactive" }));
+    expect(details.files).toEqual([
+      expect.objectContaining({ name: "low.bin", priority: "low", progress: 30 }),
+      expect.objectContaining({ name: "high.bin", priority: "high", progress: 50 }),
+      expect.objectContaining({ name: "unwanted.bin", priority: "off", progress: 0 }),
+    ]);
+    expect(details.trackers).toContainEqual(expect.objectContaining({ status: "updating" }));
+    expect(details.trackers).toContainEqual(
+      expect.objectContaining({ status: "error", error: "Timed out" })
+    );
+    const noTrackers = privateClient.mapTransmissionDetails({
+      id: 4,
+      hashString: "hash-4",
+      name: "No trackers",
+      status: 0,
+      percentDone: 0,
+      rateDownload: 0,
+      rateUpload: 0,
+      eta: 0,
+      totalSize: 0,
+      downloadedEver: 0,
+      peersSendingToUs: 0,
+      peersGettingFromUs: 0,
+      uploadRatio: 0,
+      errorString: "",
+    });
+    expect(noTrackers.trackers).toEqual([]);
   });
 
   it("covers Transmission request retry and direct error branches", async () => {

@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync, utimesSync, statSync } from "fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  writeFileSync,
+  rmSync,
+  utimesSync,
+  statSync,
+  promises as fsp,
+} from "fs";
 import { tmpdir } from "os";
 import path from "path";
 import { crc32 } from "zlib";
@@ -36,7 +44,7 @@ vi.mock("../socket.js", () => ({ notifyUser: vi.fn() }));
 vi.mock("../apprise.js", () => ({ appriseClient: { send: vi.fn() } }));
 
 import { parseChecksumFile, findExpectedChecksum } from "../integrity-checksums.js";
-import { findMissingParts } from "../integrity-archives.js";
+import { checkArchiveStructure, findMissingParts } from "../integrity-archives.js";
 import { checkGameFile, runIntegrityCheck, aggregateStatus } from "../integrity-checker.js";
 import type { GameFile } from "../../shared/schema.js";
 
@@ -79,6 +87,41 @@ describe("checksum file parsing", () => {
   });
   it("skips digests of the wrong length", () => {
     expect(parseChecksumFile("abcd  a.bin", "sha256").size).toBe(0);
+  });
+
+  it("handles a BOM and ignores an SFV entry with an empty quoted name", () => {
+    expect(parseChecksumFile("\uFEFFgame.iso  DEADBEEF", "crc32").get("game.iso")).toEqual({
+      algorithm: "crc32",
+      digest: "deadbeef",
+    });
+    expect(parseChecksumFile('"" DEADBEEF', "crc32").size).toBe(0);
+  });
+});
+
+describe("archive structure checks", () => {
+  it("accepts complete numbered RAR and ZIP sets", async () => {
+    writeFileSync(path.join(dir, "complete.part01.rar"), "one");
+    writeFileSync(path.join(dir, "complete.part02.rar"), "two");
+    expect(await checkArchiveStructure(path.join(dir, "complete.part01.rar"), 3)).toBeNull();
+
+    writeFileSync(path.join(dir, "set.z01"), "part");
+    const zipEndRecord = Buffer.alloc(22);
+    Buffer.from([0x50, 0x4b, 0x05, 0x06]).copy(zipEndRecord);
+    const splitZip = path.join(dir, "set.zip");
+    writeFileSync(splitZip, zipEndRecord);
+    expect(await checkArchiveStructure(splitZip, zipEndRecord.length)).toBeNull();
+  });
+
+  it("checks the 7z start header before accepting an archive", async () => {
+    const truncated = path.join(dir, "truncated.7z");
+    writeFileSync(truncated, Buffer.from("short"));
+    expect(await checkArchiveStructure(truncated, 5)).toContain("7z archive is truncated");
+
+    const complete = path.join(dir, "complete.7z");
+    const header = Buffer.alloc(32);
+    Buffer.from([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c]).copy(header);
+    writeFileSync(complete, header);
+    expect(await checkArchiveStructure(complete, header.length)).toBeNull();
   });
 });
 
@@ -140,6 +183,41 @@ describe("checkGameFile", () => {
     );
     expect(second.status).toBe("ok");
     expect(second.checksum).not.toBe(first.checksum);
+  });
+
+  it("keeps the baseline detail when the file is unchanged", async () => {
+    writeFileSync(path.join(dir, "stable.bin"), "stable");
+    const first = await checkGameFile(gameFile("stable.bin"), undefined, context());
+    const repeat = await checkGameFile(
+      gameFile("stable.bin"),
+      { ...first, checkedAt: new Date() } as never,
+      context()
+    );
+    expect(repeat).toMatchObject({
+      status: "ok",
+      detail: "SHA-256 matches the one recorded earlier",
+    });
+  });
+
+  it("reports a file that changes after its first stat while hashing", async () => {
+    const filePath = path.join(dir, "changing.bin");
+    writeFileSync(filePath, "before");
+    const realStat = fsp.stat.bind(fsp);
+    let statCalls = 0;
+    const statSpy = vi.spyOn(fsp, "stat").mockImplementation(async (...args) => {
+      statCalls += 1;
+      if (statCalls === 2) writeFileSync(filePath, "changed after hashing");
+      return realStat(...args);
+    });
+    try {
+      const result = await checkGameFile(gameFile("changing.bin"), undefined, context());
+      expect(result).toMatchObject({
+        status: "unverifiable",
+        detail: "The file changed while it was being checked",
+      });
+    } finally {
+      statSpy.mockRestore();
+    }
   });
 
   it("reports a file that left the disk", async () => {
@@ -212,6 +290,17 @@ describe("review follow-ups", () => {
     writeFileSync(path.join(dir, "x.sfv"), "Game.bin 11111111\ngame.bin 22222222\n");
     expect((await findExpectedChecksum(path.join(dir, "Game.bin")))?.digest).toBe("11111111");
     expect((await findExpectedChecksum(path.join(dir, "game.bin")))?.digest).toBe("22222222");
+  });
+
+  it("uses a case-insensitive checksum entry only when the on-disk name is unique", async () => {
+    writeFileSync(path.join(dir, "game.bin"), "one");
+    writeFileSync(path.join(dir, "x.sha256"), `${"a".repeat(64)} *GAME.BIN\n`);
+    expect(await findExpectedChecksum(path.join(dir, "game.bin"))).toMatchObject({
+      digest: "a".repeat(64),
+    });
+
+    writeFileSync(path.join(dir, "Game.bin"), "two");
+    expect(await findExpectedChecksum(path.join(dir, "game.bin"))).toBeNull();
   });
 
   it("reports gaps without expanding a huge part number", () => {
