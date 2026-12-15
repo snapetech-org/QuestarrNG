@@ -2,3 +2,8 @@ self-hosted-runner:
   labels:
     - public-pr-questarrng
     - gvisor-sandbox
+paths:
+  .github/workflows/fork-image.yml:
+    ignore:
+      # GitHub documents vulnerability-alerts: read; actionlint currently omits this valid scope.
+      - 'unknown permission scope "vulnerability-alerts"'

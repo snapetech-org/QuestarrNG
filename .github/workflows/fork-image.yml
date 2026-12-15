@@ -67,6 +67,7 @@ jobs:
       contents: read
       security-events: read
       checks: read
+      vulnerability-alerts: read
     outputs:
       version: ${{ steps.validate.outputs.version }}
       release_sha: ${{ steps.validate.outputs.release_sha }}
@@ -122,7 +123,7 @@ jobs:
 
       - name: Require clean security before building versioned images
         env:
-          GH_TOKEN: ${{ secrets.SECURITY_READ_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_SHA: ${{ steps.validate.outputs.release_sha }}
           RELEASE_REF: refs/tags/${{ inputs.release_tag }}
         run: node scripts/check-release-security.mjs
@@ -512,6 +513,7 @@ jobs:
       packages: write
       security-events: read
       checks: read
+      vulnerability-alerts: read
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -582,7 +584,7 @@ jobs:
 
       - name: Require clean security findings and completed source scans
         env:
-          GH_TOKEN: ${{ secrets.SECURITY_READ_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_REF: refs/tags/${{ inputs.release_tag }}
         run: node scripts/check-release-security.mjs
 
@@ -836,6 +838,7 @@ jobs:
       packages: write
       security-events: read
       checks: read
+      vulnerability-alerts: read
     outputs:
       release_sha: ${{ steps.validate.outputs.release_sha }}
       previous_tag: ${{ steps.validate.outputs.previous_tag }}
@@ -1024,7 +1027,7 @@ jobs:
 
       - name: Require clean security findings and completed source scans
         env:
-          GH_TOKEN: ${{ secrets.SECURITY_READ_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           RELEASE_SHA: ${{ steps.validate.outputs.release_sha }}
           RELEASE_REF: refs/tags/${{ inputs.finalize_release_tag }}
         run: node scripts/check-release-security.mjs
