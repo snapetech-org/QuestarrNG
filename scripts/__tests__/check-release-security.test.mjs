@@ -32,7 +32,7 @@ describe("release security gate", () => {
     }
   });
 
-  it("grants every publishing gate the fallback token's required API read permissions", () => {
+  it("uses supported token permissions and the configured security-read token fallback", () => {
     const workflow = load(readFileSync(resolve(cwd(), ".github/workflows/fork-image.yml"), "utf8"));
     const gates = Object.entries(workflow.jobs).filter(([, job]) =>
       job.steps?.some((step) => step.run?.includes("node scripts/check-release-security.mjs"))
@@ -46,8 +46,12 @@ describe("release security gate", () => {
       expect(job.permissions).toMatchObject({
         checks: "read",
         "security-events": "read",
-        "vulnerability-alerts": "read",
       });
+      expect(job.permissions).not.toHaveProperty("vulnerability-alerts");
+      const securityStep = job.steps.find((step) =>
+        step.run?.includes("node scripts/check-release-security.mjs")
+      );
+      expect(securityStep?.env?.GH_TOKEN).toBe("${{ secrets.SECURITY_READ_TOKEN || github.token }}");
     }
   });
 
