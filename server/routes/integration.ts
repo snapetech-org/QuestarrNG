@@ -32,6 +32,7 @@ import { getContentFilterFlags, excludeFilteredContent } from "../content-filter
 import { config } from "../config.js";
 import { steamService } from "../steam.js";
 import { validate } from "../middleware.js";
+import { importWishlist, WISHLIST_STORES } from "../library-import.js";
 
 const { version: APP_VERSION } = JSON.parse(
   readFileSync(path.resolve(process.cwd(), "package.json"), "utf-8")
@@ -46,6 +47,7 @@ export const INTEGRATION_API_VERSION = 2;
 
 /** Upper bound on a single library sync payload, to keep one request bounded. */
 const MAX_SYNC_GAMES = 5000;
+const MAX_WISHLIST_IMPORT_GAMES = 200;
 const MAX_CATALOG_RESULTS = 50;
 const seerrDispatchQueues = new Map<string, Promise<void>>();
 const INTERRUPTED_HANDOFF_MESSAGE =
@@ -68,6 +70,37 @@ async function withSeerrDispatchQueue<T>(key: string, work: () => Promise<T>): P
 }
 
 export const integrationRouter = Router();
+
+const wishlistImportSchema = z.object({
+  store: z.enum(WISHLIST_STORES),
+  games: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1).max(500),
+        externalId: z.string().trim().max(200).optional(),
+      })
+    )
+    .min(1)
+    .max(MAX_WISHLIST_IMPORT_GAMES),
+});
+
+integrationRouter.post("/wishlist/import", async (req: Request, res: Response) => {
+  if (req.apiKeyScope && req.apiKeyScope !== "integration:all") {
+    return res.status(403).json({ error: "This API key cannot import wishlists" });
+  }
+  const parsed = wishlistImportSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid wishlist payload", issues: parsed.error.issues });
+  }
+  try {
+    const { store, games: incoming } = parsed.data;
+    const { counts, results } = await importWishlist(req.user!.id, store, incoming);
+    return res.json({ store, received: incoming.length, ...counts, results });
+  } catch (error) {
+    logger.error({ error }, "Integration wishlist import failed");
+    return res.status(500).json({ error: "Failed to import the wishlist" });
+  }
+});
 
 // Every route below runs behind authenticateApiKeyOrToken, so req.user is
 // always populated; this guard is defence-in-depth against a future mount that

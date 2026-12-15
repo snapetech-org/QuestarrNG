@@ -54,6 +54,11 @@ import { runScheduledSteamAchievementsSync } from "./steam-achievements.js";
 import { runScheduledRommSync } from "./romm-sync.js";
 import { runScheduledLibraryRescan, LIBRARY_RESCAN_TICK_MS } from "./library-rescan.js";
 import {
+  runIntegrityCheck,
+  runScheduledIntegrityCheck,
+  INTEGRITY_TICK_MS,
+} from "./integrity-checker.js";
+import {
   parseWantedContent,
   pendingAddons,
   releaseMatchesAddon,
@@ -611,7 +616,7 @@ export function startCronJobs() {
       description: "Search indexers for wanted games and grab matching releases.",
       intervalMs: AUTO_SEARCH_CHECK_INTERVAL_MS,
       runOnStartup: true,
-      run: checkAutoSearch,
+      run: async () => checkAutoSearch(),
     },
     {
       name: "xrel-releases",
@@ -658,6 +663,24 @@ export function startCronJobs() {
       intervalMs: LIBRARY_RESCAN_TICK_MS,
       runOnStartup: true,
       run: async () => runScheduledLibraryRescan(),
+    },
+    {
+      name: "integrity-check",
+      title: "Library integrity check",
+      description:
+        "Verify library files against checksum sidecars or a recorded baseline, at the configured interval.",
+      intervalMs: INTEGRITY_TICK_MS,
+      run: async (trigger) => {
+        if (trigger === "manual") {
+          const result = await runIntegrityCheck();
+          if (result === null) return { skipped: true, message: "A check is already running" };
+          return undefined;
+        }
+        if (!(await runScheduledIntegrityCheck())) {
+          return { skipped: true, message: "Not due yet, or the schedule is off" };
+        }
+        return undefined;
+      },
     },
     {
       name: "client-versions",

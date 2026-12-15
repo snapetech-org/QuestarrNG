@@ -55,6 +55,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { ApiKeysCard } from "@/components/ApiKeysCard";
 import { SteamPlaytimeSync } from "@/components/SteamPlaytimeSync";
+import { LibraryIntegrityCard } from "@/components/LibraryIntegrityCard";
 import AutoDownloadRulesSettings from "@/components/AutoDownloadRulesSettings";
 import PreferredReleaseGroupsSettings from "@/components/PreferredReleaseGroupsSettings";
 import ReleaseNameBlacklistSettings from "@/components/ReleaseNameBlacklistSettings";
@@ -135,6 +136,7 @@ const NOTIFICATION_EVENT_ROWS: { key: NotificationEvent; label: string; group: s
   { key: "gameUpdates", label: "Game Updates and New Packs/Add-ons", group: "downloads" },
   { key: "xrelRelease", label: "Scene/P2P Release (xREL)", group: "integrations" },
   { key: "steamSync", label: "Steam Wishlist Synced", group: "integrations" },
+  { key: "libraryIntegrity", label: "Library Integrity Problems", group: "system" },
   { key: "errorDetected", label: "Error Detected", group: "system" },
 ];
 
@@ -3222,6 +3224,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="system" className="space-y-6">
+            <LibraryIntegrityCard />
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">

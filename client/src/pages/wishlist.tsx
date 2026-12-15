@@ -5,7 +5,10 @@ import {
 } from "@/lib/interface-locale";
 import React, { useMemo, useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Star, Eye, EyeOff } from "lucide-react";
+import { Star, Eye, EyeOff, Download } from "lucide-react";
+import WishlistImportDialog from "@/components/WishlistImportDialog";
+import LinuxFilterSelect from "@/components/LinuxFilterSelect";
+import { matchesLinuxFilter, type LinuxFilterMode } from "@shared/linux-support";
 import GameStatusGrid from "@/components/GameStatusGrid";
 import { type Game } from "@shared/schema";
 import { useHiddenMutation } from "@/hooks/use-hidden-mutation";
@@ -69,7 +72,12 @@ export default function WishlistPage() {
   const [showDownloadsOnly, setShowDownloadsOnly] = useState(false);
   const downloadSummaries = useDownloadSummary();
   const [showSearchResultsOnly, setShowSearchResultsOnly] = useState(false);
+  const [linuxFilter, setLinuxFilter] = useLocalStorageState<LinuxFilterMode>(
+    "wishlistLinuxFilter",
+    "all"
+  );
   const [searchQuery, setSearchQuery] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState(() => new Date().toISOString());
   const { gridColumns: safeGridColumns, handleGridColumnsChange } =
     useGridColumns("wishlistGridColumns");
@@ -106,6 +114,7 @@ export default function WishlistPage() {
       // Apply filters
       if (showSearchResultsOnly && !game.searchResultsAvailable) continue;
       if (showDownloadsOnly && !downloadSummaries?.[game.id]) continue;
+      if (!matchesLinuxFilter(game.platforms, linuxFilter)) continue;
       if (searchQuery && !game.title.toLowerCase().includes(lowercaseQuery)) continue;
 
       count++;
@@ -132,6 +141,7 @@ export default function WishlistPage() {
     showDownloadsOnly,
     downloadSummaries,
     searchQuery,
+    linuxFilter,
     currentTime,
   ]);
 
@@ -402,10 +412,16 @@ export default function WishlistPage() {
           onSearchChange={setSearchQuery}
           searchPlaceholder="Filter wishlist..."
           actions={
-            <GridColumnsControl
-              columns={safeGridColumns}
-              onColumnsChange={handleGridColumnsChange}
-            />
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
+                <Download className="me-2 h-4 w-4" />
+                Import wishlist
+              </Button>
+              <GridColumnsControl
+                columns={safeGridColumns}
+                onColumnsChange={handleGridColumnsChange}
+              />
+            </div>
           }
           filterPills={
             <>
@@ -428,6 +444,11 @@ export default function WishlistPage() {
                 setShowSearchResultsOnly={setShowSearchResultsOnly}
                 showDownloadsOnly={showDownloadsOnly}
                 setShowDownloadsOnly={setShowDownloadsOnly}
+              />
+              <LinuxFilterSelect
+                value={linuxFilter}
+                onChange={setLinuxFilter}
+                className="h-7 w-auto gap-1.5 text-xs"
               />
               {showSearchResultsOnly && showDownloadsOnly && (
                 <p
@@ -453,6 +474,7 @@ export default function WishlistPage() {
 
         {wishlistContent}
       </div>
+      <WishlistImportDialog open={importOpen} onOpenChange={setImportOpen} />
     </div>
   );
 }

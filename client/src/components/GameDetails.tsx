@@ -1,3 +1,4 @@
+import { GameIntegrityNotice } from "@/components/GameIntegrityNotice";
 import React, { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -89,6 +90,8 @@ import { NexusModsIcon } from "./NexusModsIcon";
 import GameAchievements from "./GameAchievements";
 import GameJournalTab from "./GameJournalTab";
 import GamePlaytime from "./GamePlaytime";
+import { Library } from "lucide-react";
+import GameFranchise, { useGameFranchise } from "./GameFranchise";
 import GameScreenshotGallery, { useGameScreenshots } from "./GameScreenshotGallery";
 import FileCategorySelect from "./FileCategorySelect";
 import InstalledVersionField from "./InstalledVersionField";
@@ -1075,6 +1078,9 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
   // Steam achievements only exist for saved games that are linked to a Steam app.
   const hasAchievements = isLibraryGame && !!game.steamAppId;
 
+  const { data: franchiseGroups } = useGameFranchise(game.igdbId);
+  const franchiseCount = franchiseGroups?.reduce((n, g) => n + g.games.length, 0) ?? 0;
+
   const navItems: SectionNavItem[] = [
     { id: "overview", label: "Overview" },
     ...(isLibraryGame
@@ -1089,6 +1095,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
       count: screenshots.length + videos.length + personalScreenshots.length,
     },
     ...(hasExpansions ? [{ id: "dlc", label: "DLC", count: game.expansions?.length ?? 0 }] : []),
+    ...(franchiseCount > 0 ? [{ id: "franchise", label: "Franchise", count: franchiseCount }] : []),
     ...(nexusDomain ? [{ id: "mods", label: "Mods" }] : []),
     ...(isLibraryGame ? [{ id: "files", label: "Files" }] : []),
     { id: "details", label: "Details & links" },
@@ -1961,6 +1968,18 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
               </Section>
             )}
 
+            {/* ── Franchise ── */}
+            {franchiseCount > 0 && game.igdbId != null && (
+              <Section
+                id="franchise"
+                title="Same franchise"
+                icon={<Library className="h-5 w-5" />}
+                count={franchiseCount}
+              >
+                <GameFranchise igdbId={game.igdbId} />
+              </Section>
+            )}
+
             {/* ── Mods ── */}
             {nexusDomain && (
               <Section
@@ -2044,6 +2063,7 @@ export default function GameDetails({ game, onClose }: GameDetailsProps) {
                 innerRef={filesRef}
               >
                 <div>
+                  <GameIntegrityNotice gameId={game.id} enabled={filesWanted} />
                   {filesLoading ? (
                     <div className="flex items-center justify-center py-8 text-muted-foreground">
                       <Loader2 className="w-5 h-5 animate-spin me-2" />

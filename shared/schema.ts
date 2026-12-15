@@ -1823,7 +1823,8 @@ export type NotificationEvent =
   | "steamSync"
   | "achievementUnlocked"
   | "errorDetected"
-  | "securityAlert";
+  | "securityAlert"
+  | "libraryIntegrity";
 
 export type NotificationPreferences = Record<
   NotificationEvent,
@@ -1855,6 +1856,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   achievementUnlocked: { inApp: true, apprise: false },
   errorDetected: { inApp: true, apprise: false },
   securityAlert: { inApp: true, apprise: true },
+  libraryIntegrity: { inApp: true, apprise: true },
 };
 
 export interface DownloadSummary {
@@ -2259,6 +2261,46 @@ export type InsertGameFile = (typeof insertGameFileSchema)["_output"];
 
 // Durable requests submitted by external services such as SeerrNG. The caller
 // key is scoped to one Questarr user so it cannot expose another user's game.
+export const fileIntegrityStatusSchema = z.enum([
+  "ok",
+  "corrupt",
+  "missing",
+  "incomplete",
+  "unverifiable",
+]);
+export type FileIntegrityStatus = z.infer<typeof fileIntegrityStatusSchema>;
+export const fileIntegritySourceSchema = z.enum(["sidecar", "baseline", "archive"]);
+export type FileIntegritySource = z.infer<typeof fileIntegritySourceSchema>;
+
+// Result of the last integrity check of one game file. The primary key is the game file id, so a
+// file has at most one row. `checksum` is the SHA-256 recorded the first time the file was seen
+// (the baseline later scans compare against) when no SFV/MD5/SHA256 file shipped with the release.
+export const fileIntegrity = sqliteTable(
+  "file_integrity",
+  {
+    gameFileId: text("game_file_id")
+      .primaryKey()
+      .references(() => gameFiles.id, { onDelete: "cascade" }),
+    gameId: text("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    status: text("status").notNull().$type<FileIntegrityStatus>(),
+    source: text("source").notNull().$type<FileIntegritySource>(),
+    checksum: text("checksum"),
+    sizeBytes: integer("size_bytes"),
+    mtimeMs: integer("mtime_ms"),
+    detail: text("detail"),
+    checkedAt: integer("checked_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("file_integrity_game_id_idx").on(t.gameId)]
+);
+
+export type FileIntegrity = typeof fileIntegrity.$inferSelect;
+export type InsertFileIntegrity = typeof fileIntegrity.$inferInsert;
+
+// Additional folders scanned for games already present on disk outside the
+// configured library root (e.g. an older library, a secondary drive). Purely
+// a discovery source — importing still goes through the normal library root.
 export const rootFolders = sqliteTable("root_folders", {
   id: text("id").primaryKey(),
   path: text("path").notNull().unique(),

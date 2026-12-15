@@ -8,6 +8,10 @@ does not require Apprise to be configured.
 QuestarrNG's update checks and availability badges continue to work even when
 notifications are disabled.
 
+Library integrity checks can create an alert when a game file is newly found
+corrupt, missing, or incomplete. Configure the **Library integrity** event in
+Settings → Notifications. The alert links to the affected game's file results.
+
 ## Choose update alerts
 
 The **Notify for shelved games** and **Notify for completed games** switches

@@ -43,6 +43,8 @@ import {
   type InterfaceLanguage,
 } from "@/lib/interface-locale";
 import { InterfaceText } from "@/components/InterfaceText";
+import LinuxFilterSelect from "@/components/LinuxFilterSelect";
+import { matchesLinuxFilter, type LinuxFilterMode } from "@shared/linux-support";
 
 const EMPTY_GAMES: Game[] = [];
 const MAX_BULK_DISCOVERY_GAMES = 100;
@@ -178,6 +180,10 @@ export default function DiscoverPage() {
   const [rawgSearch, setRawgSearch] = useState("");
   const [hideOwned, setHideOwned] = useLocalStorageState("discoverHideOwned", false);
   const [hideWanted, setHideWanted] = useLocalStorageState("discoverHideWanted", false);
+  const [linuxFilter, setLinuxFilter] = useLocalStorageState<LinuxFilterMode>(
+    "discoverLinuxFilter",
+    "all"
+  );
   const [bulkSelection, setBulkSelection] = useState<Map<string, Game>>(() => new Map());
   const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
 
@@ -315,8 +321,9 @@ export default function DiscoverPage() {
       signature(hiddenIgdbIds),
       hideOwned ? signature(ownedIgdbIds) : "owned-shown",
       hideWanted ? signature(wantedIgdbIds) : "",
+      ...(linuxFilter === "all" ? [] : [`linux-${linuxFilter}`]),
     ];
-  }, [hiddenIgdbIds, ownedIgdbIds, wantedIgdbIds, hideOwned, hideWanted]);
+  }, [hiddenIgdbIds, ownedIgdbIds, wantedIgdbIds, hideOwned, hideWanted, linuxFilter]);
   const rawgCarouselFilterKey = useMemo(
     () => [
       ...carouselFilterKey,
@@ -361,6 +368,7 @@ export default function DiscoverPage() {
   const filterGames = useCallback(
     (games: Game[]) => {
       return games.filter((g: Game) => {
+        if (!matchesLinuxFilter(g.platforms, linuxFilter)) return false;
         if (g.igdbId != null) {
           if (hiddenIgdbIds.has(g.igdbId)) return false;
           if (hideOwned && ownedIgdbIds.has(g.igdbId)) return false;
@@ -385,6 +393,7 @@ export default function DiscoverPage() {
       wantedRawgIds,
       hideOwned,
       hideWanted,
+      linuxFilter,
     ]
   );
 
@@ -837,6 +846,7 @@ export default function DiscoverPage() {
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
+              <LinuxFilterSelect value={linuxFilter} onChange={setLinuxFilter} />
               <TabsList>
                 <TabsTrigger value="igdb" disabled={!config?.igdb.configured}>
                   <InterfaceText source={"IGDB"} />

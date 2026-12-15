@@ -42,6 +42,7 @@ export async function quickAddGameByTitle(
     seerrVariant?: NonNullable<Game["seerrVariant"]>;
     targetOperatingSystem?: Game["targetOperatingSystem"];
     targetArchitecture?: Game["targetArchitecture"];
+    acceptMatch?: (matchedTitle: string) => boolean;
   } = {}
 ): Promise<QuickAddResult> {
   const igdbResult = options.igdbId
@@ -52,6 +53,9 @@ export async function quickAddGameByTitle(
   }
 
   const match = igdbClient.formatGameData(igdbResult);
+  if (options.acceptMatch && !options.acceptMatch(String(match.title ?? ""))) {
+    return { outcome: "not_found" };
+  }
   const platformTarget = options.seerrVariant
     ? {
         windows: { id: 6, name: "PC (Microsoft Windows)" },

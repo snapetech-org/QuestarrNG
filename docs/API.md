@@ -355,6 +355,29 @@ router), both behind the global auth gate plus explicit `authenticateToken`.
 | PATCH  | `/api/user/steam-id`       | JWT           | `{ steamId: string }` — must be a 17-digit SteamID64 starting with `7656` (`steamService.validateSteamId`) | `{ success: true, steamId }`; 400 if missing/invalid format                                              |
 | POST   | `/api/steam/wishlist/sync` | JWT           | —                                                                                                          | `{ success, addedCount, games }` (via `syncUserSteamWishlist`); 400 if Steam ID not linked or sync fails |
 
+## Wishlists
+
+The authenticated wishlist import accepts up to 200 pasted titles. The GOG sync reads a public GOG wishlist, then imports up to 200 previously untracked titles per request. New games are added as `wanted`; existing library games are not changed.
+
+| Method | Path                               | Auth Required              | Request Body                                                 | Response                                                                        |
+| ------ | ---------------------------------- | -------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| POST   | `/api/wishlist/import`             | JWT                        | `{ store: "gog" \| "epic" \| "other", titles: string[] }`    | `{ store, received, added, existing, notFound, results }`                       |
+| POST   | `/api/wishlist/gog/sync`           | JWT                        | `{ username: string }`                                       | `{ store, received, truncated, remaining, added, existing, notFound, results }` |
+| POST   | `/api/integration/wishlist/import` | Integration API key or JWT | `{ store, games: { title: string, externalId?: string }[] }` | `{ store, received, added, existing, notFound, results }`                       |
+
+## Library integrity
+
+The checker endpoints are mounted under `/api/integrity` and scoped to the authenticated user. See [Library integrity checker](INTEGRITY.md) for scan behavior and settings.
+
+| Method | Path                                  | Auth Required | Request Body                               | Response                                                      |
+| ------ | ------------------------------------- | ------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| GET    | `/api/integrity`                      | JWT           | —                                          | Settings, progress, per-status game counts, and problem games |
+| PUT    | `/api/integrity/settings`             | JWT           | `{ intervalMinutes, throttleMbPerSecond }` | Updated settings                                              |
+| POST   | `/api/integrity/run`                  | JWT           | —                                          | Starts a scan; 409 when another is running                    |
+| POST   | `/api/integrity/cancel`               | JWT           | —                                          | Cancels the active scan                                       |
+| GET    | `/api/integrity/games/:gameId`        | JWT           | —                                          | Per-file results for an owned game                            |
+| POST   | `/api/integrity/games/:gameId/repair` | JWT           | —                                          | Sets an affected game to Wanted                               |
+
 ## PCGamingWiki
 
 `server/pcgamingwiki-router.ts` — 1 route.

@@ -139,6 +139,8 @@ import {
 import { disconnectUserSockets } from "./socket.js";
 import { setAuthCookies, clearAuthCookies, csrfProtection } from "./security.js";
 import { registerOidcAuthRoutes } from "./oidc-auth.js";
+import { integrityRouter } from "./routes/integrity.js";
+import { wishlistRoutes } from "./wishlist-routes.js";
 import { nexusmodsClient } from "./nexusmods.js";
 import {
   typesafeClient,
@@ -1073,6 +1075,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // auth boundary above so req.authSource is already populated.
   app.use("/api", csrfProtection);
   registerOidcAuthRoutes(app);
+  app.use("/api/integrity", integrityRouter);
+  app.use(wishlistRoutes);
   // The global limiter protects by source IP before credentials are checked;
   // this authenticated ceiling also applies to a key across many source IPs.
   app.use("/api/integration", integrationRateLimiter);
@@ -1166,7 +1170,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         })
         .passthrough()
     ),
-    async (req, res) => {
+    async (req: Request, res: Response) => {
       try {
         // Atomic setup check and creation
         const userCount = await storage.countUsers();
@@ -4217,6 +4221,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to fetch platforms" });
     }
   });
+
+  app.get(
+    "/api/igdb/game/:id/franchise",
+    igdbRateLimiter,
+    sanitizeIgdbId,
+    validateRequest,
+    async (req: Request, res: Response) => {
+      try {
+        const igdbId = Number(req.params.id);
+        const groups = await igdbClient.getGameFranchises(igdbId);
+        const flags = await getContentFilterFlags(req.user!.id);
+        const visible = groups
+          .map((group) => ({
+            name: group.name,
+            games: group.games
+              .map((game) => igdbClient.formatGameData(game))
+              .filter(
+                (game) =>
+                  !isContentFiltered(
+                    game as { isAdultContent?: boolean; isAgeRestricted?: boolean },
+                    flags
+                  )
+              ),
+          }))
+          .filter((group) => group.games.length > 0);
+        res.setHeader("Cache-Control", "no-store");
+        return res.json(visible);
+      } catch (error) {
+        routesLogger.error({ error }, "error fetching game franchise");
+        return res.status(500).json({ error: "Failed to fetch franchise games" });
+      }
+    }
+  );
 
   // Get game details by IGDB ID
   app.get(

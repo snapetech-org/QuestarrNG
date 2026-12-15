@@ -66,6 +66,8 @@ import {
   type InsertUser,
   type InsertUserSettings,
   type InsertXrelNotifiedRelease,
+  type FileIntegrity,
+  type InsertFileIntegrity,
   type IntegrationRequest,
   type IntegrationRequestProvider,
   isEditablePlaySession,
@@ -103,6 +105,7 @@ import {
 } from "../shared/schema.js";
 import {
   aiAutoDownloadHolds,
+  fileIntegrity,
   apiKeys,
   classificationCache,
   classificationCandidates,
@@ -577,6 +580,12 @@ export interface IStorage {
   updateGameFilePath(id: string, filePath: string): Promise<GameFile | undefined>;
   removeGameFile(id: string): Promise<boolean>;
   removeGameFilesByGameId(gameId: string): Promise<number>;
+  /** Every game file across the library (integrity scans walk all of them). */
+  getAllGameFiles(): Promise<GameFile[]>;
+
+  // File integrity results (one row per game file)
+  getFileIntegrity(gameId?: string): Promise<FileIntegrity[]>;
+  upsertFileIntegrity(row: InsertFileIntegrity): Promise<void>;
 
   // RootFolder methods (extra directories scanned for games already on disk)
   getAllRootFolders(): Promise<RootFolder[]>;
@@ -896,6 +905,7 @@ export class MemStorage implements IStorage {
   private releaseBlacklists: Map<string, ReleaseBlacklist>;
   private aiAutoDownloadHolds: Map<string, AiAutoDownloadHold>;
   private gameFiles: Map<string, GameFile>;
+  private fileIntegrity = new Map<string, FileIntegrity>();
   private rootFolders: Map<string, RootFolder>;
   private apiKeys: Map<string, ApiKey>;
   private gameJournalEntries: Map<string, GameJournalEntry>;
@@ -922,6 +932,7 @@ export class MemStorage implements IStorage {
     this.releaseBlacklists = new Map();
     this.aiAutoDownloadHolds = new Map();
     this.gameFiles = new Map();
+    this.fileIntegrity = new Map();
     this.rootFolders = new Map();
     this.apiKeys = new Map();
     this.gameJournalEntries = new Map();
@@ -2539,6 +2550,25 @@ export class MemStorage implements IStorage {
       this.gameFiles.delete(f.id);
     }
     return toDelete.length;
+  }
+
+  async getAllGameFiles(): Promise<GameFile[]> {
+    return Array.from(this.gameFiles.values());
+  }
+
+  async getFileIntegrity(gameId?: string): Promise<FileIntegrity[]> {
+    const rows = Array.from(this.fileIntegrity.values());
+    return gameId ? rows.filter((row) => row.gameId === gameId) : rows;
+  }
+
+  async upsertFileIntegrity(row: InsertFileIntegrity): Promise<void> {
+    this.fileIntegrity.set(row.gameFileId, {
+      ...row,
+      checksum: row.checksum ?? null,
+      sizeBytes: row.sizeBytes ?? null,
+      mtimeMs: row.mtimeMs ?? null,
+      detail: row.detail ?? null,
+    });
   }
 
   async getIntegrationRequest(
@@ -5289,6 +5319,23 @@ export class DatabaseStorage implements IStorage {
   async removeGameFilesByGameId(gameId: string): Promise<number> {
     const result = await db.delete(gameFiles).where(eq(gameFiles.gameId, gameId));
     return affectedRows(result);
+  }
+
+  async getAllGameFiles(): Promise<GameFile[]> {
+    return db.select().from(gameFiles);
+  }
+
+  async getFileIntegrity(gameId?: string): Promise<FileIntegrity[]> {
+    const query = db.select().from(fileIntegrity);
+    return gameId ? query.where(eq(fileIntegrity.gameId, gameId)) : query;
+  }
+
+  async upsertFileIntegrity(row: InsertFileIntegrity): Promise<void> {
+    const { gameFileId: _gameFileId, ...updates } = row;
+    await db
+      .insert(fileIntegrity)
+      .values(row)
+      .onConflictDoUpdate({ target: fileIntegrity.gameFileId, set: updates });
   }
 
   // Import task history methods

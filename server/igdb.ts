@@ -23,6 +23,20 @@ export const IGDB_EARLY_ACCESS_STATUS = 4;
 const IGDB_GAME_FIELDS =
   "name, summary, cover.url, first_release_date, rating, aggregated_rating, aggregated_rating_count, platforms.id, platforms.name, genres.name, themes.name, age_ratings.category, age_ratings.rating, screenshots.url, websites.url, websites.category, involved_companies.company.name, involved_companies.developer, involved_companies.publisher, status, game_type, category, version_parent.id, version_parent.name, expansions.name, expansions.cover.url, expansions.first_release_date, expansions.game_type, expansions.url";
 
+const FRANCHISE_MEMBER_FIELDS =
+  "name, summary, cover.url, first_release_date, rating, aggregated_rating, aggregated_rating_count, platforms.name, genres.name, themes.name, age_ratings.category, age_ratings.rating, screenshots.url, websites.url, websites.category, game_type, status";
+const FRANCHISE_GAME_TYPES = new Set([0, 4, 8, 9, 10]);
+interface IGDBFranchiseSource {
+  franchise?: { name?: string; games?: IGDBGame[] };
+  franchises?: Array<{ name?: string; games?: IGDBGame[] }>;
+  collection?: { name?: string; games?: IGDBGame[] };
+  collections?: Array<{ name?: string; games?: IGDBGame[] }>;
+}
+export interface IGDBFranchiseGroup {
+  name: string;
+  games: IGDBGame[];
+}
+
 /** Facets IGDB can filter games on, resolved by display name. */
 export type IGDBFacetEndpoint = "themes" | "game_modes" | "player_perspectives" | "languages";
 
@@ -1133,6 +1147,60 @@ class IGDBClient {
     // ⚡ Bolt: Cache game data for 24 hours as it's unlikely to change frequently.
     const results = await this.makeRequest<IGDBGame[]>("games", igdbQuery, 24 * 60 * 60 * 1000);
     return results[0] ?? null;
+  }
+
+  /** Return other mainline, expansion and remaster titles in this game's IGDB series. */
+  async getGameFranchises(id: number): Promise<IGDBFranchiseGroup[]> {
+    if (!(await this.ensureConfigured())) return [];
+    const memberFields = FRANCHISE_MEMBER_FIELDS.split(", ");
+    const nested = (field: string) =>
+      memberFields.map((name) => `${field}.games.${name}`).join(", ");
+    const fields = [
+      "franchise.name",
+      nested("franchise"),
+      "franchises.name",
+      nested("franchises"),
+      "collection.name",
+      nested("collection"),
+      "collections.name",
+      nested("collections"),
+    ].join(", ");
+    const rows = await this.makeRequest<IGDBFranchiseSource[]>(
+      "games",
+      `fields ${fields}; where id = ${id};`,
+      24 * 60 * 60 * 1000
+    );
+    const row = rows[0];
+    if (!row) return [];
+    const sources = [
+      ...(row.franchises ?? []),
+      ...(row.franchise ? [row.franchise] : []),
+      ...(row.collections ?? []),
+      ...(row.collection ? [row.collection] : []),
+    ];
+    const byName = new Map<string, IGDBFranchiseGroup>();
+    for (const source of sources) {
+      if (!source.name) continue;
+      const key = source.name.trim().toLowerCase();
+      const group = byName.get(key) ?? { name: source.name, games: [] };
+      const seen = new Set(group.games.map((game) => game.id));
+      for (const game of source.games ?? []) {
+        if (game.id === id || seen.has(game.id)) continue;
+        if (game.game_type !== undefined && !FRANCHISE_GAME_TYPES.has(game.game_type)) continue;
+        seen.add(game.id);
+        group.games.push(game);
+      }
+      byName.set(key, group);
+    }
+    const releaseOf = (game: IGDBGame) => game.first_release_date ?? Number.MAX_SAFE_INTEGER;
+    return [...byName.values()]
+      .filter((group) => group.games.length > 0)
+      .map((group) => ({
+        ...group,
+        games: [...group.games].sort(
+          (a, b) => releaseOf(a) - releaseOf(b) || a.name.localeCompare(b.name)
+        ),
+      }));
   }
 
   async getGameByIdForPlatform(

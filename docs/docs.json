@@ -21,6 +21,7 @@
           "INDEXERS",
           "IMPORTS",
           "LIBRARY_IMPORT",
+          "INTEGRITY",
           "NOTIFICATIONS",
           "RSS",
           "BACKLOG_ROULETTE",

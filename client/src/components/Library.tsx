@@ -27,6 +27,12 @@ import {
 import { type Game, type UserSettings } from "@shared/schema";
 import { isPlatformNameSelected, selectedPlatformNames } from "@shared/platforms";
 import { getStatusSourceLabel, type GameStatus } from "./StatusBadge";
+import LinuxFilterSelect from "./LinuxFilterSelect";
+import {
+  LINUX_FILTER_LABELS,
+  matchesLinuxFilter,
+  type LinuxFilterMode,
+} from "@shared/linux-support";
 import { useHiddenMutation } from "@/hooks/use-hidden-mutation";
 import { useToast } from "@/hooks/use-toast";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -90,6 +96,10 @@ export default function Library() {
   const [statusFilter, setStatusFilter] = useState<GameStatus | "all">("all");
   const [genreFilter, setGenreFilter] = useState<string>("all");
   const [platformFilter, setPlatformFilter] = useState<string>("all");
+  const [linuxFilter, setLinuxFilter] = useLocalStorageState<LinuxFilterMode>(
+    "libraryLinuxFilter",
+    "all"
+  );
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [showSearchResultsOnly, setShowSearchResultsOnly] = useState(false);
   const [showDownloadsOnly, setShowDownloadsOnly] = useState(false);
@@ -108,6 +118,7 @@ export default function Library() {
     setStatusFilter("all");
     setGenreFilter("all");
     setPlatformFilter("all");
+    setLinuxFilter("all");
     setTagFilter("all");
     setShowSearchResultsOnly(false);
     setShowDownloadsOnly(false);
@@ -115,7 +126,7 @@ export default function Library() {
     setShowUnratedOnly(false);
     setShowShelvedOverride(false);
     setShowOwnedInResultsOverride(false);
-  }, []);
+  }, [setLinuxFilter]);
 
   const { viewMode, setViewMode, listDensity, setListDensity } = useViewControls("dashboard");
   const [gridColumns, setGridColumns] = useLocalStorageState("dashboardGridColumns", 5);
@@ -244,6 +255,7 @@ export default function Library() {
       if (hideShelvedByDefault && statusFilter === "all" && game.status === "shelved") return false;
       if (genreFilter !== "all" && !game.genres?.includes(genreFilter)) return false;
       if (platformFilter !== "all" && !game.platforms?.includes(platformFilter)) return false;
+      if (!matchesLinuxFilter(game.platforms, linuxFilter)) return false;
       if (tagFilter !== "all" && !taggedGameIds.has(game.id)) return false;
       if (showSearchResultsOnly && !game.searchResultsAvailable) return false;
       // Owned games are skipped by the Has Results filter by default (you
@@ -267,6 +279,7 @@ export default function Library() {
     statusFilter,
     genreFilter,
     platformFilter,
+    linuxFilter,
     tagFilter,
     taggedGameIds,
     showSearchResultsOnly,
@@ -305,6 +318,14 @@ export default function Library() {
         source: "Platform: {platform}",
         values: { platform: platformFilter },
         onRemove: () => setPlatformFilter("all"),
+      });
+    if (linuxFilter !== "all")
+      filters.push({
+        source: "Linux: {filter}",
+        values: {
+          filter: translateInterfaceLabel(LINUX_FILTER_LABELS[linuxFilter], interfaceLanguage),
+        },
+        onRemove: () => setLinuxFilter("all"),
       });
     if (tagFilter !== "all") {
       const tag = tags.find((item) => item.id === tagFilter);
@@ -346,6 +367,7 @@ export default function Library() {
     statusFilter,
     genreFilter,
     platformFilter,
+    linuxFilter,
     tagFilter,
     tags,
     showSearchResultsOnly,
@@ -354,6 +376,7 @@ export default function Library() {
     showUnratedOnly,
     regionalPreference,
     interfaceLanguage,
+    setLinuxFilter,
     showShelvedOverride,
     showOwnedInResultsOverride,
   ]);
@@ -750,6 +773,14 @@ export default function Library() {
                   </Select>
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="library-linux-filter">Linux</Label>
+                  <LinuxFilterSelect
+                    id="library-linux-filter"
+                    value={linuxFilter}
+                    onChange={setLinuxFilter}
+                  />
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="library-tag-filter">
                     <InterfaceText source={"Tag"} />
                   </Label>
@@ -848,6 +879,7 @@ export default function Library() {
               statusFilter !== "all" ||
               genreFilter !== "all" ||
               platformFilter !== "all" ||
+              linuxFilter !== "all" ||
               tagFilter !== "all" ||
               minRating !== null ||
               showUnratedOnly ||
