@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import fs from "fs-extra";
+import os from "node:os";
 import path from "node:path";
 
 const storageMock = vi.hoisted(() => ({
@@ -47,7 +48,7 @@ describe("library transfer", () => {
   const game = { id: "g1", userId: "u1", title: "Hades", status: "wishlist", libraryPath: "" };
 
   beforeEach(async () => {
-    tmp = await fs.mkdtemp(path.join("/mnt/disks/scratch", "questarr-transfer-"));
+    tmp = await fs.mkdtemp(path.join(os.tmpdir(), "questarr-transfer-"));
     external = path.join(tmp, "external");
     library = path.join(tmp, "library");
     gameDir = path.join(external, "Hades");

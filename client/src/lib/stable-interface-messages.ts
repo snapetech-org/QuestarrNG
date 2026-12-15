@@ -4222,6 +4222,20 @@ export const STABLE_INTERFACE_MESSAGES = {
     "“Released until” cannot be before “Released from”.",
   "interface.point_the_library_root_at_romm_s_92b612ac": "…). Point the library root at RomM's",
   "interface.import_wishlist_859de253": "Import wishlist",
+  "interface.this_release_was_already_downloa_2417445b":
+    "This release was already downloaded for this game",
+  "interface.this_release_is_being_downloaded_c627be01":
+    "This release is being downloaded for this game",
+  "interface.this_release_was_already_sent_to_c7ab6119":
+    "This release was already sent to a downloader for this game",
+  "interface.this_release_was_grabbed_for_thi_1a7c1b32":
+    "This release was grabbed for this game before, but the download was aborted",
+  "interface.newer_3555f04a": "Newer",
+  "interface.its_version_is_newer_than_the_in_d5818544":
+    "Its version is newer than the installed one",
+  "interface.maybe_newer_2b6891ee": "Maybe newer",
+  "interface.an_update_whose_version_can_t_be_d4c22e6d":
+    "An update whose version can't be compared with the installed one: it counts towards the update badge",
 } as const;
 
 export type StableInterfaceMessageId = keyof typeof STABLE_INTERFACE_MESSAGES;

@@ -39,6 +39,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import ReleaseStatusBadges from "@/components/ReleaseStatusBadges";
+import {
+  findGrabbedRelease,
+  grabbedState,
+  versionMarker,
+  type TrackedRelease,
+} from "@/lib/release-markers";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -83,6 +90,7 @@ import {
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { cn, copyToClipboard, safeUrl, isDiscoveryId, mapGameToInsertGame } from "@/lib/utils";
+import { getSocket } from "@/lib/socket";
 import {
   type Game,
   type Indexer,
@@ -166,6 +174,8 @@ interface GameDownloadDialogProps {
 }
 
 type ReleaseMetadata = ReturnType<typeof parseReleaseMetadata>;
+
+const NO_TRACKED_RELEASES: TrackedRelease[] = [];
 
 function ReleaseScoreBadge({
   evaluation,
@@ -655,6 +665,29 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
     queryKey: ["/api/downloaders/enabled"],
     enabled: open,
   });
+
+  // Track only a library-owned ID. Discover results do not have a server game record yet.
+  const trackedGameId = libraryGameId ?? (game && !isDiscoveryId(game.id) ? game.id : null);
+  const { data: trackedData } = useQuery<TrackedRelease[]>({
+    queryKey: [`/api/games/${trackedGameId}/downloads`],
+    enabled: open && trackedGameId !== null,
+    staleTime: 0,
+  });
+  useEffect(() => {
+    if (!open || trackedGameId === null) return;
+    const socket = getSocket();
+    const handler = (gameId: string) => {
+      if (gameId === trackedGameId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/games/${trackedGameId}/downloads`] });
+      }
+    };
+    socket.on("downloadUpdate", handler);
+    return () => {
+      socket.off("downloadUpdate", handler);
+    };
+  }, [open, trackedGameId, queryClient]);
+  const trackedReleases = Array.isArray(trackedData) ? trackedData : NO_TRACKED_RELEASES;
+  const installedVersion = game?.installedVersion;
 
   // Maps indexer name -> configured priority (lower number = higher priority) so
   // results can be sorted to match the order set on Management > Indexers.
@@ -1637,6 +1670,9 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                         const pubDate = new Date(download.pubDate);
                         const hoursOld = (Date.now() - pubDate.getTime()) / (1000 * 60 * 60);
                         const isNew = hoursOld <= 24;
+                        const grabbedRelease = findGrabbedRelease(download, trackedReleases);
+                        const grabbed = grabbedRelease ? grabbedState(grabbedRelease.status) : null;
+                        const version = versionMarker(download.title, installedVersion);
 
                         // ── Shared: actions dropdown ────────────────────────
                         const actionsDropdown = (
@@ -1821,6 +1857,11 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                         <ReleaseScoreBadge
                                           evaluation={download.releaseEvaluation}
                                         />
+                                        <ReleaseStatusBadges
+                                          grabbed={grabbed}
+                                          version={version}
+                                          className="flex-shrink-0 mt-0.5"
+                                        />
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-1 flex-shrink-0 self-start">
@@ -1969,6 +2010,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
                                     </Badge>
                                   )}
                                   <ReleaseScoreBadge evaluation={download.releaseEvaluation} />
+                                  <ReleaseStatusBadges grabbed={grabbed} version={version} />
                                 </div>
 
                                 <ReleaseMetadataBadges
