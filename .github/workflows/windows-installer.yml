@@ -2,6 +2,19 @@
 name: Build Windows and Helm assets
 
 on:
+  # Validate the installer on Windows without publishing an image or release.
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Build a validation artifact only
+        type: choice
+        options: [build]
+        required: true
+      runner_pool:
+        description: Compatible hosted runner pool
+        type: choice
+        options: [public]
+        required: true
   workflow_call:
     inputs:
       source_ref:
@@ -184,6 +197,16 @@ jobs:
           # single dist/ tree), so shared/ does not need to be copied
           # separately the way the Dockerfile does defensively.
           Copy-Item -Path dist, migrations, node_modules -Destination $payloadRoot -Recurse
+          # npm ships thread-stream's test suite, including zipped sample workers.
+          # Only prune the staged copy, before hashing and indexing its files.
+          $threadStream = Join-Path $payloadRoot "node_modules/thread-stream"
+          $testDir = Join-Path $threadStream "test"
+          if (Test-Path -LiteralPath $testDir -PathType Container) {
+            Remove-Item -LiteralPath $testDir -Recurse -Force
+            if (-not (Test-Path -LiteralPath (Join-Path $threadStream "lib/worker.js") -PathType Leaf)) {
+              throw "Missing thread-stream runtime worker"
+            }
+          }
           Copy-Item -Path package.json, package-lock.json, README.md, COPYING -Destination $payloadRoot
           Copy-Item -Path installer/windows/README.txt -Destination (Join-Path $payloadRoot "README-WINDOWS.txt")
           Copy-Item -Path release/service/Questarr.Service.exe -Destination (Join-Path $payloadRoot "Questarr.Service.exe")
