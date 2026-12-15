@@ -184,6 +184,7 @@ vi.mock("../search.js", () => ({
 vi.mock("../config-loader.js", () => ({
   configLoader: {
     get: vi.fn(),
+    getConfigDir: vi.fn(() => "/tmp/questarrng-tag-routes-test"),
     set: vi.fn(),
     load: vi.fn(),
     save: vi.fn(),
@@ -224,15 +225,22 @@ vi.mock("node:dns", () => ({
   },
 }));
 
-vi.mock("node:child_process", () => ({
-  default: {
-    exec: vi.fn(),
-  },
-}));
+vi.mock("node:child_process", () => {
+  const exec = vi.fn();
+  const execFile = vi.fn();
+  const spawn = vi.fn();
+  return {
+    exec,
+    execFile,
+    spawn,
+    default: { exec, execFile, spawn },
+  };
+});
 
 // Mock ssrf
 vi.mock("../ssrf.js", () => ({
   isSafeUrl: vi.fn().mockReturnValue(true),
+  safeFetch: vi.fn(),
 }));
 
 describe("Tag Routes", () => {
@@ -659,6 +667,7 @@ describe("Tag Routes", () => {
       const game = createTestGame();
       const tag = createTestTag();
 
+      vi.mocked(storage.getGame).mockResolvedValueOnce(game);
       vi.mocked(storage.getTag).mockResolvedValueOnce(tag);
       vi.mocked(storage.removeTagFromGame).mockResolvedValueOnce(true);
 
@@ -673,10 +682,12 @@ describe("Tag Routes", () => {
 
     it("should return 404 for non-existent tag", async () => {
       const { storage } = await import("../storage.js");
+      const game = createTestGame();
+      vi.mocked(storage.getGame).mockResolvedValueOnce(game);
       vi.mocked(storage.getTag).mockResolvedValueOnce(undefined);
 
       const response = await request(app)
-        .delete(`/api/games/${randomUUID()}/tags/${randomUUID()}`)
+        .delete(`/api/games/${game.id}/tags/${randomUUID()}`)
         .expect(404);
 
       expect(response.body.error).toBe("Tag not found");
@@ -684,12 +695,14 @@ describe("Tag Routes", () => {
 
     it("should return 404 for tag not on game", async () => {
       const { storage } = await import("../storage.js");
+      const game = createTestGame();
       const tag = createTestTag();
+      vi.mocked(storage.getGame).mockResolvedValueOnce(game);
       vi.mocked(storage.getTag).mockResolvedValueOnce(tag);
       vi.mocked(storage.removeTagFromGame).mockResolvedValueOnce(false);
 
       const response = await request(app)
-        .delete(`/api/games/${randomUUID()}/tags/${tag.id}`)
+        .delete(`/api/games/${game.id}/tags/${tag.id}`)
         .expect(404);
 
       expect(response.body.error).toBe("Tag not found on this game");
@@ -697,12 +710,14 @@ describe("Tag Routes", () => {
 
     it("should return 500 on storage error", async () => {
       const { storage } = await import("../storage.js");
+      const game = createTestGame();
       const tag = createTestTag();
+      vi.mocked(storage.getGame).mockResolvedValueOnce(game);
       vi.mocked(storage.getTag).mockResolvedValueOnce(tag);
       vi.mocked(storage.removeTagFromGame).mockRejectedValueOnce(new Error("Storage error"));
 
       const response = await request(app)
-        .delete(`/api/games/${randomUUID()}/tags/${tag.id}`)
+        .delete(`/api/games/${game.id}/tags/${tag.id}`)
         .expect(500);
 
       expect(response.body.error).toBe("Failed to remove tag from game");
