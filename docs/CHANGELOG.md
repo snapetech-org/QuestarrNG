@@ -2,7 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.3.1] - 2026-12-15
+## [2.3.2] - 2026-12-15
+
+### Added
+
+- Add a tested Chocolatey package to the Windows release channel. The tagged release submits it for community moderation; users can install it with Chocolatey after approval.
+
+### Fixed
+
+- Make Windows hosted unit and Playwright jobs compile `better-sqlite3` with a Visual Studio 18-compatible `node-gyp` version, while keeping that compatibility dependency out of the project lockfile and production audit.
 
 ### Security
 
