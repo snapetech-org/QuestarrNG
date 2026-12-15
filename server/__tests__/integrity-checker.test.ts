@@ -51,7 +51,7 @@ function gameFile(name: string, id = name): GameFile {
     storedName: name,
     category: "main",
     categoryOverridden: false,
-    filePath: path.join(dir, path.basename(name)),
+    filePath: `${dir}${path.sep}${path.basename(name)}`,
     fileSize: null,
     createdAt: null,
   };
