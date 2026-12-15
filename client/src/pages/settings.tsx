@@ -103,6 +103,11 @@ import PlatformsSettings from "@/components/PlatformsSettings";
 import ImportSettings from "@/components/ImportSettings";
 import { IgdbHelpPopover, IgdbTestConnectionButton } from "@/components/IgdbCredentialsHelper";
 import { useLocation } from "wouter";
+import { SteamLibraryImport } from "@/components/SteamLibraryImport";
+import { SteamApiKeySettings } from "@/components/SteamApiKeySettings";
+import { TagsSettings } from "@/components/TagsSettings";
+import { AchievementsSettings } from "@/components/AchievementsSettings";
+import WebhookSubscriptionsCard from "@/components/WebhookSubscriptionsCard";
 import {
   legacySettingsSlug,
   SETTINGS_PAGES,
@@ -268,13 +273,25 @@ function SettingsFilterCard({
  */
 export default function SettingsPage() {
   const [location, navigate] = useLocation();
+  const legacySlug = legacySettingsSlug(window.location.search, window.location.hash);
+  const legacyTab = new URLSearchParams(window.location.search).get("tab");
   const currentSettingsPage =
-    settingsPageFromPath(location) ??
-    SETTINGS_PAGES.find(
-      (page) => page.slug === legacySettingsSlug(window.location.search, window.location.hash)
-    );
+    settingsPageFromPath(location) ?? SETTINGS_PAGES.find((page) => page.slug === legacySlug);
   const selectedSettingsTab =
-    currentSettingsPage?.id === "scoring" ? "discovery" : (currentSettingsPage?.id ?? "appearance");
+    legacyTab === "platforms"
+      ? "platforms"
+      : currentSettingsPage?.id === "scoring"
+        ? "discovery"
+        : (currentSettingsPage?.id ?? "appearance");
+
+  useEffect(() => {
+    if (location !== "/settings") return;
+    const section = legacySlug ?? "general";
+    const legacyPlatformTab = legacyTab === "platforms" ? "?tab=platforms" : "";
+    navigate(`${settingsPagePath(section)}${legacyPlatformTab}${window.location.hash}`, {
+      replace: true,
+    });
+  }, [legacySlug, legacyTab, location, navigate]);
   const { toast } = useToast();
   const { language, setLanguage, t, languageFor, directionFor } = useInterfaceLanguage();
   const queryClient = useQueryClient();
@@ -1497,6 +1514,10 @@ export default function SettingsPage() {
         <Tabs
           value={selectedSettingsTab}
           onValueChange={(value) => {
+            if (value === "platforms") {
+              navigate(`${settingsPagePath("general")}?tab=platforms`);
+              return;
+            }
             const page =
               SETTINGS_PAGES.find((item) => item.id === value) ??
               SETTINGS_PAGES.find((item) => item.id === "appearance");
@@ -1641,6 +1662,7 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+            <TagsSettings />
 
             <Card>
               <CardHeader>
@@ -2031,6 +2053,7 @@ export default function SettingsPage() {
           </TabsContent>
 
           <TabsContent value="notifications" className="space-y-6">
+            <WebhookSubscriptionsCard />
             {/* Apprise Integration Card */}
             <Card>
               <CardHeader>
@@ -2419,6 +2442,7 @@ export default function SettingsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                <SteamApiKeySettings />
                 <div className="flex flex-col space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="steam-id">
@@ -2527,6 +2551,8 @@ export default function SettingsPage() {
             </Card>
 
             <SteamPlaytimeSync />
+            <SteamLibraryImport />
+            <AchievementsSettings />
 
             {/* Nexus Mods Card */}
             <Card id="nexusmods-config">

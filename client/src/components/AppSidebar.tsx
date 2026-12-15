@@ -330,25 +330,89 @@ export default function AppSidebar({ activeItem = "/", onNavigate }: Readonly<Ap
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {managementNavigation.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
+              {managementNavigation.map((item) =>
+                item.children?.length ? (
+                  <Collapsible
+                    key={item.title}
+                    defaultOpen={
+                      item.children.some((child) => child.url === activeItem) ||
+                      (item.defaultOpen ?? true)
+                    }
+                    className="group/collapsible"
                     asChild
-                    isActive={activeItem === item.url}
-                    data-testid={`nav-${item.title.toLowerCase()}`}
                   >
-                    <button
-                      onClick={() => handleNavigation(item.url)}
-                      className="flex items-center gap-2 w-full"
+                    <SidebarMenuItem>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton
+                          isActive={
+                            activeItem === item.url ||
+                            item.children.some((child) => child.url === activeItem)
+                          }
+                          data-testid={`nav-${item.title.toLowerCase()}`}
+                          lang={navigationLanguage(item)}
+                          dir={navigationDirection(item)}
+                          onClick={() => handleNavigation(item.url)}
+                        >
+                          <item.icon className="w-4 h-4" aria-hidden="true" />
+                          <span lang={navigationLanguage(item)} dir={navigationDirection(item)}>
+                            {navigationText(item)}
+                          </span>
+                          <ChevronRight
+                            className="ms-auto h-4 w-4 shrink-0 transition-transform group-data-[state=open]/collapsible:rotate-90 rtl:rotate-180"
+                            aria-hidden="true"
+                          />
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {item.children.map((child) => (
+                            <SidebarMenuSubItem key={child.title}>
+                              <SidebarMenuSubButton
+                                asChild
+                                isActive={activeItem === child.url}
+                                data-testid={`nav-${child.title.toLowerCase().replace(/\s+/g, "-")}`}
+                              >
+                                <button
+                                  onClick={() => handleNavigation(child.url)}
+                                  className="flex items-center gap-2 w-full"
+                                  lang={languageFor(child.title)}
+                                  dir={directionFor(child.title)}
+                                >
+                                  <child.icon className="w-4 h-4" aria-hidden="true" />
+                                  <span
+                                    lang={languageFor(child.title)}
+                                    dir={directionFor(child.title)}
+                                  >
+                                    {t(child.title)}
+                                  </span>
+                                </button>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                ) : (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={activeItem === item.url}
+                      data-testid={`nav-${item.title.toLowerCase()}`}
                     >
-                      <item.icon className="w-4 h-4" aria-hidden="true" />
-                      <span lang={navigationLanguage(item)} dir={navigationDirection(item)}>
-                        {navigationText(item)}
-                      </span>
-                    </button>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+                      <button
+                        onClick={() => handleNavigation(item.url)}
+                        className="flex items-center gap-2 w-full"
+                      >
+                        <item.icon className="w-4 h-4" aria-hidden="true" />
+                        <span lang={navigationLanguage(item)} dir={navigationDirection(item)}>
+                          {navigationText(item)}
+                        </span>
+                      </button>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

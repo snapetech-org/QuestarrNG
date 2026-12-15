@@ -335,6 +335,55 @@ export default function ImportSettings() {
                           }
                         />
                       </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="space-y-0.5">
+                          <Label>
+                            <InterfaceText source={"Updates and DLC in subfolders"} />
+                          </Label>
+                          <p className="text-xs text-muted-foreground">
+                            <InterfaceText
+                              source={"Keep updates and add-ons in their own subfolders."}
+                            />
+                          </p>
+                        </div>
+                        <Switch
+                          checked={localConfig.addonSubfolders}
+                          onCheckedChange={(checked) =>
+                            setLocalConfig({ ...localConfig, addonSubfolders: checked })
+                          }
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="upgradeReplaceMode">
+                          <InterfaceText
+                            source={"When an imported upgrade replaces an existing version"}
+                          />
+                        </Label>
+                        <Select
+                          value={localConfig.upgradeReplaceMode}
+                          onValueChange={(value) =>
+                            setLocalConfig({
+                              ...localConfig,
+                              upgradeReplaceMode: value as ImportConfig["upgradeReplaceMode"],
+                            })
+                          }
+                        >
+                          <SelectTrigger id="upgradeReplaceMode">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="off">
+                              <InterfaceText source={"Keep it"} />
+                            </SelectItem>
+                            <SelectItem value="archive">
+                              <InterfaceText source={"Move it to .questarr-replaced"} />
+                            </SelectItem>
+                            <SelectItem value="delete">
+                              <InterfaceText source={"Delete it"} />
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
 
                     <Separator className="mb-6" />

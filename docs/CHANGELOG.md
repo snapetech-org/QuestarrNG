@@ -23,6 +23,7 @@ All notable changes to this project will be documented in this file.
 - Bound and scope Real-Debrid provider-regex processing to avoid unbounded regular-expression inputs.
 - Restore QuestarrNG's `/games/:id` details navigation across game cards and Backlog Roulette after the upstream merge reverted those flows to modals.
 - Restore the account-wide upgrade-policy setting, Steam play-time sync panel, and scheduled-task registry wiring expected by the merged server and settings APIs.
+- Restore the Settings navigation and controls for tags, Steam library and achievements, webhooks, Steam API-key management, automatic upgrade rules, and import replacement behavior; persist the import options through the authenticated API.
 
 ### Changed
 

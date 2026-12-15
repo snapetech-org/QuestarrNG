@@ -118,6 +118,7 @@ import {
 } from "./middleware.js";
 import { config as appConfig } from "./config.js";
 import { configLoader } from "./config-loader.js";
+import { getSteamApiKeySource, saveSteamApiKey } from "./steam-api-key.js";
 import { prowlarrClient } from "./prowlarr.js";
 import {
   loadProwlarrSyncSettings,
@@ -6371,8 +6372,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // client can conditionally show the achievements section in the game details
   // Journal tab without ever seeing the key itself.
   app.get("/api/settings/steam", async (_req, res) => {
-    res.json({ apiKeyConfigured: appConfig.steam.isConfigured });
+    res.json({
+      apiKeyConfigured: appConfig.steam.isConfigured,
+      source: await getSteamApiKeySource(),
+    });
   });
+
+  app.post(
+    "/api/settings/steam",
+    sensitiveEndpointLimiter,
+    validate(z.object({ apiKey: z.string().trim().max(128) })),
+    async (req, res) => {
+      try {
+        await saveSteamApiKey((req.body as { apiKey: string }).apiKey);
+        return res.json({
+          apiKeyConfigured: appConfig.steam.isConfigured,
+          source: await getSteamApiKeySource(),
+        });
+      } catch (error) {
+        routesLogger.error({ error }, "Failed to update Steam API key");
+        return res.status(500).json({ error: "Failed to update Steam API key" });
+      }
+    }
+  );
 
   app.post(
     "/api/settings/discord",

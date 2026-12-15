@@ -300,7 +300,7 @@ export default function WebhookSubscriptionsCard() {
   const canSave = name.trim() !== "" && url.trim() !== "" && events.length > 0;
 
   return (
-    <Card>
+    <Card id="webhooks-config">
       <CardHeader>
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center space-x-3">

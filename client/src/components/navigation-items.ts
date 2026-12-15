@@ -92,7 +92,23 @@ export const managementNavigation: AppNavItem[] = [
     url: "/downloaders",
     icon: HardDrive,
   },
-  { title: "Settings", messageId: "navigation.settings", url: "/settings", icon: Settings },
+  {
+    title: "Settings",
+    messageId: "navigation.settings",
+    url: "/settings/general",
+    icon: Settings,
+    defaultOpen: false,
+    children: [
+      { title: "General", url: "/settings/general", icon: Settings },
+      { title: "Search & Downloads", url: "/settings/search-downloads", icon: Search },
+      { title: "Release Scoring", url: "/settings/release-scoring", icon: Star },
+      { title: "Notifications", url: "/settings/notifications", icon: Newspaper },
+      { title: "Connections", url: "/settings/connections", icon: Database },
+      { title: "Import", url: "/settings/import", icon: FolderInput },
+      { title: "Security", url: "/settings/security", icon: HardDrive },
+      { title: "System", url: "/settings/system", icon: Settings },
+    ],
+  },
 ];
 
 export const activityNavigation: AppNavItem[] = [

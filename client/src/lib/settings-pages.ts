@@ -55,7 +55,15 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = PAGE_ROWS.map(
 );
 
 /** Cards that moved to another section: older links (stored notifications) still name the old one. */
-const MOVED_CARD_SLUGS = new Map([["classification-review", "release-scoring"]]);
+const MOVED_CARD_SLUGS = new Map([
+  ["classification-review", "release-scoring"],
+  ["tags-config", "general"],
+  ["steam-config", "connections"],
+  ["steam-playtime", "connections"],
+  ["steam-library-import", "connections"],
+  ["achievements-config", "connections"],
+  ["webhooks-config", "notifications"],
+]);
 
 export function settingsPagePath(slug: string): string {
   return `/settings/${slug}`;

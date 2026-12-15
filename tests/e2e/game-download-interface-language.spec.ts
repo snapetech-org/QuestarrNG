@@ -30,11 +30,16 @@ async function openLocalizedBundle(
     if (format) localStorage.setItem("questarrng.regional-format", format);
   }, regionalFormat);
 
+  const localizedGame = { ...game, title: gameTitle };
   await page.route(
     (url) => url.pathname.endsWith("/api/games"),
     async (route) => {
-      await route.fulfill({ json: [{ ...game, title: gameTitle }] });
+      await route.fulfill({ json: [localizedGame] });
     }
+  );
+  await page.route(
+    (url) => url.pathname.endsWith(`/api/games/${game.id}`),
+    async (route) => route.fulfill({ json: localizedGame })
   );
   await page.route("**/api/indexers/enabled", async (route) => {
     await route.fulfill({ json: [] });

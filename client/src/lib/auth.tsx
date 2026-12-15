@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { authRoute } from "@/lib/routes";
+import { loginDestination } from "@/lib/login-destination";
 import { apiFetch, apiRequest, setBearerToken, throwIfResNotOk } from "./queryClient";
 import { disconnectSocket } from "./socket";
 import { useToast } from "@/hooks/use-toast";
@@ -176,7 +178,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     },
     onSuccess: () => {
       toast({ title: "Logged in successfully" });
-      setLocation("/");
+      setLocation(loginDestination(window.location.search));
     },
     onError: (error: Error) => {
       toast({
@@ -242,11 +244,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     // `user` can still be stale. Reading meData here avoids acting on that stale value.
     const isAuthenticated = !!(user ?? meData);
 
-    if (needsSetup && location !== "/setup") {
+    const authPage = authRoute(location);
+    if (needsSetup && authPage !== "setup") {
       setLocation("/setup");
-    } else if (!needsSetup && !isAuthenticated && location !== "/login" && location !== "/setup") {
-      setLocation("/login");
-    } else if (isAuthenticated && (location === "/login" || location === "/setup")) {
+    } else if (!needsSetup && !isAuthenticated && !authPage) {
+      const target = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      setLocation(`/login?next=${encodeURIComponent(target)}`);
+    } else if (isAuthenticated && authPage === "login") {
+      setLocation(loginDestination(window.location.search));
+    } else if (isAuthenticated && authPage === "setup") {
       setLocation("/");
     }
   }, [

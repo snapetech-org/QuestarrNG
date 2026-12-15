@@ -13,11 +13,12 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Filter, RotateCcw, Download, RefreshCw } from "lucide-react";
+import { SettingRow } from "@/components/ui/setting-row";
+import { InterfaceText } from "@/components/InterfaceText";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { DownloadRules } from "@shared/schema";
 import type { DownloadCategory } from "@shared/download-categorizer";
-import { InterfaceText } from "@/components/InterfaceText";
 import { ApiErrorDescription } from "@/components/ApiErrorDescription";
 
 interface AutoDownloadRulesSettingsProps {
@@ -84,6 +85,13 @@ export default function AutoDownloadRulesSettings({
       ]) as DownloadCategory[]
     )
   );
+  const [autoPickBest, setAutoPickBest] = useState(rules?.autoPickBest ?? false);
+  const [upgradeCutoffScore, setUpgradeCutoffScore] = useState<number | null>(
+    rules?.upgradeCutoffScore ?? null
+  );
+  const [upgradeMinScoreGain, setUpgradeMinScoreGain] = useState(
+    rules?.upgradeMinScoreGain ?? DEFAULT_RULES.upgradeMinScoreGain
+  );
 
   const saveRulesMutation = useMutation({
     mutationFn: async (rulesToSave: DownloadRules) => {
@@ -113,6 +121,9 @@ export default function AutoDownloadRulesSettings({
     const source = rules ?? DEFAULT_RULES;
     setMinSeeders(source.minSeeders);
     setSortBy(source.sortBy);
+    setAutoPickBest(source.autoPickBest);
+    setUpgradeCutoffScore(source.upgradeCutoffScore);
+    setUpgradeMinScoreGain(source.upgradeMinScoreGain);
 
     // Only update set if the content has changed to avoid infinite loop
     setVisibleCategories((prev) => {
@@ -132,8 +143,20 @@ export default function AutoDownloadRulesSettings({
       minSeeders,
       sortBy,
       visibleCategories: Array.from(visibleCategories),
+      autoPickBest,
+      upgradeCutoffScore,
+      upgradeMinScoreGain,
     });
-  }, [minSeeders, sortBy, visibleCategories, rules, onChange]);
+  }, [
+    minSeeders,
+    sortBy,
+    visibleCategories,
+    autoPickBest,
+    upgradeCutoffScore,
+    upgradeMinScoreGain,
+    rules,
+    onChange,
+  ]);
 
   const handleCategoryChange = (category: DownloadCategory) => {
     setVisibleCategories((prev) => {
@@ -269,6 +292,73 @@ export default function AutoDownloadRulesSettings({
               />
             </p>
           </div>
+
+          <div className="space-y-3 border-t pt-4">
+            <SettingRow
+              id="auto-pick-best-release"
+              label={<InterfaceText source={"Auto-download the best-scored release"} />}
+              description={
+                <InterfaceText
+                  source={
+                    "When several acceptable releases are available, automatically choose the highest-scored one."
+                  }
+                />
+              }
+              checked={autoPickBest}
+              onCheckedChange={setAutoPickBest}
+            />
+            <SettingRow
+              id="replace-owned-better-score"
+              label={<InterfaceText source={"Replace owned releases with better-scored ones"} />}
+              description={
+                <InterfaceText
+                  source={
+                    "For automatic upgrades, replace the installed release when it falls below the score cutoff and a better release of the same version is available."
+                  }
+                />
+              }
+              checked={upgradeCutoffScore !== null}
+              onCheckedChange={(enabled) =>
+                setUpgradeCutoffScore((current) => (enabled ? (current ?? 150) : null))
+              }
+            />
+            {upgradeCutoffScore !== null && (
+              <div className="grid gap-4 border-s-2 ps-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="upgrade-cutoff-score">
+                    <InterfaceText source={"Score cutoff"} />
+                  </Label>
+                  <Input
+                    id="upgrade-cutoff-score"
+                    type="number"
+                    value={upgradeCutoffScore}
+                    onChange={(event) =>
+                      setUpgradeCutoffScore(
+                        Math.max(-10000, Math.min(10000, Number(event.target.value) || 0))
+                      )
+                    }
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="upgrade-min-score-gain">
+                    <InterfaceText source={"Minimum score improvement"} />
+                  </Label>
+                  <Input
+                    id="upgrade-min-score-gain"
+                    type="number"
+                    min="1"
+                    max="10000"
+                    value={upgradeMinScoreGain}
+                    onChange={(event) =>
+                      setUpgradeMinScoreGain(
+                        Math.max(1, Math.min(10000, Number(event.target.value) || 1))
+                      )
+                    }
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Action Buttons */}
@@ -291,6 +381,9 @@ export default function AutoDownloadRulesSettings({
                 minSeeders,
                 sortBy,
                 visibleCategories: Array.from(visibleCategories),
+                autoPickBest,
+                upgradeCutoffScore,
+                upgradeMinScoreGain,
               };
               saveRulesMutation.mutate(rulesToSave);
             }}

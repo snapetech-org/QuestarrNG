@@ -27,6 +27,7 @@ import {
   IMPORT_TRANSFER_MODES,
   GAME_LINK_REQUIRED_STATUS,
   rommConfigSchema,
+  upgradeReplaceModeSchema,
 } from "../../shared/schema.js";
 import path from "node:path";
 import fs from "fs-extra";
@@ -62,6 +63,8 @@ const importConfigPatchSchema = z
     libraryRoot: z.string().min(1).max(1024).optional(),
     autoDeleteAfterImport: z.boolean().optional(),
     sortExtras: z.boolean().optional(),
+    upgradeReplaceMode: upgradeReplaceModeSchema.optional(),
+    addonSubfolders: z.boolean().optional(),
   })
   .strict();
 
@@ -389,6 +392,8 @@ importRouter.patch("/config", validate(importConfigPatchSchema), async (req, res
       minFileSize: newConfig.minFileSize,
       libraryRoot: newConfig.libraryRoot,
       sortExtras: newConfig.sortExtras,
+      upgradeReplaceMode: newConfig.upgradeReplaceMode,
+      addonSubfolders: newConfig.addonSubfolders,
     };
 
     const existing = await storage.getUserSettings(userId);
