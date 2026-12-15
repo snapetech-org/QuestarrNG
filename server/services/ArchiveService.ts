@@ -91,7 +91,8 @@ export class ArchivePasswordRequiredError extends Error {
 // corrupt archive whose path/filename happens to contain it (e.g. "MyPasswordVault.rar"),
 // since runTool's error text can include the file path — so this requires one of the actual
 // diagnostic phrases both tools use for an encryption failure, not just the word appearing
-// anywhere in the message.
+// anywhere in the message. Failed listing stdout is excluded below because it can contain
+// archive entry names rather than tool diagnostics.
 function isPasswordProtectedError(message: string): boolean {
   return /wrong password|password protected|password is incorrect|password required|enter password/i.test(
     message
@@ -179,7 +180,10 @@ function runTool(
             reject(signal.reason);
             return;
           }
-          const detail = (stderr || stdout || error.message).trim().slice(0, 500);
+          // stdout may contain a partial listing, including attacker-controlled entry names.
+          // Do not classify those names as tool diagnostics (for example, a file named
+          // "password required.txt" must not make a transient listing error non-retryable).
+          const detail = (stderr || error.message || "Archive tool failed").trim().slice(0, 500);
           reject(
             new ServiceMessageError("service.archive_tool_failed", { tool: toolLabel, detail })
           );

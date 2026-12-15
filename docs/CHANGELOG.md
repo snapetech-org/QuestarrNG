@@ -20,6 +20,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Retry transient archive-listing failures when partial output contains filenames that resemble password diagnostics.
 - Add the missing SQLite and PostgreSQL migrations for fork-only game lists, SeerrNG request tracking, release scoring, localized error details, and Linux compatibility; carry forward existing records when applying the schema updates.
 - Restore nested Settings section routes and add the authenticated, owner-scoped game lookup used by standalone game details pages.
 - Synchronize nested Settings section URLs with their selected content tabs.
