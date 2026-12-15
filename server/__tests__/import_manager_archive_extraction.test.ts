@@ -136,6 +136,7 @@ describe("ImportManager archive extraction (library-side)", () => {
   beforeEach(() => {
     libraryRoot = tempDir();
     downloadsRoot = tempDir();
+    pathService.getConfiguredRoots.mockResolvedValue([downloadsRoot]);
   });
 
   // Shared by the move-mode directory-source tests below: writes `files` into a fresh
@@ -559,6 +560,7 @@ describe("ImportManager.reportLeftoverArchives", () => {
         )
       );
       const downloadsRoot = tempDir();
+      pathService.getConfiguredRoots.mockResolvedValue([downloadsRoot]);
       if (existingFile) {
         await fs.outputFile(path.join(libraryRoot, "PC", "My Game", existingFile), "old");
       }
@@ -745,6 +747,7 @@ describe("ImportManager.reportLeftoverArchives", () => {
       const libraryRoot = tempDir();
       await fs.ensureDir(path.join(libraryRoot, "PC", "My Game"));
       const downloadsRoot = tempDir();
+      pathService.getConfiguredRoots.mockResolvedValue([downloadsRoot]);
       const sourceDir = path.join(downloadsRoot, "Game-Release");
       await fs.ensureDir(sourceDir);
       await fs.writeFile(path.join(sourceDir, "game.part1.rar"), "part1-bytes");
