@@ -1,0 +1,14 @@
+$ErrorActionPreference = 'Stop'
+if (-not [Environment]::Is64BitOperatingSystem) {
+    throw 'QuestarrNG requires a 64-bit version of Windows.'
+}
+$installer = @{
+    PackageName = 'questarrng'
+    FileType = 'exe'
+    SilentArgs = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-'
+    Url64bit = '__ASSET_URL__'
+    Checksum64 = '__ASSET_SHA256__'
+    ChecksumType64 = 'sha256'
+    ValidExitCodes = @(0)
+}
+Install-ChocolateyPackage @installer

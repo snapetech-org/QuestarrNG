@@ -108,7 +108,9 @@ If you build from a clone of the repository instead (to try the latest commit), 
 
 ## Windows
 
-Download `QuestarrSetup-<version>-windows-x64.exe` from the [GitHub releases](https://github.com/Doezer/Questarr/releases) (use a release that has the installer attached, 1.5.0 or later) and run it. It installs Questarr as a Windows service and starts it. Open `http://localhost:5000` when it finishes.
+Once the package is approved on Chocolatey, install from an elevated shell with `choco install questarrng`. Upgrade with `choco upgrade questarrng`. The package uses the official Windows x64 installer and preserves `%ProgramData%\Questarr` on uninstall.
+
+You can also download and run `QuestarrSetup-<version>-windows-x64.exe` from the [QuestarrNG releases](https://github.com/snapetech-org/QuestarrNG/releases). The installer sets up and starts the Questarr Windows service. Open `http://localhost:5000` after installation.
 
 ## Linux
 

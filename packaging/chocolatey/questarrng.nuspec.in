@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>questarrng</id>
+    <version>__PACKAGE_VERSION__</version>
+    <title>QuestarrNG</title>
+    <authors>Doezer and Questarr contributors, SnapeTech</authors>
+    <owners>SnapeTech</owners>
+    <copyright>Copyright (c) Questarr and QuestarrNG contributors</copyright>
+    <projectUrl>https://github.com/snapetech-org/QuestarrNG</projectUrl>
+    <projectSourceUrl>https://github.com/snapetech-org/QuestarrNG/tree/main</projectSourceUrl>
+    <packageSourceUrl>https://github.com/snapetech-org/QuestarrNG/tree/main/packaging/chocolatey</packageSourceUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/snapetech-org/QuestarrNG@fb054625d7111062bfd11ca715489d75f0234171/client/public/Questarr_icon.png</iconUrl>
+    <licenseUrl>https://github.com/snapetech-org/QuestarrNG/blob/main/LICENSE</licenseUrl>
+    <docsUrl>https://github.com/snapetech-org/QuestarrNG/blob/main/docs/INSTALLATION.md#windows</docsUrl>
+    <bugTrackerUrl>https://github.com/snapetech-org/QuestarrNG/issues</bugTrackerUrl>
+    <releaseNotes>__RELEASE_NOTES__</releaseNotes>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <tags>games library management questarrng</tags>
+    <summary>Video game library manager for Windows</summary>
+    <description>QuestarrNG manages video game libraries and tracks discovery and downloads. This Windows x64 package uses the official installer, which creates the Questarr Windows service. Open http://localhost:5000 after installation. Uninstall preserves application data under %ProgramData%\Questarr.</description>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

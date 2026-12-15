@@ -1202,6 +1202,19 @@ jobs:
           asset_check='.tagName == $tag and (.isDraft | not) and (.isPrerelease | not) and (.body | type == "string" and length > 0) and (([.assets[].name] | sort) == ([$installer, ($installer + ".sha256"), $chart, ($chart + ".sha256")] | sort))'
           jq -e --arg tag "$TAG" --arg installer "$installer" --arg chart "$chart" "$asset_check" <<<"$release_json" > /dev/null
 
+  publish-chocolatey:
+    name: Publish the Windows package to Chocolatey
+    needs: [release, finalize-release]
+    if: >-
+      !cancelled() &&
+      (needs.release.result == 'success' || needs.finalize-release.result == 'success')
+    uses: ./.github/workflows/publish-chocolatey.yml
+    with:
+      tag: ${{ needs.release.result == 'success' && inputs.release_tag || inputs.finalize_release_tag }}
+      publish: true
+    secrets:
+      CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
+
   sync-finalized-metadata:
     name: Sync recovered release metadata directly to main
     if: >-
