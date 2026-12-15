@@ -94,9 +94,11 @@ async function loadDirChecksums(dir: string) {
   }
   const loaded: Array<{ file: string; entries: ReturnType<typeof parseChecksumFile> }> = [];
   for (const name of names) {
+    const safeName = path.basename(name);
+    if (safeName !== name || safeName === "." || safeName === "..") continue;
     const algorithm = checksumAlgorithmFor(name);
     if (!algorithm) continue;
-    const full = path.join(dir, name);
+    const full = path.join(dir, safeName);
     try {
       const stat = await fsp.stat(full);
       if (!stat.isFile() || stat.size > MAX_CHECKSUM_FILE_BYTES) continue;

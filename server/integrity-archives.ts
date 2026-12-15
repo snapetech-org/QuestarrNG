@@ -12,50 +12,63 @@ interface PartInfo {
 
 function partInfo(fileName: string): PartInfo | null {
   const lower = fileName.toLowerCase();
-  const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   // name.part01.rar, name.part1.rar
   let m = /^(.*)\.part(\d+)\.rar$/.exec(lower);
   if (m?.[1] !== undefined) {
-    const re = new RegExp(`^${escape(m[1])}\\.part(\\d+)\\.rar$`);
+    const prefix = `${m[1]}.part`;
     return {
       stem: m[1],
       first: 1,
-      match: (n) => (re.exec(n)?.[1] ? Number(re.exec(n)![1]) : null),
+      match: (n) => {
+        if (!n.startsWith(prefix) || !n.endsWith(".rar")) return null;
+        const part = n.slice(prefix.length, -4);
+        return /^\d+$/.test(part) ? Number(part) : null;
+      },
     };
   }
   // name.7z.001, name.zip.001, name.rar.001
   m = /^(.*)\.(7z|zip|rar)\.(\d{3})$/.exec(lower);
   if (m?.[1] !== undefined && m[2]) {
-    const re = new RegExp(`^${escape(m[1])}\\.${m[2]}\\.(\\d{3})$`);
+    const prefix = `${m[1]}.${m[2]}.`;
     return {
       stem: m[1],
       first: 1,
-      match: (n) => (re.exec(n)?.[1] ? Number(re.exec(n)![1]) : null),
+      match: (n) => {
+        if (!n.startsWith(prefix)) return null;
+        const part = n.slice(prefix.length);
+        return /^\d{3}$/.test(part) ? Number(part) : null;
+      },
     };
   }
   // name.rar + name.r00, name.r01 ...  (the .rar is volume 0, .r00 volume 1)
   m = /^(.*)\.(rar|r(\d{2}))$/.exec(lower);
   if (m?.[1] !== undefined) {
-    const re = new RegExp(`^${escape(m[1])}\\.(rar|r(\\d{2}))$`);
+    const prefix = `${m[1]}.`;
     return {
       stem: m[1],
       first: 0,
       match: (n) => {
-        const hit = re.exec(n);
-        if (!hit) return null;
-        return hit[1] === "rar" ? 0 : Number(hit[2]) + 1;
+        if (!n.startsWith(prefix)) return null;
+        const volume = n.slice(prefix.length);
+        if (volume === "rar") return 0;
+        const hit = /^r(\d{2})$/.exec(volume);
+        return hit ? Number(hit[1]) + 1 : null;
       },
     };
   }
   // name.z01, name.z02 ... + name.zip (the .zip is the last volume)
   m = /^(.*)\.z(\d{2})$/.exec(lower);
   if (m?.[1] !== undefined) {
-    const re = new RegExp(`^${escape(m[1])}\\.z(\\d{2})$`);
+    const prefix = `${m[1]}.z`;
     return {
       stem: m[1],
       first: 1,
-      match: (n) => (re.exec(n)?.[1] ? Number(re.exec(n)![1]) : null),
+      match: (n) => {
+        if (!n.startsWith(prefix)) return null;
+        const part = n.slice(prefix.length);
+        return /^\d{2}$/.test(part) ? Number(part) : null;
+      },
     };
   }
   return null;

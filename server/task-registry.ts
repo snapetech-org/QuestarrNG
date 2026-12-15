@@ -143,7 +143,31 @@ async function restore(entry: Entry): Promise<void> {
   try {
     const raw = await storage.getSystemConfig(CONFIG_KEY_PREFIX + entry.def.name);
     if (!raw) return;
-    Object.assign(entry.state, JSON.parse(raw) as Partial<PersistedState>);
+    const restored: unknown = JSON.parse(raw);
+    if (typeof restored !== "object" || restored === null || Array.isArray(restored)) return;
+    const state = restored as Partial<PersistedState>;
+    if (typeof state.lastStartedAt === "number" || state.lastStartedAt === null)
+      entry.state.lastStartedAt = state.lastStartedAt;
+    if (typeof state.lastFinishedAt === "number" || state.lastFinishedAt === null)
+      entry.state.lastFinishedAt = state.lastFinishedAt;
+    if (typeof state.lastDurationMs === "number" || state.lastDurationMs === null)
+      entry.state.lastDurationMs = state.lastDurationMs;
+    if (
+      state.lastResult === "success" ||
+      state.lastResult === "error" ||
+      state.lastResult === "skipped"
+    )
+      entry.state.lastResult = state.lastResult;
+    if (typeof state.lastError === "string" || state.lastError === null)
+      entry.state.lastError = state.lastError;
+    if (typeof state.lastMessage === "string" || state.lastMessage === null)
+      entry.state.lastMessage = state.lastMessage;
+    if (
+      state.lastTrigger === "schedule" ||
+      state.lastTrigger === "manual" ||
+      state.lastTrigger === "startup"
+    )
+      entry.state.lastTrigger = state.lastTrigger;
   } catch (err) {
     igdbLogger.warn({ err, task: entry.def.name }, "Failed to restore task state");
   }

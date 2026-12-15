@@ -1442,7 +1442,7 @@ describe("API Routes - Extended Coverage", () => {
 
         const realpathSpy = vi
           .spyOn(fsExtra, "realpath")
-          .mockImplementation(async (value) => path.resolve(String(value)) as never);
+          .mockImplementation(async (value) => String(value) as never);
         const response = await request(app).delete(`/api/games/${gameId}?deleteFiles=true`);
 
         expect(response.status).toBe(200);

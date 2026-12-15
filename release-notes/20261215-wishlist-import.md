@@ -1,6 +1,6 @@
 ---
 category: added
-audience: users,developers
+audience: users,operators
 area: wishlist
 action: none
 breaking: false
