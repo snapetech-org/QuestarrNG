@@ -338,7 +338,7 @@ export default function ImportSettings() {
                       </div>
                       <div className="flex items-center justify-between gap-4">
                         <div className="space-y-0.5">
-                          <Label>
+                          <Label htmlFor="addon-subfolders">
                             <InterfaceText source={"Updates and DLC in subfolders"} />
                           </Label>
                           <p className="text-xs text-muted-foreground">
@@ -348,6 +348,7 @@ export default function ImportSettings() {
                           </p>
                         </div>
                         <Switch
+                          id="addon-subfolders"
                           checked={localConfig.addonSubfolders}
                           onCheckedChange={(checked) =>
                             setLocalConfig({ ...localConfig, addonSubfolders: checked })

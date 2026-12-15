@@ -56,6 +56,7 @@ import WantedContentCard from "./WantedContentCard";
 import BacklogRoulette from "./BacklogRoulette";
 import { LIBRARY_SORT_OPTIONS, sortLibraryGames, type LibrarySortOption } from "@/lib/game-sort";
 import { InterfaceText } from "@/components/InterfaceText";
+import { TAGS_KEY, type Tag } from "@/lib/tags";
 
 function LabeledSwitch({
   id,
@@ -89,6 +90,7 @@ export default function Library() {
   const [statusFilter, setStatusFilter] = useState<GameStatus | "all">("all");
   const [genreFilter, setGenreFilter] = useState<string>("all");
   const [platformFilter, setPlatformFilter] = useState<string>("all");
+  const [tagFilter, setTagFilter] = useState<string>("all");
   const [showSearchResultsOnly, setShowSearchResultsOnly] = useState(false);
   const [showDownloadsOnly, setShowDownloadsOnly] = useState(false);
   const [minRating, setMinRating] = useState<number | null>(null);
@@ -106,6 +108,7 @@ export default function Library() {
     setStatusFilter("all");
     setGenreFilter("all");
     setPlatformFilter("all");
+    setTagFilter("all");
     setShowSearchResultsOnly(false);
     setShowDownloadsOnly(false);
     setMinRating(null);
@@ -125,6 +128,19 @@ export default function Library() {
   const { data: userSettings } = useQuery<UserSettings>({
     queryKey: ["/api/settings"],
   });
+  const { data: tags = [] } = useQuery<Tag[]>({ queryKey: TAGS_KEY });
+  const { data: taggedGames } = useQuery<Game[]>({
+    queryKey: [`/api/tags/${tagFilter}/games`],
+    queryFn: async () => {
+      const response = await apiRequest("GET", `/api/tags/${tagFilter}/games`);
+      return response.json();
+    },
+    enabled: tagFilter !== "all",
+  });
+  const taggedGameIds = useMemo(
+    () => new Set(taggedGames?.map((game) => game.id) ?? []),
+    [taggedGames]
+  );
   const hideShelvedByDefault = (userSettings?.hideShelvedByDefault ?? true) && !showShelvedOverride;
   const hideOwnedInHasResults =
     (userSettings?.hideOwnedInHasResults ?? true) && !showOwnedInResultsOverride;
@@ -228,6 +244,7 @@ export default function Library() {
       if (hideShelvedByDefault && statusFilter === "all" && game.status === "shelved") return false;
       if (genreFilter !== "all" && !game.genres?.includes(genreFilter)) return false;
       if (platformFilter !== "all" && !game.platforms?.includes(platformFilter)) return false;
+      if (tagFilter !== "all" && !taggedGameIds.has(game.id)) return false;
       if (showSearchResultsOnly && !game.searchResultsAvailable) return false;
       // Owned games are skipped by the Has Results filter by default (you
       // already own them), unless the user explicitly filters by Owned status.
@@ -250,6 +267,8 @@ export default function Library() {
     statusFilter,
     genreFilter,
     platformFilter,
+    tagFilter,
+    taggedGameIds,
     showSearchResultsOnly,
     hideShelvedByDefault,
     hideOwnedInHasResults,
@@ -287,6 +306,14 @@ export default function Library() {
         values: { platform: platformFilter },
         onRemove: () => setPlatformFilter("all"),
       });
+    if (tagFilter !== "all") {
+      const tag = tags.find((item) => item.id === tagFilter);
+      filters.push({
+        source: "Tag: {tag}",
+        values: { tag: tag?.name ?? "" },
+        onRemove: () => setTagFilter("all"),
+      });
+    }
     if (showSearchResultsOnly)
       filters.push({
         source: "Has Search Results",
@@ -319,6 +346,8 @@ export default function Library() {
     statusFilter,
     genreFilter,
     platformFilter,
+    tagFilter,
+    tags,
     showSearchResultsOnly,
     showDownloadsOnly,
     minRating,
@@ -720,6 +749,26 @@ export default function Library() {
                     </SelectContent>
                   </Select>
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="library-tag-filter">
+                    <InterfaceText source={"Tag"} />
+                  </Label>
+                  <Select value={tagFilter} onValueChange={setTagFilter}>
+                    <SelectTrigger id="library-tag-filter" aria-label="Tag">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">
+                        <InterfaceText source={"All Tags"} />
+                      </SelectItem>
+                      {tags.map((tag) => (
+                        <SelectItem key={tag.id} value={tag.id}>
+                          {tag.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div className="flex flex-col sm:flex-row gap-4 items-start border-t pt-4">
                 <div className="flex-1 space-y-2">
@@ -799,6 +848,7 @@ export default function Library() {
               statusFilter !== "all" ||
               genreFilter !== "all" ||
               platformFilter !== "all" ||
+              tagFilter !== "all" ||
               minRating !== null ||
               showUnratedOnly ||
               showSearchResultsOnly ||

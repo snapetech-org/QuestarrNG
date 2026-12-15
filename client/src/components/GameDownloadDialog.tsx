@@ -2318,7 +2318,7 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
-          className="w-[96vw] max-w-[2000px] max-h-[90vh] flex flex-col"
+          className="w-[96vw] max-w-[2000px] max-h-[90vh] flex flex-col overflow-hidden"
           dir={directionFor("interface.download_6964bb19")}
         >
           <DialogHeader className="flex-shrink-0">
