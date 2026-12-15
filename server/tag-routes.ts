@@ -5,7 +5,7 @@ import { z } from "zod";
 import { storage } from "./storage.js";
 import { authenticateToken } from "./auth.js";
 import { routesLogger } from "./logger.js";
-import { validateRequest, sanitizeGameIdParam } from "./middleware.js";
+import { validateRequest } from "./middleware.js";
 import { insertTagSchema, updateTagSchema, type User } from "../shared/schema.js";
 
 const router = Router();
@@ -17,6 +17,13 @@ const sanitizeTagIdParam = [
     .trim()
     .matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
     .withMessage("Invalid tag ID format"),
+];
+
+const sanitizeGameIdRouteParam = [
+  param("gameId")
+    .trim()
+    .matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
+    .withMessage("Invalid game ID format"),
 ];
 
 // For POST, both name and color validation
@@ -185,7 +192,7 @@ router.delete(
 router.get(
   "/api/games/:gameId/tags",
   authenticateToken,
-  ...sanitizeGameIdParam,
+  ...sanitizeGameIdRouteParam,
   validateRequest,
   async (req: Request, res: Response) => {
     try {
@@ -223,7 +230,7 @@ router.get(
 router.post(
   "/api/games/:gameId/tags",
   authenticateToken,
-  ...sanitizeGameIdParam,
+  ...sanitizeGameIdRouteParam,
   body("tagId")
     .trim()
     .matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)
@@ -269,13 +276,18 @@ router.post(
 router.delete(
   "/api/games/:gameId/tags/:tagId",
   authenticateToken,
-  ...sanitizeGameIdParam,
+  ...sanitizeGameIdRouteParam,
   ...sanitizeTagIdParam,
   validateRequest,
   async (req: Request, res: Response) => {
     try {
       const user = req.user as User;
       const { gameId, tagId } = req.params as { gameId: string; tagId: string };
+
+      const game = await storage.getGame(gameId);
+      if (game?.userId !== user.id) {
+        return res.status(404).json({ error: "Game not found" });
+      }
 
       // Verify the tag belongs to the user
       const tag = await storage.getTag(tagId, user.id);

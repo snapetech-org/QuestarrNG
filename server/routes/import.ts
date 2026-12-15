@@ -63,6 +63,7 @@ const importConfigPatchSchema = z
     libraryRoot: z.string().min(1).max(1024).optional(),
     autoDeleteAfterImport: z.boolean().optional(),
     sortExtras: z.boolean().optional(),
+    folderForSingleFiles: z.boolean().optional(),
     upgradeReplaceMode: upgradeReplaceModeSchema.optional(),
     addonSubfolders: z.boolean().optional(),
   })
@@ -392,6 +393,7 @@ importRouter.patch("/config", validate(importConfigPatchSchema), async (req, res
       minFileSize: newConfig.minFileSize,
       libraryRoot: newConfig.libraryRoot,
       sortExtras: newConfig.sortExtras,
+      folderForSingleFiles: newConfig.folderForSingleFiles,
       upgradeReplaceMode: newConfig.upgradeReplaceMode,
       addonSubfolders: newConfig.addonSubfolders,
     };

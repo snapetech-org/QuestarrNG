@@ -194,6 +194,7 @@ export default function RssSettings() {
                   </TableCell>
                   <TableCell>
                     <Switch
+                      aria-label={`Enable feed ${feed.name}`}
                       checked={feed.enabled}
                       onCheckedChange={(c) =>
                         toggleFeedMutation.mutate({ id: feed.id, enabled: c })

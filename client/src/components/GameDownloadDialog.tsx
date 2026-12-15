@@ -2100,7 +2100,10 @@ export default function GameDownloadDialog({ game, open, onOpenChange }: GameDow
 
   const bundleDialog = (
     <AlertDialog open={showBundleDialog} onOpenChange={setShowBundleDialog}>
-      <AlertDialogContent className="max-w-2xl" dir={directionFor("interface.download_6964bb19")}>
+      <AlertDialogContent
+        className="max-h-[85vh] max-w-2xl overflow-y-auto"
+        dir={directionFor("interface.download_6964bb19")}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{localizedText(bundleDialogTitle)}</AlertDialogTitle>
           <AlertDialogDescription>

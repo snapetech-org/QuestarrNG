@@ -255,7 +255,7 @@ export default function ImportSettings() {
                   {/* Master switch — always interactive */}
                   <div className="flex items-center justify-between pb-6">
                     <div className="space-y-0.5">
-                      <Label className="text-sm font-medium">
+                      <Label htmlFor="enable-post-processing" className="text-sm font-medium">
                         <InterfaceText source={"Enable Post-Processing"} />
                       </Label>
                       <p className="text-xs text-muted-foreground">
@@ -278,6 +278,7 @@ export default function ImportSettings() {
                       )}
                     </div>
                     <Switch
+                      id="enable-post-processing"
                       checked={localConfig.enablePostProcessing}
                       onCheckedChange={(c) =>
                         setLocalConfig({ ...localConfig, enablePostProcessing: c })

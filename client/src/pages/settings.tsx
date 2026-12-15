@@ -114,6 +114,7 @@ import {
   settingsPageFromPath,
   settingsPagePath,
 } from "@/lib/settings-pages";
+import { routePaths } from "@/lib/routes";
 
 interface CertInfo {
   subject: string;
@@ -273,16 +274,22 @@ function SettingsFilterCard({
  */
 export default function SettingsPage() {
   const [location, navigate] = useLocation();
+  const [platformTabActive, setPlatformTabActive] = useState(
+    () => new URLSearchParams(window.location.search).get("tab") === "platforms"
+  );
   const legacySlug = legacySettingsSlug(window.location.search, window.location.hash);
   const legacyTab = new URLSearchParams(window.location.search).get("tab");
   const currentSettingsPage =
     settingsPageFromPath(location) ?? SETTINGS_PAGES.find((page) => page.slug === legacySlug);
-  const selectedSettingsTab =
-    legacyTab === "platforms"
-      ? "platforms"
-      : currentSettingsPage?.id === "scoring"
-        ? "discovery"
-        : (currentSettingsPage?.id ?? "appearance");
+  const selectedSettingsTab = platformTabActive
+    ? "platforms"
+    : currentSettingsPage?.id === "scoring"
+      ? "discovery"
+      : (currentSettingsPage?.id ?? "appearance");
+
+  useEffect(() => {
+    setPlatformTabActive(new URLSearchParams(window.location.search).get("tab") === "platforms");
+  }, [location]);
 
   useEffect(() => {
     if (location !== "/settings") return;
@@ -1465,13 +1472,22 @@ export default function SettingsPage() {
   return (
     <div className="h-full overflow-auto p-4 pb-20 sm:p-6 md:pb-6">
       <div className="mb-6">
-        <h1
-          className="text-2xl font-bold tracking-tight"
-          lang={languageFor("navigation.settings")}
-          dir={directionFor("navigation.settings")}
-        >
-          {t("navigation.settings")}
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1
+            className="text-2xl font-bold tracking-tight"
+            lang={languageFor(currentSettingsPage?.title ?? "navigation.settings")}
+            dir={directionFor(currentSettingsPage?.title ?? "navigation.settings")}
+          >
+            {currentSettingsPage ? (
+              <InterfaceText source={currentSettingsPage.title} />
+            ) : (
+              t("navigation.settings")
+            )}
+          </h1>
+          <Button variant="outline" size="sm" onClick={() => navigate(routePaths.setupWizard)}>
+            <InterfaceText source={"Run the setup wizard"} />
+          </Button>
+        </div>
         <p className="text-muted-foreground text-sm mt-0.5">
           <span
             lang={languageFor("interface.configure_your_preferences_and_sys_639f0da3")}
@@ -1515,9 +1531,11 @@ export default function SettingsPage() {
           value={selectedSettingsTab}
           onValueChange={(value) => {
             if (value === "platforms") {
+              setPlatformTabActive(true);
               navigate(`${settingsPagePath("general")}?tab=platforms`);
               return;
             }
+            setPlatformTabActive(false);
             const page =
               SETTINGS_PAGES.find((item) => item.id === value) ??
               SETTINGS_PAGES.find((item) => item.id === "appearance");

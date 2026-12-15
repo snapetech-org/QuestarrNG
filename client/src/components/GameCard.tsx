@@ -27,6 +27,8 @@ import { formatInterfaceMessage, useInterfaceLanguage } from "@/lib/interface-lo
 import { InterfaceRichText, InterfaceText } from "@/components/InterfaceText";
 import { Link } from "wouter";
 import { useGameDetailsLink } from "@/hooks/use-game-details-link";
+import PlayTimerButton from "@/components/PlayTimerButton";
+import { useAchievementProgress } from "@/hooks/use-achievement-progress";
 
 const GameDownloadDialog = lazy(() => import("./GameDownloadDialog"));
 
@@ -72,6 +74,13 @@ const GameCard = ({
   const regionalLocale =
     getRegionalLocale(regionalPreference) ?? Intl.DateTimeFormat().resolvedOptions().locale;
   const regionalDirection = getRegionalDirection(regionalLocale);
+  const { data: achievementData } = useAchievementProgress(
+    !isDiscovery && game.status === "playing"
+  );
+  const achievementProgress = achievementData?.progress.find((item) => item.gameId === game.id);
+  const achievementPercent = achievementProgress
+    ? Math.round((achievementProgress.unlocked / achievementProgress.total) * 100)
+    : null;
   const formatGameCardAttribute = (source: string, values: Record<string, string | number>) => {
     return formatInterfaceMessage(source, values, language);
   };
@@ -220,6 +229,15 @@ const GameCard = ({
         )}
         <DownloadIndicator summary={downloadSummary} />
         <div className="absolute end-1.5 top-1.5 flex max-w-[calc(100%-0.75rem)] flex-col items-end gap-1 sm:end-2 sm:top-2">
+          {achievementPercent !== null && (
+            <Badge
+              variant="secondary"
+              data-testid={`text-achievements-${game.id}`}
+              aria-label={`Achievements ${achievementPercent}%`}
+            >
+              {achievementPercent}%
+            </Badge>
+          )}
           {!isDiscovery && game.status && <StatusBadge status={game.status} />}
           {game.earlyAccess && (
             <Badge
@@ -544,14 +562,19 @@ const GameCard = ({
               )}
             </Button>
           ) : (
-            <StatusPicker
-              currentStatus={game.status as GameStatus}
-              onStatusChange={(newStatus) => onStatusChange?.(game.id, newStatus)}
-              gameTitle={game.title}
-              data-testid={`button-status-${game.id}`}
-              compact={isMobile}
-              triggerClassName="w-full"
-            />
+            <div className="space-y-2">
+              <StatusPicker
+                currentStatus={game.status as GameStatus}
+                onStatusChange={(newStatus) => onStatusChange?.(game.id, newStatus)}
+                gameTitle={game.title}
+                data-testid={`button-status-${game.id}`}
+                compact={isMobile}
+                triggerClassName="w-full"
+              />
+              {game.status === "playing" && (
+                <PlayTimerButton gameId={game.id} gameTitle={game.title} />
+              )}
+            </div>
           )}
         </div>
       </CardContent>

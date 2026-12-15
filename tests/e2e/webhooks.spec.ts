@@ -11,7 +11,7 @@ test.describe("Outbound webhooks (1.7.0)", () => {
     await page.getByRole("button", { name: "Add webhook" }).first().click();
     const dialog = page.getByRole("dialog", { name: "Add webhook" });
     await dialog.getByLabel("Name").fill(name);
-    await dialog.getByLabel("URL").fill("https://automation.example.com/hooks/questarr");
+    await dialog.getByLabel("URL").fill("https://example.com/hooks/questarr");
     // Saving needs at least one event.
     await expect(dialog.getByRole("button", { name: "Add webhook" })).toBeDisabled();
     await dialog.getByRole("checkbox").first().check();

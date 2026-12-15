@@ -43,7 +43,10 @@ test.describe("Release scoring settings", () => {
       await expect(page.getByLabel("Minimum score")).toHaveValue("25");
       await expect(page.getByLabel("Name", { exact: true }).last()).toHaveValue("E2E GOG format");
       await page.setViewportSize({ width: 1280, height: 960 });
-      await page.getByText("Release Scoring", { exact: true }).scrollIntoViewIfNeeded();
+      await page
+        .getByRole("tabpanel")
+        .getByText("Release Scoring", { exact: true })
+        .scrollIntoViewIfNeeded();
       await page.screenshot({
         path: testInfo.outputPath("release-scoring-settings.png"),
         fullPage: true,
