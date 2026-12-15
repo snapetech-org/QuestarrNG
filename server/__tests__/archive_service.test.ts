@@ -68,7 +68,32 @@ vi.mock("../logger.js", () => ({
   logger: loggerMocks,
 }));
 
-vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
+vi.mock("node:child_process", () => {
+  const spawnMock = vi.fn();
+  const execFileMock = vi.fn(
+    (
+      file: string,
+      args: string[],
+      options: object,
+      callback: (error: Error | null, stdout: string, stderr: string) => void
+    ) => {
+      const child = spawnMock(file, args, options);
+      const stdout: string[] = [];
+      const stderr: string[] = [];
+      child.stdout.on("data", (chunk: Buffer | string) => stdout.push(chunk.toString()));
+      child.stderr.on("data", (chunk: Buffer | string) => stderr.push(chunk.toString()));
+      child.on("close", (code: number | null) => {
+        callback(
+          code === 0 ? null : new Error(`exit code ${String(code)}`),
+          stdout.join(""),
+          stderr.join("")
+        );
+      });
+      return child;
+    }
+  );
+  return { spawn: spawnMock, execFile: execFileMock };
+});
 
 import { ArchiveService } from "../services/ArchiveService.js";
 
