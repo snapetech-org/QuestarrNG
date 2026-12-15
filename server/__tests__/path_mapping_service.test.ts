@@ -5,6 +5,7 @@ import { PathMappingService } from "../services/PathMappingService.js";
 describe("PathMappingService", () => {
   const storage = {
     getPathMappings: vi.fn(),
+    getAllDownloaders: vi.fn(),
     addPathMapping: vi.fn(),
     updatePathMapping: vi.fn(),
     removePathMapping: vi.fn(),
@@ -12,6 +13,7 @@ describe("PathMappingService", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    storage.getAllDownloaders.mockResolvedValue([]);
   });
 
   it("passes through CRUD mapping methods", async () => {
@@ -48,6 +50,22 @@ describe("PathMappingService", () => {
     const roots = await service.getConfiguredRoots();
 
     expect(roots).toEqual([path.resolve("/data/downloads"), path.resolve("/data/incoming")]);
+  });
+
+  it("includes configured downloader paths as allowed import roots", async () => {
+    storage.getPathMappings.mockResolvedValue([]);
+    storage.getAllDownloaders.mockResolvedValue([
+      { downloadPath: "/data/torrents" },
+      { downloadPath: "/data/ddl" },
+      { downloadPath: null },
+    ]);
+
+    const service = new PathMappingService(storage as never);
+
+    await expect(service.getConfiguredRoots()).resolves.toEqual([
+      path.resolve("/data/torrents"),
+      path.resolve("/data/ddl"),
+    ]);
   });
 
   it("getConfiguredRoots returns an empty list when no mappings are configured", async () => {

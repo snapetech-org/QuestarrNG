@@ -273,7 +273,7 @@ describe("ImportStrategies", () => {
       await fs.writeFile(path.join(sourceDir, "dlc", "Game DLC Pack.nsp"), "nested-dlc");
       await fs.writeFile(path.join(sourceDir, "update", "Game DLC Patch.nsp"), "nested-update");
 
-      const strategy = new PCImportStrategy();
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
       const plan = await strategy.planImport(
         sourceDir,
         makeGame({ title: "My Game" }),
@@ -331,13 +331,30 @@ describe("ImportStrategies", () => {
   // ---------------------------------------------------------------------------
 
   describe("PCImportStrategy.planImport()", () => {
+    it("rejects a source outside every configured downloader root", async () => {
+      const root = tempDir();
+      const source = path.join(root, "outside", "game.exe");
+      await fs.ensureDir(path.dirname(source));
+      await fs.writeFile(source, "exe-bytes");
+
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
+      await expect(
+        strategy.planImport(
+          source,
+          makeGame({ title: "My Game" }),
+          path.join(root, "library"),
+          makeImportConfig()
+        )
+      ).rejects.toThrow("outside the configured downloader roots");
+    });
+
     it("needsReview false when destination does not exist", async () => {
       const root = tempDir();
       const source = path.join(root, "downloads", "game.exe");
       await fs.ensureDir(path.dirname(source));
       await fs.writeFile(source, "exe-bytes");
 
-      const strategy = new PCImportStrategy();
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
       const plan = await strategy.planImport(
         source,
         makeGame({ title: "My Game" }),
@@ -357,7 +374,7 @@ describe("ImportStrategies", () => {
       await fs.ensureDir(path.dirname(source));
       await fs.writeFile(source, "exe-bytes");
 
-      const strategy = new PCImportStrategy();
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
       await expect(
         strategy.planImport(
           source,
@@ -379,7 +396,7 @@ describe("ImportStrategies", () => {
       await fs.ensureDir(path.dirname(source));
       await fs.writeFile(source, "exe-bytes");
 
-      const strategy = new PCImportStrategy();
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
       const plan = await strategy.planImport(
         source,
         makeGame({ title: "../../../etc" }),
@@ -403,7 +420,7 @@ describe("ImportStrategies", () => {
       await fs.writeFile(source, "exe-bytes");
       await fs.ensureFile(existing);
 
-      const strategy = new PCImportStrategy();
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
       const plan = await strategy.planImport(
         source,
         makeGame({ title: "My Game" }),
@@ -529,7 +546,7 @@ describe("ImportStrategies", () => {
       await fs.ensureDir(path.join(sourceDir, "packs"));
       await fs.writeFile(path.join(sourceDir, "packs", "content.bin"), "pack");
 
-      const strategy = new PCImportStrategy();
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
       const plan = await strategy.planImport(
         sourceDir,
         makeGame({ title: "My Game" }),
@@ -547,7 +564,7 @@ describe("ImportStrategies", () => {
       await fs.ensureDir(path.dirname(source));
       await fs.writeFile(source, "exe-bytes");
 
-      const strategy = new PCImportStrategy();
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
       const plan = await strategy.planImport(
         source,
         makeGame({ title: "My Game" }),
@@ -565,7 +582,7 @@ describe("ImportStrategies", () => {
       await fs.ensureDir(path.dirname(source));
       await fs.writeFile(source, "zip-bytes");
 
-      const strategy = new PCImportStrategy();
+      const strategy = new PCImportStrategy([path.join(root, "downloads")]);
       const plan = await strategy.planImport(
         source,
         makeGame({ title: "My Game" }),

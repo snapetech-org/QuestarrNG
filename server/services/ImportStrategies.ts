@@ -2,6 +2,7 @@ import { ServiceMessageError, serviceMessage } from "../../shared/service-messag
 import { Game, ImportConfig } from "../../shared/schema.js";
 import { categorizeDownload, type DownloadCategory } from "../../shared/download-categorizer.js";
 import fs from "fs-extra";
+import type { Stats } from "node:fs";
 import path from "node:path";
 import { opendir } from "node:fs/promises";
 import { logger } from "../logger.js";
@@ -645,15 +646,35 @@ export class PCImportStrategy implements ImportStrategy {
       throw new ServiceMessageError("service.import_sensitive_path_refused", {});
     }
 
-    const safeSourcePath = await assertWithinRoots(
-      sourcePath,
-      this.sourceRoots,
-      serviceMessage("service.transfer_source_outside_roots", {})
-    );
-
-    const stats = await fs.stat(safeSourcePath);
+    const resolvedSource = path.resolve(sourcePath);
+    let safeSourcePath: string | undefined;
+    let sourceStats: Stats | undefined;
+    // Keep the containment proof in this function so CodeQL can verify it directly
+    // dominates the filesystem read. An empty root list cannot authorize a source.
+    for (const configuredRoot of this.sourceRoots) {
+      const root = path.resolve(configuredRoot);
+      const relative = path.relative(root, resolvedSource);
+      if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
+        continue;
+      }
+      const canonicalRoot = await fs.realpath(root);
+      const canonicalSource = await fs.realpath(resolvedSource);
+      const canonicalRelative = path.relative(canonicalRoot, canonicalSource);
+      if (
+        canonicalRelative !== ".." &&
+        !canonicalRelative.startsWith(".." + path.sep) &&
+        !path.isAbsolute(canonicalRelative)
+      ) {
+        safeSourcePath = canonicalSource;
+        sourceStats = await fs.stat(canonicalSource);
+        break;
+      }
+    }
+    if (!safeSourcePath || !sourceStats) {
+      throw new ServiceMessageError("service.transfer_source_outside_roots", {});
+    }
     const ext =
-      options?.treatAsDirectory || stats.isDirectory() ? "" : path.extname(safeSourcePath);
+      options?.treatAsDirectory || sourceStats.isDirectory() ? "" : path.extname(safeSourcePath);
     const relativeName = renderNameOrFallback(
       config.renamePattern,
       buildNamingContext(game, platformDir ?? "PC", options?.downloadTitle)
@@ -675,7 +696,7 @@ export class PCImportStrategy implements ImportStrategy {
     );
 
     const fileCategories =
-      stats.isDirectory() && config.sortExtras
+      sourceStats.isDirectory() && config.sortExtras
         ? await categorizeSourceFiles(safeSourcePath)
         : undefined;
 

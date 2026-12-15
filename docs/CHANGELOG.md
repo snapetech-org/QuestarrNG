@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.1] - 2026-12-15
+
+### Security
+
+- Constrain imports to configured downloader roots, keep opaque download IDs inside staging and quarantine directories, remove backtracking-prone URL trimming, and avoid modulo bias in roulette selection.
+
 ## [2.3.0] - 2026-12-15
 
 ### Added

@@ -2,6 +2,12 @@ import { storage } from "./storage.js";
 import { logger } from "./logger.js";
 import { safeFetch } from "./ssrf.js";
 
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
+}
+
 /**
  * RomM (https://romm.app) integration: connection settings, HTTP client and the
  * post-import rescan. Everything lives in system_config (no schema change); the API token
@@ -62,7 +68,7 @@ export async function readRommSettings(): Promise<RommSettings> {
   }
   return {
     enabled: enabled === "true",
-    url: (url ?? "").replace(/\/+$/, ""),
+    url: trimTrailingSlashes(url ?? ""),
     apiToken,
     // Folder layout is independent of the API connection: it only needs RomM's folder names.
     platformFolders: platformFolders === "true",
@@ -91,7 +97,7 @@ export async function writeRommSettings(update: RommSettingsUpdate): Promise<voi
   bool(ROMM_CONFIG_KEYS.syncEnabled, update.syncEnabled);
   bool(ROMM_CONFIG_KEYS.scanAfterImport, update.scanAfterImport);
   if (update.url !== undefined) {
-    entries.push({ key: ROMM_CONFIG_KEYS.url, value: update.url.trim().replace(/\/+$/, "") });
+    entries.push({ key: ROMM_CONFIG_KEYS.url, value: trimTrailingSlashes(update.url.trim()) });
   }
   if (update.apiToken !== undefined) {
     const { encryptCredential } = await import("./credential-crypto.js");

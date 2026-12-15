@@ -15,6 +15,12 @@ export const rommRouter = Router();
 
 const REDACTED = "********";
 
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
+}
+
 const rommSettingsSchema = z
   .object({
     enabled: z.boolean().optional(),
@@ -65,7 +71,7 @@ rommRouter.post("/", async (req, res) => {
     if (keepsToken && rest.url !== undefined) {
       // The saved token is only ever sent to the saved URL.
       const saved = await readRommSettings();
-      if (saved.apiToken && rest.url.trim().replace(/\/+$/, "") !== saved.url) {
+      if (saved.apiToken && trimTrailingSlashes(rest.url.trim()) !== saved.url) {
         return res.status(400).json({ error: "Enter the RomM API token again for this URL" });
       }
     }
@@ -102,7 +108,7 @@ rommRouter.post("/test", sensitiveEndpointLimiter, async (req, res) => {
     const candidate = rommTestSchema.parse(req.body ?? {});
     const saved = await readRommSettings();
     const token = candidate.apiToken;
-    const url = candidate.url?.trim().replace(/\/+$/, "") ?? saved.url;
+    const url = candidate.url === undefined ? saved.url : trimTrailingSlashes(candidate.url.trim());
     const reuseSaved = token === undefined || token === REDACTED || token === "";
     // The saved token is only ever sent to the saved URL.
     if (reuseSaved && url !== saved.url) {

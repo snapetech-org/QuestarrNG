@@ -84,7 +84,14 @@ export async function planUpgradeReplacement(input: {
 
   // Only a game's own entry is ever touched: inside the library root and below a platform
   // folder, never the root or a platform folder that holds other games.
-  if (!isInside(oldPath, libraryRoot)) return null;
+  const oldPathRelativeToRoot = path.relative(libraryRoot, oldPath);
+  if (
+    oldPathRelativeToRoot === ".." ||
+    oldPathRelativeToRoot.startsWith(".." + path.sep) ||
+    path.isAbsolute(oldPathRelativeToRoot)
+  ) {
+    return null;
+  }
   if (path.relative(libraryRoot, oldPath).split(path.sep).length < 2) return null;
   if (path.relative(libraryRoot, oldPath).split(path.sep)[0] === REPLACED_ARCHIVE_DIR) return null;
   if (await isSensitivePath(oldPath)) return null;

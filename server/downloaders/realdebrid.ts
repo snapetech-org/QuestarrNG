@@ -653,7 +653,16 @@ export class RealDebridClient implements DownloaderClient {
   }
 
   private stagingDir(id: string): string {
-    return path.resolve(this.downloader.downloadPath ?? ".", id);
+    const root = path.resolve(this.downloader.downloadPath ?? ".");
+    if (!/^ddl[a-f0-9]{32}$/.test(id)) {
+      throw new Error("Unsafe Real-Debrid staging job identifier");
+    }
+    const resolved = path.resolve(root, id);
+    const relative = path.relative(root, resolved);
+    if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) {
+      throw new Error("Unsafe Real-Debrid staging job path");
+    }
+    return resolved;
   }
 
   private startDdlJob(ddl: DdlJob): StagingJob {

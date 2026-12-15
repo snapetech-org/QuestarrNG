@@ -31,6 +31,7 @@ import { DownloaderManager } from "../downloaders.js";
 import { resolveRemoteImportPath } from "../downloaders/utils.js";
 import fs from "fs-extra";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { opendir } from "node:fs/promises";
 import { parseReleaseMetadata, PLATFORM_CATALOG } from "../../shared/title-utils.js";
 import {
@@ -1349,12 +1350,14 @@ export class ImportManager {
       throw new ArchivePreMergeRejectedError();
     }
     if (scanResult.incomplete) {
+      const safeDownloadKey = createHash("sha256").update(downloadId).digest("hex");
+      const safeStagingKey = createHash("sha256").update(path.resolve(stagingDir)).digest("hex");
       const retainedPath = path.join(
         path.dirname(libraryRoot),
         ".questarr-quarantine-staging",
         path.basename(libraryRoot),
-        downloadId,
-        path.basename(stagingDir)
+        safeDownloadKey,
+        safeStagingKey
       );
       let reviewPath = retainedPath;
       try {

@@ -35,6 +35,16 @@ type Favour = "balanced" | "quick";
 const SNOOZED_KEY = "questarr:roulette-snoozed";
 const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
 
+function randomIndex(length: number): number {
+  if (length <= 1) return 0;
+  const range = 0x1_0000_0000;
+  const limit = range - (range % length);
+  while (true) {
+    const [value = 0] = crypto.getRandomValues(new Uint32Array(1));
+    if (value < limit) return value % length;
+  }
+}
+
 const ALL_POOLS: Pool[] = ["owned", "playing", "all"];
 
 /** Draw from a filtered game list and let users inspect or mark a game as Playing. */
@@ -240,8 +250,7 @@ export default function BacklogRoulette({
       setSelectedId(null);
       return;
     }
-    const [draw = 0] = crypto.getRandomValues(new Uint32Array(1));
-    setSelectedId(eligible[draw % eligible.length]?.id ?? null);
+    setSelectedId(eligible[randomIndex(eligible.length)]?.id ?? null);
   }, [
     tagFilter,
     gamesWithTag,

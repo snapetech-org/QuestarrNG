@@ -17,7 +17,17 @@ export class PathMappingService {
   // restriction possible," matching that same trust model rather than fighting it.
   async getConfiguredRoots(): Promise<string[]> {
     const mappings = await this.storage.getPathMappings();
-    return [...new Set(mappings.map((m) => path.resolve(m.localPath)))];
+    const downloaders = await this.storage.getAllDownloaders();
+    return [
+      ...new Set(
+        [
+          ...mappings.map((mapping) => mapping.localPath),
+          ...downloaders.map((downloader) => downloader.downloadPath),
+        ]
+          .filter((root): root is string => Boolean(root))
+          .map((root) => path.resolve(root))
+      ),
+    ];
   }
 
   async addMapping(mapping: InsertPathMapping): Promise<PathMapping> {
