@@ -1,3 +1,4 @@
+import PickSwap from "./PickSwap";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,9 @@ import { Input } from "@/components/ui/input";
 import {
   cheapest,
   changes,
+  verifiedSetup,
+  campaignCard,
+  compareCampaign,
   fits,
   initial,
   invitation,
@@ -22,8 +26,8 @@ function check(g: Game, reason: string) {
     case "Linux rating improved":
       return String(
         ["borked", "bronze", "silver", "gold", "platinum"].indexOf(
-          g.protonTier?.toLowerCase() ?? ""
-        )
+          g.protonTier?.toLowerCase() ?? "",
+        ),
       );
     case "Co-op listed":
       return g.gameModes?.some((s) => /^co-?operative$/i.test(s)) ? "yes" : "";
@@ -62,7 +66,11 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
   const g = games.find((x) => x.id === chosen) ?? games[0];
   if (!g) return null;
   const alerts = games.filter((game) => alertFor(game, items[game.id] ?? initial));
-  const options = games.filter((game) => fits(items[game.id] ?? initial, mode, people, minutes));
+  const options = games.filter(
+    (game) =>
+      verifiedSetup(items[game.id] ?? initial, game.installedVersion) &&
+      fits(items[game.id] ?? initial, mode, people, minutes),
+  );
   const p = items[g.id] ?? initial;
   const build = g.installedVersion ?? "";
   const now = session(p, build);
@@ -97,6 +105,8 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
           Use your library filters above. Confirm each setup once in this browser. Online capacity
           still needs compatible guests.
         </p>
+        <PickSwap games={games} choose={select} />
+        \n{" "}
         <div className="flex flex-wrap items-end gap-3">
           <label>
             Play
@@ -161,8 +171,8 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
         <label>
           <input
             type="checkbox"
-            checked={p.installed}
-            onChange={(e) => patch({ installed: e.target.checked })}
+            checked={verifiedSetup(p, build)}
+            onChange={(e) => patch({ installed: e.target.checked, testedBuild: build })}
           />{" "}
           Installed and tested here
         </label>
@@ -174,12 +184,12 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
           {input("prepare", "Setup (min)")}
         </div>
         <Button
-          disabled={!fits(p, mode, people, minutes)}
+          disabled={!verifiedSetup(p, build) || !fits(p, mode, people, minutes)}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(JSON.stringify(invitation(g, p, mode)));
               setMessage(
-                "Copied title, IDs, build and setup for SeerrNG. Notes and saves stay here."
+                "Copied title, IDs, build and setup for SeerrNG. Notes and saves stay here.",
               );
             } catch {
               setMessage("Clipboard unavailable on this connection.");
@@ -232,7 +242,8 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
           >
             Mark playing
           </Button>
-          <p>This records settings only. Back up the save separately before updating.</p>
+          <Campaign key={g.id} game={g} current={now} />
+          \n <p>This records settings only. Back up the save separately before updating.</p>
         </details>
         <details>
           <summary>Revisit when something changes</summary>
@@ -244,7 +255,7 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
             {["Deck verified", "Linux rating improved", "Co-op listed", "New installed build"].map(
               (x) => (
                 <option key={x}>{x}</option>
-              )
+              ),
             )}
           </select>
           <Button onClick={() => patch({ wait: { reason, value: check(g, reason) } })}>
@@ -356,7 +367,7 @@ function GameCosts({ game }: { game: Game }) {
                 ? best.names.length
                   ? best.names.join(" + ") + " · " + (best.price / 100).toFixed(2)
                   : "Nothing missing from the selection."
-                : "Missing prices or bundle details."
+                : "Missing prices or bundle details.",
             );
           } catch (err) {
             setAnswer(String(err));
@@ -388,6 +399,51 @@ function GameCosts({ game }: { game: Game }) {
         <Button type="submit">Find lowest total</Button>
         <p role="status">{answer}</p>
       </form>
+    </details>
+  );
+}
+
+function Campaign({ game, current }: { game: Game; current: ReturnType<typeof session> }) {
+  const [raw, paste] = useState("");
+  const [recap, set] = useState("");
+  if (!game.igdbId && !game.steamAppId) return null;
+  let report;
+  try {
+    if (raw) report = compareCampaign(raw, game, current);
+  } catch {
+    report = null;
+  }
+  return (
+    <details>
+      <summary>Compare with a friend</summary>
+      <p>Share versions, expansions and mods. Your private note and save location are omitted.</p>
+      <label>
+        Optional recap to share
+        <textarea maxLength={2000} value={recap} onChange={(e) => set(e.target.value)} />
+      </label>
+      <label>
+        Send this setup
+        <textarea
+          readOnly
+          onFocus={(e) => e.target.select()}
+          value={campaignCard(game, current, recap)}
+        />
+      </label>
+      <label>
+        Paste their setup
+        <textarea maxLength={12000} value={raw} onChange={(e) => paste(e.target.value)} />
+      </label>
+      {report === null && <p role="alert">Check the game and pasted setup.</p>}
+      {report && (
+        <>
+          <p>{report.recap}</p>
+          {report.rows.map((r) => (
+            <p key={r.key}>
+              {r.key} · {r.state} · {r.host}
+            </p>
+          ))}
+        </>
+      )}
     </details>
   );
 }

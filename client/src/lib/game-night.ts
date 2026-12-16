@@ -11,6 +11,7 @@ export type Setup = {
   online: number;
   pads: number;
   installed: boolean;
+  testedBuild?: string;
   minutes: number;
   prepare: number;
   notes: string;
@@ -50,6 +51,51 @@ export function session(p: Setup, build: string): Session {
 export function changes(before: Session, now: Session) {
   return (Object.keys(now) as (keyof Session)[]).filter((k) => before[k] !== now[k]);
 }
+export function verifiedSetup(p: Setup, build: string | null) {
+  return p.installed && p.testedBuild === (build ?? "");
+}
+export function campaignCard(
+  g: { igdbId: number | null; steamAppId: number | null },
+  s: Session,
+  recap: string,
+) {
+  return JSON.stringify({
+    schema: "ng-campaign-v1",
+    igdb: g.igdbId,
+    steam: g.steamAppId,
+    build: s.build,
+    mods: s.mods,
+    dlc: s.dlc,
+    runtime: s.runtime,
+    recap,
+  });
+}
+export function compareCampaign(
+  raw: string,
+  g: { igdbId: number | null; steamAppId: number | null },
+  s: Session,
+) {
+  if (raw.length > 12000) throw Error();
+  const c = JSON.parse(raw);
+  if (
+    c?.schema !== "ng-campaign-v1" ||
+    !((g.igdbId && c.igdb === g.igdbId) || (g.steamAppId && c.steam === g.steamAppId)) ||
+    (g.igdbId && c.igdb && c.igdb !== g.igdbId) ||
+    (g.steamAppId && c.steam && c.steam !== g.steamAppId) ||
+    [c.build, c.dlc, c.runtime, c.mods, c.recap].some(
+      (v) => typeof v !== "string" || v.length > 2000,
+    )
+  )
+    throw Error();
+  return {
+    recap: c.recap as string,
+    rows: (["build", "dlc", "mods", "runtime"] as const).map((key) => ({
+      key,
+      host: c[key] as string,
+      state: !c[key] || !s[key] ? "unknown" : c[key] === s[key] ? "same" : "different",
+    })),
+  };
+}
 export function fits(p: Setup, mode: Mode, people: number, minutes: number) {
   return (
     p.installed &&
@@ -69,7 +115,7 @@ export function invitation(
     installedVersion: string | null;
   },
   p: Setup,
-  mode: Mode
+  mode: Mode,
 ) {
   return {
     schema: "ng-evening-v1",
@@ -81,7 +127,7 @@ export function invitation(
     seats: mode === "couch" ? Math.min(p.pads, p.couch) : p.online,
     minutes: p.minutes,
     setup: p.prepare,
-    installed: p.installed,
+    installed: verifiedSetup(p, g.installedVersion),
     build: g.installedVersion,
   };
 }
@@ -95,7 +141,7 @@ export function cheapest(want: number[], owned: number[], offers: Offer[]) {
     if (!Number.isSafeInteger(offer.price) || offer.price < 0) continue;
     const mask = missing.reduce(
       (bits, id, i) => (offer.includes.includes(id) ? bits | (1 << i) : bits),
-      0
+      0,
     );
     if (!mask) continue;
     for (const [bits, cost] of [...plan]) {
