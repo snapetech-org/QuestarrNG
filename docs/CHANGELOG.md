@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.0] - 2026-12-16
+
+### Added
+
+- Plan a Game Night from your library. Filter tested setups by seats, controllers and time, then copy a SeerrNG invitation without your campaign notes or save references.
+- Record device results, compare expansion and bundle prices, and flag games to revisit when compatibility or an installed build changes. The planner stores data locally in this browser for each account.
+
+### Fixed
+
+- Exclude thread-stream test fixtures from Windows packages and update the Chocolatey description of local access.
+
+### Security
+
+- Validate stored planner records before displaying them. Update the Trivy setup action to address script injection and route fork release-note checks to disposable GitHub-hosted runners.
+
 ## [2.3.2] - 2026-12-15
 
 ### Added
