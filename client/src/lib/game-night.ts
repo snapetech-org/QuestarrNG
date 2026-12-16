@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export type Session = {
   build: string;
   dlc: string;
@@ -6,30 +8,50 @@ export type Session = {
   save: string;
 };
 export type Mode = "couch" | "online";
-export type Setup = {
-  couch: number;
-  online: number;
-  pads: number;
-  installed: boolean;
-  minutes: number;
-  prepare: number;
-  notes: string;
-  runtime: string;
-  mods: string;
-  save: string;
-  dlc: string;
-  baseline?: Session;
-  wait?: { reason: string; value: string };
-  tests: {
-    device: string;
-    route: string;
-    build: string;
-    fps: number;
-    watts: number;
-    jitter: number;
-    at: number;
-  }[];
-};
+const count = z.int().nonnegative();
+const sessionSchema = z.object({
+  build: z.string(),
+  dlc: z.string(),
+  mods: z.string(),
+  runtime: z.string(),
+  save: z.string(),
+});
+const setupSchema = sessionSchema.omit({ build: true }).extend({
+  couch: count,
+  online: count,
+  pads: count,
+  installed: z.boolean(),
+  minutes: count,
+  prepare: count,
+  notes: z.string().max(4000),
+  baseline: sessionSchema.optional(),
+  wait: z.object({ reason: z.string(), value: z.string() }).optional(),
+  tests: z
+    .array(
+      z.object({
+        device: z.string(),
+        route: z.string(),
+        build: z.string(),
+        fps: z.number(),
+        watts: z.number(),
+        jitter: z.number(),
+        at: count,
+      })
+    )
+    .max(20),
+});
+export type Setup = z.infer<typeof setupSchema>;
+
+export function readSetups(value: unknown): Record<string, Setup> {
+  const items: Record<string, Setup> = Object.create(null);
+  if (!value || typeof value !== "object" || Array.isArray(value)) return items;
+  for (const [id, entry] of Object.entries(value)) {
+    const result = setupSchema.safeParse(entry);
+    if (result.success) items[id] = result.data;
+  }
+  return items;
+}
+
 export const initial: Setup = {
   couch: 0,
   online: 0,
@@ -88,7 +110,8 @@ export function invitation(
 export type Offer = { name: string; price: number; includes: number[] };
 // Integer prices in a single chosen currency. Limit the power set to 14 missing items.
 export function cheapest(want: number[], owned: number[], offers: Offer[]) {
-  const missing = [...new Set(want.filter((id) => !owned.includes(id)))];
+  const have = new Set(owned);
+  const missing = [...new Set(want.filter((id) => !have.has(id)))];
   if (missing.length > 14) throw Error("Compare up to 14 missing expansions at once.");
   const plan = new Map<number, { price: number; names: string[] }>([[0, { price: 0, names: [] }]]);
   for (const offer of offers) {

@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { initial, session, changes, cheapest, fits, invitation } from "./game-night";
+import { readSetups, initial, session, changes, cheapest, fits, invitation } from "./game-night";
 test("couch needs seats, controllers, time and one tested copy", () => {
   const p = { ...initial, couch: 2, pads: 2, installed: true, prepare: 6 };
   expect(fits(p, "couch", 2, 51)).toBe(true);
@@ -32,4 +32,24 @@ test("unknown prices do not win, mod order matters", () => {
   expect(
     changes(session({ ...initial, mods: "a,b" }, "1"), session({ ...initial, mods: "b,a" }, "1"))
   ).toEqual(["mods"]);
+});
+
+test("discard invalid stored setups without losing other games or exposing extra fields", () => {
+  const data = readSetups({
+    good: { ...initial, notes: "keep", unknown: "ignore" },
+    bad: { ...initial, tests: [null] },
+    broken: { ...initial, wait: { reason: {}, value: "" } },
+  });
+  expect(Object.keys(data)).toEqual(["good"]);
+  expect(data.good).toEqual({ ...initial, notes: "keep" });
+  expect(data.constructor).toBeUndefined();
+});
+test("limit comparison work to fourteen missing expansions", () => {
+  expect(() =>
+    cheapest(
+      Array.from({ length: 15 }, (_, i) => i),
+      [],
+      []
+    )
+  ).toThrow(/14/);
 });

@@ -1,6 +1,6 @@
 name: QuestarrNG fork PR validation
 run-name: >-
-  action:ci:pool:${{ contains(github.event.pull_request.labels.*.name, 'pool:public') && 'public' || 'hybrid' }}:pr-${{ github.event.pull_request.number }}
+  action:ci:pool:public:pr-${{ github.event.pull_request.number }}
 on:
   pull_request:
     types: [labeled]
@@ -25,4 +25,4 @@ jobs:
       github.event.pull_request.base.ref == 'main'
     permissions:
       contents: read
-    uses: snapetech-org/QuestarrNG/.github/workflows/fork-safe-validation.yml@eb8b51b38b8e7ad091b2d31fbd15d2ec7d61ccc1
+    uses: snapetech-org/QuestarrNG/.github/workflows/fork-safe-validation.yml@c1e5d2705b4312324201949ec34dcaadfd63045d

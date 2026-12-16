@@ -8,6 +8,7 @@ import {
   fits,
   initial,
   invitation,
+  readSetups,
   session,
   type Mode,
   type Setup,
@@ -48,9 +49,9 @@ export default function GameNight(props: Props) {
 function Planner({ games, storage, start }: Props & { storage: string }) {
   const [items, setItems] = useState<Record<string, Setup>>(() => {
     try {
-      return JSON.parse(localStorage.getItem(storage) ?? "{}") ?? {};
+      return readSetups(JSON.parse(localStorage.getItem(storage) ?? "{}"));
     } catch {
-      return {};
+      return readSetups(null);
     }
   });
   const [message, setMessage] = useState("");
@@ -61,9 +62,10 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
   const [reason, setReason] = useState("Deck verified");
   const g = games.find((x) => x.id === chosen) ?? games[0];
   if (!g) return null;
-  const alerts = games.filter((game) => alertFor(game, items[game.id] ?? initial));
-  const options = games.filter((game) => fits(items[game.id] ?? initial, mode, people, minutes));
-  const p = items[g.id] ?? initial;
+  const setupFor = (id: string) => (Object.hasOwn(items, id) ? (items[id] ?? initial) : initial);
+  const alerts = games.filter((game) => alertFor(game, setupFor(game.id)));
+  const options = games.filter((game) => fits(setupFor(game.id), mode, people, minutes));
+  const p = setupFor(g.id);
   const build = g.installedVersion ?? "";
   const now = session(p, build);
   const patch = (v: Partial<Setup>) => {
@@ -94,7 +96,7 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
       </summary>
       <div className="space-y-3 py-2">
         <p>
-          Use your library filters above. Confirm each setup once in this browser. Online capacity
+          Use your library filters below. Confirm each setup once in this browser. Online capacity
           still needs compatible guests.
         </p>
         <div className="flex flex-wrap items-end gap-3">
