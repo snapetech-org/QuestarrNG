@@ -17,3 +17,12 @@ describe("Trivy workflow action policy", () => {
     expect(setup.with.token).toBe("${{ github.token }}");
   });
 });
+
+it("uses the Trivy composite with the same hardened installer for image scans", () => {
+  for (const file of ["vulnerability-scan.yml", "fork-image.yml"]) {
+    const source = readFileSync(path.join(process.cwd(), ".github/workflows", file), "utf8");
+    const pins = [...source.matchAll(/uses: aquasecurity\/trivy-action@(\S+)/g)];
+    expect(pins.length).toBeGreaterThan(0);
+    for (const pin of pins) expect(pin[1]).toBe("475ab18123c21804f6ef7a5d0f5c80d7f136cc78");
+  }
+});
