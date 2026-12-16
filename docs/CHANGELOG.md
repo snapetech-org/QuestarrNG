@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.4.1] - 2026-12-16
+## [2.4.2] - 2026-12-16
 
 ### Added
 
@@ -16,7 +16,7 @@ All notable changes to this project will be documented in this file.
 
 ### Security
 
-- Require Alpine sqlite-libs 3.54.1-r1 or later in the runtime image for CVE-2026-119586. The v2.4.0 candidate was withheld after image scanning.
+- Require Alpine sqlite-libs 3.54.1-r1 or later in the runtime image for CVE-2026-119586. The v2.4.0 and v2.4.1 candidates were withheld after image scanning and coverage checks respectively.
 - Validate stored planner records before displaying them. Update the Trivy setup action to address script injection and route fork release-note checks to disposable GitHub-hosted runners.
 
 ## [2.3.2] - 2026-12-15
