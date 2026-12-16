@@ -290,6 +290,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 }
 
+/** Optional account for views that also render outside the signed-in app. */
+export function useCurrentUser() {
+  return useContext(AuthContext)?.user ?? null;
+}
+
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

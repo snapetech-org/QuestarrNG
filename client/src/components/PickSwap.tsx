@@ -1,3 +1,4 @@
+import { formatInterfaceMessage, useInterfaceLanguage } from "@/lib/interface-locale";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Game } from "@shared/schema";
@@ -9,18 +10,20 @@ export default function PickSwap({
   games: Game[];
   choose: (id: string) => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const [round, reset] = useState(0);
   return (
     <details>
-      <summary>Swap secret picks</summary>
+      <summary>{t("interface.swap_secret_picks_0fdb8a74")}</summary>
       <Swap key={round} games={games} choose={choose} />
       <Button variant="outline" onClick={() => reset(round + 1)}>
-        Start over
+        {t("interface.start_over_24299867")}
       </Button>
     </details>
   );
 }
 function Swap({ games, choose }: { games: Game[]; choose: (id: string) => void }) {
+  const { t } = useInterfaceLanguage();
   const options = games.filter(
     (g) => ["owned", "shelved"].includes(g.status) && g.title.trim() && g.title.length <= 200
   );
@@ -54,8 +57,8 @@ function Swap({ games, choose }: { games: Game[]; choose: (id: string) => void }
     } catch {
       report(
         !globalThis.crypto?.subtle
-          ? "Use HTTPS or localhost to lock picks."
-          : "Check the code and round. Changed picks cannot be opened."
+          ? t("interface.use_https_or_localhost_to_lock_p_048b5fdd")
+          : t("interface.check_the_code_and_round_changed_21661c9d")
       );
     } finally {
       wait(false);
@@ -73,14 +76,11 @@ function Swap({ games, choose }: { games: Game[]; choose: (id: string) => void }
   const winner = options.find((g) => g.title === answer);
   return (
     <div className="space-y-2">
-      <p>
-        Each person opens this panel and keeps it open for one round. Exchange the three codes in
-        order. Only the titles you tick leave your library.
-      </p>
+      <p>{t("interface.each_person_opens_this_panel_and_f50a1ff5")}</p>
       {!mine ? (
         <>
           <fieldset className="max-h-48 overflow-auto">
-            <legend>Choose up to 100 owned or shelved titles</legend>
+            <legend>{t("interface.choose_up_to_100_owned_or_shelve_6650868f")}</legend>
             {Array.from(new Set(options.map((g) => g.title))).map((t) => (
               <label className="block" key={t}>
                 <input
@@ -96,25 +96,32 @@ function Swap({ games, choose }: { games: Game[]; choose: (id: string) => void }
             ))}
           </fieldset>
           <Button disabled={!list.length} onClick={() => start({ session: nonce(), games: list })}>
-            Prepare my shortlist
+            {t("interface.prepare_my_shortlist_624caabc")}
           </Button>
         </>
       ) : answer && other && locked ? (
         <div role="status">
           <p>
-            You play {answer}. They play {other.games[locked.pick.index]}.
+            {formatInterfaceMessage("interface.you_play_mine_they_play_theirs_9402e0a8", {
+              mine: answer,
+              theirs: other.games[locked.pick.index] ?? "",
+            })}
           </p>
-          {winner && <Button onClick={() => choose(winner.id)}>Open my pick</Button>}
+          {winner && (
+            <Button onClick={() => choose(winner.id)}>
+              {t("interface.open_my_pick_1b771f36")}
+            </Button>
+          )}
         </div>
       ) : (
         <>
           {message && (
             <label>
               {!other
-                ? "1 · Send your shortlist"
+                ? t("interface.step_1_send_your_shortlist_9ffee6b2")
                 : !digest
-                  ? "2 · Send your sealed pick"
-                  : "3 · Send your reveal code"}
+                  ? t("interface.step_2_send_your_sealed_pick_860978c8")
+                  : t("interface.step_3_send_your_reveal_code_4772cbd4")}
               <textarea
                 className="block w-full bg-background"
                 readOnly
@@ -125,7 +132,7 @@ function Swap({ games, choose }: { games: Game[]; choose: (id: string) => void }
           )}
           {other && !locked ? (
             <label>
-              Pick their next game{" "}
+              {t("interface.pick_their_next_game_17603d75")}{" "}
               <select
                 className="bg-background"
                 onChange={(e) => pick(+e.target.value)}
@@ -140,18 +147,22 @@ function Swap({ games, choose }: { games: Game[]; choose: (id: string) => void }
             </label>
           ) : (
             <label>
-              Paste their {!other ? "shortlist" : !digest ? "sealed pick" : "reveal code"}
+              {!other
+                ? t("interface.paste_their_shortlist_725c97f2")
+                : !digest
+                  ? t("interface.paste_their_sealed_pick_919b475d")
+                  : t("interface.paste_their_reveal_code_068e0cba")}
               <textarea maxLength={30000} value={raw} onChange={(e) => edit(e.target.value)} />
             </label>
           )}
           <Button disabled={busy || ((!other || !!locked) && !raw)} onClick={() => void step()}>
             {!other
-              ? "Open their shortlist"
+              ? t("interface.open_their_shortlist_3d2bce0f")
               : !locked
-                ? "Lock my pick"
+                ? t("interface.lock_my_pick_4a716261")
                 : !digest
-                  ? "Accept sealed pick"
-                  : "Reveal both games"}
+                  ? t("interface.accept_sealed_pick_3f152744")
+                  : t("interface.reveal_both_games_82311bf4")}
           </Button>
         </>
       )}
