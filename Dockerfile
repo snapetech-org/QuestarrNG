@@ -70,9 +70,19 @@ ENV UMASK=022
 # image: there's no /lib64/ld-linux-x86-64.so.2 for it, so every run fails with ENOENT
 # regardless of the executable bit — see ArchiveService.ts), and Python + Apprise for local
 # CLI notifications. The native UnRAR binary is copied from the pinned source build below.
+# Require Alpine's CVE-2026-119586 fix. While stable ARM64 mirrors lag,
+# allow only this signed, hash-checked SQLite library, never an edge repository.
 COPY requirements/apprise.txt /tmp/requirements-apprise.txt
 RUN apk update && apk upgrade --no-cache && \
+    (apk add --no-cache 'sqlite-libs>=3.54.1-r1' || ( \
+        test "$(apk --print-arch)" = aarch64 && \
+        wget -O /tmp/sqlite-libs-3.55.0-r0.apk https://dl-cdn.alpinelinux.org/alpine/edge/main/aarch64/sqlite-libs-3.55.0-r0.apk && \
+        echo '47956ca05a5c48405bfc65f12f7354ccc13e2eebc0410c350cc92ffc10fd1ba1  /tmp/sqlite-libs-3.55.0-r0.apk' | sha256sum -c - && \
+        apk add --no-cache /tmp/sqlite-libs-3.55.0-r0.apk && \
+        rm /tmp/sqlite-libs-3.55.0-r0.apk \
+    )) && \
     apk add --no-cache 'libexpat>=2.9.0-r0' 7zip py3-pip python3 shadow su-exec && \
+    apk info --installed 'sqlite-libs>=3.54.1-r1' && \
     python3 -m pip install --no-cache-dir --break-system-packages --only-binary :all: \
       --require-hashes -r /tmp/requirements-apprise.txt && \
     rm /tmp/requirements-apprise.txt

@@ -8,7 +8,7 @@ printf 'Refreshing Semgrep Community Edition...\n'
 if command -v uvx >/dev/null 2>&1; then
   uvx --refresh --from semgrep semgrep --version
 elif command -v pipx >/dev/null 2>&1; then
-  if pipx list --short 2>/dev/null | grep -Eq '^semgrep( |$)'; then
+  if pipx list --short 2>/dev/null | grep -E '^semgrep( |$)' >/dev/null; then
     pipx upgrade semgrep
   else
     pipx install semgrep

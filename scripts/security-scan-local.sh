@@ -121,7 +121,7 @@ trivy_run() {
   local scanner_list
   scanner_list=${scanners[0]}
   for scanner in "${scanners[@]:1}"; do scanner_list+=",$scanner"; done
-  args+=(fs --scanners "$scanner_list" --timeout "${TRIVY_TIMEOUT:-20m}" --severity HIGH,CRITICAL --exit-code "${TRIVY_EXIT_CODE:-0}")
+  args+=(fs --scanners "$scanner_list" --timeout "${TRIVY_TIMEOUT:-20m}" --severity "HIGH,CRITICAL" --exit-code "${TRIVY_EXIT_CODE:-0}")
   # The Python inputs use project-specific names rather than the conventional
   # requirements.txt, so tell Trivy to treat them as pip requirement files.
   args+=(--file-patterns 'pip:requirements/.*\.txt' --file-patterns 'pip:\.github/requirements/.*\.txt')
