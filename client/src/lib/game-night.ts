@@ -21,6 +21,7 @@ const setupSchema = sessionSchema.omit({ build: true }).extend({
   online: count,
   pads: count,
   installed: z.boolean(),
+  testedBuild: z.string().optional(),
   minutes: count,
   prepare: count,
   notes: z.string().max(4000),
@@ -72,6 +73,51 @@ export function session(p: Setup, build: string): Session {
 export function changes(before: Session, now: Session) {
   return (Object.keys(now) as (keyof Session)[]).filter((k) => before[k] !== now[k]);
 }
+export function verifiedSetup(p: Setup, build: string | null) {
+  return p.installed && p.testedBuild === (build ?? "");
+}
+export function campaignCard(
+  g: { igdbId: number | null; steamAppId: number | null },
+  s: Session,
+  recap: string
+) {
+  return JSON.stringify({
+    schema: "ng-campaign-v1",
+    igdb: g.igdbId,
+    steam: g.steamAppId,
+    build: s.build,
+    mods: s.mods,
+    dlc: s.dlc,
+    runtime: s.runtime,
+    recap,
+  });
+}
+export function compareCampaign(
+  raw: string,
+  g: { igdbId: number | null; steamAppId: number | null },
+  s: Session
+) {
+  if (raw.length > 12000) throw Error();
+  const c = JSON.parse(raw);
+  if (
+    c?.schema !== "ng-campaign-v1" ||
+    !((g.igdbId && c.igdb === g.igdbId) || (g.steamAppId && c.steam === g.steamAppId)) ||
+    (g.igdbId && c.igdb && c.igdb !== g.igdbId) ||
+    (g.steamAppId && c.steam && c.steam !== g.steamAppId) ||
+    [c.build, c.dlc, c.runtime, c.mods, c.recap].some(
+      (v) => typeof v !== "string" || v.length > 2000
+    )
+  )
+    throw Error();
+  return {
+    recap: c.recap as string,
+    rows: (["build", "dlc", "mods", "runtime"] as const).map((key) => ({
+      key,
+      host: c[key] as string,
+      state: !c[key] || !s[key] ? "unknown" : c[key] === s[key] ? "same" : "different",
+    })),
+  };
+}
 export function fits(p: Setup, mode: Mode, people: number, minutes: number) {
   return (
     p.installed &&
@@ -103,7 +149,7 @@ export function invitation(
     seats: mode === "couch" ? Math.min(p.pads, p.couch) : p.online,
     minutes: p.minutes,
     setup: p.prepare,
-    installed: p.installed,
+    installed: verifiedSetup(p, g.installedVersion),
     build: g.installedVersion,
   };
 }

@@ -1,3 +1,4 @@
+import PickSwap from "./PickSwap";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,9 @@ import { Input } from "@/components/ui/input";
 import {
   cheapest,
   changes,
+  verifiedSetup,
+  campaignCard,
+  compareCampaign,
   fits,
   initial,
   invitation,
@@ -64,7 +68,11 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
   if (!g) return null;
   const setupFor = (id: string) => (Object.hasOwn(items, id) ? (items[id] ?? initial) : initial);
   const alerts = games.filter((game) => alertFor(game, setupFor(game.id)));
-  const options = games.filter((game) => fits(setupFor(game.id), mode, people, minutes));
+  const options = games.filter(
+    (game) =>
+      verifiedSetup(setupFor(game.id), game.installedVersion) &&
+      fits(setupFor(game.id), mode, people, minutes)
+  );
   const p = setupFor(g.id);
   const build = g.installedVersion ?? "";
   const now = session(p, build);
@@ -99,6 +107,7 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
           Use your library filters below. Confirm each setup once in this browser. Online capacity
           still needs compatible guests.
         </p>
+        <PickSwap games={games} choose={select} />
         <div className="flex flex-wrap items-end gap-3">
           <label>
             Play
@@ -163,8 +172,8 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
         <label>
           <input
             type="checkbox"
-            checked={p.installed}
-            onChange={(e) => patch({ installed: e.target.checked })}
+            checked={verifiedSetup(p, build)}
+            onChange={(e) => patch({ installed: e.target.checked, testedBuild: build })}
           />{" "}
           Installed and tested here
         </label>
@@ -176,7 +185,7 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
           {input("prepare", "Setup (min)")}
         </div>
         <Button
-          disabled={!fits(p, mode, people, minutes)}
+          disabled={!verifiedSetup(p, build) || !fits(p, mode, people, minutes)}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(JSON.stringify(invitation(g, p, mode)));
@@ -234,6 +243,7 @@ function Planner({ games, storage, start }: Props & { storage: string }) {
           >
             Mark playing
           </Button>
+          <Campaign key={g.id} game={g} current={now} />
           <p>This records settings only. Back up the save separately before updating.</p>
         </details>
         <details>
@@ -390,6 +400,51 @@ function GameCosts({ game }: { game: Game }) {
         <Button type="submit">Find lowest total</Button>
         <p role="status">{answer}</p>
       </form>
+    </details>
+  );
+}
+
+function Campaign({ game, current }: { game: Game; current: ReturnType<typeof session> }) {
+  const [raw, paste] = useState("");
+  const [recap, set] = useState("");
+  if (!game.igdbId && !game.steamAppId) return null;
+  let report;
+  try {
+    if (raw) report = compareCampaign(raw, game, current);
+  } catch {
+    report = null;
+  }
+  return (
+    <details>
+      <summary>Compare with a friend</summary>
+      <p>Share versions, expansions and mods. Your private note and save location are omitted.</p>
+      <label>
+        Optional recap to share
+        <textarea maxLength={2000} value={recap} onChange={(e) => set(e.target.value)} />
+      </label>
+      <label>
+        Send this setup
+        <textarea
+          readOnly
+          onFocus={(e) => e.target.select()}
+          value={campaignCard(game, current, recap)}
+        />
+      </label>
+      <label>
+        Paste their setup
+        <textarea maxLength={12000} value={raw} onChange={(e) => paste(e.target.value)} />
+      </label>
+      {report === null && <p role="alert">Check the game and pasted setup.</p>}
+      {report && (
+        <>
+          <p>{report.recap}</p>
+          {report.rows.map((r) => (
+            <p key={r.key}>
+              {r.key} · {r.state} · {r.host}
+            </p>
+          ))}
+        </>
+      )}
     </details>
   );
 }

@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Plan a Game Night from your library. Filter tested setups by seats, controllers and time, then copy a SeerrNG invitation without your campaign notes or save references.
+- Exchange sealed picks from two shortlists and compare campaign settings with a friend. A build change prompts you to confirm your setup again.
 - Record device results, compare expansion and bundle prices, and flag games to revisit when compatibility or an installed build changes. The planner stores data locally in this browser for each account.
 
 ### Fixed

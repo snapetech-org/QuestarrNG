@@ -1,5 +1,16 @@
 import { test, expect } from "vitest";
-import { readSetups, initial, session, changes, cheapest, fits, invitation } from "./game-night";
+import {
+  campaignCard,
+  compareCampaign,
+  verifiedSetup,
+  readSetups,
+  initial,
+  session,
+  changes,
+  cheapest,
+  fits,
+  invitation,
+} from "./game-night";
 test("couch needs seats, controllers, time and one tested copy", () => {
   const p = { ...initial, couch: 2, pads: 2, installed: true, prepare: 6 };
   expect(fits(p, "couch", 2, 51)).toBe(true);
@@ -52,4 +63,13 @@ test("limit comparison work to fourteen missing expansions", () => {
       []
     )
   ).toThrow(/14/);
+});
+test("upgrade invalidates tests and campaign comparisons never share saves", () => {
+  const p = { ...initial, installed: true, testedBuild: "v1", save: "private" };
+  expect(verifiedSetup(p, "v2")).toBe(false);
+  const g = { igdbId: 1, steamAppId: 2 };
+  const raw = campaignCard(g, session(p, "v1"), "Round two");
+  expect(raw).not.toContain("private");
+  expect(compareCampaign(raw, g, session(p, "v2")).rows[0]?.state).toBe("different");
+  expect(() => compareCampaign(raw, { ...g, igdbId: 4 }, session(p, "v1"))).toThrow();
 });
