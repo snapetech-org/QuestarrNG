@@ -7,12 +7,12 @@ const workflow = load(
 );
 
 describe("Trivy workflow action policy", () => {
-  it("uses the organization-allowlisted setup-trivy commit", () => {
+  it("uses the repository-allowlisted setup-trivy commit", () => {
     const job = workflow.jobs.trivy;
     const setup = job.steps.find((step) => step.name === "Install the latest Trivy release");
 
     expect(job["runs-on"]).toBe("ubuntu-24.04");
-    expect(setup.uses).toBe("aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514");
+    expect(setup.uses).toBe("aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567");
     expect(setup.with.version).toBe("v0.77.0");
     expect(setup.with.token).toBe("${{ github.token }}");
   });
