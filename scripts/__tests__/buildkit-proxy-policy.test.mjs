@@ -50,3 +50,23 @@ describe("trusted-main BuildKit proxy policy", () => {
     }
   );
 });
+
+it("uses one immutable BuildKit image and a public mirror for CI, scanning and releases", () => {
+  const images = new Set();
+  for (const file of ["ci", "vulnerability-scan", "fork-image"]) {
+    const workflow = load(
+      readFileSync(path.join(root, ".github/workflows", file + ".yml"), "utf8")
+    );
+    const setups = Object.values(workflow.jobs)
+      .flatMap((job) => job.steps ?? [])
+      .filter((step) => step.uses?.includes("setup-buildx-action"));
+    expect(setups.length).toBeGreaterThan(0);
+    for (const setup of setups) {
+      const image = setup.with["driver-opts"].split("\n").find((line) => line.startsWith("image="));
+      expect(image).toMatch(/^image=mirror\.gcr\.io\/moby\/buildkit@sha256:[a-f0-9]{64}$/);
+      images.add(image);
+      expect(setup.with["buildkitd-config-inline"]).toContain('mirrors = ["mirror.gcr.io"]');
+    }
+  }
+  expect(images.size).toBe(1);
+});
