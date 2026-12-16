@@ -1,3 +1,4 @@
+import GameNight from "./GameNight";
 import {
   getInterfaceCollator,
   useInterfaceLanguage,
@@ -517,6 +518,7 @@ export default function Library() {
 
         <PendingImportsCard />
         <WantedContentCard />
+        <GameNight games={filteredGames} start={markRouletteGameAsPlaying} />
 
         {/* Toolbar: search + filter pills + view controls + filter toggle + grid settings */}
         <PageToolbar
