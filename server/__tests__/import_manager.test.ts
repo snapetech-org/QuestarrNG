@@ -1426,8 +1426,8 @@ describe("ImportManager", () => {
   );
 
   it("overwrites a RomM root-level single file without removing its platform directory", async () => {
-    const sourcePath = "/local/downloads/Test Game.iso";
-    const platformDirectory = "/romm/library/switch";
+    const sourcePath = nativePath("/local/downloads/Test Game.iso");
+    const platformDirectory = nativePath("/romm/library/switch");
     const fileDestination = path.join(platformDirectory, "Test Game.iso");
     storage.getGameDownload.mockResolvedValue({
       id: "dl-1",
@@ -2185,9 +2185,9 @@ describe("ImportManager", () => {
         })
       ).rejects.toThrow("ClamAV detected Eicar-Test-Signature");
 
-      expect(securityScanService.scan).toHaveBeenCalledWith(nativePath("/downloads/source-folder"));
+      expect(securityScanService.scan).toHaveBeenCalledWith("/downloads/source-folder");
       expect(fsMock.move).toHaveBeenCalledWith(
-        nativePath("/downloads/source-folder"),
+        "/downloads/source-folder",
         expect.stringContaining(`${path.sep}.questarr-quarantine${path.sep}dl-1${path.sep}`),
         { overwrite: true }
       );
