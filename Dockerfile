@@ -1,11 +1,9 @@
 # Build stage with shared dependencies
-FROM node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS base
+FROM node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS base
 WORKDIR /app
 
 # apk upgrade picks up Alpine's latest patched packages for this branch (e.g. openssl,
-# expat pulled in transitively by python3) without moving off the pinned base image
-# digest — the digest still fixes the OS/Node version, apk upgrade only refreshes
-# point-release security fixes within it.
+# expat pulled in transitively by python3) while staying on the pinned OS/Node version.
 # better-sqlite3 bundles a prebuilt binary for this platform, so no C++
 # compilation ever happens, but npm's implicit `node-gyp rebuild` still runs
 # unconditionally on install (before it evaluates the prebuild and no-ops the
@@ -50,7 +48,7 @@ COPY . .
 RUN npm run build
 
 # Production stage
-FROM node:26.15.0-alpine3.25@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS production
+FROM node:26.15.0-alpine3.25@sha256:df75aada7d777a1df91caffb68473c444bd6c9704280d878e6d66b4f638a58d3 AS production
 ARG QUESTARR_VERSION=dev
 
 WORKDIR /app
