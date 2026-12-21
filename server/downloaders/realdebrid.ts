@@ -939,7 +939,11 @@ export class RealDebridClient implements DownloaderClient {
           file: path.basename(destination),
         });
       }
-      task.files.push({ name: relativeName, size: stat.size, path: destination });
+      task.files.push({
+        name: relativeName.split(path.sep).join("/"),
+        size: stat.size,
+        path: destination,
+      });
     }
     task.downloaded = task.total || task.downloaded;
     task.state = "completed";
