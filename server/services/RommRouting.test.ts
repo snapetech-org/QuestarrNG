@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import path from "node:path";
 import { resolveRommPlatformDir, sanitizeFsName, validateRommSlug } from "./RommRouting.js";
 
 describe("RomM platform routing", () => {
@@ -16,7 +17,7 @@ describe("RomM platform routing", () => {
   it("uses the slug directory when routing by slug", () => {
     expect(
       resolveRommPlatformDir({ libraryRoot: "/games", fsSlug: "SNES", routingMode: "slug" })
-    ).toBe("/games/snes");
+    ).toBe(path.resolve("/games/snes"));
   });
 
   it("resolves a configured binding under the library root", () => {
@@ -27,7 +28,7 @@ describe("RomM platform routing", () => {
         routingMode: "binding-map",
         bindings: { n64: "Nintendo/64" },
       })
-    ).toBe("/games/Nintendo/64");
+    ).toBe(path.resolve("/games/Nintendo/64"));
   });
 
   it("falls back to the slug directory when a binding is absent", () => {
@@ -37,7 +38,7 @@ describe("RomM platform routing", () => {
         fsSlug: "n64",
         routingMode: "binding-map",
       })
-    ).toBe("/games/n64");
+    ).toBe(path.resolve("/games/n64"));
   });
 
   it("can fail when a binding is missing", () => {

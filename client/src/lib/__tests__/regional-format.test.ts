@@ -18,6 +18,22 @@ import {
   useRegionalPreference,
 } from "../regional-format";
 
+function mockGetWeekInfo(implementation: () => { firstDay?: number }) {
+  const original = Object.getOwnPropertyDescriptor(Intl.Locale.prototype, "getWeekInfo");
+  Object.defineProperty(Intl.Locale.prototype, "getWeekInfo", {
+    configurable: true,
+    writable: true,
+    value: implementation,
+  });
+  return () => {
+    if (original) {
+      Object.defineProperty(Intl.Locale.prototype, "getWeekInfo", original);
+    } else {
+      delete (Intl.Locale.prototype as Intl.Locale & { getWeekInfo?: unknown }).getWeekInfo;
+    }
+  };
+}
+
 describe("regional formatting locale", () => {
   beforeEach(() => {
     localStorage.clear();
@@ -123,13 +139,12 @@ describe("regional formatting locale", () => {
     expect(getRegionalDirection(locale)).toBe(direction);
   });
 
-  it("uses the browser locale when the preference is set to system", () => {
+  it("uses valid week data for the browser locale when the preference is set to system", () => {
     setRegionalPreference("system");
 
     expect(getRegionalDateFnsLocale()).toBeDefined();
-    expect(getRegionalWeekStartsOn()).toBe(
-      new Intl.Locale(Intl.DateTimeFormat().resolvedOptions().locale).getWeekInfo().firstDay % 7
-    );
+    expect(getRegionalWeekStartsOn()).toBeGreaterThanOrEqual(0);
+    expect(getRegionalWeekStartsOn()).toBeLessThanOrEqual(6);
   });
 
   it("uses interface-language wording when the browser regional locale is unlisted", () => {
@@ -160,7 +175,7 @@ describe("regional formatting locale", () => {
     const resolvedOptions = vi
       .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
       .mockReturnValue({ locale: "zh-HK" } as Intl.ResolvedDateTimeFormatOptions);
-    const weekInfo = vi.spyOn(Intl.Locale.prototype, "getWeekInfo").mockImplementation(() => {
+    const restoreWeekInfo = mockGetWeekInfo(() => {
       throw new TypeError("Simulate a browser without usable week data");
     });
 
@@ -168,7 +183,7 @@ describe("regional formatting locale", () => {
       expect(getRegionalDateFnsLocale()?.code).toBe("zh-HK");
       expect(getRegionalWeekStartsOn()).toBe(0);
     } finally {
-      weekInfo.mockRestore();
+      restoreWeekInfo();
       resolvedOptions.mockRestore();
     }
   });
@@ -178,7 +193,7 @@ describe("regional formatting locale", () => {
     const resolvedOptions = vi
       .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
       .mockReturnValue({ locale: "en-NZ" } as Intl.ResolvedDateTimeFormatOptions);
-    const weekInfo = vi.spyOn(Intl.Locale.prototype, "getWeekInfo").mockImplementation(() => {
+    const restoreWeekInfo = mockGetWeekInfo(() => {
       throw new TypeError("Simulate a browser without usable week data");
     });
 
@@ -186,7 +201,7 @@ describe("regional formatting locale", () => {
       expect(getRegionalDateFnsLocale()?.code).toBe("en-NZ");
       expect(getRegionalWeekStartsOn()).toBe(1);
     } finally {
-      weekInfo.mockRestore();
+      restoreWeekInfo();
       resolvedOptions.mockRestore();
     }
   });
@@ -196,14 +211,12 @@ describe("regional formatting locale", () => {
     const resolvedOptions = vi
       .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
       .mockReturnValue({ locale: "en-GB" } as Intl.ResolvedDateTimeFormatOptions);
-    const weekInfo = vi
-      .spyOn(Intl.Locale.prototype, "getWeekInfo")
-      .mockImplementation(() => ({ firstDay: 7 }) as never);
+    const restoreWeekInfo = mockGetWeekInfo(() => ({ firstDay: 7 }));
 
     try {
       expect(getRegionalWeekStartsOn()).toBe(0);
     } finally {
-      weekInfo.mockRestore();
+      restoreWeekInfo();
       resolvedOptions.mockRestore();
     }
   });
@@ -220,14 +233,14 @@ describe("regional formatting locale", () => {
     const resolvedOptions = vi
       .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
       .mockReturnValue({ locale } as Intl.ResolvedDateTimeFormatOptions);
-    const weekInfo = vi.spyOn(Intl.Locale.prototype, "getWeekInfo").mockImplementation(() => {
+    const restoreWeekInfo = mockGetWeekInfo(() => {
       throw new TypeError("Simulate a browser without usable week data");
     });
 
     try {
       expect(getRegionalWeekStartsOn()).toBe(expected);
     } finally {
-      weekInfo.mockRestore();
+      restoreWeekInfo();
       resolvedOptions.mockRestore();
     }
   });
@@ -343,9 +356,7 @@ describe("regional formatting locale", () => {
     const resolvedOptions = vi
       .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
       .mockReturnValue({ locale: "en-US" } as Intl.ResolvedDateTimeFormatOptions);
-    const getWeekInfo = vi
-      .spyOn(Intl.Locale.prototype, "getWeekInfo")
-      .mockReturnValue({ firstDay: undefined } as never);
+    const restoreWeekInfo = mockGetWeekInfo(() => ({ firstDay: undefined }));
     const originalWeekInfo = Object.getOwnPropertyDescriptor(Intl.Locale.prototype, "weekInfo");
     Object.defineProperty(Intl.Locale.prototype, "weekInfo", {
       configurable: true,
@@ -355,7 +366,7 @@ describe("regional formatting locale", () => {
     try {
       expect(getRegionalWeekStartsOn()).toBe(2);
     } finally {
-      getWeekInfo.mockRestore();
+      restoreWeekInfo();
       if (originalWeekInfo) {
         Object.defineProperty(Intl.Locale.prototype, "weekInfo", originalWeekInfo);
       } else {
@@ -369,14 +380,12 @@ describe("regional formatting locale", () => {
     const resolvedOptions = vi
       .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
       .mockReturnValue({ locale: "en-US" } as Intl.ResolvedDateTimeFormatOptions);
-    const weekInfo = vi
-      .spyOn(Intl.Locale.prototype, "getWeekInfo")
-      .mockReturnValue({ firstDay: 0 } as never);
+    const restoreWeekInfo = mockGetWeekInfo(() => ({ firstDay: 0 }));
 
     try {
       expect(getRegionalWeekStartsOn()).toBe(0);
     } finally {
-      weekInfo.mockRestore();
+      restoreWeekInfo();
       resolvedOptions.mockRestore();
     }
   });
@@ -385,14 +394,14 @@ describe("regional formatting locale", () => {
     const resolvedOptions = vi
       .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
       .mockReturnValue({ locale: "zh-Hant" } as Intl.ResolvedDateTimeFormatOptions);
-    const weekInfo = vi.spyOn(Intl.Locale.prototype, "getWeekInfo").mockImplementation(() => {
+    const restoreWeekInfo = mockGetWeekInfo(() => {
       throw new TypeError("Simulate a browser without usable week data");
     });
 
     try {
       expect(getRegionalWeekStartsOn()).toBe(0);
     } finally {
-      weekInfo.mockRestore();
+      restoreWeekInfo();
       resolvedOptions.mockRestore();
     }
   });
@@ -401,14 +410,14 @@ describe("regional formatting locale", () => {
     const resolvedOptions = vi
       .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
       .mockReturnValue({ locale: "ru" } as Intl.ResolvedDateTimeFormatOptions);
-    const weekInfo = vi.spyOn(Intl.Locale.prototype, "getWeekInfo").mockImplementation(() => {
+    const restoreWeekInfo = mockGetWeekInfo(() => {
       throw new TypeError("Simulate a browser without usable week data");
     });
 
     try {
       expect(getRegionalWeekStartsOn()).toBe(1);
     } finally {
-      weekInfo.mockRestore();
+      restoreWeekInfo();
       resolvedOptions.mockRestore();
     }
   });

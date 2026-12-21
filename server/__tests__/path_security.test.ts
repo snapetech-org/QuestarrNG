@@ -195,6 +195,7 @@ describe("isSensitivePath", () => {
       expect(await isSensitivePath("C:\\Program Files\\Questarr")).toBe(true);
       expect(await isSensitivePath("C:\\Program Files (x86)\\Tool")).toBe(true);
       expect(await isSensitivePath("C:\\ProgramData\\Microsoft\\Crypto")).toBe(true);
+      expect(await isSensitivePath("D:\\ProgramData\\Microsoft\\Crypto\\Keys")).toBe(true);
       expect(await isSensitivePath("C:\\Games\\..\\Windows")).toBe(true);
     }
   );
