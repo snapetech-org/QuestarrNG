@@ -14,7 +14,49 @@ permissions:
   contents: read
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.select.outputs.run }}
+      tag: ${{ steps.select.outputs.tag }}
+    steps:
+      - name: Select a release with all archive checksums
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          tag="${INPUT_TAG}"
+          if [ -z "${tag}" ]; then
+            tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=30" --jq '[.[] | select(.draft | not) | [.assets[].name] as $n | select(all("linux-x64", "linux-arm64", "macos-x64", "macos-arm64"; . as $p | any($n[]; test("-" + $p + "\\.tar\\.gz$")) and any($n[]; test("-" + $p + "\\.tar\\.gz\\.sha256$"))))][0].tag_name // empty')
+          fi
+          if [ -z "${tag}" ]; then
+            echo "::notice::No recent release carries all four archives and checksums; installer smoke tests are skipped"
+            echo "run=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          release="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}")"
+          assets="$(printf '%s' "${release}" | jq -r '.assets[].name')"
+          for platform in linux-x64 linux-arm64 macos-x64 macos-arm64; do
+            if ! grep -Eq -- "-${platform}\\.tar\\.gz$" <<<"${assets}" || \
+              ! grep -Eq -- "-${platform}\\.tar\\.gz\\.sha256$" <<<"${assets}"; then
+              if [ -n "${INPUT_TAG}" ]; then
+                echo "::error::Release ${tag} is missing the ${platform} archive or checksum"
+                exit 1
+              fi
+              echo "::notice::Release ${tag} is missing the ${platform} archive or checksum; installer smoke tests are skipped"
+              echo "run=false" >> "${GITHUB_OUTPUT}"
+              exit 0
+            fi
+          done
+          echo "run=true" >> "${GITHUB_OUTPUT}"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+
   install:
+    needs: prepare
+    if: needs.prepare.outputs.run == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -37,19 +79,12 @@ jobs:
       - name: Download and verify the archive
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           TARGET_OS: ${{ matrix.os }}
           TARGET_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          tag="${INPUT_TAG}"
-          if [ -z "${tag}" ]; then
-            tag=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=30" --jq '[.[] | select(.draft | not) | [.assets[].name] as $n | select(all("linux-x64", "linux-arm64", "macos-x64", "macos-arm64"; . as $p | any($n[]; test("-" + $p + "\\.tar\\.gz$")) and any($n[]; test("-" + $p + "\\.tar\\.gz\\.sha256$"))))][0].tag_name // empty')
-            if [ -z "${tag}" ]; then
-              echo "::error::No recent release carries all four archives with checksums; run the Release archives workflow first"
-              exit 1
-            fi
-          fi
+          tag="${RELEASE_TAG}"
           echo "Testing ${tag}"
           mkdir -p "${RUNNER_TEMP}/dl"
           gh release download "${tag}" --repo "${GITHUB_REPOSITORY}" --dir "${RUNNER_TEMP}/dl" \

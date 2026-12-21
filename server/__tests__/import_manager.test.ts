@@ -51,6 +51,8 @@ vi.mock("../downloaders.js", () => ({
 import { ImportManager, IncompleteScanError } from "../services/ImportManager.js";
 import { makeGame, makeImportConfig, makeRomMConfig } from "./helpers/import-test-helpers.js";
 
+const nativePath = (value: string) => path.resolve(value);
+
 describe("ImportManager", () => {
   const storage = {
     getGameDownload: vi.fn(),
@@ -399,7 +401,7 @@ describe("ImportManager", () => {
     });
     storage.getImportConfig.mockResolvedValue({ ...baseConfig, libraryRoot: "/safe/root" });
     fsMock.realpath.mockImplementation(async (input) =>
-      input === "/safe/root/shortcut/escape" ? "/outside/secret" : input
+      input === nativePath("/safe/root/shortcut/escape") ? nativePath("/outside/secret") : input
     );
 
     const manager = new ImportManager(
@@ -447,7 +449,7 @@ describe("ImportManager", () => {
         proposedPath: "/safe/root/PC/Game",
         needsReview: false,
       })
-    ).rejects.toThrow("Source path not found: /downloads/vanished-folder");
+    ).rejects.toThrow(`Source path not found: ${nativePath("/downloads/vanished-folder")}`);
   });
 
   it("executes confirmImport for pc strategy and updates statuses", async () => {
@@ -479,9 +481,11 @@ describe("ImportManager", () => {
     });
 
     expect(fsMock.ensureDir).toHaveBeenCalled();
-    expect(fsMock.move).toHaveBeenCalledWith("/downloads/source-folder", "/safe/root/PC/My Game", {
-      overwrite: true,
-    });
+    expect(fsMock.move).toHaveBeenCalledWith(
+      nativePath("/downloads/source-folder"),
+      nativePath("/safe/root/PC/My Game"),
+      { overwrite: true }
+    );
     expect(storage.updateGameDownloadStatus).toHaveBeenCalledWith("dl-1", "imported");
     expect(storage.updateGameStatus).toHaveBeenCalledWith(
       "g1",
@@ -594,8 +598,8 @@ describe("ImportManager", () => {
     // under the computed destination), then extracts it in place there — not in a
     // downloader-side "_extracted" directory.
     expect(archiveService.extract).toHaveBeenCalledWith(
-      "/data/PC/Archive Game/file.zip",
-      "/data/PC/Archive Game",
+      nativePath("/data/PC/Archive Game/file.zip"),
+      nativePath("/data/PC/Archive Game"),
       undefined,
       expect.any(Function)
     );
@@ -742,8 +746,8 @@ describe("ImportManager", () => {
     await manager.processImport("dl-1", "/remote/path");
 
     expect(archiveService.extract).toHaveBeenCalledWith(
-      "/data/PC/Archive Game/file.zip",
-      "/data/PC/Archive Game",
+      nativePath("/data/PC/Archive Game/file.zip"),
+      nativePath("/data/PC/Archive Game"),
       undefined,
       expect.any(Function)
     );
@@ -794,7 +798,7 @@ describe("ImportManager", () => {
     });
 
     expect(execSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ originalPath: "/override/source/path" }),
+      expect.objectContaining({ originalPath: nativePath("/override/source/path") }),
       "move",
       undefined
     );
@@ -885,7 +889,7 @@ describe("ImportManager", () => {
     });
 
     expect(execSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ proposedPath: "/safe/root/PC/Custom Folder" }),
+      expect.objectContaining({ proposedPath: nativePath("/safe/root/PC/Custom Folder") }),
       "move",
       undefined
     );
@@ -945,7 +949,7 @@ describe("ImportManager", () => {
 
       expect(execSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          proposedPath: "/safe/root/PC/My Game",
+          proposedPath: nativePath("/safe/root/PC/My Game"),
           fileCategories: [{ name: "Game Update v1.nsp", category: "update" }],
         }),
         "move",
@@ -1007,8 +1011,8 @@ describe("ImportManager", () => {
     // move mode relocates the raw archive into the library first (game.zip's basename,
     // under the confirmed proposedPath), then extracts it in place there.
     expect(archiveService.extract).toHaveBeenCalledWith(
-      "/safe/root/PC/My Game/game.zip",
-      "/safe/root/PC/My Game",
+      nativePath("/safe/root/PC/My Game/game.zip"),
+      nativePath("/safe/root/PC/My Game"),
       undefined,
       expect.any(Function)
     );
@@ -1180,8 +1184,8 @@ describe("ImportManager", () => {
     await createManager().processImport("dl-1", "/remote/path", "hunter2");
 
     expect(archiveService.extract).toHaveBeenCalledWith(
-      "/data/PC/Archive Game/file.rar",
-      "/data/PC/Archive Game",
+      nativePath("/data/PC/Archive Game/file.rar"),
+      nativePath("/data/PC/Archive Game"),
       "hunter2",
       expect.any(Function)
     );
@@ -1202,8 +1206,8 @@ describe("ImportManager", () => {
     });
 
     expect(archiveService.extract).toHaveBeenCalledWith(
-      "/safe/root/PC/My Game/game.rar",
-      "/safe/root/PC/My Game",
+      nativePath("/safe/root/PC/My Game/game.rar"),
+      nativePath("/safe/root/PC/My Game"),
       "hunter2",
       expect.any(Function)
     );
@@ -1352,7 +1356,7 @@ describe("ImportManager", () => {
     await manager.processImport("dl-1", "/remote/downloads/game.zip");
 
     expect(planSpy).toHaveBeenCalledWith(
-      "/local/downloads/game.zip",
+      nativePath("/local/downloads/game.zip"),
       expect.anything(),
       expect.anything(),
       expect.anything(),
@@ -1409,7 +1413,7 @@ describe("ImportManager", () => {
       await manager.processImport("dl-1", "/remote/downloads/game.wux");
 
       expect(planSpy).toHaveBeenCalledWith(
-        "/local/downloads/game.wux",
+        nativePath("/local/downloads/game.wux"),
         expect.anything(),
         expect.anything(),
         expect.anything(),
@@ -1780,9 +1784,9 @@ describe("ImportManager", () => {
 
       await manager.processImport("dl-1", "/remote/path");
 
-      expect(securityScanService.scan).toHaveBeenCalledWith("/data/downloads/file.iso");
+      expect(securityScanService.scan).toHaveBeenCalledWith(nativePath("/data/downloads/file.iso"));
       expect(fsMock.move).toHaveBeenCalledWith(
-        "/data/downloads/file.iso",
+        nativePath("/data/downloads/file.iso"),
         expect.stringContaining(`${path.sep}.questarr-quarantine${path.sep}dl-1${path.sep}`),
         { overwrite: true }
       );
@@ -2181,9 +2185,9 @@ describe("ImportManager", () => {
         })
       ).rejects.toThrow("ClamAV detected Eicar-Test-Signature");
 
-      expect(securityScanService.scan).toHaveBeenCalledWith("/downloads/source-folder");
+      expect(securityScanService.scan).toHaveBeenCalledWith(nativePath("/downloads/source-folder"));
       expect(fsMock.move).toHaveBeenCalledWith(
-        "/downloads/source-folder",
+        nativePath("/downloads/source-folder"),
         expect.stringContaining(`${path.sep}.questarr-quarantine${path.sep}dl-1${path.sep}`),
         { overwrite: true }
       );

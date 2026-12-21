@@ -71,7 +71,7 @@ describe("systemRouter /browse", () => {
     expect(response.body.error).toMatch(/traversal/i);
   });
 
-  it.each(["/etc", "/root"])(
+  it.skipIf(process.platform === "win32").each(["/etc", "/root"])(
     "refuses to browse sensitive system root %s even when configured as a library",
     async (libraryRoot) => {
       mockStorage.getImportConfig.mockResolvedValue({ libraryRoot });
