@@ -17,6 +17,8 @@ vi.mock("../config.js", () => ({
 vi.mock("../storage.js", () => ({
   storage: { getSystemConfig: vi.fn().mockResolvedValue(undefined) },
 }));
+vi.mock("../db.js", () => ({ db: {} }));
+vi.mock("../db/tables.js", () => ({ userSettings: {} }));
 vi.mock("../ssrf.js", () => ({ safeFetch: vi.fn() }));
 
 const authResponse = {
