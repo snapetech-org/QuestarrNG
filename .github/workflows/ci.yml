@@ -204,7 +204,7 @@ jobs:
         env:
           DOTNET_INSTALL_DIR: ${{ runner.temp }}/questarrng-dotnet-${{ github.run_id }}-${{ github.run_attempt }}
         with:
-          dotnet-version: "11.0.100"
+          dotnet-version: "11.0.101"
 
       - name: Verify selected .NET SDK
         run: '"$RUNNER_TEMP/questarrng-dotnet-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/dotnet" --version'
