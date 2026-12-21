@@ -14,10 +14,20 @@ const WINDOWS_SENSITIVE_PATH_PREFIXES = [
   process.env.WINDIR,
   process.env.ProgramFiles,
   process.env["ProgramFiles(x86)"],
-  `${process.env.SystemDrive ?? "C:"}\\Windows`,
+  "C:\\ProgramData\\Microsoft\\Crypto",
 ]
   .filter((value): value is string => Boolean(value))
   .map((value) => path.win32.resolve(value).toLowerCase());
+
+function normalizeWindowsPath(candidatePath: string): string {
+  let normalized = candidatePath.replaceAll("/", "\\");
+  if (/^\\\\\?\\unc\\/i.test(normalized)) {
+    normalized = `\\\\${normalized.slice(8)}`;
+  } else if (/^\\\\[?.]\\/.test(normalized)) {
+    normalized = normalized.slice(4);
+  }
+  return path.win32.resolve(normalized).toLowerCase();
+}
 
 function isWindowsSensitivePath(candidatePath: string): boolean {
   const isWindowsPath =
@@ -26,8 +36,8 @@ function isWindowsSensitivePath(candidatePath: string): boolean {
     candidatePath.startsWith("\\\\");
   if (!isWindowsPath) return false;
 
-  const candidate = path.win32.resolve(candidatePath).toLowerCase();
-  return WINDOWS_SENSITIVE_PATH_PREFIXES.some((root) => {
+  const candidate = normalizeWindowsPath(candidatePath);
+  const onSensitiveRoot = WINDOWS_SENSITIVE_PATH_PREFIXES.some((root) => {
     const relative = path.win32.relative(root, candidate);
     return (
       relative === "" ||
@@ -36,6 +46,14 @@ function isWindowsSensitivePath(candidatePath: string): boolean {
         !path.win32.isAbsolute(relative))
     );
   });
+  if (onSensitiveRoot) return true;
+
+  // Windows installations and ProgramData are not tied to the current system drive.
+  if (/^[a-z]:\\windows(?:\\|$)/i.test(candidate)) return true;
+  if (/^[a-z]:\\programdata\\microsoft\\crypto(?:\\|$)/i.test(candidate)) return true;
+
+  // Device namespaces and admin shares expose system roots through UNC paths.
+  return /^\\\\[^\\]+\\(?:[a-z]\$|admin\$)(?:\\|$)/i.test(candidate);
 }
 
 async function canonicalizeConfiguredRoot(root: string): Promise<string> {

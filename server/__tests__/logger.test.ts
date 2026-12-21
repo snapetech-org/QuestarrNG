@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { Writable } from "node:stream";
+import path from "node:path";
 
 function createTransportStub(): Writable {
   return new Writable({
@@ -198,7 +199,9 @@ describe("Logger Module", () => {
         targets: expect.arrayContaining([
           expect.objectContaining({
             target: "pino/file",
-            options: expect.objectContaining({ destination: "/tmp/questarr-logs/server.log" }),
+            options: expect.objectContaining({
+              destination: path.resolve("/tmp/questarr-logs/server.log"),
+            }),
           }),
         ]),
       })

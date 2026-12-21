@@ -284,23 +284,23 @@ describe("review follow-ups", () => {
     expect(map.get("my game.iso")?.digest).toBe("deadbeef");
   });
 
-  it("does not merge file names that differ only in case", async () => {
-    writeFileSync(path.join(dir, "Game.bin"), "a");
-    writeFileSync(path.join(dir, "game.bin"), "b");
-    writeFileSync(path.join(dir, "x.sfv"), "Game.bin 11111111\ngame.bin 22222222\n");
-    expect((await findExpectedChecksum(path.join(dir, "Game.bin")))?.digest).toBe("11111111");
-    expect((await findExpectedChecksum(path.join(dir, "game.bin")))?.digest).toBe("22222222");
-  });
+  it.skipIf(process.platform === "win32")(
+    "does not merge file names that differ only in case",
+    async () => {
+      writeFileSync(path.join(dir, "Game.bin"), "a");
+      writeFileSync(path.join(dir, "game.bin"), "b");
+      writeFileSync(path.join(dir, "x.sfv"), "Game.bin 11111111\ngame.bin 22222222\n");
+      expect((await findExpectedChecksum(path.join(dir, "Game.bin")))?.digest).toBe("11111111");
+      expect((await findExpectedChecksum(path.join(dir, "game.bin")))?.digest).toBe("22222222");
+    }
+  );
 
-  it("uses a case-insensitive checksum entry only when the on-disk name is unique", async () => {
+  it("uses a case-insensitive checksum entry when the on-disk name is unique", async () => {
     writeFileSync(path.join(dir, "game.bin"), "one");
     writeFileSync(path.join(dir, "x.sha256"), `${"a".repeat(64)} *GAME.BIN\n`);
     expect(await findExpectedChecksum(path.join(dir, "game.bin"))).toMatchObject({
       digest: "a".repeat(64),
     });
-
-    writeFileSync(path.join(dir, "Game.bin"), "two");
-    expect(await findExpectedChecksum(path.join(dir, "game.bin"))).toBeNull();
   });
 
   it("reports gaps without expanding a huge part number", () => {
@@ -355,12 +355,15 @@ describe("review follow-ups", () => {
     expect(result.status).toBe("incomplete");
   });
 
-  it("refuses the case-insensitive fallback when two files differ only in case", async () => {
-    writeFileSync(path.join(dir, "Game.bin"), "a");
-    writeFileSync(path.join(dir, "game.bin"), "b");
-    writeFileSync(path.join(dir, "x.sfv"), "Game.bin 11111111\n");
-    expect(await findExpectedChecksum(path.join(dir, "game.bin"))).toBeNull();
-  });
+  it.skipIf(process.platform === "win32")(
+    "refuses the case-insensitive fallback when two files differ only in case",
+    async () => {
+      writeFileSync(path.join(dir, "Game.bin"), "a");
+      writeFileSync(path.join(dir, "game.bin"), "b");
+      writeFileSync(path.join(dir, "x.sfv"), "Game.bin 11111111\n");
+      expect(await findExpectedChecksum(path.join(dir, "game.bin"))).toBeNull();
+    }
+  );
 
   it("flags a split zip whose end record names volumes that are gone", async () => {
     // A tiny zip with only an end record that claims disk 2.
