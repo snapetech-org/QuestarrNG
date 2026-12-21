@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.4.4] - 2026-12-21
+
+### User-facing changes
+
+#### Changed
+
+- **Dependencies:** Refresh production and development dependencies, Python tooling, the .NET SDK, and GitHub Actions, including Helmet 9, while keeping QuestarrNG compatible with its supported Node runtime.
+
+#### Fixed
+
+- **Downloads:** Show Real-Debrid staged file names with portable separators on every platform.
+
+#### Security
+
+- **Containers:** Refresh the pinned Node and Alpine image digest so new containers receive current Alpine security fixes.
+- **Imports:** Block imports into Windows system folders reached on any drive or through administrative shares.
+
 ## [2.4.3] - 2026-12-16
 
 ### Added
