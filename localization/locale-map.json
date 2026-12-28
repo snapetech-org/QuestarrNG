@@ -17,36 +17,36 @@
       "tag": "az",
       "englishName": "Azerbaijani",
       "nativeName": "Azərbaycanca",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "bg",
       "englishName": "Bulgarian",
       "nativeName": "Български",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "bn",
       "englishName": "Bengali",
       "nativeName": "বাংলা",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "cs",
       "englishName": "Czech",
       "nativeName": "Čeština",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "da",
       "englishName": "Danish",
       "nativeName": "Dansk",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "de",
@@ -81,8 +81,8 @@
       "tag": "fa",
       "englishName": "Persian",
       "nativeName": "فارسی",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started",
+      "availability": "available",
+      "reviewStatus": "machine-draft",
       "rtl": true
     },
     {
@@ -104,8 +104,8 @@
       "tag": "he",
       "englishName": "Hebrew",
       "nativeName": "עברית",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started",
+      "availability": "available",
+      "reviewStatus": "machine-draft",
       "rtl": true
     },
     {
@@ -119,8 +119,8 @@
       "tag": "hu",
       "englishName": "Hungarian",
       "nativeName": "Magyar",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "id",
@@ -133,8 +133,8 @@
       "tag": "it",
       "englishName": "Italian",
       "nativeName": "Italiano",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "ja",
@@ -147,8 +147,8 @@
       "tag": "kk",
       "englishName": "Kazakh",
       "nativeName": "Қазақша",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "ko",
@@ -161,29 +161,29 @@
       "tag": "ms",
       "englishName": "Malay",
       "nativeName": "Bahasa Melayu",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "nb",
       "englishName": "Norwegian Bokmål",
       "nativeName": "Norsk bokmål",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "nl",
       "englishName": "Dutch",
       "nativeName": "Nederlands",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "pl",
       "englishName": "Polish",
       "nativeName": "Polski",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "pt",
@@ -204,51 +204,51 @@
       "tag": "pt-PT",
       "englishName": "European Portuguese",
       "nativeName": "Português (Portugal)",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started",
+      "availability": "available",
+      "reviewStatus": "machine-draft",
       "regionalParent": "pt"
     },
     {
       "tag": "ru",
       "englishName": "Russian",
       "nativeName": "Русский",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "sv",
       "englishName": "Swedish",
       "nativeName": "Svenska",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "th",
       "englishName": "Thai",
       "nativeName": "ไทย",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "tr",
       "englishName": "Turkish",
       "nativeName": "Türkçe",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "uk",
       "englishName": "Ukrainian",
       "nativeName": "Українська",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "uz",
       "englishName": "Uzbek",
       "nativeName": "Oʻzbekcha",
-      "availability": "translation-needed",
-      "reviewStatus": "not-started"
+      "availability": "available",
+      "reviewStatus": "machine-draft"
     },
     {
       "tag": "vi",

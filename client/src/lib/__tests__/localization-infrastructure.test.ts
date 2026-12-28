@@ -82,9 +82,11 @@ describe("localization infrastructure", () => {
     expect(resolveInterfaceLanguage("fr-CA")).toBe("fr-CA");
     expect(resolveInterfaceLanguage("fr-FR")).toBe("fr");
     expect(resolveInterfaceLanguage("pt-BR")).toBe("pt-BR");
-    // European Portuguese remains on the only selectable Portuguese catalog until its own is complete.
-    expect(resolveInterfaceLanguage("pt-PT")).toBe("pt-BR");
-    expect(resolveInterfaceLanguage("ru-RU")).toBeUndefined();
+    // European Portuguese has its own selectable catalog until its own is complete.
+    expect(resolveInterfaceLanguage("pt-PT")).toBe("pt-PT");
+    expect(resolveInterfaceLanguage("ru-RU")).toBe("ru");
+    expect(resolveInterfaceLanguage("nn-NO")).toBe("nb");
+    expect(resolveInterfaceLanguage("lt-LT")).toBeUndefined();
     expect(resolveInterfaceLanguage("zh-Hant-HK")).toBe("zh-Hant");
     expect(resolveInterfaceLanguage("zh-Hans-SG")).toBe("zh-Hans");
   });

@@ -102,9 +102,9 @@ describe("outbound notification rendering", () => {
       "\u2068A Game\u2069"
     );
   });
-  it("has all twelve direct translations for every source template", () => {
+  it("has a direct translation for every source template and catalog language", () => {
     for (const templates of Object.values(MESSAGES)) {
-      expect(templates).toHaveLength(12);
+      expect(templates).toHaveLength(33);
       expect(templates.every(Boolean)).toBe(true);
     }
   });

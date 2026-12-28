@@ -349,7 +349,7 @@ export default function CalendarPage({ today: injectedToday }: CalendarPageProps
                 lang={languageFor("interface.previous_period_b5a4f439")}
                 dir={directionFor("interface.previous_period_b5a4f439")}
               >
-                {language === "ar" ? (
+                {getLocaleDirection(language) === "rtl" ? (
                   <ChevronRight className="h-5 w-5" />
                 ) : (
                   <ChevronLeft className="h-5 w-5" />
@@ -364,7 +364,7 @@ export default function CalendarPage({ today: injectedToday }: CalendarPageProps
                 lang={languageFor("interface.next_period_2feea679")}
                 dir={directionFor("interface.next_period_2feea679")}
               >
-                {language === "ar" ? (
+                {getLocaleDirection(language) === "rtl" ? (
                   <ChevronLeft className="h-5 w-5" />
                 ) : (
                   <ChevronRight className="h-5 w-5" />

@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { UI_LABELS } from "./ui-labels";
+import { getUiLabels, isLocaleLoaded, loadLocale } from "./locale-data";
 import { getLocaleDirection } from "./locale-direction";
 import {
   STABLE_INTERFACE_MESSAGES,
@@ -26,6 +26,27 @@ export const INTERFACE_LANGUAGE_OPTIONS = [
   { value: "zh-Hant", nativeName: "繁體中文", englishName: "Traditional Chinese" },
   { value: "vi", nativeName: "Tiếng Việt", englishName: "Vietnamese" },
   { value: "id", nativeName: "Bahasa Indonesia", englishName: "Indonesian" },
+  { value: "it", nativeName: "Italiano", englishName: "Italian" },
+  { value: "nl", nativeName: "Nederlands", englishName: "Dutch" },
+  { value: "pl", nativeName: "Polski", englishName: "Polish" },
+  { value: "pt-PT", nativeName: "Português (Portugal)", englishName: "European Portuguese" },
+  { value: "ru", nativeName: "Русский", englishName: "Russian" },
+  { value: "uk", nativeName: "Українська", englishName: "Ukrainian" },
+  { value: "tr", nativeName: "Türkçe", englishName: "Turkish" },
+  { value: "cs", nativeName: "Čeština", englishName: "Czech" },
+  { value: "hu", nativeName: "Magyar", englishName: "Hungarian" },
+  { value: "sv", nativeName: "Svenska", englishName: "Swedish" },
+  { value: "da", nativeName: "Dansk", englishName: "Danish" },
+  { value: "nb", nativeName: "Norsk bokmål", englishName: "Norwegian Bokmål" },
+  { value: "bg", nativeName: "Български", englishName: "Bulgarian" },
+  { value: "fa", nativeName: "فارسی", englishName: "Persian" },
+  { value: "he", nativeName: "עברית", englishName: "Hebrew" },
+  { value: "th", nativeName: "ไทย", englishName: "Thai" },
+  { value: "ms", nativeName: "Bahasa Melayu", englishName: "Malay" },
+  { value: "bn", nativeName: "বাংলা", englishName: "Bengali" },
+  { value: "az", nativeName: "Azərbaycanca", englishName: "Azerbaijani" },
+  { value: "kk", nativeName: "Қазақша", englishName: "Kazakh" },
+  { value: "uz", nativeName: "Oʻzbekcha", englishName: "Uzbek" },
 ] as const;
 
 export type InterfaceLanguage = (typeof INTERFACE_LANGUAGE_OPTIONS)[number]["value"];
@@ -111,6 +132,9 @@ export function resolveInterfaceLanguage(candidate: string): InterfaceLanguage |
   if (!base) return undefined;
   const region = localeRegion(subtags);
 
+  if (base === "no" || base === "nn") return availableInterfaceLanguage("nb");
+  if (base === "iw") return availableInterfaceLanguage("he");
+
   if (base === "zh") {
     const script = subtags.find((subtag) => subtag === "hans" || subtag === "hant");
     if (script === "hans" || script === "hant") {
@@ -186,8 +210,6 @@ function readLanguage(): InterfaceLanguage {
   }
 }
 
-const UI_LABELS_BY_ID = UI_LABELS as Record<string, Partial<Record<InterfaceLanguage, string>>>;
-
 const SOURCE_TO_MESSAGE_ID = new Map<string, StableInterfaceMessageId>(
   Object.entries(STABLE_INTERFACE_MESSAGES).map(([id, source]) => [
     source,
@@ -213,7 +235,7 @@ export function getInterfaceTextLanguage(
 ): InterfaceLanguage {
   const id = resolveInterfaceMessageId(reference);
   if (language === "en" || !id) return "en";
-  const translated = UI_LABELS_BY_ID[id]?.[language];
+  const translated = getUiLabels(language)?.[id];
   return translated && translated !== STABLE_INTERFACE_MESSAGES[id] ? language : "en";
 }
 
@@ -231,7 +253,7 @@ export function formatInterfaceMessage(
 ): string {
   const id = resolveInterfaceMessageId(reference);
   const source = id ? STABLE_INTERFACE_MESSAGES[id] : reference;
-  const template = id && language !== "en" ? (UI_LABELS_BY_ID[id]?.[language] ?? source) : source;
+  const template = id && language !== "en" ? (getUiLabels(language)?.[id] ?? source) : source;
   return template.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (placeholder, name: string) => {
     const value = values[name];
     if (value === undefined) return placeholder;
@@ -384,26 +406,36 @@ function notify() {
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => {
     if (event.key !== STORAGE_KEY && event.key !== null) return;
-    activeLanguage = readLanguage();
-    applyDocumentLanguage();
-    notify();
+    void activate(readLanguage());
   });
 }
 
-export function applyInitialInterfaceLanguage() {
-  activeLanguage = readLanguage();
-  applyDocumentLanguage();
+export function applyInitialInterfaceLanguage(): Promise<void> | void {
+  return activate(readLanguage());
 }
 
-export function setInterfaceLanguage(language: InterfaceLanguage) {
-  activeLanguage = language;
+let requestedLanguage: InterfaceLanguage = activeLanguage;
+
+/** Switches now when the catalog is in memory, otherwise as soon as it has loaded. */
+function activate(language: InterfaceLanguage): Promise<void> | void {
+  requestedLanguage = language;
+  const apply = () => {
+    if (requestedLanguage !== language) return;
+    activeLanguage = language;
+    applyDocumentLanguage();
+    notify();
+  };
+  if (!isLocaleLoaded(language)) return loadLocale(language).then(apply);
+  apply();
+}
+
+export function setInterfaceLanguage(language: InterfaceLanguage): void {
   try {
     localStorage.setItem(STORAGE_KEY, language);
   } catch {
     // Keep the current tab usable when browser storage is disabled.
   }
-  applyDocumentLanguage();
-  notify();
+  void activate(language);
 }
 
 export function getInterfaceLanguage(): InterfaceLanguage {
@@ -418,7 +450,7 @@ export function translateInterfaceLabel(
   if (!id) return reference;
   const source = STABLE_INTERFACE_MESSAGES[id];
   if (language === "en") return source;
-  const translated = UI_LABELS_BY_ID[id]?.[language];
+  const translated = getUiLabels(language)?.[id];
   return typeof translated === "string" && translated.trim() ? translated : source;
 }
 

@@ -95,7 +95,7 @@ added the capabilities below.
 - **Real-Debrid:** OAuth device authorization connects a downloader without
   storing credentials in the browser. Completed files are staged under a
   configured local path before Questarr imports them.
-- The interface supports English and twelve translated locales, including
+- The interface supports English and 35 translated locales, including
   localized settings, forms, notifications, and app-owned API/import
   diagnostics, with regional date and number formats and right-to-left layout
   support.

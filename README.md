@@ -81,7 +81,7 @@ lists what is left before this fork can retire.
 - **More deployment choices:** optional PostgreSQL alongside the default
   SQLite setup, multi-architecture images, a Windows service installer, and
   rootless container configurations with release attestations.
-- **A more accessible interface:** English plus twelve translated locales,
+- **A more accessible interface:** English plus 35 translated locales,
   regional date and number formats, and right-to-left layout support.
 
 The [fork changes guide](docs/FORK_CHANGES.md) summarizes these additions and
@@ -98,7 +98,7 @@ links to setup, integration, API, database, and security guides.
 | **Download Management**     | Send releases to a configured downloader or download torrent/NZB files directly. Choose updates and small extras, rank results with saved scoring profiles, then monitor and post-process downloads. Includes password-protected archive handling, optional VirusTotal/ClamAV scanning, and experimental BYOK matching with TypeSafe's Jev. |
 | **Real-time Notifications** | In-app alerts for releases and downloads, plus external notifications to 100+ providers via [Apprise](https://github.com/caronc/apprise).                                                                                                                                                                                                   |
 | **Rich Game Metadata**      | Details enriched with IGDB, optional RAWG, Steam, HowLongToBeat, PCGamingWiki, and NexusMods, including trending mods where available.                                                                                                                                                                                                      |
-| **Localization**            | Use the interface in English or one of twelve translated locales, with regional date and number formatting and right-to-left layout support.                                                                                                                                                                                                |
+| **Localization**            | Use the interface in English or one of 35 translated locales, with regional date and number formatting and right-to-left layout support.                                                                                                                                                                                                    |
 | **Statistics**              | Review collection and download statistics, with sharing to Discord where supported.                                                                                                                                                                                                                                                         |
 | **Security Focused**        | General security hardening and SSL support — see [SECURITY.md](docs/SECURITY.md) for the reporting and deployment hardening process.                                                                                                                                                                                                        |
 | **Deployment**              | Install through Unraid, CasaOS, Umbrel, Cosmos Cloud, Home Assistant, Windows, or Kubernetes; use published amd64/arm64 images and optional rootless container settings.                                                                                                                                                                    |
@@ -145,7 +145,7 @@ QuestarrNG 2.1.1's provider advertises contract v2 and preserves exact IGDB
 request identity, verified Steam ownership, and community play-time estimates.
 It supports authenticated multi-file bundles and can stage Real-Debrid
 downloads locally before import. The wider interface is available in English
-and twelve translated locales with regional date and number formatting.
+and 35 translated locales with regional date and number formatting.
 Emulation acquisition remains unsupported. See the
 [compatibility guide](docs/SEERRNG-INTEGRATION.md#current-capability-status).
 

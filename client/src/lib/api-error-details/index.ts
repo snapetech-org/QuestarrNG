@@ -14,10 +14,10 @@ import { API_ERROR_DETAIL_LABELS as labels10 } from "./vi";
 import { API_ERROR_DETAIL_LABELS as labels11 } from "./id";
 
 import type { InterfaceLanguage } from "@/lib/interface-locale";
+import { getApiErrorCatalog } from "@/lib/locale-data";
 
-const API_ERROR_DETAIL_LABELS: Record<
-  Exclude<InterfaceLanguage, "en">,
-  Record<ApiErrorDetailSourceMessage, string>
+const API_ERROR_DETAIL_LABELS: Partial<
+  Record<InterfaceLanguage, Record<ApiErrorDetailSourceMessage, string>>
 > = {
   es: labels0,
   "es-419": labels0,
@@ -39,8 +39,12 @@ export function getApiErrorDetailLabel(
   source: string,
   language: InterfaceLanguage
 ): string | undefined {
-  if (language === "en" || !Object.hasOwn(API_ERROR_DETAIL_LABELS, language)) return undefined;
+  if (language === "en") return undefined;
   const localeLabels = API_ERROR_DETAIL_LABELS[language];
+  if (!localeLabels) {
+    const details = getApiErrorCatalog(language)?.details;
+    return details && Object.hasOwn(details, source) ? details[source] : undefined;
+  }
   if (Object.hasOwn(localeLabels, source)) {
     return localeLabels[source as ApiErrorDetailSourceMessage];
   }

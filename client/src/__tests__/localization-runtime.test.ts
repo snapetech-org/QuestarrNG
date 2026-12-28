@@ -12,9 +12,13 @@ import {
   NOTIFICATION_LOCALES,
 } from "@/lib/notification-locale";
 import { localizeNotificationMessage } from "@/lib/notification-messages";
-import { UI_LABELS } from "@/lib/ui-labels";
+import manifest from "../../../localization/messages.json";
 import { STABLE_INTERFACE_MESSAGES } from "@/lib/stable-interface-messages";
 import type { InterfaceLanguage } from "@/lib/interface-locale";
+
+const UI_LABELS = Object.fromEntries(
+  Object.entries(manifest.messages).map(([id, message]) => [id, message.translations])
+) as Record<string, Record<string, string>>;
 
 const labels = Object.fromEntries(
   Object.entries(STABLE_INTERFACE_MESSAGES).map(([id, source]) => [
@@ -102,7 +106,7 @@ describe("notification locale helpers", () => {
       getNotificationTitleLanguage("Security Alert: Download Flagged by ClamAV", language)
     ).toBe(language);
 
-    const direction = language === "ar" ? "rtl" : "ltr";
+    const direction = ["ar", "fa", "he"].includes(language) ? "rtl" : "ltr";
     expect(getNotificationTextDirection(language)).toBe(direction);
     expect(formatNotificationAccessibleLabel(false, "Game Released", language)).toContain(
       "Game Released"
@@ -227,7 +231,7 @@ describe("notification message localization", () => {
         const content = nodeText(result.content);
 
         expect(result.language).toBe(language);
-        expect(result.direction).toBe(language === "ar" ? "rtl" : "ltr");
+        expect(result.direction).toBe(["ar", "fa", "he"].includes(language) ? "rtl" : "ltr");
         for (const value of values) expect(content).toContain(value);
         const count = notificationCounts[title];
         if (count !== undefined) {

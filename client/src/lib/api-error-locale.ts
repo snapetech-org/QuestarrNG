@@ -4,6 +4,7 @@ import {
   getApiErrorCatalogLocale,
 } from "@/lib/api-error-details/templates";
 import { getApiErrorDetailLabel } from "@/lib/api-error-details";
+import { getApiErrorCatalog } from "@/lib/locale-data";
 import { apiErrorCodeForStatus, type ApiErrorCode } from "@shared/api-error-codes";
 
 type ApiErrorCatalogKey =
@@ -248,7 +249,9 @@ export function getLocalizedApiErrorMessage(
       ? stableCode
       : apiErrorCodeForStatus(status);
   const key = API_ERROR_CODE_TO_CATALOG_KEY[resolvedCode];
-  const message = API_ERROR_MESSAGES[key][LOCALE_ORDER.indexOf(getApiErrorCatalogLocale(language))];
+  const index = LOCALE_ORDER.indexOf(getApiErrorCatalogLocale(language));
+  const message =
+    index < 0 ? getApiErrorCatalog(language)?.codes[key] : API_ERROR_MESSAGES[key][index];
   if (!message) return detail;
   if (!detail) return message;
   const summary = message.replace(/[.!?…。！？؟।]+$/u, "");

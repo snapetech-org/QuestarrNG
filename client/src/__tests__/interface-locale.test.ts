@@ -16,8 +16,12 @@ import {
   useInterfaceLanguage,
 } from "@/lib/interface-locale";
 import type { InterfaceLanguage } from "@/lib/interface-locale";
-import { UI_LABELS } from "@/lib/ui-labels";
+import manifest from "../../../localization/messages.json";
 import { STABLE_INTERFACE_MESSAGES } from "@/lib/stable-interface-messages";
+
+const UI_LABELS = Object.fromEntries(
+  Object.entries(manifest.messages).map(([id, message]) => [id, message.translations])
+) as Record<string, Record<string, string>>;
 
 describe("browser interface language detection", () => {
   it.each([
@@ -29,7 +33,7 @@ describe("browser interface language detection", () => {
     ["zh-Hans-HK", "zh-Hans"],
     ["zh-Hant-CN", "zh-Hant"],
     ["zh-TW", "zh-Hant"],
-    ["pt-PT", "pt-BR"],
+    ["pt-PT", "pt-PT"],
     ["hi-IN", "hi"],
     ["de-DE", "de"],
     ["ja-JP", "ja"],
@@ -47,14 +51,14 @@ describe("browser interface language detection", () => {
   });
 
   it("skips unsupported preferences and keeps the browser's order", () => {
-    expect(getBrowserInterfaceLanguage({ language: "en-US", languages: ["ru-RU", "de-DE"] })).toBe(
+    expect(getBrowserInterfaceLanguage({ language: "en-US", languages: ["lt-LT", "de-DE"] })).toBe(
       "de"
     );
   });
 
   it("falls back to English when no browser or supported preference exists", () => {
     expect(getBrowserInterfaceLanguage(null)).toBe("en");
-    expect(getBrowserInterfaceLanguage({ language: "ru-RU", languages: ["ru-RU"] })).toBe("en");
+    expect(getBrowserInterfaceLanguage({ language: "lt-LT", languages: ["lt-LT"] })).toBe("en");
   });
 
   it("uses the current browser when no navigator is supplied", () => {

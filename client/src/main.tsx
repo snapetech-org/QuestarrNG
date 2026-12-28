@@ -4,6 +4,7 @@ import App from "./App";
 import { applyInitialInterfaceLanguage } from "./lib/interface-locale";
 import "./index.css";
 
-applyInitialInterfaceLanguage();
-
-createRoot(document.getElementById("root")!).render(<App />);
+// Render once the chosen catalog is in memory so English never flashes first.
+void Promise.resolve(applyInitialInterfaceLanguage()).finally(() => {
+  createRoot(document.getElementById("root")!).render(<App />);
+});

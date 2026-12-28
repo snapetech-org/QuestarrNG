@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom";
 import { vi } from "vitest";
+import { loadAllLocales } from "../client/src/lib/locale-data";
 
 // Set environment variables for testing
 process.env.NODE_ENV = "test";
@@ -164,3 +165,6 @@ if (typeof window !== "undefined") {
     })),
   });
 }
+
+// Components under test switch language synchronously once every catalog is in memory.
+if (typeof window !== "undefined") await loadAllLocales();

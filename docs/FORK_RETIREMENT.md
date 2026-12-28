@@ -48,10 +48,11 @@ QuestarrNG has.
 ## Languages
 
 Questarr is English only and has no translation system. QuestarrNG offers English
-and 14 translations, including separate Latin American Spanish and Canadian French.
-**All 3,601 messages have a translation in all 14.** The languages are Spanish, German,
-Japanese, French, Brazilian Portuguese, Arabic, Korean, Hindi, Vietnamese,
-Indonesian, and Simplified and Traditional Chinese, plus those two regional versions.
+and 35 translations, including Latin American Spanish, Canadian French, both
+Chinese scripts, European and Brazilian Portuguese, and right-to-left Arabic,
+Persian, and Hebrew. All 3,601 messages have an entry in each one; a few technical
+names stay in English on purpose. The translations are machine-drafted and have
+not been reviewed by native speakers.
 
 Along with moving data, this is the clearest reason to keep the fork.
 

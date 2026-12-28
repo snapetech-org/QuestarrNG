@@ -1,5 +1,6 @@
 "use client";
 
+import { getLocaleDirection } from "@/lib/locale-direction";
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, VariantProps } from "class-variance-authority";
@@ -157,7 +158,7 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
   const { language, t, languageFor, directionFor } = useInterfaceLanguage();
-  const inlineStart = side === (language === "ar" ? "right" : "left");
+  const inlineStart = side === (getLocaleDirection(language) === "rtl" ? "right" : "left");
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
   if (collapsible === "none") {

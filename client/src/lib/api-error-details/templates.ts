@@ -1,4 +1,6 @@
 import type { InterfaceLanguage } from "@/lib/interface-locale";
+import { getApiErrorCatalog } from "@/lib/locale-data";
+import { getLocaleDirection } from "@/lib/locale-direction";
 
 /** Materialized regional variants use these direct API catalogs. */
 export const API_ERROR_CATALOG_ALIASES = { "es-419": "es", "fr-CA": "fr" } as const;
@@ -510,7 +512,7 @@ type TemplateKey = keyof typeof API_ERROR_DETAIL_TEMPLATES;
 function localizeIgdbErrorLabel(value: string, language: InterfaceLanguage): string | undefined {
   const labels = IGDB_ERROR_LABELS[value as keyof typeof IGDB_ERROR_LABELS];
   const index = API_ERROR_DETAIL_LOCALE_ORDER.indexOf(getApiErrorCatalogLocale(language));
-  return labels?.[index];
+  return index < 0 ? getApiErrorCatalog(language)?.igdb[value] : labels?.[index];
 }
 
 function formatTemplate(
@@ -519,13 +521,16 @@ function formatTemplate(
   language: InterfaceLanguage
 ): string {
   const index = API_ERROR_DETAIL_LOCALE_ORDER.indexOf(getApiErrorCatalogLocale(language));
-  const template = API_ERROR_DETAIL_TEMPLATES[key][index];
+  const template =
+    index < 0
+      ? getApiErrorCatalog(language)?.templates[key]
+      : API_ERROR_DETAIL_TEMPLATES[key][index];
   if (!template) return key;
 
   return template.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (placeholder, name: string) => {
     const value = values[name];
     if (value === undefined) return placeholder;
-    return language === "ar" ? `\u2068${value}\u2069` : value;
+    return getLocaleDirection(language) === "rtl" ? `\u2068${value}\u2069` : value;
   });
 }
 

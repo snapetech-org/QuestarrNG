@@ -21,11 +21,13 @@ Run `npm run check:localization` to check IDs, generated output, locale complete
 
 ## Locale availability and fallback
 
-The selector contains English plus fourteen complete target catalogs. The checker requires the selector and manifest locale lists to match and every target cell to be nonempty with matching placeholders. The two regional additions inherit complete Spanish and French catalogs and retain per-message parent provenance; inherited status does not imply native review.
+The selector contains English plus 35 target catalogs. The checker requires the selector and manifest locale lists to match and every target cell to be nonempty with matching placeholders. The two regional additions (`es-419`, `fr-CA`) inherit complete Spanish and French catalogs and retain per-message parent provenance; inherited status does not imply native review.
 
-Browser-language fallback is explicit: Latin American Spanish regions resolve to es-419, other Spanish regions to es; Canadian French resolves to fr-CA, other French to fr; Portuguese uses the only currently complete catalog (pt-BR) until pt or pt-PT is complete; Chinese script tags take priority, then Taiwan/Hong Kong/Macau resolve to Traditional Chinese and China/Singapore to Simplified Chinese. Other supported regional tags fall back to their available base language. Regional formatting remains independent from interface language and exposes all 37 mapped locales (plus browser settings), including locales whose interface translations are still planned.
+`npm run generate:localization` writes one file per language under `client/src/lib/ui-locales/`; `client/src/lib/locale-data.ts` loads only the selected one. The 21 languages added on 2026-12-28 keep their API error text in `client/src/lib/api-error-locales/`, which is edited directly. Server notification text for every language is in `shared/notification-locale.ts` and `shared/notification-messages.ts`, one entry per locale in `NOTIFICATION_LOCALES` order.
 
-The [machine-readable locale map](../localization/locale-map.json) lists all 37 target choices, availability, native names, direction, provenance, and fallback rules. Fifteen choices are available now including English; 22 need complete catalogs. A locale enters the selector only after every stable message is present with matching placeholders.
+Browser-language fallback is explicit: Latin American Spanish regions resolve to es-419, other Spanish regions to es; Canadian French resolves to fr-CA, other French to fr; Portuguese resolves to pt-PT or pt-BR by region; `no`/`nn` resolve to nb and `iw` to he; Chinese script tags take priority, then Taiwan/Hong Kong/Macau resolve to Traditional Chinese and China/Singapore to Simplified Chinese. Other supported regional tags fall back to their base language.
+
+The [machine-readable locale map](../localization/locale-map.json) lists all 37 target choices, availability, native names, direction, provenance, and fallback rules. A locale enters the selector only after every stable message is present with matching placeholders.
 
 ## Message formatting and direction
 
