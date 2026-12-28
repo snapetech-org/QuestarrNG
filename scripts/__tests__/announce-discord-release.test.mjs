@@ -129,8 +129,8 @@ describe("linked Discord release announcements", () => {
     );
   });
 
-  it("uses the shared sender and retains non-secret message receipts in both workflows", () => {
-    for (const file of ["fork-image.yml", "trusted-discord-release-announcement.yml"]) {
+  it("uses the shared sender and retains non-secret message receipts", () => {
+    for (const file of ["fork-image.yml"]) {
       const workflow = load(readFileSync(`.github/workflows/${file}`, "utf8"));
       const job = workflow.jobs["announce-release"];
       expect(job.env.DISCORD_ANNOUNCEMENT_WEBHOOK).toBe(

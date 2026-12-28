@@ -359,16 +359,12 @@ points operators at is on the safe side of the fix.
 
 Repository secrets are available to every workflow in this repository. Do not
 store integration credentials at repository or organization scope when an
-environment can restrict their use. The Codecov upload workflow uses the
-`codecov-main` environment, restricted to `main`. Discord announcements use the
-`discord-release` environment, restricted to `main`. Tag announcements run
-from a separate default-branch `workflow_run` workflow after the image-release
-workflow succeeds; manual announcements run only from `main`.
+environment can restrict their use. The Codecov upload job in the CI workflow uses the `codecov-main` environment,
+restricted to `main`. Discord announcements use the
+`discord-release` environment, restricted to `main`. Announcements run as the last job of the image-release workflow, which is
+dispatched from `main`.
 
 The release webhook is stored as `DISCORD_WEBHOOK` in the `discord-release`
 environment, restricted to `main`. The former repository-level
 `DISCORD_RELEASE_WEBHOOK` has been removed. Keep it removed so
-same-repository pull-request workflows cannot read the webhook. Tag announcements
-use the trusted default-branch `workflow_run` workflow after a successful image
-release; both that path and manual announcements fail if the environment secret
-is missing.
+same-repository pull-request workflows cannot read the webhook. The announcement job fails if the environment secret is missing.

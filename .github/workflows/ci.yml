@@ -331,6 +331,49 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
 
+  codecov:
+    name: Codecov upload
+    needs: test
+    # Secret-bearing, so only trusted manual runs from main reach it. It runs here
+    # because the repository does not allow workflows triggered by workflow_run.
+    if: >-
+      ${{ !cancelled() && needs.test.result == 'success' && github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' && inputs.action == 'ci' && inputs.runner_pool == 'public' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: codecov-main
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Check out the trusted default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download this run's reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: codecov-reports-attempt-${{ github.run_attempt }}
+          path: .
+
+      - name: Upload coverage to Codecov
+        if: ${{ hashFiles('coverage/**') != '' }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+          report_type: coverage
+
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && hashFiles('test-report.junit.xml') != '' }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          report_type: test_results
+
   build:
     name: Build and check on Node ${{ matrix.node-version }}
     if: >-

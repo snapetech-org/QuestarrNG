@@ -112,17 +112,10 @@ Eight named trust boundaries:
    group without secrets. CI, E2E, and dependency review run automatically for pull requests
    targeting `main` and pushes to `main`; repository required-status-check enforcement is
    managed outside this source tree.
-   Codecov reports are uploaded by a default-branch `workflow_run` job only for a
-   non-cancelled, same-repository manual CI dispatch from `main`, behind the
-   `codecov-main` environment restricted to `main`. Coverage uploads require a successful
-   run; an available JUnit report can upload after a failed run. The uploader checks out
-   only the trusted repository default branch; Codecov's `override_commit` associates
-   reports with the exact triggering CI commit without checking out workflow-run source
-   code in the secret-bearing job.
-   Discord tag announcements run from a default-branch `workflow_run` workflow only
-   after the trusted image-release workflow
-   succeeds; manual announcements are limited to dispatches from `main`. Both use the
-   `discord-release` environment, restricted to `main`. The old repository-level webhook
+   Codecov reports are uploaded by a CI job that runs only for a manual dispatch from
+   `main` after tests succeed, behind the `codecov-main` environment restricted to `main`.
+   Discord announcements run as the last job of the image-release workflow, dispatched from
+   `main`, in the `discord-release` environment restricted to `main`. The old repository-level webhook
    secret remains a migration item until a new environment secret is configured and the
    repository secret is deleted.
 

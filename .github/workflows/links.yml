@@ -31,20 +31,32 @@ jobs:
         with:
           persist-credentials: false
 
+      # A release binary pinned by checksum: the repository's Actions allowlist does
+      # not include third-party link-check actions.
+      - name: Install lychee
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL -o "$RUNNER_TEMP/lychee.tar.gz" \
+            https://github.com/lycheeverse/lychee/releases/download/lychee-v0.25.0/lychee-x86_64-unknown-linux-gnu.tar.gz
+          echo "740b9737c542a8fb3f78e1c56542b72963b510c7183c2af15730d6f050d6481f  $RUNNER_TEMP/lychee.tar.gz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/lychee"
+          tar -xzf "$RUNNER_TEMP/lychee.tar.gz" -C "$RUNNER_TEMP/lychee"
+          binary="$(find "$RUNNER_TEMP/lychee" -type f -name lychee -perm -u+x -print -quit)"
+          echo "LYCHEE=$binary" >> "$GITHUB_ENV"
+
       - name: Check links
-        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with:
-          args: >-
-            --no-progress
-            --max-retries 2
-            --timeout 20
-            --accept 200,201,204,206,301,302,303,307,308,403,429
-            --exclude '^https?://(localhost|127\.0\.0\.1|0\.0\.0\.0)'
-            --exclude '^https?://[^/]*\.local([/:?#]|$)'
-            --exclude '^https?://example\.'
-            --exclude '^https://github\.com/Doezer/Questarr-(mgmt|logs)'
-            --
-            README.md
-            'docs/**/*.md'
-          fail: true
-          jobSummary: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          "$LYCHEE"
+          --no-progress
+          --max-retries 2
+          --timeout 20
+          --accept 200,201,204,206,301,302,303,307,308,403,429
+          --exclude '^https?://(localhost|127\.0\.0\.1|0\.0\.0\.0)'
+          --exclude '^https?://[^/]*\.local([/:?#]|$)'
+          --exclude '^https?://example\.'
+          --exclude '^https://github\.com/Doezer/Questarr-(mgmt|logs)'
+          --
+          README.md
+          'docs/**/*.md'
