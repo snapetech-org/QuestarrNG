@@ -62,9 +62,9 @@ For local MCP access, see the [SnapeTech MCP integration guide](docs/integration
 QuestarrNG continues to share its foundation with upstream Questarr. We
 maintain a separate fork for the versioned SeerrNG provider and the standalone
 library, acquisition, and deployment capabilities described in the
-[fork and convergence guide](docs/FORK_CHANGES.md). Its
-[convergence matrix](docs/FORK_CHANGES.md#convergence-matrix-what-upstream-needs-before-the-fork-can-retire)
-lists the contract and operator checks for moving off this fork.
+[fork guide](docs/FORK_CHANGES.md).
+[What Questarr needs before QuestarrNG can disappear](docs/FORK_RETIREMENT.md)
+lists what is left before this fork can retire.
 
 - **A richer game library:** platform-scoped discovery and filters, local
   library scanning, a Playing page with journal entries, milestones, screenshots

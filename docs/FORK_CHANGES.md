@@ -12,7 +12,7 @@ The fork keeps a SeerrNG-compatible provider and a separately released game
 manager under active development. On 2026-10-16, the inspected
 [Doezer/Questarr `main` commit](https://github.com/Doezer/Questarr/commit/db6c6f77a055fd548bc85a250e467621adab532c)
 included a generic, user-scoped integration API for clients such as Playnite,
-but did not expose the SeerrNG provider contract. QuestarrNG supplies a
+but did not expose the SeerrNG provider contract. It has since added one. QuestarrNG supplies a
 versioned capability handshake, a stable IGDB catalog, and request-contract
 v2: it keeps SeerrNG's request ID and selected PC operating system/architecture
 attached through acquisition, reports lifecycle state, supports retry/cancel,
@@ -31,16 +31,9 @@ this snapshot is a dated comparison, not a permanent claim about Questarr.
 
 ### When the fork would no longer be required
 
-SeerrNG could depend on upstream Questarr directly after upstream provides the
-current provider handshake and request contract (including stable external
-request identity, selected PC variant, lifecycle actions/status, and
-authenticated request-scoped file delivery), and SeerrNG supports that
-upstream contract or an adapter. Any standalone QuestarrNG capability still
-required by operators would also need to be available upstream or no longer be
-a maintained requirement. We can then compare release cadence, migration
-behavior, security support, and deployment targets before moving the default
-dependency. Recheck this guide against upstream and the SeerrNG consumer when
-the contract changes.
+Questarr now has its own SeerrNG connection, which was the original reason for the
+fork. [What Questarr needs before QuestarrNG can disappear](FORK_RETIREMENT.md)
+lists what is left, checked on December 28, 2026.
 
 The Snapetech fork was created in September 2026. The v1.5.0 release was not
 published; its completed work shipped in v1.6.0. Releases from v1.6.0 through
@@ -156,26 +149,5 @@ and the current [QuestarrNG provider contract](contracts/seerrng-v2.openapi.yaml
 
 ### Convergence matrix: what upstream needs before the fork can retire
 
-This is a replacement checklist, not a claim that every listed feature is
-absent upstream. The SeerrNG provider gap was checked on 2026-10-16 against
-[Doezer/Questarr `main` at `db6c6f7`](https://github.com/Doezer/Questarr/commit/db6c6f77a055fd548bc85a250e467621adab532c).
-That snapshot has a generic, user-scoped integration API for clients such as
-Playnite, but it does not implement QuestarrNG's SeerrNG provider contract.
-The comparison point is visible in upstream's
-[integration routes](https://github.com/Doezer/Questarr/blob/db6c6f77a055fd548bc85a250e467621adab532c/server/routes/integration.ts)
-and [API documentation](https://github.com/Doezer/Questarr/blob/db6c6f77a055fd548bc85a250e467621adab532c/docs/API.md#integration-api-external-clients).
-
-| Gate                                               | What a replacement must provide                                                                                                                                                                                                                                           | QuestarrNG 2.1.1                                                                                                                                 | Retirement check                                                                                                                                                                                                             |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **SeerrNG provider contract — hard gate**          | A compatible capability handshake (`apiVersion: 1`, `requestContractVersion: 2`); stable external request identity and PC variant; IGDB catalog; request status, retry, and cancel; scoped credentials; authenticated request-scoped single-file and multi-file delivery. | Shipped; documented in the [integration guide](SEERRNG-INTEGRATION.md) and [OpenAPI contract](contracts/seerrng-v2.openapi.yaml).                | Upstream implements the contract, and the supported SeerrNG release passes an end-to-end acquisition and file-delivery check against it. The generic Playnite API in the reviewed upstream snapshot does not meet this gate. |
-| **Library and discovery — operator gate**          | Any required platform-scoped views, local-folder discovery, Steam wishlist sync, Playing journal/milestones/screenshots/achievements, private lists, update indicators, DLC/expansion details, RAWG, or HowLongToBeat behavior.                                           | Shipped; see [product capabilities](#product-capabilities) and the [changelog](CHANGELOG.md).                                                    | Compare the exact upstream release against the features each installation uses. Upstream parity or an explicit decision to retire each missing capability is required.                                                       |
-| **Interface and localization — operator gate**     | English and twelve translated locales, browser-local language selection, regional formatting, RTL layouts, and localized app-owned diagnostics in the languages operators use.                                                                                            | Shipped; see the [localization roadmap](localization-roadmap.md).                                                                                | Review important flows in the required languages and layouts against the target release. Accept any missing locale or untranslated surface explicitly.                                                                       |
-| **Search, downloads, and imports — operator gate** | Required indexers and download clients, Hydra catalogs, file-type search, release scoring and groups, direct torrent/NZB downloads, update bundles, Real-Debrid, RomM routing, and import safety/scanning.                                                                | Shipped; see [acquisition, import, and safety](#acquisition-import-and-safety), [indexer setup](INDEXERS.md), and [import guidance](IMPORTS.md). | Verify each used source, client, selection rule, and import path against the target release. Preserve a migration path for existing downloads and library files.                                                             |
-| **Database and data migration — cutover gate**     | A supported source/target database plan with backups, verified migrations, and recovery steps; operators using PostgreSQL must be able to keep or deliberately migrate that data.                                                                                         | SQLite by default, optional PostgreSQL, and documented migrations in both directions; see [database guidance](DATABASE.md).                      | Run a copy of the installation's real migration path and confirm library, settings, and integration data before changing the production dependency.                                                                          |
-| **Deployment and maintenance — operator gate**     | The installation targets and release/security cadence operators depend on, including amd64/arm64 containers, Windows service, Helm or home-server definitions where used, and trustworthy versioned releases.                                                             | Shipped; see [deployment and operations](#deployment-and-operations), [operations guidance](OPERATIONS.md), and [security policy](SECURITY.md).  | Confirm target images/installers, update and rollback procedures, security support, and release timing with the specific upstream release.                                                                                   |
-
-Only the SeerrNG contract is a known protocol blocker in the reviewed snapshot.
-The other rows require an installation-specific comparison: a feature can leave
-this fork when upstream provides it or when its operators no longer require it.
-Recheck upstream and the SeerrNG consumer at the time of any migration; the
-comparison above is tied to the commit recorded here.
+This list has moved to [its own page](FORK_RETIREMENT.md). The October 2026 version
+said Questarr had no SeerrNG connection. That is no longer true.
