@@ -5,14 +5,14 @@ import {
   getInterfaceTextLanguage,
 } from "@/lib/interface-locale";
 
-describe("staged English source fallback", () => {
+describe("interface text metadata", () => {
   it.each(["fr", "ar", "fr-CA", "es-419"] as const)(
-    "keeps pending count templates in English with correct language metadata for %s",
+    "translates count templates with matching language metadata for %s",
     (locale) => {
       const key = "interface.count_games_selected_850a42bc";
-      expect(formatInterfaceMessage(key, { count: 2 }, locale)).toBe("2 games selected");
-      expect(getInterfaceTextLanguage(key, locale)).toBe("en");
-      expect(getInterfaceTextDirection(key, locale)).toBe("ltr");
+      expect(formatInterfaceMessage(key, { count: 2 }, locale)).not.toBe("2 games selected");
+      expect(getInterfaceTextLanguage(key, locale)).toBe(locale);
+      expect(getInterfaceTextDirection(key, locale)).toBe(locale === "ar" ? "rtl" : "ltr");
     }
   );
 
