@@ -2275,7 +2275,7 @@
   "service.realdebrid_authorization_failed": "Autoryzacja w Real-Debrid nie powiodła się.",
   "service.realdebrid_link_start_failed": "Nie udało się rozpocząć łączenia konta Real-Debrid.",
   "service.realdebrid_connect_failed": "Nie udało się połączyć z Real-Debrid.",
-  "service.realdebrid_add_failed": "Nie udało się dodać tego linku magnet do Real-Debrid.",
+  "service.realdebrid_add_failed": "Nie udało się dodać tego linku magnetycznego do Real-Debrid.",
   "auth.provider_setup_guide_label": "Instrukcja konfiguracji {provider} (otwiera się w nowej karcie)",
   "service.nzb_added": "Dodano NZB",
   "service.nzb_added_duplicate_or_merged": "Dodano NZB (prawdopodobnie duplikat lub wpis został scalony)",

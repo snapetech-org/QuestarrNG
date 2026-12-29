@@ -2279,7 +2279,7 @@ export const SERVICE_MESSAGE_TRANSLATIONS = {
     id: "Magnet ini tidak dapat ditambahkan ke Real-Debrid.",
     it: "Impossibile aggiungere questo link magnet a Real-Debrid.",
     nl: "Deze magnetlink kon niet worden toegevoegd aan Real-Debrid.",
-    pl: "Nie udało się dodać tego linku magnet do Real-Debrid.",
+    pl: "Nie udało się dodać tego linku magnetycznego do Real-Debrid.",
     "pt-PT": "Não foi possível adicionar esta ligação magnet ao Real-Debrid.",
     ru: "Не удалось добавить эту magnet-ссылку в Real-Debrid.",
     uk: "Не вдалося додати це magnet-посилання до Real-Debrid.",

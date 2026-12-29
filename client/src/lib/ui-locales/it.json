@@ -519,7 +519,7 @@
   "interface.screenshot_d51a9351": "Screenshot",
   "interface.delete_5797ea6a": "Elimina",
   "interface.failed_to_add_journal_entry_9b24af25": "Impossibile aggiungere la nota al diario",
-  "interface.failed_to_delete_journal_entry_c7f9c547": "Impossibile eliminare la nota dal diario",
+  "interface.failed_to_delete_journal_entry_c7f9c547": "Impossibile eliminare la voce del diario",
   "interface.failed_to_add_milestone_fc5084c0": "Impossibile aggiungere il traguardo",
   "interface.failed_to_update_milestone_665439dc": "Impossibile aggiornare il traguardo",
   "interface.failed_to_delete_milestone_2a7bdcee": "Impossibile eliminare il traguardo",

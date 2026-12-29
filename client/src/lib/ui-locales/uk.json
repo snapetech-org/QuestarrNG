@@ -2013,7 +2013,7 @@
   "interface.catalog_https_url_7c6cfad4": "HTTPS URL-адреса каталогу",
   "interface.test_indexers_fb298fff": "Перевірити індексатори",
   "interface.sync_indexers_8ae22cc2": "Синхронізувати індексатори",
-  "interface.verified_file_types_d9050498": "Типи файлів для перевірки",
+  "interface.verified_file_types_d9050498": "Перевірені типи файлів",
   "interface.only_releases_whose_torrent_file_l_20745ac3": "Фільтр пропускає лише релізи, у списку файлів торрента яких є файли з цими розширеннями. Magnet-посилання, релізи Usenet, архіви й релізи з недоступними списками файлів виключаються. На кожній сторінці перевіряється до 20 релізів.",
   "interface.loading_more_results_42aaa318": "Завантаження додаткових результатів…",
   "interface.load_more_results_2600c090": "Завантажити ще",

@@ -1816,7 +1816,7 @@
   "interface.title_cover_c9fae4f4": "{title}-এর কভার",
   "interface.title_screenshot_value_37287400": "{title}-এর স্ক্রিনশট {value}",
   "interface.downloads_sent_count_9e81f8d5": "পাঠানো হয়েছে: {count}টি ডাউনলোড",
-  "interface.downloads_sent_count_to_downloader_b84ab382": "{downloaderName}-এ পাঠানো হয়েছে: {count}টি ডাউনলোড",
+  "interface.downloads_sent_count_to_downloader_b84ab382": "{count}টি ডাউনলোড {downloaderName}-এ পাঠানো হয়েছে",
   "interface.added_count_of_total_downloads_d4f77de2": "{total}টি ডাউনলোডের মধ্যে {count}টি যোগ করা হয়েছে",
   "interface.downloads_failed_count_06987f18": "ব্যর্থ ডাউনলোড: {count}টি",
   "interface.zip_file_item_count_count_cc5cd1a3": "ZIP ফাইলে আইটেমের সংখ্যা: {count}",
