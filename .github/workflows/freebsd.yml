@@ -131,9 +131,15 @@ jobs:
           cp -R package.json package-lock.json dist migrations migrations-pg shared LICENSE COPYING UPSTREAM_ATTRIBUTION.md /tmp/bundle/
           (
             cd /tmp/bundle
-            export npm_config_nodedir=/usr/local MAKE=gmake
+            export MAKE=gmake
             npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-            LDFLAGS="-Wl,-Bsymbolic" npm rebuild better-sqlite3 --foreground-scripts
+            # v13 ships no BSD prebuild and disables npm's implicit gyp build.
+            npm install --prefix /tmp/build-tools --no-audit --no-fund --ignore-scripts node-gyp@13.1.0
+            (
+              cd node_modules/better-sqlite3
+              LDFLAGS="-Wl,-Bsymbolic" /tmp/build-tools/node_modules/.bin/node-gyp rebuild --release --nodedir=/usr/local --force_build=1
+              test -s build/Release/better_sqlite3.node
+            )
             node -e 'const db = require("better-sqlite3")(":memory:"); db.prepare("SELECT 1").get(); db.close()'
             node --check dist/server/index.js
             cat > questarrng <<'SH'
