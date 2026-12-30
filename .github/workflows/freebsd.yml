@@ -133,7 +133,7 @@ jobs:
             cd /tmp/bundle
             export npm_config_nodedir=/usr/local MAKE=gmake
             npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-            npm rebuild better-sqlite3 --build-from-source
+            LDFLAGS="-Wl,-Bsymbolic" npm rebuild better-sqlite3 --foreground-scripts
             node -e 'const db = require("better-sqlite3")(":memory:"); db.prepare("SELECT 1").get(); db.close()'
             node --check dist/server/index.js
             cat > questarrng <<'SH'
