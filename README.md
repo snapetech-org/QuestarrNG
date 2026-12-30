@@ -10,7 +10,9 @@ Discover PC games, track what you own and follow requests from discovery to impo
 
 QuestarrNG builds on [Questarr](https://github.com/Doezer/Questarr). It adds platform-aware library views, play tracking, post-processing, RomM imports and connections to Playnite and SeerrNG. For requests from SeerrNG, use the QuestarrNG image that includes its provider routes. Review the [fork changes](docs/FORK_CHANGES.md) for the full comparison.
 
-![QuestarrNG game library](images/Screenshots/library.png)
+<a href="docs/readme/library.webp"><img src="docs/readme/library.webp" width="100%" alt="QuestarrNG game covers filtered by PC platform with ratings, years and play status" /></a>
+
+[Notification preferences on mobile](docs/screenshots/notification-preferences-mobile.png)
 
 ## Install or upgrade
 
