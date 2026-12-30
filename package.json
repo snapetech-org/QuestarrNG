@@ -215,7 +215,7 @@
       "esbuild": "^0.25.0"
     },
     "qs": "^6.16.1",
-    "minimatch": "^11.0.12",
+    "minimatch": "^11.0.25",
     "fast-copy": "^4.1.0",
     "source-map-js": "^1.2.2",
     "@babel/core": {
