@@ -39,6 +39,13 @@ A video game management application inspired by the -Arr apps (Sonarr, Radarr, P
 [![Discord](https://img.shields.io/badge/Discord-Join%20Us-7289da?logo=discord&logoColor=white)](https://discord.gg/STkp86wP9F)
 [![Share](https://img.shields.io/badge/share-000000?logo=x&logoColor=white)](https://x.com/intent/tweet?text=Check%20out%20QuestarrNG%20on%20GitHub:%20https://github.com/snapetech-org/QuestarrNG%20%23gaming%20%23selfhosted)
 
+<table>
+<tr>
+<td width="76%" align="center" valign="top"><a href="docs/pr-evidence/pr-1018-settings-platforms.png"><img src="docs/pr-evidence/pr-1018-settings-platforms.png" alt="Select the platforms to include when discovering games" width="100%" /></a><br /><sub>Platform filters</sub></td>
+<td width="24%" align="center" valign="top"><a href="docs/pr-evidence/pr-1172-settings-mobile-import.png"><img src="docs/pr-evidence/pr-1172-settings-mobile-import.png" alt="Import controls for post-processing and file replacement on mobile" width="100%" /></a><br /><sub>Mobile imports</sub></td>
+</tr>
+</table>
+
 ## Table of Contents
 
 For local MCP access, see the [SnapeTech MCP integration guide](docs/integrations/snapetech-mcp.md).
@@ -192,6 +199,8 @@ below are identical on every platform. Both images build a native RARLAB UnRAR
 amd64. (32-bit ARM, e.g. `armv7`/a 32-bit OS on Raspberry Pi 3 and earlier, is
 not supported. The [Home Assistant add-on](#home-assistant-add-on) is
 `amd64`-only.)
+
+<p align="center"><a href="docs/readme/igdb-setup.png"><img src="docs/readme/igdb-setup.png" alt="QuestarrNG first-run guidance for configuring IGDB credentials" width="408" /></a><br /><sub>IGDB setup</sub></p>
 
 ### Option 1: Quick start (direct Docker)
 
