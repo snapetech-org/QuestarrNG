@@ -10,11 +10,17 @@ permissions:
   pull-requests: read
 
 
+concurrency:
+  group: issue-slash-command-listener-${{ github.event.issue.number || github.ref }}
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   dispatch:
     # Every issue/PR comment triggers this workflow; only start a runner when the comment
     # mentions /deploy. The script below still checks that the trimmed body starts with it.
     if: contains(github.event.comment.body, '/deploy')
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner (Audit all outbound calls)

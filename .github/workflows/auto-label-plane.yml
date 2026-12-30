@@ -8,8 +8,14 @@ on:
 permissions:
   issues: write
 
+concurrency:
+  group: issue-auto-label-plane-${{ github.event.issue.number || github.ref }}
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   add-plane-label:
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner (Audit all outbound calls)

@@ -62,6 +62,7 @@ jobs:
       (
         github.repository_id == '1388297896' && github.event_name == 'workflow_dispatch' && inputs.action == 'release' && inputs.release_tag != ''
       )
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -144,6 +145,7 @@ jobs:
     needs: release-security
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - arch: amd64
@@ -152,6 +154,7 @@ jobs:
           - arch: arm64
             platform: linux/arm64
             runner: linux-arm64
+    timeout-minutes: 120
     runs-on: ${{ matrix.runner == 'linux-arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     permissions:
       contents: read
@@ -236,6 +239,7 @@ jobs:
     needs: [release-security, build-source-image]
     env:
       TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -441,6 +445,7 @@ jobs:
         github.repository_id == '1388297896'
       )
     needs: publish
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -524,6 +529,7 @@ jobs:
         github.repository_id == '1388297896' && github.event_name == 'workflow_dispatch' && inputs.action == 'release' && inputs.release_tag != ''
       )
     needs: [publish, addon-smoke, build-windows-installer]
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -794,6 +800,7 @@ jobs:
         github.repository_id == '1388297896' && github.event_name == 'workflow_dispatch' && inputs.action == 'release' && inputs.release_tag != '' && needs.release.result == 'success' && needs.publish.result == 'success'
       )
     needs: [release, publish]
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -855,6 +862,7 @@ jobs:
       )
     env:
       TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -1260,6 +1268,7 @@ jobs:
         github.repository_id == '1388297896' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.finalize_release_tag != '' && needs['finalize-release'].result == 'success'
       )
     needs: [finalize-release]
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -1328,6 +1337,7 @@ jobs:
           (inputs.finalize_release_tag != '' && needs['finalize-release'].result == 'success' && needs['sync-finalized-metadata'].result == 'success')
         )
       )
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     environment:
       name: discord-release

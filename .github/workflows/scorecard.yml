@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ng-scan-scorecard-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: check-scorecard-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -41,6 +41,7 @@ jobs:
     name: Scorecard analysis
     # The Scorecard action runs in a Docker container; the repository-scoped JIT
     # runner used by other main-branch jobs does not provide Docker.
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
     # `publish_results: true` only works when run from the default branch. conditional can be removed if disabled.
     if: >-

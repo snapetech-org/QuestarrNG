@@ -75,6 +75,7 @@ jobs:
       (
         true
       )
+    timeout-minutes: 60
     runs-on: ubuntu-24.04
 
     steps:
@@ -116,6 +117,7 @@ jobs:
       (
         true
       )
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     environment: ${{ inputs.environment == 'test' && 'test' || 'dev' }}
     needs: sca-gate

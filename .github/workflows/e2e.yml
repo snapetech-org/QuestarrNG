@@ -29,8 +29,8 @@ on:
         required: true
 
 concurrency:
-  group: e2e-${{ github.run_id }}-${{ github.run_attempt }}
-  cancel-in-progress: false
+  group: check-e2e-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' || (github.event_name == 'push' && github.ref_type == 'branch') }}
 
 permissions:
   contents: read

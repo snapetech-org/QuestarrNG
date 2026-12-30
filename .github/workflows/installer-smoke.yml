@@ -13,8 +13,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: check-installer-smoke-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   prepare:
+    timeout-minutes: 120
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.select.outputs.run }}
@@ -59,6 +64,7 @@ jobs:
     if: needs.prepare.outputs.run == 'true'
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         include:
           - os: linux
