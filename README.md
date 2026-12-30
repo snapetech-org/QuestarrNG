@@ -27,12 +27,22 @@ A video game management application inspired by the -Arr apps (Sonarr, Radarr, P
 
 [![Library screenshot](images/Screenshots/library.png)](images/Screenshots/library.png)
 
-[![GHCR](https://img.shields.io/badge/container-ghcr.io%2Fsnapetech-org%2Fquestarrng-blue?logo=github&logoColor=white)](https://github.com/orgs/snapetech-org/packages/container/package/questarrng)
-[![GitHub release](https://img.shields.io/github/v/release/snapetech/QuestarrNG)](https://github.com/snapetech-org/QuestarrNG/releases)
-[![License](https://img.shields.io/github/license/snapetech/QuestarrNG)](https://github.com/snapetech-org/QuestarrNG/blob/main/COPYING)
-[![CI](https://github.com/snapetech-org/QuestarrNG/actions/workflows/ci.yml/badge.svg)](https://github.com/snapetech-org/QuestarrNG/actions/workflows/ci.yml)
-[![Code Scanning](https://github.com/snapetech-org/QuestarrNG/actions/workflows/sast.yml/badge.svg)](https://github.com/snapetech-org/QuestarrNG/security/code-scanning)
-[![Last commit](https://img.shields.io/github/last-commit/snapetech/QuestarrNG)](https://github.com/snapetech-org/QuestarrNG/commits/main)
+<p align="center">
+  <a href="https://github.com/snapetech-org/QuestarrNG/actions/workflows/ci.yml"><img src="https://github.com/snapetech-org/QuestarrNG/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/snapetech-org/QuestarrNG/actions/workflows/release.yml"><img src="https://github.com/snapetech-org/QuestarrNG/actions/workflows/release.yml/badge.svg" alt="Release status"></a>
+  <a href="https://github.com/snapetech-org/QuestarrNG/releases/latest"><img src="https://img.shields.io/github/v/release/snapetech-org/QuestarrNG?sort=date&amp;label=version&amp;color=007ec6" alt="Latest release"></a>
+  <a href="https://github.com/orgs/snapetech-org/packages/container/package/questarrng"><img src="https://img.shields.io/badge/docker-questarrng-007ec6?logo=docker&amp;logoColor=white" alt="docker questarrng"></a>
+  <br>
+  <a href="https://github.com/snapetech-org/QuestarrNG/releases/latest"><img src="https://img.shields.io/badge/Windows-installer-0078D4" alt="Windows installer"></a>
+  <a href="charts/"><img src="https://img.shields.io/badge/Helm-chart-32699b?logo=helm&amp;logoColor=white" alt="Helm chart"></a>
+  <a href="packaging/chocolatey/"><img src="https://img.shields.io/badge/choco-package-3585a5?logo=chocolatey&amp;logoColor=white" alt="choco package"></a>
+  <a href="unraid/"><img src="https://img.shields.io/badge/Unraid-template-007ec6" alt="Unraid template"></a>
+  <br>
+  <a href="https://github.com/snapetech-org/QuestarrNG/security/code-scanning"><img src="https://github.com/snapetech-org/QuestarrNG/actions/workflows/sast.yml/badge.svg" alt="Code scanning status"></a>
+  <a href="https://github.com/snapetech-org/QuestarrNG/commits/main"><img src="https://img.shields.io/github/last-commit/snapetech-org/QuestarrNG" alt="Last commit"></a>
+  <a href="https://github.com/Doezer/Questarr"><img src="https://img.shields.io/badge/base-Questarr-873aac" alt="base Questarr"></a>
+  <a href="COPYING"><img src="https://img.shields.io/badge/license-GPL--3.0-de5a32" alt="license GPL-3.0"></a>
+</p>
 
 ⭐ Star us on GitHub — your support motivates us a lot! 🙏😊
 
