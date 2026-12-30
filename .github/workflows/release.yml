@@ -82,3 +82,11 @@ jobs:
           name: ${{ inputs.release_tag }}
           body_path: changelog-section.md
           draft: true
+
+  freebsd-archive:
+    needs: [create-release]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/freebsd.yml
+    with:
+      freebsd_tag: ${{ inputs.release_tag }}
