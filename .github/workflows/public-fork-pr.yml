@@ -1,10 +1,9 @@
+# ng-runner-policy: private-jit-only-v1
 name: QuestarrNG fork PR validation
-run-name: >-
-  action:ci:pool:public:pr-${{ github.event.pull_request.number }}
 on:
   pull_request:
-    types: [labeled]
     branches: [main]
+    types: [labeled]
 permissions:
   contents: read
 concurrency:
@@ -23,6 +22,4 @@ jobs:
       github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name &&
       github.event.pull_request.base.repo.full_name == 'snapetech-org/QuestarrNG' &&
       github.event.pull_request.base.ref == 'main'
-    permissions:
-      contents: read
-    uses: snapetech-org/QuestarrNG/.github/workflows/fork-safe-validation.yml@6ebe479e15e984bb06e1dd930df92c9ec10a0c20
+    uses: snapetech-org/QuestarrNG/.github/workflows/fork-safe-validation.yml@3c550a7984679e0cd322bfbaa9c471db7c8ece13
