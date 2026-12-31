@@ -22,4 +22,4 @@ jobs:
       github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name &&
       github.event.pull_request.base.repo.full_name == 'snapetech-org/QuestarrNG' &&
       github.event.pull_request.base.ref == 'main'
-    uses: snapetech-org/QuestarrNG/.github/workflows/fork-safe-validation.yml@3c550a7984679e0cd322bfbaa9c471db7c8ece13
+    uses: snapetech-org/QuestarrNG/.github/workflows/fork-safe-validation.yml@2abf351da7d9fdc48c3b53da1baa6e8a759e0724
